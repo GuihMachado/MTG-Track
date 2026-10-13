@@ -55,6 +55,26 @@ describe('mesa salva', () => {
     expect(describeDiff(table, swapped, names)).toBe('ordem dos lugares');
   });
 
+  it('turno e dano de comandante também pedem escolha, e dizem o motivo', () => {
+    const names = new Map([[1, 'Ana'], [2, 'Bruno'], [3, 'Rafa']]);
+    const later = toTableState([seat(1, 40), seat(2, 32), seat(3, 18)], 40, 7);
+    expect(sameTable(table, later)).toBe(false);
+    expect(describeDiff(table, later, names)).toBe('turno');
+
+    const hit = toTableState([seat(1, 40), seat(2, 32, { commanderDamage: { 1: 5 } }), seat(3, 18)], 40);
+    expect(sameTable(table, hit)).toBe(false);
+    expect(describeDiff(table, hit, names)).toBe('dano de comandante em Bruno');
+  });
+
+  it('mesa antiga sem turno vale turno 1; dano com chave string é o mesmo', () => {
+    const old = { startingLife: 40, seats: table.seats.map(({ commanderDamage, ...s }) => s) };
+    expect(sameTable(table, old)).toBe(true);
+
+    const local = toTableState([seat(1, 40, { commanderDamage: { 2: 9 } }), seat(2, 32), seat(3, 18)], 40, 3);
+    const server = JSON.parse(JSON.stringify(local));
+    expect(sameTable(local, server)).toBe(true);
+  });
+
   it('linha de vidas para comparar de relance', () => {
     expect(lifeLine(table)).toBe('40 · 32 · 18');
   });
@@ -64,6 +84,11 @@ describe('mesa salva', () => {
     expect(isOut(-3, 0)).toBe(true);
     expect(isOut(12, 10)).toBe(true);
     expect(isOut(1, 9)).toBe(false);
+  });
+
+  it('fora por 21 de um mesmo comandante, mesmo com vida', () => {
+    expect(isOut(19, 0, { 2: 21 })).toBe(true);
+    expect(isOut(19, 0, { 2: 10, 3: 11 })).toBe(false);
   });
 
   it('cronômetro em mm:ss e h:mm:ss', () => {

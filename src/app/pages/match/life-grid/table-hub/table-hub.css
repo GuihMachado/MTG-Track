@@ -9,8 +9,10 @@
   width: 60px;
   height: 60px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1px;
   border: 0;
   border-radius: 50%;
   background: linear-gradient(180deg, #f6e3b4, #d8b368);
@@ -20,11 +22,16 @@
     inset 0 2px 0 rgba(255, 255, 255, 0.6);
   animation: floaty 5s ease-in-out infinite;
   will-change: transform;
-  transition: rotate 200ms ease-out;
+  transition: scale 120ms ease-out;
+  /* Toque duplo é gesto da moeda: o navegador não pode tratá-lo como zoom. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 .hub:active {
-  rotate: 90deg;
+  scale: 0.94;
 }
 
 .hub:focus-visible {
@@ -49,14 +56,73 @@
   pointer-events: none;
 }
 
-/* Segurar o dedo numa img abre o menu de imagem do Android: o ícone não
-   recebe toque, quem recebe é o botão. */
-.hub-icon {
+/* Turno na moeda: Inter, não o gótico — o numeral gótico é só da vida. A
+   tinta é a sombra do próprio ouro, para ler como cunhado e não impresso. */
+.turn {
   position: relative;
-  width: 24px;
-  height: 24px;
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #2a2010;
   pointer-events: none;
-  -webkit-touch-callout: none;
+}
+
+.caps {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(42, 32, 16, 0.7);
+  pointer-events: none;
+}
+
+/* Pulso do turno: anel de luz de ouro que acende e apaga em volta da moeda. */
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: pulse 420ms ease-out forwards;
+}
+
+@keyframes pulse {
+  40% {
+    box-shadow: 0 0 26px 8px rgba(230, 199, 127, 0.65);
+    scale: 1.14;
+  }
+  to {
+    box-shadow: 0 0 0 0 rgba(230, 199, 127, 0);
+    scale: 1;
+  }
+}
+
+.plus-one {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  animation: plus-one 700ms ease-out forwards;
+}
+
+@keyframes plus-one {
+  from {
+    opacity: 1;
+    translate: -50% -56px;
+  }
+  to {
+    opacity: 0;
+    translate: -50% -100px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -65,7 +131,19 @@
   }
 
   .hub,
-  .hub-halo {
+  .hub-halo,
+  .pulse {
     animation: none;
+  }
+
+  .plus-one {
+    animation-name: fade-out;
+    translate: -50% -70px;
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
   }
 }

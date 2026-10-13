@@ -20,11 +20,17 @@
         }
       </div>
 
-      <div class="facts">
+      <div class="facts" [class.four]="view.turns !== null">
         <div class="fact">
           <span class="label-caps">Duração</span>
           <span class="fact-value">{{ view.minutes }} <small>min</small></span>
         </div>
+        @if (view.turns !== null) {
+          <div class="fact">
+            <span class="label-caps">Turnos</span>
+            <span class="fact-value">{{ view.turns }}</span>
+          </div>
+        }
         <div class="fact">
           <span class="label-caps">Mesa</span>
           <span class="fact-value">{{ view.seats }} <small>jog.</small></span>
@@ -71,7 +77,7 @@
                 @if (row.final; as final) {
                   <span class="final-life" [class.out]="final.out">{{ final.life }}</span>
                   <span class="final-label">
-                    {{ final.out ? (final.poison >= 10 ? 'fora · veneno' : 'fora') : 'vida final' }}
+                    {{ final.outBy === 'poison' ? 'fora · veneno' : final.outBy === 'commander' ? 'fora · comandante' : final.out ? 'fora' : 'vida final' }}
                   </span>
                 }
               </div>

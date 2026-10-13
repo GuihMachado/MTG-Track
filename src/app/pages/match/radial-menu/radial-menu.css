@@ -1,0 +1,248 @@
+/* Véu sobre a mesa: destaca a rosca e impede que o toque caia nas zonas de
+   vida dos assentos por acidente. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 30);
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(8px);
+  animation: fade 140ms ease-out reverse backwards;
+}
+
+/* Saída: o véu apaga e a rosca recolhe. O componente só desmonta depois
+   disso (EXIT_MS em radial-menu.ts). */
+.veil.closing {
+  animation: fade 180ms ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+.wheel {
+  width: min(92%, 360px);
+  height: auto;
+  overflow: visible;
+  /* A rosca também é placa: sombra longa embaixo, e a mesma flutuação da
+     moeda — é o mesmo objeto, aberto. */
+  filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.85));
+  animation: wheel-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    floaty 5s ease-in-out 220ms infinite;
+  will-change: transform;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wheel.closing {
+  animation: wheel-out 180ms ease-in forwards;
+}
+
+@keyframes wheel-in {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+
+@keyframes wheel-out {
+  to {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+/* Cada fatia entra na sequência. Os nós são recriados quando a vista troca,
+   então a escada roda de novo em cada submenu. */
+.slice-group {
+  animation: fade 200ms ease-out reverse backwards;
+}
+
+.slice-group:nth-of-type(2) { animation-delay: 30ms; }
+.slice-group:nth-of-type(3) { animation-delay: 60ms; }
+.slice-group:nth-of-type(4) { animation-delay: 90ms; }
+.slice-group:nth-of-type(5) { animation-delay: 120ms; }
+.slice-group:nth-of-type(n + 6) { animation-delay: 150ms; }
+
+.rim {
+  fill: none;
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+}
+
+/* Gradiente da placa da fatia, pelos mesmos tokens da placa. */
+.stop-top {
+  stop-color: var(--surface-plate-top);
+}
+
+.stop-bottom {
+  stop-color: var(--surface-plate-bottom);
+}
+
+.slice {
+  fill: url(#slice-plate);
+  stroke: var(--background-deep);
+  stroke-width: 3;
+  cursor: pointer;
+  transition: fill 120ms ease, filter 150ms ease-out;
+}
+
+/* Sombra colorida só onde existe cor no dado (assento, comandante, encerrar).
+   O filtro fica no path: no grupo, o rótulo entraria no desfoque. */
+.glowing .slice {
+  filter: drop-shadow(0 10px 16px rgb(var(--slice-rgb) / 0.55));
+}
+
+.glowing .slice:hover,
+.glowing .slice:focus-visible {
+  filter: drop-shadow(0 12px 22px rgb(var(--slice-rgb) / 0.85));
+}
+
+.slice:hover,
+.slice:focus-visible {
+  fill: color-mix(in oklab, var(--surface-plate-top), white 10%);
+  outline: none;
+}
+
+.slice.danger:hover,
+.slice.danger:focus-visible {
+  fill: color-mix(in oklab, var(--danger) 35%, var(--surface-plate-top));
+}
+
+/* Fatia de assento: a cor é luz sobre a placa, nunca tinta chapada. */
+.slice.tinted {
+  fill: color-mix(in oklab, rgb(var(--slice-rgb)) 24%, var(--surface-plate-top));
+}
+
+.slice.tinted:hover,
+.slice.tinted:focus-visible {
+  fill: color-mix(in oklab, rgb(var(--slice-rgb)) 38%, var(--surface-plate-top));
+}
+
+/* Teclado ganha anel; o toque (Android segurando o dedo) não. */
+@media (pointer: fine) {
+  .slice:focus-visible,
+  .center:focus-visible circle {
+    stroke: var(--ring);
+    stroke-width: 2;
+  }
+}
+
+.center:focus-visible {
+  outline: none;
+}
+
+.label {
+  pointer-events: none;
+}
+
+.icon {
+  fill: var(--foreground);
+}
+
+.text {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--foreground);
+}
+
+.text.big {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub,
+.caps,
+.mono {
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+.sub {
+  font-size: 10px;
+  fill: var(--foreground-muted);
+}
+
+.caps {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--foreground-muted);
+}
+
+.mono {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+
+.center {
+  cursor: pointer;
+}
+
+.center circle {
+  fill: rgb(255 255 255 / 0.1);
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+  transition: fill 120ms ease;
+}
+
+.center:hover circle {
+  fill: rgb(255 255 255 / 0.16);
+}
+
+.center-halo {
+  fill: rgb(var(--accent-rgb) / 0.14);
+  animation: halo 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.center text {
+  fill: var(--foreground);
+  pointer-events: none;
+}
+
+.glyph {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+/* Dano acumulado e resultado do dado são dado: numeral gótico, como a vida. */
+.value {
+  font-family: var(--font-numeral);
+  font-size: 44px;
+  font-weight: 700;
+  animation: fade 200ms ease-out reverse backwards;
+}
+
+.value.long {
+  font-family: var(--font-sans);
+  font-size: 17px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil,
+  .wheel,
+  .slice-group,
+  .center-halo,
+  .value {
+    animation: none;
+  }
+
+  .veil.closing,
+  .wheel.closing {
+    animation: fade 1ms forwards;
+  }
+
+  .slice {
+    transition: none;
+  }
+}

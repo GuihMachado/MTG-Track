@@ -104,6 +104,19 @@
                 </button>
               }
             }
+
+            <!-- Dano de comandante: um chip por fonte, na cor do assento que
+                 bateu. Só lembra — o registro é pela rosca. -->
+            @for (c of seat.commanderChips; track c.sourceId) {
+              <span class="chip" role="img" [class.lethal]="c.level !== 'ok'"
+                    [style.--src-rgb]="c.rgb" [attr.aria-label]="c.label">
+                <span class="src-dot" aria-hidden="true"></span>
+                <svg class="chip-icon" [attr.viewBox]="iconViewBox" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="swordPath" />
+                </svg>
+                {{ c.value }}
+              </span>
+            }
           </span>
         }
 
@@ -117,4 +130,4 @@
   }
 </div>
 
-<app-table-hub (open)="menu.emit()" />
+<app-table-hub [turn]="turn()" (open)="menu.emit()" (turnPass)="turnPass.emit()" />

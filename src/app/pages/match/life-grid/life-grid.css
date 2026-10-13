@@ -345,6 +345,15 @@
   border-color: rgba(245, 180, 84, 0.4);
 }
 
+/* Dano de comandante: o ponto é a cor do assento que bateu. */
+.src-dot {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: rgb(var(--src-rgb));
+  box-shadow: 0 0 6px rgb(var(--src-rgb) / 0.9);
+}
+
 .chip:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;

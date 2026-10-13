@@ -28,7 +28,10 @@ export type MtgIconName =
   | 'infinity'
   | 'surrender'
   | 'chat'
-  | 'power';
+  | 'power'
+  | 'commander'
+  | 'turn'
+  | 'save';
 
 export const MTG_ICON_VIEWBOX = '0 0 24 24';
 
@@ -114,6 +117,22 @@ export const MTG_ICON_PATHS: Record<MtgIconName, string> = {
   power:
     'M12 5a9.5 9.5 0 0 0-9.5 9.5V17h3.6v-2.5a5.9 5.9 0 1 1 11.8 0V17h3.6v-2.5A9.5 9.5 0 0 0 12 5Z' +
     'M16.6 9.4l-5.3 3.6a1.8 1.8 0 1 0 2 2.7l3.3-6.3Z',
+
+  /** Espada de pé: lâmina, guarda, empunhadura e pomo. Dano de comandante. */
+  commander:
+    'M12 1.5 13.5 4.2v10.3h-3V4.2L12 1.5Z' +
+    'M6.5 14.5h11v2.2h-11v-2.2Z' +
+    'M10.9 16.7h2.2v3.3h-2.2v-3.3Z' +
+    'M12 19.6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z',
+
+  /** Ampulheta: o turno da mesa. */
+  turn:
+    'M5.5 2h13v2.2h-1.3v2.1a5 5 0 0 1-2.6 4.4L13.3 12l1.3.7a5 5 0 0 1 2.6 4.4v2.1h1.3V22h-13v-2.8h1.3v-2.1a5 5 0 0 1 2.6-4.4l1.3-.7-1.3-.7a5 5 0 0 1-2.6-4.4V4.2H5.5V2Z',
+
+  /** Nuvem com a seta de envio recortada: salvar a mesa no servidor. */
+  save:
+    'M7 19.5a5 5 0 0 1-.8-9.94A6.5 6.5 0 0 1 18.6 9.1a5.2 5.2 0 0 1-1.1 10.4H7Z' +
+    'M12 9.6 8.4 13.3h2.5v3.9h2.2v-3.9h2.5L12 9.6Z',
 };
 
 /** SVG completo de um ícone, para registrar no @ng-icons. */

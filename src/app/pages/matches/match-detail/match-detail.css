@@ -48,6 +48,11 @@
   margin-top: 16px;
 }
 
+/* Com a contagem de turnos são quatro fatos: 2×2, que 4 colunas não cabem no celular. */
+.facts.four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .fact {
   display: flex;
   min-width: 0;

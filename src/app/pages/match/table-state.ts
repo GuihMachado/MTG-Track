@@ -1,5 +1,6 @@
 import { TableState } from '../../models/match.models';
 import { COUNTER_TYPES, CounterMap, normalizeCounters } from './counters';
+import { CommanderDamage, isCommanderLethal, sameCommanderDamage } from './commander-damage';
 
 /** Salvamento automático no servidor: a cada 10 minutos, se algo mudou. */
 export const AUTOSAVE_MS = 10 * 60 * 1000;
@@ -14,18 +15,21 @@ export interface SeatSnapshot {
   life: number;
   poison: number;
   counters: CounterMap;
+  commanderDamage?: CommanderDamage;
 }
 
 /** A mesa como o servidor guarda: assentos na ordem em que estão na mesa. */
-export function toTableState(seats: readonly SeatSnapshot[], startingLife: number): TableState {
+export function toTableState(seats: readonly SeatSnapshot[], startingLife: number, turn = 1): TableState {
   return {
     startingLife,
+    turn,
     seats: seats.map(seat => ({
       userId: seat.userId,
       seatColor: seat.seatColor,
       life: seat.life,
       poison: seat.poison,
       counters: { ...normalizeCounters(seat.counters) },
+      commanderDamage: { ...seat.commanderDamage },
     })),
   };
 }
@@ -38,6 +42,7 @@ export function toTableState(seats: readonly SeatSnapshot[], startingLife: numbe
 export function sameTable(a: TableState | null | undefined, b: TableState | null | undefined): boolean {
   if (!a || !b) return false;
   if (a.seats.length !== b.seats.length) return false;
+  if ((a.turn ?? 1) !== (b.turn ?? 1)) return false;
 
   return a.seats.every((seat, index) => {
     const other = b.seats[index]!;
@@ -49,6 +54,7 @@ export function sameTable(a: TableState | null | undefined, b: TableState | null
     ) {
       return false;
     }
+    if (!sameCommanderDamage(seat.commanderDamage, other.commanderDamage)) return false;
 
     const mine = normalizeCounters(seat.counters);
     const theirs = normalizeCounters(other.counters);
@@ -81,8 +87,12 @@ export function describeDiff(a: TableState, b: TableState, names: ReadonlyMap<nu
     const mine = normalizeCounters(seat.counters);
     const theirs = normalizeCounters(other.counters);
     if (COUNTER_TYPES.some(kind => mine[kind] !== theirs[kind])) items.push(`contadores de ${name}`);
+    if (!sameCommanderDamage(seat.commanderDamage, other.commanderDamage)) {
+      items.push(`dano de comandante em ${name}`);
+    }
   }
 
+  if ((a.turn ?? 1) !== (b.turn ?? 1)) items.push('turno');
   if (a.startingLife !== b.startingLife) items.push('vida inicial');
   if (items.length <= 3) return items.join(', ');
   return `${items.slice(0, 3).join(', ')} e mais ${items.length - 3}`;
@@ -93,8 +103,9 @@ export function lifeLine(state: TableState): string {
   return state.seats.map(seat => seat.life).join(' · ');
 }
 
-export function isOut(life: number, poison: number): boolean {
-  return life <= 0 || poison >= POISON_OUT;
+/** Fora da partida: vida zerada, 10 de veneno ou 21 de um mesmo comandante. */
+export function isOut(life: number, poison: number, commanderDamage?: CommanderDamage | null): boolean {
+  return life <= 0 || poison >= POISON_OUT || isCommanderLethal(commanderDamage);
 }
 
 /** Cronômetro da partida: "38:07", ou "1:12:40" passada a primeira hora. */

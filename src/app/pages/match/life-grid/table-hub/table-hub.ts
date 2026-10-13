@@ -1,22 +1,57 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { TapClassifier } from './tap-gesture';
 
 /**
- * Moeda do centro da mesa: abre o menu em rosca da partida. Mora fora da
- * `life-grid` só para a folha de estilo dela caber no budget por componente —
- * o comportamento é o mesmo botão de antes.
+ * Moeda do centro da mesa. Um toque abre a rosca de comandos (depois da
+ * janela do toque duplo, para o menu nunca piscar); dois toques rápidos
+ * passam o turno. O número na moeda é o turno da mesa.
+ *
+ * Mora fora da `life-grid` só para a folha de estilo dela caber no budget
+ * por componente.
  */
 @Component({
   selector: 'app-table-hub',
   standalone: true,
   template: `
-    <button type="button" class="hub" (click)="open.emit()" aria-label="Abrir menu da partida">
+    <button type="button" class="hub" (click)="tap.tap()"
+            [attr.aria-label]="'Turno ' + turn() + '. Toque para os comandos da mesa, toque duplo para passar o turno'">
       <span class="hub-halo" aria-hidden="true"></span>
-      <img class="hub-icon" src="mtg-icon.png" alt="" width="24" height="24" />
+      <!-- Um nó novo a cada turno: animação CSS toca de novo quando o
+           elemento nasce, então dois turnos seguidos pulsam duas vezes. -->
+      @for (key of bumps(); track key) {
+        <span class="pulse" aria-hidden="true"></span>
+      }
+      <span class="turn" aria-hidden="true">{{ turn() }}</span>
+      <span class="caps" aria-hidden="true">Turno</span>
     </button>
+    @for (key of bumps(); track key) {
+      <span class="plus-one" aria-hidden="true">+1</span>
+    }
   `,
   styleUrl: './table-hub.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TableHub {
+  turn = input(1);
+
   open = output<void>();
+  turnPass = output<void>();
+
+  /** Chave do último pulso; vazio = nenhum em curso. */
+  protected bumps = signal<number[]>([]);
+  private bumpSeq = 0;
+
+  protected tap = new TapClassifier(
+    () => this.open.emit(),
+    () => this.passTurn(),
+  );
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.tap.dispose());
+  }
+
+  private passTurn(): void {
+    this.turnPass.emit();
+    this.bumps.set([++this.bumpSeq]);
+  }
 }

@@ -67,9 +67,31 @@ describe('detalhe da partida', () => {
     );
     expect(view.rows.map(r => r.userId)).toEqual([3, 1, 2]);
     expect(view.hasFinal).toBe(true);
-    expect(view.rows[0]!.final).toEqual({ life: 0, poison: 0, out: true });
+    expect(view.rows[0]!.final).toEqual({ life: 0, poison: 0, out: true, outBy: 'life' });
     expect(view.rows[1]!.final!.out).toBe(false);
     expect(view.rows[2]!.final!.out).toBe(true);
+    expect(view.rows[2]!.final!.outBy).toBe('poison');
+    expect(view.turns).toBeNull();
+  });
+
+  it('fora por 21 de comandante e turnos da mesa salva', () => {
+    const view = buildDetail(
+      match({
+        tableState: {
+          startingLife: 40,
+          turn: 9,
+          seats: [
+            { userId: 3, seatColor: 'R', life: 12, poison: 0, counters: {}, commanderDamage: { '1': 21 } },
+            { userId: 1, seatColor: 'W', life: 23, poison: 0, counters: {} },
+            { userId: 2, seatColor: 'U', life: 4, poison: 0, counters: {}, commanderDamage: { '3': 20 } },
+          ],
+        },
+      }),
+      GUI.id,
+    );
+    expect(view.turns).toBe(9);
+    expect(view.rows[0]!.final).toEqual({ life: 12, poison: 0, out: true, outBy: 'commander' });
+    expect(view.rows[2]!.final!.out).toBe(false);
   });
 
   it('duração: a gravada no encerramento; aberta conta desde o início', () => {

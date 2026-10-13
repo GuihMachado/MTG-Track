@@ -4,6 +4,7 @@ import { SeatColorCode, SeatPaint, paintSeats, seatPaint } from '../seat-colors'
 import { SeatSlot, TapZone, gridRows, lifeFontSize, seatSlots } from './grid-layout';
 import { TableHub } from './table-hub/table-hub';
 import { CounterMap, CounterType } from '../counters';
+import { CommanderDamage, DamageLevel, damageChips, isCommanderLethal } from '../commander-damage';
 import { MTG_ICON_PATHS, MTG_ICON_VIEWBOX } from '../../../shared/icons/mtg-icons';
 import { commanderArtUrl } from '../../../shared/match-utils';
 import { FLOAT_WINDOW_MS, LifeFloat, markLeaving, removeFloat, upsertFloat } from './float-deltas';
@@ -27,6 +28,8 @@ export interface SeatPlayer {
   counters?: CounterMap;
   /** Comandante da partida — a arte dele forra o assento. Ausente = placa lisa. */
   commander?: string | null;
+  /** Dano de comandante recebido, por jogador de origem. */
+  commanderDamage?: CommanderDamage;
 }
 
 export const POISON_LETHAL = 10;
@@ -40,6 +43,16 @@ interface SeatBadge {
   label: string;
   value: number;
   lethal: boolean;
+}
+
+/** Um chip por comandante que já bateu neste assento, na cor do assento de origem. */
+interface CommanderChip {
+  sourceId: number;
+  value: number;
+  level: DamageLevel;
+  /** Canais RGB do assento de origem — o chip responde "quanto o Krenko já me deu?". */
+  rgb: string;
+  label: string;
 }
 
 interface SeatVM {
@@ -58,6 +71,7 @@ interface SeatVM {
   value: number;
   /** Resumo dos outros contadores com valor (vida sempre entra quando não é a ativa). */
   badges: SeatBadge[];
+  commanderChips: CommanderChip[];
   lifeMode: boolean;
   lethal: boolean;
   low: boolean;
@@ -95,10 +109,13 @@ export class LifeGrid implements OnDestroy {
   arranging = input(false);
   /** Assento já escolhido, aguardando o par para trocar. */
   pickedId = input<number | null>(null);
+  /** Turno da mesa, mostrado na moeda do centro. */
+  turn = input(1);
 
   lifeChange = output<{ id: number; delta: number }>();
   counterChange = output<{ id: number; kind: 'poison' | CounterType; delta: number }>();
   menu = output<void>();
+  turnPass = output<void>();
   pick = output<number>();
 
   /** Contador ativo por assento; ausente = vida. Estado só de apresentação. */
@@ -120,6 +137,7 @@ export class LifeGrid implements OnDestroy {
   private swallowTapSeatId: number | null = null;
 
   protected readonly iconViewBox = MTG_ICON_VIEWBOX;
+  protected readonly swordPath = MTG_ICON_PATHS.commander;
 
   protected rowsTemplate = computed(() => `repeat(${gridRows(this.players().length)}, minmax(0, 1fr))`);
   protected lifeSize = computed(() => lifeFontSize(this.players().length));
@@ -141,6 +159,7 @@ export class LifeGrid implements OnDestroy {
     const paints = paintSeats(players.map(p => p.seatColor));
     const modes = this.modes();
     const artFailed = this.artFailed();
+    const sources = new Map(players.map((p, i) => [p.id, { name: p.name, commander: p.commander, rgb: paints[i]!.rgb }]));
 
     return players.map((player, i) => {
       const slot = slots[i]!;
@@ -161,10 +180,16 @@ export class LifeGrid implements OnDestroy {
         kindLabel: def.label,
         value,
         badges: this.buildBadges(player, kind),
+        commanderChips: damageChips(player.commanderDamage).flatMap(chip => {
+          const source = sources.get(chip.sourceId);
+          if (!source) return [];
+          const who = source.commander || source.name;
+          return [{ ...chip, rgb: source.rgb, label: `${chip.value} de dano de comandante de ${who}` }];
+        }),
         lifeMode: kind === 'life',
         lethal: kind === 'poison' && poison >= POISON_LETHAL,
         low: player.life > 0 && player.life <= LIFE_ALERT,
-        out: player.life <= 0 || poison >= POISON_LETHAL,
+        out: player.life <= 0 || poison >= POISON_LETHAL || isCommanderLethal(player.commanderDamage),
         artUrl: artFailed.has(player.id) ? null : commanderArtUrl(player.commander),
         artTransform: `translate(-50%, -50%) rotate(${slot.rotation}deg)`,
         quarterTurn: Math.abs(slot.rotation) === 90,

@@ -1,7 +1,11 @@
-import { MatchDto } from '../../../models/match.models';
+import { MatchDto, TableSeat } from '../../../models/match.models';
 import { commanderArtUrl } from '../../../shared/match-utils';
+import { isCommanderLethal } from '../../match/commander-damage';
 
 export type MatchResult = 'win' | 'loss' | 'open' | 'watched';
+
+/** Por que o jogador saiu: vida zerada, 10 de veneno ou 21 de um comandante. */
+export type OutReason = 'life' | 'poison' | 'commander';
 
 export interface DetailRow {
   userId: number;
@@ -17,7 +21,7 @@ export interface DetailRow {
   /** Dono do deck, quando o deck era emprestado. */
   lentBy: string | null;
   /** Vida final — só existe se a mesa foi salva (botão, automático ou encerramento). */
-  final: { life: number; poison: number; out: boolean } | null;
+  final: { life: number; poison: number; out: boolean; outBy: OutReason | null } | null;
 }
 
 export interface DetailView {
@@ -25,6 +29,8 @@ export interface DetailView {
   /** "vs. Ana, Bruno e Rafa". */
   opponents: string;
   minutes: number;
+  /** Turno em que a mesa foi salva por último; null em mesa de antes da contagem. */
+  turns: number | null;
   seats: number;
   typeLabel: 'Ranqueada' | '4Fun';
   rows: DetailRow[];
@@ -33,6 +39,15 @@ export interface DetailView {
 }
 
 const POISON_OUT = 10;
+
+function finalOf(seat: TableSeat): NonNullable<DetailRow['final']> {
+  const outBy: OutReason | null =
+    seat.life <= 0 ? 'life'
+      : seat.poison >= POISON_OUT ? 'poison'
+        : isCommanderLethal(seat.commanderDamage) ? 'commander'
+          : null;
+  return { life: seat.life, poison: seat.poison, out: outBy !== null, outBy };
+}
 
 /** "Ana, Bruno e Rafa" — com "e" antes do último, como se fala. */
 export function joinNames(names: string[]): string {
@@ -77,9 +92,7 @@ export function buildDetail(match: MatchDto, currentUserId: number, now = Date.n
       symbols: symbolsOf(player.colors),
       artUrl: commanderArtUrl(player.commander),
       lentBy: owner && owner.id !== player.user.id ? owner.name : null,
-      final: saved
-        ? { life: saved.life, poison: saved.poison, out: saved.life <= 0 || saved.poison >= POISON_OUT }
-        : null,
+      final: saved ? finalOf(saved) : null,
     };
   });
 
@@ -98,6 +111,7 @@ export function buildDetail(match: MatchDto, currentUserId: number, now = Date.n
     result,
     opponents: joinNames(rows.filter(row => !row.isMe).map(row => row.name)),
     minutes,
+    turns: typeof match.tableState?.turn === 'number' && match.tableState.turn >= 1 ? match.tableState.turn : null,
     seats: rows.length,
     typeLabel: match.isFun ? '4Fun' : 'Ranqueada',
     rows,

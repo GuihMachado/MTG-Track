@@ -11,23 +11,25 @@
       [players]="players()"
       [arranging]="arranging()"
       [pickedId]="pickedSeatId()"
+      [turn]="turn()"
       (lifeChange)="onLifeChange($event)"
       (counterChange)="onCounterChange($event)"
       (pick)="onSeatPick($event)"
-      (menu)="menuOpen.set(true)" />
+      (menu)="menuOpen.set(true)"
+      (turnPass)="changeTurn(1)" />
   }
 </div>
 
-@if (menuOpen()) {
-  <app-table-menu
-    [seats]="menuSeats()"
-    [startedAt]="startedAt()"
-    [startingLife]="startingLifeValue()"
-    [save]="saveStatus()"
-    [diceResult]="diceResult()"
-    (command)="onCommand($event, endDialog)"
-    (closed)="closeMenu()" />
-}
+<app-radial-menu
+  [open]="menuOpen()"
+  [seats]="menuSeats()"
+  [startedAt]="startedAt()"
+  [startingLife]="startingLifeValue()"
+  [turn]="turn()"
+  [save]="saveStatus()"
+  [diceResult]="diceResult()"
+  (command)="onCommand($event, endDialog)"
+  (closed)="closeMenu()" />
 
 <!-- As duas mesas divergem: a salva no servidor e a deste celular. Mostra as
      duas lado a lado, com a hora de cada uma, e deixa a mesa escolher. -->

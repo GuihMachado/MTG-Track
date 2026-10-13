@@ -12,7 +12,8 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LifeGrid, SeatPlayer } from './life-grid/life-grid';
 import { SEAT_COLOR_ORDER, SEAT_COLORS, SeatColorCode } from './seat-colors';
 import { CounterMap, CounterType, emptyCounters, normalizeCounters } from './counters';
-import { TableCommand, TableMenu } from './table-menu/table-menu';
+import { RadialMenu, TableCommand } from './radial-menu/radial-menu';
+import { applyCommanderDamage, CommanderDamage, normalizeCommanderDamage } from './commander-damage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { MTG_ICONS } from '../../shared/icons/mtg-icons';
@@ -26,9 +27,18 @@ const SEATS_KEY = 'match-seats';
 const STARTING_LIFE_KEY = 'match-starting-life';
 const STARTING_LIFE = 40;
 
-/** Estado da mesa (ordem, cor, vida, veneno e contadores), preso à partida que o gerou. */
+/** Turno salvo, ou 1 quando ausente (mesa de antes da contagem) ou inválido. */
+function validTurn(raw: unknown): number {
+  const value = Math.trunc(Number(raw));
+  return Number.isFinite(value) && value >= 1 ? value : 1;
+}
+
+/** Estado da mesa (ordem, cor, vida, veneno, contadores, dano de comandante e
+ *  turno), preso à partida que o gerou. */
 interface StoredSeats {
   matchId: number;
+  /** Turno da mesa. Ausente em saves antigos (vale 1). */
+  turn?: number;
   /** Quando esta mesa mudou pela última vez neste celular (ms) — a pergunta
    *  "qual mesa usar" mostra a hora das duas. Ausente em saves antigos. */
   updatedAt?: number;
@@ -39,6 +49,7 @@ interface StoredSeats {
     life: number;
     poison: number;
     counters?: CounterMap;
+    commanderDamage?: CommanderDamage;
   }[];
 }
 
@@ -47,6 +58,7 @@ interface MatchSeat extends SeatPlayer {
   userId: number;
   poison: number;
   counters: CounterMap;
+  commanderDamage: CommanderDamage;
 }
 
 /** A mesa salva no servidor diverge da deste celular: quem continua? */
@@ -64,7 +76,7 @@ interface RestoreChoice {
   standalone: true,
   imports: [
     LifeGrid,
-    TableMenu,
+    RadialMenu,
     BrnDialogImports,
     HlmDialogImports,
     HlmRadioGroupImports,
@@ -90,6 +102,8 @@ export class Match implements OnInit, OnDestroy {
   /** Modo de trocar assentos de lugar. */
   protected arranging = signal(false);
   protected pickedSeatId = signal<number | null>(null);
+  /** Turno da mesa: toque duplo na moeda soma um. */
+  protected turn = signal(1);
   /** Comandos da mesa, abertos pelo hub central. */
   protected menuOpen = signal(false);
   /** Resultado do último sorteio, mostrado na vista de Dado. */
@@ -110,7 +124,14 @@ export class Match implements OnInit, OnDestroy {
   private autosave: ReturnType<typeof setInterval> | null = null;
 
   protected menuSeats = computed(() =>
-    this.players().map(p => ({ id: p.id, name: p.name, seatColor: p.seatColor })),
+    this.players().map(p => ({
+      id: p.id,
+      name: p.name,
+      seatColor: p.seatColor,
+      commander: p.commander,
+      life: p.life,
+      commanderDamage: p.commanderDamage,
+    })),
   );
 
   protected lifeOf = lifeLine;
@@ -172,6 +193,7 @@ export class Match implements OnInit, OnDestroy {
       return ia - ib;
     });
 
+    const userIds = match.playersConnection.map(mp => mp.user.id);
     return ordered.map((mp, i) => {
       const saved = savedByUser.get(mp.user.id);
       return {
@@ -181,6 +203,7 @@ export class Match implements OnInit, OnDestroy {
         life: saved?.life ?? this.startingLife(),
         poison: saved?.poison ?? 0,
         counters: normalizeCounters(saved?.counters),
+        commanderDamage: normalizeCommanderDamage(saved?.commanderDamage, mp.user.id, userIds),
         seatColor: saved?.seatColor ?? SEAT_COLOR_ORDER[i % SEAT_COLOR_ORDER.length]!,
         // Vem sempre da API, nunca do localStorage: o comandante é da partida,
         // não do estado da mesa, e não muda no meio do jogo.
@@ -204,8 +227,9 @@ export class Match implements OnInit, OnDestroy {
       this.applyServerTable(match, server);
     } else {
       this.players.set(this.buildSeats(match, local));
+      this.turn.set(validTurn(local?.turn));
       if (server && local) {
-        const localTable = toTableState(this.players(), this.startingLife());
+        const localTable = toTableState(this.players(), this.startingLife(), this.turn());
         if (!sameTable(server, localTable)) {
           this.restoreChoice.set({
             server,
@@ -232,15 +256,18 @@ export class Match implements OnInit, OnDestroy {
     localStorage.setItem(STARTING_LIFE_KEY, String(server.startingLife));
     const stored: StoredSeats = {
       matchId: this.matchId,
+      turn: validTurn(server.turn),
       seats: server.seats.map(seat => ({
         userId: seat.userId,
         seatColor: seat.seatColor as SeatColorCode,
         life: seat.life,
         poison: seat.poison,
         counters: normalizeCounters(seat.counters),
+        commanderDamage: seat.commanderDamage,
       })),
     };
     this.players.set(this.buildSeats(match, stored));
+    this.turn.set(validTurn(server.turn));
     this.persistSeats(false);
   }
 
@@ -278,7 +305,7 @@ export class Match implements OnInit, OnDestroy {
     // Com a pergunta aberta, salvar escolheria por quem não respondeu.
     if (this.restoreChoice()) return;
 
-    const table = toTableState(this.players(), this.startingLife());
+    const table = toTableState(this.players(), this.startingLife(), this.turn());
     this.saveStatus.update(status => ({ ...status, saving: true, failed: false }));
     this.dirty = false;
 
@@ -326,12 +353,14 @@ export class Match implements OnInit, OnDestroy {
     const payload: StoredSeats = {
       matchId: this.matchId,
       updatedAt: Date.now(),
+      turn: this.turn(),
       seats: this.players().map(p => ({
         userId: p.userId,
         seatColor: p.seatColor,
         life: p.life,
         poison: p.poison,
         counters: p.counters,
+        commanderDamage: p.commanderDamage,
       })),
     };
     localStorage.setItem(SEATS_KEY, JSON.stringify(payload));
@@ -350,6 +379,29 @@ export class Match implements OnInit, OnDestroy {
       players.map(p => (p.id === id ? { ...p, poison: Math.max(0, p.poison + delta) } : p)),
     );
 
+    this.persistSeats();
+  }
+
+  /** Passa (ou corrige) o turno da mesa; nunca abaixo do 1º. */
+  protected changeTurn(delta: number): void {
+    const next = Math.max(1, this.turn() + delta);
+    if (next === this.turn()) return;
+    this.turn.set(next);
+    this.persistSeats();
+  }
+
+  /**
+   * Dano de comandante em `victimId` vindo do comandante de `sourceId`. É dano
+   * normal: o que entra no acumulado sai da vida, e o −1 devolve o ponto.
+   */
+  protected applyCommanderHit(victimId: number, sourceId: number, delta: number): void {
+    this.players.update(players =>
+      players.map(p => {
+        if (p.id !== victimId) return p;
+        const { damage, applied } = applyCommanderDamage(p.commanderDamage, sourceId, delta);
+        return applied === 0 ? p : { ...p, commanderDamage: damage, life: p.life - applied };
+      }),
+    );
     this.persistSeats();
   }
 
@@ -422,16 +474,19 @@ export class Match implements OnInit, OnDestroy {
     this.persistSeats();
   }
 
-  /** Reinicia a mesa na vida inicial, zerando veneno e contadores. */
+  /** Reinicia a mesa na vida inicial: zera veneno, contadores, dano de comandante e turno. */
   protected setAllLife(value: number): void {
     this.players.update(players =>
-      players.map(p => ({ ...p, life: value, poison: 0, counters: emptyCounters() })),
+      players.map(p => ({ ...p, life: value, poison: 0, counters: emptyCounters(), commanderDamage: {} })),
     );
+    this.turn.set(1);
     this.persistSeats();
-    this.notify.info(`Vidas reiniciadas em ${value}, veneno e contadores zerados.`);
+    this.notify.info(`Vidas reiniciadas em ${value}.`, {
+      description: 'Veneno, contadores e dano de comandante zerados; turno 1.',
+    });
   }
 
-  /** Despacha o comando escolhido na folha da mesa. */
+  /** Despacha o comando escolhido na rosca da mesa. */
   protected onCommand(command: TableCommand, dialog: HlmDialog): void {
     switch (command.kind) {
       case 'reset-life':
@@ -444,6 +499,19 @@ export class Match implements OnInit, OnDestroy {
         return;
       case 'roll':
         this.diceResult.set(this.roll(command.die));
+        return;
+      case 'clear-roll':
+        this.diceResult.set(null);
+        return;
+      case 'turn':
+        this.changeTurn(command.delta);
+        return;
+      case 'turn-reset':
+        this.changeTurn(1 - this.turn());
+        return;
+      case 'commander-damage':
+        // Fica no anel −/+: um golpe de 7 são sete toques seguidos.
+        this.applyCommanderHit(command.victimId, command.sourceId, command.delta);
         return;
       case 'arrange':
         this.closeMenu();
@@ -503,7 +571,7 @@ export class Match implements OnInit, OnDestroy {
     this.matchService.finishMatch(this.matchId, {
       winnerId,
       matchTimeInMinutes: this.getElapsedMinutes(),
-      table: toTableState(this.players(), this.startingLife()),
+      table: toTableState(this.players(), this.startingLife(), this.turn()),
     }).subscribe({
       next: () => {
         this.notify.success('Partida encerrada!', {

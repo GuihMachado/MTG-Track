@@ -1,0 +1,79 @@
+@if (mounted()) {
+  <div class="veil" [class.closing]="closing()" (click)="onBackdrop($event)">
+    <svg class="wheel" [class.closing]="closing()" [attr.viewBox]="viewBox" role="dialog"
+         aria-modal="true" aria-label="Comandos da mesa">
+
+      <defs>
+        <!-- As paradas são pintadas pela folha de estilo: var() em atributo de
+             apresentação do SVG não é confiável em todo navegador. -->
+        <linearGradient id="slice-plate" x1="0" y1="0" x2="0" y2="1">
+          <stop class="stop-top" offset="0" />
+          <stop class="stop-bottom" offset="1" />
+        </linearGradient>
+      </defs>
+
+      <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="rimR" class="rim" />
+
+      @for (slice of wheel().slices; track slice.key) {
+        <g class="slice-group" [style.--slice-rgb]="slice.rgb ?? null"
+           [class.glowing]="!!slice.rgb">
+          <path class="slice"
+                [class.danger]="slice.danger"
+                [class.tinted]="slice.tint"
+                [attr.d]="slice.path"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="slice.aria"
+                (click)="slice.run()"
+                (keydown.enter)="slice.run()"
+                (keydown.space)="$event.preventDefault(); slice.run()"></path>
+
+          <g class="label" aria-hidden="true">
+            @if (slice.big) {
+              <text class="text big" [attr.x]="slice.x" [attr.y]="slice.y"
+                    text-anchor="middle" dominant-baseline="central">{{ slice.big }}</text>
+            } @else {
+              @if (slice.iconPath; as iconPath) {
+                <g [attr.transform]="slice.iconTransform">
+                  <path class="icon" fill-rule="evenodd" clip-rule="evenodd" [attr.d]="iconPath" />
+                </g>
+              }
+              <text class="text" [attr.x]="slice.x" [attr.y]="slice.textY"
+                    text-anchor="middle" dominant-baseline="central">{{ slice.text }}</text>
+              @if (slice.sub) {
+                <text class="sub" [attr.x]="slice.x" [attr.y]="slice.subY"
+                      text-anchor="middle" dominant-baseline="central">{{ slice.sub }}</text>
+              }
+            }
+          </g>
+        </g>
+      }
+
+      @let center = wheel().center;
+      <circle class="center-halo" [attr.cx]="cx" [attr.cy]="cy" [attr.r]="centerR + 14" aria-hidden="true" />
+
+      @if (center.caps) {
+        <text class="caps" [attr.x]="cx" [attr.y]="cy - centerR - 13"
+              text-anchor="middle" dominant-baseline="central">{{ center.caps }}</text>
+      }
+
+      <g class="center" role="button" tabindex="0" [attr.aria-label]="center.aria"
+         (click)="center.run()" (keydown.enter)="center.run()"
+         (keydown.space)="$event.preventDefault(); center.run()">
+        <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="centerR" />
+        @if (center.value !== undefined) {
+          <text class="value" [class.long]="center.value.length > 3" [attr.x]="cx" [attr.y]="cy + 2"
+                text-anchor="middle" dominant-baseline="central">{{ center.value }}</text>
+        } @else {
+          <text class="glyph" [attr.x]="cx" [attr.y]="cy + 1"
+                text-anchor="middle" dominant-baseline="central">{{ center.glyph }}</text>
+        }
+      </g>
+
+      @if (center.mono) {
+        <text class="mono" [attr.x]="cx" [attr.y]="cy + centerR + 14"
+              text-anchor="middle" dominant-baseline="central">{{ center.mono }}</text>
+      }
+    </svg>
+  </div>
+}
