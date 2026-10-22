@@ -314,6 +314,14 @@
   }
 }
 
+/* Com o menu lateral, o centro é o do conteúdo, não o da janela. */
+@media (min-width: 1024px) {
+  .cta-add,
+  .cta-added {
+    left: calc(50% + var(--shell-left) / 2);
+  }
+}
+
 /* Carta impressa em tela cheia. */
 .fullscreen {
   position: fixed;
@@ -385,5 +393,41 @@
 
   .result:active {
     transform: none;
+  }
+}
+
+/* Desktop: carta impressa à esquerda (fora do fluxo), texto à direita. */
+@media (min-width: 1024px) {
+  .page {
+    min-height: calc(100dvh - 4rem);
+  }
+
+  .card-body {
+    position: relative;
+    max-width: 1040px;
+    min-height: 470px;
+    margin-inline: auto;
+    padding-left: 340px;
+  }
+
+  /* O cabeçalho é `relative` no celular; aqui a âncora da carta é o corpo. */
+  .card-body > header {
+    position: static;
+  }
+
+  .print-hit {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    margin: 0;
+  }
+
+  .print-card {
+    width: 300px;
+  }
+
+  .results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   }
 }

@@ -33,6 +33,8 @@ export class MatchCardComponent {
    * oferece voltar para a mesa (home). A mesma linha, duas intenções.
    */
   @Input() showFinish = false;
+  /** Desktop: a partida aberta no painel ao lado da lista. */
+  @Input() selected = false;
 
   /** Emitido depois que uma partida em andamento é encerrada por esta linha. */
   @Output() finished = new EventEmitter<void>();
@@ -109,7 +111,9 @@ export class MatchCardComponent {
 
   /** A linha inteira abre o detalhe; Encerrar e Voltar param o clique antes. */
   protected openDetail(): void {
-    this.router.navigate(['/matchs', this.match.id]);
+    // Preserva o recorte por deck (?commander): no desktop a lista continua
+    // na tela ao lado do detalhe, e perder o filtro ali seria trocar a lista.
+    this.router.navigate(['/matchs', this.match.id], { queryParamsHandling: 'preserve' });
   }
 
   /** Volta para a mesa desta partida — inclusive se não for a última aberta. */

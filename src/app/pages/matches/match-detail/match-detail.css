@@ -222,3 +222,21 @@
   font-size: 12.5px;
   color: var(--text-faint);
 }
+
+/* Desktop: o detalhe abre no painel ao lado da lista de Partidas. Lá ele não
+   é tela — sem altura mínima, sem fundo próprio (o painel é a placa) e sem
+   voltar, porque a lista está ali do lado. */
+@media (min-width: 1024px) {
+  :host-context(.detail-pane) .page {
+    min-height: 0;
+    background: none;
+  }
+
+  :host-context(.detail-pane) .container-page {
+    padding: 18px 22px 24px;
+  }
+
+  :host-context(.detail-pane) app-back-button {
+    display: none;
+  }
+}

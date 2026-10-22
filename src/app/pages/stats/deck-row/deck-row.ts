@@ -22,6 +22,8 @@ import { winRateBand } from '../../../shared/deck-stats';
 })
 export class DeckRow {
   readonly deck = input.required<DeckStats>();
+  /** Desktop: o deck aberto no painel ao lado da lista. */
+  readonly selected = input(false);
 
   readonly open = output<void>();
 

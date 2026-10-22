@@ -5,7 +5,14 @@ import { MatchCardComponent } from '../../shared/match-card/match-card.component
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { lucidePlay } from '@ng-icons/lucide';
+import {
+  lucideChartColumn,
+  lucideCrown,
+  lucideLibraryBig,
+  lucidePlay,
+  lucidePrinter,
+  lucideScrollText,
+} from '@ng-icons/lucide';
 import { ManaSymbolPipe } from '../../shared/pipes/mana-symbol-pipe';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { MatchService } from '../../services/match-service';
@@ -25,7 +32,16 @@ const STREAK_SLOTS = [0, 1, 2, 3];
     HlmIconImports,
     ManaSymbolPipe
   ],
-  providers: [provideIcons({ lucidePlay })],
+  providers: [
+    provideIcons({
+      lucideChartColumn,
+      lucideCrown,
+      lucideLibraryBig,
+      lucidePlay,
+      lucidePrinter,
+      lucideScrollText,
+    }),
+  ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -35,6 +51,19 @@ export class Dashboard implements OnInit {
   private notify = inject(NotificationService);
 
   protected readonly streakSlots = STREAK_SLOTS;
+
+  /**
+   * Coluna da direita no desktop: o resto do app a um clique, sem dado próprio
+   * (cada tela carrega o seu ao abrir). No celular ela não existe — o menu
+   * da folha já é esse atalho.
+   */
+  protected readonly shortcuts = [
+    { route: '/ranking', icon: 'lucideCrown', label: 'Ranking', hint: 'Vitórias da mesa' },
+    { route: '/estatisticas', icon: 'lucideChartColumn', label: 'Estatísticas', hint: 'Winrate por deck' },
+    { route: '/colecao', icon: 'lucideLibraryBig', label: 'Coleção', hint: 'Cartas, edições e decks' },
+    { route: '/proxies', icon: 'lucidePrinter', label: 'Proxies', hint: 'Montar a folha de impressão' },
+    { route: '/rules', icon: 'lucideScrollText', label: 'Regras da Casa', hint: 'O que vale na mesa' },
+  ];
 
   protected currentUserId = signal(0);
   protected stats = signal<UserStats | null>(null);

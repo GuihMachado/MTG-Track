@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 import { HeaderComponent } from './shared/header.component/header.component';
+import { Sidebar } from './shared/sidebar/sidebar';
 import { ThemeService } from './shared/theme/theme.service';
 import { ProfileService } from './shared/profile/profile.service';
 import { filter } from 'rxjs';
@@ -13,7 +14,8 @@ import { filter } from 'rxjs';
     RouterOutlet,
     HlmButtonImports,
     HlmToasterImports,
-    HeaderComponent
+    HeaderComponent,
+    Sidebar
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -52,7 +54,15 @@ export class App {
   // em hiddenRoutes o pai esconderia junto.
   private hiddenChildRoutes = ['/estatisticas', '/matchs'];
 
+  // Desktop (≥1024px): menu lateral e barra em todas as telas logadas, até nos
+  // detalhes que no celular escondem o header. Ficam de fora as telas de
+  // entrada e o par da mesa — nova partida e a partida são tela cheia em
+  // qualquer largura.
+  private bareRoutes = ['/', '/register', '/recuperar-pin', '/criar-pin', '/match', '/play'];
+
   showHeader = signal(true);
+  /** Menu lateral + barra do desktop (a largura quem decide é o CSS). */
+  showShell = signal(false);
   /** Só na home o header fica sobre a arte do commander, sem barra. */
   overArt = signal(false);
 
@@ -76,7 +86,12 @@ export class App {
         return currentUrl === route || currentUrl.startsWith(route + '/');
       }) || this.hiddenChildRoutes.some(route => currentUrl.startsWith(route + '/'));
 
+      const bare = this.bareRoutes.some(route =>
+        route === '/' ? currentUrl === '/' : currentUrl === route || currentUrl.startsWith(route + '/'),
+      );
+
       this.showHeader.set(!shouldHide);
+      this.showShell.set(!bare);
       this.overArt.set(currentUrl.startsWith('/dashboard'));
     });
   } 

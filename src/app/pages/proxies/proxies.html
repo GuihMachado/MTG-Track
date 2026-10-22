@@ -6,30 +6,58 @@
     </p>
   </header>
 
-  <hlm-tabs tab="buscar" class="w-full">
-    <hlm-tabs-list class="grid h-12 w-full grid-cols-3" aria-label="Etapas do módulo de proxies">
-      <button hlmTabsTrigger="buscar">Buscar</button>
-      <button hlmTabsTrigger="lista">
-        Lista
-        @if (proxyList.totalCards() > 0) {
-          <span class="ml-1 rounded-full border border-hairline-strong bg-white/12 px-1.5 py-0.5 font-data text-[0.65rem] font-bold">
-            {{ proxyList.totalCards() }}
-          </span>
-        }
-      </button>
-      <button hlmTabsTrigger="imprimir">Imprimir</button>
-    </hlm-tabs-list>
+  @if (desktop()) {
+    <!-- Desktop: as três etapas na mesma tela. Busca e lista lado a lado (o
+         que entra aparece na hora), impressão embaixo, onde o estúdio já se
+         divide em ajustes + folha. -->
+    <div class="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-7">
+      <section aria-label="Buscar">
+        <app-proxy-search (add)="onAdd($event)" (addManual)="onAddManual($event)" />
+      </section>
 
-    <div hlmTabsContent="buscar" class="pt-4">
-      <app-proxy-search (add)="onAdd($event)" (addManual)="onAddManual($event)" />
+      <section class="plate rounded-[20px] p-4" aria-labelledby="proxy-list-title">
+        <h2 id="proxy-list-title" class="title-section mb-3">
+          Lista
+          @if (proxyList.totalCards() > 0) {
+            <span class="ml-1 font-data text-xs font-normal text-foreground-muted">
+              · {{ proxyList.totalCards() }} {{ proxyList.totalCards() === 1 ? 'carta' : 'cartas' }}
+            </span>
+          }
+        </h2>
+        <app-proxy-list />
+      </section>
     </div>
 
-    <div hlmTabsContent="lista" class="pt-4">
-      <app-proxy-list />
-    </div>
-
-    <div hlmTabsContent="imprimir" class="pt-4">
+    <section class="plate mt-8 rounded-[20px] p-5" aria-labelledby="print-title">
+      <h2 id="print-title" class="title-section mb-4">Imprimir</h2>
       <app-print-studio />
-    </div>
-  </hlm-tabs>
+    </section>
+  } @else {
+    <hlm-tabs tab="buscar" class="w-full">
+      <hlm-tabs-list class="grid h-12 w-full grid-cols-3" aria-label="Etapas do módulo de proxies">
+        <button hlmTabsTrigger="buscar">Buscar</button>
+        <button hlmTabsTrigger="lista">
+          Lista
+          @if (proxyList.totalCards() > 0) {
+            <span class="ml-1 rounded-full border border-hairline-strong bg-white/12 px-1.5 py-0.5 font-data text-[0.65rem] font-bold">
+              {{ proxyList.totalCards() }}
+            </span>
+          }
+        </button>
+        <button hlmTabsTrigger="imprimir">Imprimir</button>
+      </hlm-tabs-list>
+
+      <div hlmTabsContent="buscar" class="pt-4">
+        <app-proxy-search (add)="onAdd($event)" (addManual)="onAddManual($event)" />
+      </div>
+
+      <div hlmTabsContent="lista" class="pt-4">
+        <app-proxy-list />
+      </div>
+
+      <div hlmTabsContent="imprimir" class="pt-4">
+        <app-print-studio />
+      </div>
+    </hlm-tabs>
+  }
 </div>

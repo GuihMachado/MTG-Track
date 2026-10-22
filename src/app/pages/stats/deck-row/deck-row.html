@@ -1,4 +1,5 @@
-<button type="button" class="row" [class.retired]="deck().retired"
+<button type="button" class="row" [class.retired]="deck().retired" [class.selected]="selected()"
+        [attr.aria-current]="selected() ? 'true' : null"
         [style.--deck-rgb]="rgb()" (click)="open.emit()" [attr.aria-label]="ariaLabel()">
   <!-- Arte 50×62; erro de imagem cai para a placa neutra, nunca deixa buraco. -->
   @if (artUrl() && !artFailed()) {

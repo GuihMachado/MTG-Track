@@ -1,4 +1,4 @@
-<div class="container-page pt-4 pb-32">
+<div class="profile container-page pt-4 pb-32 lg:max-w-[880px] lg:pt-8 lg:pb-12">
   <div class="flex items-center gap-3">
     <app-back-button fallbackRoute="/dashboard" />
     <div>
@@ -55,7 +55,7 @@
         </div>
       </div>
 
-      <div class="plate flex flex-col gap-4 rounded-lg p-4">
+      <div class="plate flex flex-col gap-4 rounded-lg p-4 lg:grid lg:grid-cols-2">
         <div class="grid gap-1.5">
           <label hlmLabel for="profile-name">Nome</label>
           <input hlmInput id="profile-name" class="w-full" type="text" formControlName="name"
@@ -89,7 +89,9 @@
         </button>
       </div>
 
-      <button type="submit" class="cta-pill" [disabled]="saving() || !dirty">
+      <!-- Celular: pílula fixa no rodapé. Desktop: botão no fim do formulário
+           (profile.css), onde o olho termina de ler os campos. -->
+      <button type="submit" class="cta-pill profile-save" [disabled]="saving() || !dirty">
         <span>{{ saving() ? 'Salvando…' : 'Salvar perfil' }}</span>
       </button>
     </form>

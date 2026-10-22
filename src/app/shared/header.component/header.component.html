@@ -1,11 +1,34 @@
 <!-- Sem barra sólida: sobre a arte da home o header desaparece; nas demais
      telas fica um vidro fino, só para o conteúdo não passar por baixo ilegível. -->
 <header class="bar" [class.solid]="!overArt()">
-    <div class="container-page flex h-full items-center justify-between">
-        <button id="edit-profile" type="button" class="icon-btn"
+    <div class="container-page flex h-full items-center justify-between gap-3">
+        <!-- No desktop o menu lateral está sempre aberto: o botão só existe
+             no celular. -->
+        <button id="edit-profile" type="button" class="icon-btn mobile-only"
                 (click)="menu_sheet.open()" aria-label="Abrir menu">
             <ng-icon hlm size="sm" name="lucideMenu" />
         </button>
+
+        <!-- Desktop: busca de carta, tema e a ação principal ficam na barra,
+             onde o celular tinha a pílula fixa da home e o item do dropdown. -->
+        <form class="top-search" role="search" (submit)="$event.preventDefault(); searchCard(search)">
+            <ng-icon hlm name="lucideSearch" class="!size-4 flex-none" />
+            <input #search type="search" placeholder="Buscar carta" autocomplete="off"
+                   aria-label="Buscar carta" />
+            <kbd class="kbd">Ctrl K</kbd>
+        </form>
+
+        <span class="spacer"></span>
+
+        <button type="button" class="icon-btn desktop-only-btn" (click)="theme.toggle()"
+                [attr.aria-label]="theme.theme() === 'dark' ? 'Mudar para o modo light' : 'Mudar para o modo dark'">
+            <ng-icon hlm size="sm" [name]="theme.theme() === 'dark' ? 'lucideSun' : 'lucideMoon'" />
+        </button>
+
+        <a routerLink="/play" class="btn-primary top-play">
+            <ng-icon hlm name="lucidePlay" class="!size-[15px] text-accent" />
+            Nova partida
+        </a>
 
         <!-- O avatar é o acesso ao perfil: dropdown com perfil e tema. -->
         <button type="button" class="avatar-btn" [hlmDropdownMenuTrigger]="profileMenu"

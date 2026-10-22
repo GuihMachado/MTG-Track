@@ -37,6 +37,10 @@
         <p class="mt-1 truncate text-[13.5px] text-foreground-muted">{{ deck.commanderName }}</p>
       }
 
+      <!-- Desktop: listas à esquerda, progresso e "Proxiar" numa coluna à
+           direita. No celular a ordem é a de sempre: progresso, busca, listas. -->
+      <div class="deck-cols">
+      <aside class="deck-side">
       <!-- Painel de progresso: a borda toma a cor do estado. Deck sem lista não
            tem o que comparar — o painel dá lugar ao "Adicionar lista". -->
       @if (withoutList()) {
@@ -68,8 +72,19 @@
           </div>
 
           <p class="mt-2.5 font-data text-[11px] text-foreground-muted">{{ progressLine() }}</p>
+
+          <!-- Desktop: a ação de proxiar mora no painel, não flutuando. -->
+          @if (missing().length > 0) {
+            <button type="button" class="btn-primary side-cta hidden lg:flex" (click)="proxyAllMissing()">
+              <ng-icon hlm name="lucidePrinter" class="!size-[17px] text-accent" />
+              Proxiar {{ missing().length === 1 ? 'a que falta' : 'as ' + missing().length + ' que faltam' }}
+            </button>
+          }
         </section>
       }
+      </aside>
+
+      <div class="deck-main">
 
       <!-- Busca dentro do deck: um campo só, casando nome e efeito. Cem cartas
            não produzem o ruído que obrigou a coleção a ter dois modos. -->
@@ -170,11 +185,13 @@
           </ul>
         }
       }
+      </div>
+      </div>
 
     </div>
 
     @if (missing().length > 0) {
-      <button type="button" class="cta-pill" (click)="proxyAllMissing()">
+      <button type="button" class="cta-pill lg:hidden" (click)="proxyAllMissing()">
         <ng-icon hlm name="lucidePrinter" class="!size-[18px] text-accent" />
         Proxiar {{ missing().length === 1 ? 'a que falta' : 'as ' + missing().length + ' que faltam' }}
       </button>

@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, ElementRef, inject, input, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { BrnSheetImports } from '@spartan-ng/brain/sheet';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
@@ -15,6 +15,7 @@ import {
   lucideLogOut,
   lucideMenu,
   lucideMoon,
+  lucidePlay,
   lucidePrinter,
   lucideScrollText,
   lucideSearch,
@@ -26,12 +27,7 @@ import {
 import { ThemeService } from '../theme/theme.service';
 import { ProfileService } from '../profile/profile.service';
 import { SessionService } from '../session/session.service';
-
-interface NavItem {
-  route: string;
-  icon: string;
-  label: string;
-}
+import { NAV_ITEMS } from '../nav/nav-items';
 
 @Component({
   selector: 'app-header',
@@ -55,6 +51,7 @@ interface NavItem {
       lucideLogOut,
       lucideSun,
       lucideMoon,
+      lucidePlay,
       lucidePrinter,
       lucideScrollText,
       lucideMenu,
@@ -65,10 +62,21 @@ interface NavItem {
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
+  host: {
+    '[class.desktop-only]': 'desktopOnly()',
+    '(document:keydown)': 'focusSearch($event)',
+  },
 })
 export class HeaderComponent {
   /** Home: o header fica sobre a arte do commander, sem barra nenhuma. */
   overArt = input(false);
+  /**
+   * Telas que no celular desenham o próprio cabeçalho (detalhe de deck,
+   * fichário…) ainda ganham a barra no desktop, ao lado do menu lateral.
+   */
+  desktopOnly = input(false);
+
+  private searchInput = viewChild<ElementRef<HTMLInputElement>>('search');
 
   protected theme = inject(ThemeService);
   protected profile = inject(ProfileService);
@@ -82,18 +90,31 @@ export class HeaderComponent {
    * lá para o rodapé pertencer só a "nova partida". E "Jogar" saiu: levava para
    * a mesma /play da pílula da home, que está a um toque daqui.
    */
-  protected readonly navItems: NavItem[] = [
-    { route: '/dashboard', icon: 'lucideHouse', label: 'Home' },
-    { route: '/matchs', icon: 'lucideSwords', label: 'Partidas' },
-    { route: '/ranking', icon: 'lucideCrown', label: 'Ranking' },
-    { route: '/estatisticas', icon: 'lucideChartColumn', label: 'Estatísticas' },
-    { route: '/colecao', icon: 'lucideLibraryBig', label: 'Coleção' },
-    { route: '/proxies', icon: 'lucidePrinter', label: 'Proxies' },
-    { route: '/rules', icon: 'lucideScrollText', label: 'Regras da Casa' },
-    { route: '/cards', icon: 'lucideSearch', label: 'Buscar carta' },
-  ];
+  protected readonly navItems = NAV_ITEMS;
 
   protected goToProfile(): void {
     this.router.navigate(['/profile']);
+  }
+
+  /**
+   * Busca da barra do desktop: leva o termo para Buscar carta, que lê o
+   * `?busca=` e roda a mesma busca do campo dela. Só carta — deck e jogador
+   * não têm busca no app.
+   */
+  protected searchCard(input: HTMLInputElement): void {
+    const term = input.value.trim();
+    if (!term) return;
+    this.router.navigate(['/cards'], { queryParams: { busca: term } });
+    input.value = '';
+    input.blur();
+  }
+
+  /** Ctrl/⌘ + K leva o foco para a busca, como em todo app de desktop. */
+  protected focusSearch(event: KeyboardEvent): void {
+    if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey)) return;
+    const input = this.searchInput()?.nativeElement;
+    if (!input || input.offsetParent === null) return;
+    event.preventDefault();
+    input.focus();
   }
 }

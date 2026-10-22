@@ -6,6 +6,7 @@ import { ScryfallCard } from '../../models/proxy.models';
 import { ProxySearch } from './components/proxy-search/proxy-search';
 import { ProxyList } from './components/proxy-list/proxy-list';
 import { PrintStudio } from './components/print-studio/print-studio';
+import { injectDesktop } from '../../shared/layout/desktop';
 
 /** Módulo de proxies: busca Scryfall → lista de impressão → PDF 63×88mm. */
 @Component({
@@ -17,6 +18,8 @@ import { PrintStudio } from './components/print-studio/print-studio';
 })
 export class Proxies {
   protected proxyList = inject(ProxyListService);
+  /** Desktop: abas viram uma tela só (ver o template). */
+  protected desktop = injectDesktop();
   private notify = inject(NotificationService);
 
   protected onAdd(card: ScryfallCard): void {

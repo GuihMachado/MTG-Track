@@ -33,3 +33,22 @@
 :host-context(:root.light) .pic {
   background: rgba(23, 19, 31, 0.05);
 }
+
+/* Desktop: o voltar sai (o menu lateral está ali) e o "Salvar perfil" deixa
+   de flutuar — vira o botão que fecha o formulário, à direita. */
+@media (min-width: 1024px) {
+  .profile app-back-button {
+    display: none;
+  }
+
+  .cta-pill.profile-save {
+    position: static;
+    align-self: flex-end;
+    width: auto;
+    height: 46px;
+    padding-inline: 28px;
+    translate: none;
+    font-size: 15px;
+    animation: none;
+  }
+}

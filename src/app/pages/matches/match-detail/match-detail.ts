@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIcon } from '@spartan-ng/helm/icon';
@@ -31,6 +32,7 @@ export class MatchDetail implements OnInit {
   private router = inject(Router);
   private matchService = inject(MatchService);
   private notify = inject(NotificationService);
+  private destroyRef = inject(DestroyRef);
 
   protected match = signal<MatchDto | null>(null);
   protected loading = signal(true);
@@ -55,12 +57,21 @@ export class MatchDetail implements OnInit {
   });
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
+    // Assinado, não snapshot: no desktop o detalhe fica aberto ao lado da
+    // lista, e escolher outra partida só troca o :id — o componente é o mesmo.
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.load(Number(params.get('id')));
+    });
+  }
+
+  private load(id: number): void {
     if (!Number.isInteger(id) || id <= 0) {
       this.router.navigate(['/matchs']);
       return;
     }
 
+    this.loading.set(true);
+    this.brokenArt.set(new Set());
     this.matchService.getMatchById(id).subscribe({
       next: match => {
         this.match.set(match);

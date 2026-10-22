@@ -84,8 +84,79 @@
   background: rgba(23, 19, 31, 0.1);
 }
 
+/* ─── Desktop ──────────────────────────────────────────────────
+   A arte ganha altura (a tela é larga, 300px viraria uma faixa) e o véu
+   acompanha, senão a arte termina em linha reta antes do véu. */
+@media (min-width: 1024px) {
+  .hero-art {
+    height: 400px;
+  }
+
+  .hero-veil {
+    height: 440px;
+  }
+
+  .hero-glow {
+    top: 160px;
+    left: -40px;
+    width: 420px;
+    height: 420px;
+  }
+}
+
+/* Saída do herói para o detalhe: pílula de vidro, a ação da tela continua
+   sendo "Nova partida" na barra. */
+.hero-link {
+  align-items: center;
+  height: 38px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background-color 150ms ease-out;
+}
+
+.hero-link:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+/* Atalho: placa alternativa com lift no hover, como os itens do menu. */
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: var(--foreground);
+  --ng-icon__color: var(--foreground-muted);
+  transition: border-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.shortcut:hover {
+  border-color: var(--hairline-strong);
+  transform: translateY(-1px);
+}
+
+.hero-link:focus-visible,
+.shortcut:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+:host-context(.light) .hero-link {
+  background: rgba(255, 255, 255, 0.6);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .meter-fill {
     transition: none;
+  }
+
+  .shortcut:hover {
+    transform: none;
   }
 }

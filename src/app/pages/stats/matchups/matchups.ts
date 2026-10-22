@@ -65,7 +65,8 @@ export class Matchups implements OnInit {
   protected loading = signal(true);
   protected currentUserId = signal(0);
   protected deckKeyParam = signal('');
-  protected period = signal<StatsPeriod>('all');
+  /** Público: no desktop a lista ao lado troca o período com esta tela aberta. */
+  readonly period = signal<StatsPeriod>('all');
   /** Trocar de deck sem voltar: o seletor abre a lista aqui mesmo. */
   protected switching = signal(false);
   protected artFailed = signal(false);

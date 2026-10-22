@@ -381,3 +381,38 @@
     animation: none;
   }
 }
+
+/* ─── Desktop ──────────────────────────────────────────────────
+   Coluna de filtros à esquerda e a coleção ao lado; a lista continua sendo a
+   única coisa que rola. O voltar e o botão do modal saem: o menu lateral e a
+   coluna fazem esses papéis. */
+.dock {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    flex-direction: row;
+    gap: 8px;
+    /* Header de 4rem no desktop + o respiro de 1.25rem do <main>. */
+    height: calc(100dvh - 5.25rem);
+    padding-left: 1.5rem;
+  }
+
+  .dock {
+    display: block;
+    flex: 0 0 280px;
+    min-height: 0;
+    padding-top: 0.75rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .page app-back-button,
+  .well-btn.filters-btn {
+    display: none;
+  }
+
+  .viewport.tiles {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}

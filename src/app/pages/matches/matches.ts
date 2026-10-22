@@ -1,9 +1,11 @@
 import { Component, OnInit, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIcon } from '@spartan-ng/helm/icon';
-import { lucideX } from '@ng-icons/lucide';
+import { lucideSwords, lucideX } from '@ng-icons/lucide';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
@@ -25,9 +27,10 @@ type MatchFilter = 'all' | 'wins' | 'losses' | 'fun' | 'open';
     HlmSkeletonImports,
     HlmEmptyImports,
     HlmButtonImports,
-    MatchCardComponent
+    MatchCardComponent,
+    RouterOutlet
   ],
-  providers: [provideIcons({ lucideX })],
+  providers: [provideIcons({ lucideSwords, lucideX })],
   templateUrl: './matches.html',
   styleUrl: './matches.css'
 })
@@ -52,6 +55,19 @@ export class Matches implements OnInit {
   protected loading = signal(true);
   protected currentUserId = signal(0);
   protected filter = signal<MatchFilter>('all');
+
+  /**
+   * A partida aberta na rota filha (/matchs/:id). No desktop ela acende na
+   * lista e ocupa o painel; no celular, ter uma esconde a lista. O sinal de
+   * navegação é só o gatilho — o id vem do snapshot do filho.
+   */
+  private navigated = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd)));
+  protected selectedId = computed(() => {
+    this.navigated();
+    const id = this.route.firstChild?.snapshot.paramMap.get('id');
+    return id ? Number(id) : null;
+  });
+  protected childActive = computed(() => this.selectedId() !== null);
   /** Recorte por deck, vindo de Estatísticas ("Ver as 18 partidas"). */
   protected commanderFilter = signal<string | null>(null);
 

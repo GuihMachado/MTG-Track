@@ -1,4 +1,9 @@
-<div class="container-page flex flex-col pt-4">
+<!-- Desktop: lista à esquerda, partida aberta à direita (rota filha
+     /matchs/:id). No celular a lista some quando o detalhe abre, e o detalhe
+     ocupa a tela como sempre ocupou. -->
+<div class="matches container-page pt-4" [class.has-detail]="childActive()">
+ <div class="layout">
+ <div class="list flex min-w-0 flex-col">
   <h1 class="title-screen">Partidas</h1>
   <p class="mt-1 text-[13px] text-foreground-muted">
     Todo o histórico da mesa, do mais recente para o mais antigo.
@@ -68,8 +73,22 @@
     <div class="mt-4 flex flex-col gap-2">
       @for (match of filtered(); track match.id) {
         <app-match-card class="rise-stagger" [match]="match" [currentUserId]="currentUserId()"
-                        [showFinish]="true" (finished)="onFinished()" />
+                        [showFinish]="true" [selected]="match.id === selectedId()"
+                        (finished)="onFinished()" />
       }
     </div>
   }
+ </div>
+
+ <section class="detail-pane" aria-label="Detalhe da partida">
+  <router-outlet />
+  @if (!childActive()) {
+    <div class="pane-empty">
+      <ng-icon hlm name="lucideSwords" class="!size-7" />
+      <p class="text-[15px] font-semibold text-foreground">Escolha uma partida</p>
+      <p class="text-[13px]">O detalhe abre aqui, ao lado da lista.</p>
+    </div>
+  }
+ </section>
+ </div>
 </div>

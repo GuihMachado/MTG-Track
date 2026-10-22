@@ -173,6 +173,20 @@ export class Cards {
       this.loadByName(preset);
       this.fetchChosen(preset);
     }
+
+    // Busca da barra do desktop: ?busca=termo cai na lista de resultados, como
+    // se o termo tivesse sido digitado aqui. Assinado (e não snapshot) porque a
+    // barra continua na tela: buscar de novo com esta tela aberta só troca a
+    // query, sem recriar o componente.
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      const term = params.get('busca');
+      if (!term) return;
+      this.fromLink = false;
+      this.card.set(null);
+      this.chosen.set(null);
+      this.fullscreen.set(false);
+      this.query.setValue(term);
+    });
   }
 
   protected costLabel(cost: string | null): string {

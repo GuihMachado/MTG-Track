@@ -52,3 +52,70 @@
   border-color: rgba(91, 58, 209, 0.4);
   color: var(--color-arcane-800);
 }
+
+/* ─── Lista + detalhe ──────────────────────────────────────────
+   O painel só existe quando há partida aberta (celular) ou sempre (desktop,
+   com o convite "Escolha uma partida" enquanto nada foi escolhido). */
+.detail-pane {
+  display: none;
+}
+
+.has-detail .detail-pane {
+  display: block;
+}
+
+.pane-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 72px 24px;
+  text-align: center;
+  color: var(--foreground-muted);
+  --ng-icon__color: var(--text-faint);
+}
+
+.pane-empty ng-icon {
+  margin-bottom: 6px;
+}
+
+/* Celular com partida aberta: a lista sai e o detalhe é a tela inteira, com
+   o respiro dele mesmo (o do container dobraria a margem). */
+@media (max-width: 1023px) {
+  .has-detail .list {
+    display: none;
+  }
+
+  .matches.has-detail {
+    padding: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .matches {
+    padding-top: 1.75rem;
+  }
+
+  .layout {
+    display: grid;
+    /* O painel acompanha a largura (40%), entre 340px e 480px: em 1024px a
+       lista não fica espremida, em tela grande o detalhe não sobra. */
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 40%, 480px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* O painel acompanha a rolagem da lista: a partida aberta não some quando
+     o histórico é longo. */
+  .detail-pane {
+    display: block;
+    position: sticky;
+    top: calc(4rem + 16px);
+    max-height: calc(100dvh - 4rem - 32px);
+    overflow-y: auto;
+    border-radius: var(--radius-plate);
+    background-image: linear-gradient(180deg, var(--surface-plate-top), var(--surface-plate-bottom));
+    border: 1px solid var(--hairline);
+    box-shadow: var(--elev-2);
+  }
+}

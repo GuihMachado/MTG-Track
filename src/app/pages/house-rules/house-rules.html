@@ -8,7 +8,8 @@
       }
     </div>
   } @else if (rules(); as doc) {
-    <header class="mt-2 grid gap-1">
+    <!-- Desktop: ações à direita do título, não embaixo dele. -->
+    <header class="mt-2 grid gap-1 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-x-6">
       <h1 class="title-screen">{{ doc.title }}</h1>
       @if (doc.subtitle) {
         <p class="text-sm text-foreground-muted">{{ doc.subtitle }}</p>
@@ -17,7 +18,7 @@
         Última atualização: {{ doc.lastUpdated | date: 'dd/MM/yyyy HH:mm' }}
       </p>
 
-      <div class="mt-3 flex flex-wrap gap-2">
+      <div class="mt-3 flex flex-wrap gap-2 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0">
         <button hlmBtn size="sm" type="button" [disabled]="saving()" (click)="openEditor()">
           <ng-icon hlm size="sm" name="lucidePencil" />
           Editar regras
@@ -37,7 +38,8 @@
 
     <!-- Uma regra por linha, fechada: a mesa tem 6+ regras, e o documento
          inteiro aberto empurra a banlist para fora da tela. Abre uma por vez. -->
-    <hlm-accordion type="single" class="gap-2.5">
+    <!-- Desktop: duas colunas de regras; a aberta cresce sozinha na dela. -->
+    <hlm-accordion type="single" class="gap-2.5 lg:grid lg:grid-cols-2 lg:items-start">
       @for (section of doc.sections; track section.id; let i = $index) {
         <div hlmAccordionItem class="rule rise-stagger">
           <!-- O h3 não é enfeite: o BrnAccordionTrigger exige heading em volta

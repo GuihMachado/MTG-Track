@@ -229,3 +229,29 @@
     animation: none;
   }
 }
+
+/* ─── Encaixado (desktop) ──────────────────────────────────────
+   Coluna ao lado da coleção: sai da camada de modal e vira placa na página. */
+:host(.docked) {
+  position: static;
+  z-index: auto;
+  height: 100%;
+}
+
+:host(.docked) .sheet {
+  position: static;
+  height: 100%;
+  max-height: none;
+  width: auto;
+  translate: none;
+  padding: 16px 16px 0;
+  border-radius: var(--radius-plate);
+  border: 1px solid var(--hairline);
+  background-image: linear-gradient(180deg, var(--surface-plate-top), var(--surface-plate-bottom));
+  box-shadow: var(--elev-2);
+  animation: none;
+}
+
+:host(.docked) .foot {
+  background: none;
+}

@@ -20,6 +20,29 @@
       </hlm-empty-header>
     </hlm-empty>
   } @else {
+    <!-- Desktop: pódio dos três primeiros acima da lista completa. No celular
+         a coroa da lista já faz esse papel. -->
+    @if (podium().length > 0) {
+      <div class="podium" aria-hidden="true">
+        @for (spot of podium(); track spot.entry.userId) {
+          <div class="plate spot rise-stagger" [class]="'place-' + spot.position"
+               [class.mine]="spot.entry.userId === currentUserId()">
+            <ng-icon hlm name="lucideCrown" [class]="crownClass(spot.position) + ' !size-6'" />
+            <p class="max-w-full truncate text-base font-semibold">
+              {{ spot.entry.userName }}
+              @if (spot.entry.userId === currentUserId()) {
+                <span class="ml-1 text-xs font-medium text-accent">(você)</span>
+              }
+            </p>
+            <p class="spot-wins">{{ spot.entry.wins }}</p>
+            <p class="font-data text-[11px] text-foreground-muted">
+              vitórias · {{ spot.entry.totalMatches }} jogos · {{ spot.entry.winRate }}%
+            </p>
+          </div>
+        }
+      </div>
+    }
+
     <!-- A tabela saiu: no celular uma linha de cinco colunas não se lê. Cada
          jogador é uma placa, com o winrate como barra fina sob o nome. -->
     <ol class="mt-4 flex flex-col gap-2.5">

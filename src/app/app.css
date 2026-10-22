@@ -1,0 +1,21 @@
+/* Respiro do header fixo: 3.5rem no celular, 4rem no desktop. Nas telas em
+   que o header só existe no desktop, o respiro também só existe lá. */
+.header-room {
+  padding-top: 3.5rem;
+}
+
+.header-room.desktop-only {
+  padding-top: 0;
+}
+
+@media (min-width: 1024px) {
+  .header-room,
+  .header-room.desktop-only {
+    padding-top: 4rem;
+  }
+
+  /* O conteúdo começa à direita do menu lateral. */
+  main.shell {
+    padding-left: var(--shell-left);
+  }
+}

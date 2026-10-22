@@ -3,12 +3,15 @@ import {
   Component,
   OnInit,
   PLATFORM_ID,
+  WritableSignal,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
@@ -40,7 +43,7 @@ const SORT_KEY = 'stats-sort';
 @Component({
   selector: 'app-stats',
   standalone: true,
-  imports: [RouterLink, NgIcon, HlmIcon, HlmDropdownMenuImports, DeckRow],
+  imports: [RouterLink, RouterOutlet, NgIcon, HlmIcon, HlmDropdownMenuImports, DeckRow],
   providers: [provideIcons({ lucideArrowUpDown, lucideChartColumn, lucideCheck })],
   templateUrl: './stats.html',
   styleUrl: './stats.css',
@@ -49,6 +52,7 @@ const SORT_KEY = 'stats-sort';
 export class Stats implements OnInit {
   private platformId = inject(PLATFORM_ID);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private matchService = inject(MatchService);
   private notify = inject(NotificationService);
 
@@ -70,6 +74,21 @@ export class Stats implements OnInit {
   protected currentUserId = signal(0);
   protected period = signal<StatsPeriod>('all');
   protected sort = signal<StatsSort>('winrate');
+
+  /**
+   * O deck aberto na rota filha (/estatisticas/:commander[/confrontos]). No
+   * desktop ele acende na lista e ocupa o painel ao lado; no celular, ter um
+   * esconde a lista.
+   */
+  private navigated = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd)));
+  protected selectedKey = computed(() => {
+    this.navigated();
+    return this.route.firstChild?.snapshot.paramMap.get('commander') ?? null;
+  });
+  protected childActive = computed(() => this.selectedKey() !== null);
+
+  /** A tela do painel: recebe o período quando ele muda aqui do lado. */
+  private detail: { period?: WritableSignal<StatsPeriod> } | null = null;
   /** Digitação de teste ("fte", "gsg") fica atrás de um toque — nunca é apagada. */
   protected showInvalid = signal(false);
 
@@ -130,6 +149,13 @@ export class Stats implements OnInit {
   protected setPeriod(period: StatsPeriod): void {
     this.period.set(period);
     localStorage.setItem(PERIOD_KEY, period);
+    // Deck e confrontos leem o período do localStorage ao abrir; aberto ao
+    // lado (desktop), o painel precisa ouvir a troca na hora.
+    this.detail?.period?.set(period);
+  }
+
+  protected onDetailActivate(component: object | null): void {
+    this.detail = component as { period?: WritableSignal<StatsPeriod> } | null;
   }
 
   protected setSort(sort: StatsSort): void {

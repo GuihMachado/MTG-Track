@@ -1,6 +1,7 @@
 <!-- Linha de partida: o resultado é palavra e trilho de cor, não a letra V/D.
      O fundo puxa a identidade do deck usado, esmaecendo para a direita. -->
-<div class="row" [class.open]="result === 'E'" [style.--deck-rgb]="deckRgb"
+<div class="row" [class.open]="result === 'E'" [class.selected]="selected" [style.--deck-rgb]="deckRgb"
+     [attr.aria-current]="selected ? 'true' : null"
      role="link" tabindex="0" [attr.aria-label]="title + ' — ver detalhe da partida'"
      (click)="openDetail()" (keydown.enter)="openDetail()">
   <span class="rail" [class]="railClass" aria-hidden="true"></span>

@@ -3,6 +3,21 @@
        ciano nos decks — a luz diz em que modo a tela está. -->
   <div class="halo" aria-hidden="true"></div>
 
+  <!-- Desktop: os filtros saem do modal e ficam numa coluna ao lado das
+       cartas. Abaixo de 1024px a coluna não existe e o botão abre o modal. -->
+  @if (tab() === 'cards') {
+    <aside class="dock" aria-label="Filtros">
+      <app-filters-sheet [docked]="true" [filters]="filters()" [facets]="facets()" [text]="textTerm()"
+                         [resultCount]="visible().length" [activeCount]="activeFilters()"
+                         [setLabels]="setLabels()" [setsAvailable]="setGroups().length"
+                         (chipToggled)="onChipToggled($event)"
+                         (keywordToggled)="toggleKeyword($event)"
+                         (textChanged)="onTextFilterChanged($event)"
+                         (setsRequested)="setsSheetOpen.set(true)"
+                         (cleared)="clearFilters()" />
+    </aside>
+  }
+
   <div class="container-page relative flex min-h-0 flex-1 flex-col pt-3">
     <!-- Cabeçalho próprio: esta tela não usa o header do app. -->
     <header class="flex flex-none items-center gap-3">
@@ -129,7 +144,7 @@
 
         <!-- Os eixos moram no modal agora. O que sobra na tela é o aviso de
              que existe filtro ligado: o anel em volta do botão, e o número. -->
-        <button type="button" class="well-btn relative" [class.on]="activeFilters() > 0"
+        <button type="button" class="well-btn filters-btn relative" [class.on]="activeFilters() > 0"
                 [class.ringed]="activeFilters() > 0"
                 (click)="filtersOpen.set(true)"
                 [attr.aria-label]="activeFilters() > 0

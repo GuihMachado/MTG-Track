@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
+import { Component, computed, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -30,6 +30,17 @@ export class Ranking implements OnInit {
   protected ranking = signal<RankingEntry[]>([]);
   protected loading = signal(true);
   protected currentUserId = signal(0);
+
+  /**
+   * Pódio do desktop: os três primeiros que já venceram alguma vez. Quem tem
+   * zero vitória não sobe ao pódio, como a coroa da lista também não aparece.
+   */
+  protected podium = computed(() =>
+    this.ranking()
+      .slice(0, 3)
+      .map((entry, position) => ({ entry, position }))
+      .filter(({ entry }) => entry.wins > 0),
+  );
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;

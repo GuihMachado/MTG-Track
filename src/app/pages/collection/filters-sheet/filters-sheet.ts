@@ -46,6 +46,7 @@ const KEYWORD_SEARCH_FROM = 10;
       lucideSparkles,
     }),
   ],
+  host: { '[class.docked]': 'docked()' },
   templateUrl: './filters-sheet.html',
   styleUrl: './filters-sheet.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +64,11 @@ export class FiltersSheet {
   setLabels = input<string[]>([]);
   /** Quantas coleções existem na estante; 0 desabilita a linha. */
   setsAvailable = input(0);
+  /**
+   * Desktop: os mesmos eixos numa coluna fixa ao lado da coleção, sem véu e
+   * sem botão de fechar — cada toque já filtra a lista que está ali do lado.
+   */
+  docked = input(false);
 
   chipToggled = output<FilterChip>();
   keywordToggled = output<string>();

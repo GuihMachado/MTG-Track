@@ -31,6 +31,23 @@
   border-color: rgba(245, 180, 84, 0.28);
 }
 
+/* Desktop: a partida que está no painel do lado acende em ouro, como o item
+   da tela atual no menu. */
+.row.selected {
+  border-color: rgb(var(--accent-rgb) / 0.42);
+  box-shadow: 0 12px 22px -14px rgb(var(--accent-rgb) / 0.5);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    border-color: var(--hairline-strong);
+  }
+
+  .row.selected:hover {
+    border-color: rgb(var(--accent-rgb) / 0.42);
+  }
+}
+
 .rail {
   position: absolute;
   left: 0;

@@ -1,4 +1,4 @@
-<div class="pb-28" [style.--deck-rgb]="heroRgb()">
+<div class="pb-28 lg:pb-12" [style.--deck-rgb]="heroRgb()">
 
   <!-- ── Herói: o deck da vez é a manchete ───────────────────────── -->
   <header class="hero">
@@ -8,17 +8,17 @@
     <div class="hero-veil" aria-hidden="true"></div>
     <div class="hero-glow" aria-hidden="true"></div>
 
-    <div class="container-page relative pt-24">
+    <div class="container-page relative pt-24 lg:pt-36">
       @if (loadingDecks()) {
         <hlm-skeleton class="h-3 w-24 rounded-full" />
         <hlm-skeleton class="mt-3 h-8 w-3/4 rounded-md" />
         <hlm-skeleton class="mt-3 h-4 w-40 rounded-full" />
       } @else if (hero(); as deck) {
         <span class="label-caps text-foreground-muted">Deck da vez</span>
-        <h1 class="mt-2 text-3xl leading-[1.1] font-bold tracking-[-0.02em] text-pretty">
+        <h1 class="mt-2 text-3xl leading-[1.1] font-bold tracking-[-0.02em] text-pretty lg:text-[42px]">
           {{ deck.commander }}
         </h1>
-        <div class="mt-3 flex items-center gap-2.5">
+        <div class="mt-3 flex flex-wrap items-center gap-2.5">
           <span class="flex gap-1.5 text-[17px]" [innerHTML]="heroSymbols() | manaSymbol"></span>
           @if (heroRecord(); as record) {
             <span class="size-1 rounded-full bg-ink-500"></span>
@@ -26,6 +26,10 @@
               {{ record.wins }}V · {{ record.losses }}D · {{ record.rate }}%
             </span>
           }
+          <!-- Desktop: o caminho do deck da vez para o detalhe dele. -->
+          <a routerLink="/estatisticas" class="hero-link ml-auto hidden lg:inline-flex">
+            Ver estatísticas
+          </a>
         </div>
       } @else {
         <span class="label-caps text-foreground-muted">Nenhum deck ainda</span>
@@ -37,8 +41,8 @@
     </div>
   </header>
 
-  <!-- ── Duas métricas em vidro ──────────────────────────────────── -->
-  <div class="container-page relative mt-6 flex gap-2.5">
+  <!-- ── Métricas em vidro (três no desktop: cabe o total de partidas) ── -->
+  <div class="container-page relative mt-6 flex gap-2.5 lg:mt-8 lg:gap-4">
     <div class="glass flex-1 rounded-lg p-3.5">
       <p class="label-caps">Win rate</p>
       @if (loadingStats()) {
@@ -65,10 +69,21 @@
         }
       </div>
     </div>
+
+    <div class="glass hidden flex-1 rounded-lg p-3.5 lg:block">
+      <p class="label-caps">Partidas</p>
+      <p class="mt-2 text-[28px] leading-none font-bold">{{ stats()?.total ?? 0 }}</p>
+      <p class="mt-2.5 font-data text-[11px] text-foreground-subtle">
+        {{ stats()?.wins ?? 0 }}V · {{ stats()?.losses ?? 0 }}D
+      </p>
+    </div>
   </div>
 
+  <!-- Desktop: partidas à esquerda, atalhos do acervo à direita. -->
+  <div class="container-page relative mt-6 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-6">
+
   <!-- ── Últimas partidas ────────────────────────────────────────── -->
-  <section class="container-page relative mt-6">
+  <section class="min-w-0">
     <div class="mb-3 flex items-center justify-between">
       <h2 class="title-section">Últimas partidas</h2>
       <a routerLink="/matchs" class="font-data text-[11px] text-foreground-subtle">tudo</a>
@@ -92,8 +107,23 @@
     }
   </section>
 
-  <!-- ── Rodapé fixo: a única ação da tela ───────────────────────── -->
-  <a routerLink="/play" class="cta-pill">
+  <aside class="hidden flex-col gap-3 lg:flex" aria-label="Atalhos">
+    <h2 class="title-section mb-0">Atalhos</h2>
+    @for (shortcut of shortcuts; track shortcut.route) {
+      <a class="shortcut plate-alt" [routerLink]="shortcut.route">
+        <ng-icon hlm [name]="shortcut.icon" class="!size-[18px] flex-none" />
+        <span class="min-w-0">
+          <span class="block text-sm font-semibold">{{ shortcut.label }}</span>
+          <span class="block text-xs text-foreground-muted">{{ shortcut.hint }}</span>
+        </span>
+      </a>
+    }
+  </aside>
+  </div>
+
+  <!-- ── Rodapé fixo: a única ação da tela ───────────────────────────
+       No desktop a ação mora na barra de cima ("Nova partida"). -->
+  <a routerLink="/play" class="cta-pill lg:hidden">
     <ng-icon hlm size="sm" name="lucidePlay" />
     <span>Nova partida</span>
   </a>

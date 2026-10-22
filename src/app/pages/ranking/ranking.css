@@ -49,3 +49,65 @@
 :host-context(:root.light) .meter {
   background: rgba(23, 19, 31, 0.1);
 }
+
+/* ─── Pódio (desktop) ──────────────────────────────────────────
+   Segundo à esquerda, primeiro no centro e mais alto, terceiro à direita.
+   O primeiro ganha a luz do ouro; o resto é placa comum. */
+.podium {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 16px;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.spot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 24px 18px 22px;
+  border-radius: var(--radius-plate);
+  text-align: center;
+}
+
+.spot.place-0 {
+  order: 2;
+  padding-block: 34px 28px;
+  border-color: rgb(var(--accent-rgb) / 0.4);
+  box-shadow: 0 30px 60px -28px rgb(var(--accent-rgb) / 0.45), var(--elev-2);
+}
+
+.spot.place-1 {
+  order: 1;
+}
+
+.spot.place-2 {
+  order: 3;
+}
+
+.spot.mine {
+  outline: 3px solid rgba(255, 255, 255, 0.05);
+}
+
+.spot-wins {
+  font-family: var(--font-numeral);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+.place-0 .spot-wins {
+  font-size: 60px;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgb(var(--accent-rgb) / 0.35);
+}

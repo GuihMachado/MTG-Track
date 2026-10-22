@@ -25,6 +25,9 @@
       </div>
     </div>
 
+    <!-- Desktop: a carta impressa numa coluna à esquerda e o texto à direita
+         (card-body). No celular, uma coluna só, como sempre. -->
+    <div class="card-body">
     <!-- Cabeçalho da carta: o nome em cima, a carta impressa centralizada
          embaixo dele — tocar a carta abre em tela cheia. -->
     <header class="relative px-4 pt-2">
@@ -152,6 +155,7 @@
         </p>
       }
     </div>
+    </div>
 
     <!-- Ação fixa: entrar na lista de proxies -->
     @if (inProxyList()) {
@@ -199,7 +203,7 @@
         }
       </div>
     } @else if (results().length > 0) {
-      <ul class="mt-4 flex flex-col gap-2">
+      <ul class="results mt-4 flex flex-col gap-2">
         @for (result of results(); track result.id) {
           <li>
             <button type="button" class="result rise-in" (click)="open(result)">

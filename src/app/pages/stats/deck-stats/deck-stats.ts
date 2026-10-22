@@ -56,7 +56,8 @@ export class DeckStatsPage implements OnInit {
   protected currentUserId = signal(0);
   protected deckKeyParam = signal('');
   /** O mesmo recorte da tela 1: quem escolheu "só ranqueadas" lá, lê igual aqui. */
-  protected period = signal<StatsPeriod>('all');
+  /** Público: no desktop a lista ao lado troca o período com esta tela aberta. */
+  readonly period = signal<StatsPeriod>('all');
   protected artFailed = signal(false);
 
   protected deck = computed(() =>

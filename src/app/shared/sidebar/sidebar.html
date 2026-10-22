@@ -1,0 +1,39 @@
+<a routerLink="/dashboard" class="brand" aria-label="MTG Track — Home">
+  <img src="icons/icon-192x192.png" alt="" class="brand-icon" />
+  <span>MTG Track</span>
+</a>
+
+<nav aria-label="Principal" class="groups">
+  @for (group of groups; track group.label) {
+    <div class="group">
+      <span class="label-caps group-label">{{ group.label }}</span>
+      @for (item of group.items; track item.route) {
+        <a class="item" [routerLink]="[item.route]" routerLinkActive="active"
+           ariaCurrentWhenActive="page">
+          <ng-icon hlm [name]="item.icon" class="!size-[18px] flex-none" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </div>
+  }
+</nav>
+
+<!-- A conta mora no pé do menu: um clique leva ao perfil. O dropdown do
+     avatar na barra continua sendo o lugar de tema e de sair. -->
+<a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" class="account">
+  @if (profile.avatar(); as avatar) {
+    <img class="account-pic" [src]="avatar" alt="" />
+  } @else {
+    <span class="account-pic">
+      @if (profile.initial(); as initial) {
+        {{ initial }}
+      } @else {
+        <ng-icon hlm name="lucideUser" class="!size-4" />
+      }
+    </span>
+  }
+  <span class="min-w-0">
+    <span class="block truncate text-sm font-semibold">{{ profile.profile()?.name ?? 'Meu perfil' }}</span>
+    <span class="label-caps">Sua conta</span>
+  </span>
+</a>

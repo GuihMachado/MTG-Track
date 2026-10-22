@@ -9,14 +9,9 @@ import { Matches } from './pages/matches/matches';
 import { Ranking } from './pages/ranking/ranking';
 import { Proxies } from './pages/proxies/proxies';
 import { Rules } from './pages/house-rules/house-rules';
-import { Profile } from './pages/profile/profile';
 import { Collection } from './pages/collection/collection';
-import { CollectionImport } from './pages/collection/import/import';
 import { DeckDetail } from './pages/decks/deck-detail/deck-detail';
-import { SetBinder } from './pages/collection/set-binder/set-binder';
 import { Stats } from './pages/stats/stats';
-import { DeckStatsPage } from './pages/stats/deck-stats/deck-stats';
-import { Matchups } from './pages/stats/matchups/matchups';
 import { SessionService } from './shared/session/session.service';
 
 const authGuard: CanActivateFn = () => {
@@ -111,16 +106,20 @@ export const routes: Routes = [
         canActivate: [authGuard, matchGuard],
         canDeactivate: [stayAtTable]
     },
+    // O detalhe é filho da lista: no desktop os dois dividem a tela (lista à
+    // esquerda, partida à direita); no celular a lista se esconde e o detalhe
+    // ocupa a tela, como antes. A URL não mudou: /matchs/:id.
     {
         path: 'matchs',
         component: Matches,
-        canActivate: [authGuard]
-    },
-    {
-        path: 'matchs/:id',
-        loadComponent: () =>
-            import('./pages/matches/match-detail/match-detail').then(m => m.MatchDetail),
-        canActivate: [authGuard]
+        canActivate: [authGuard],
+        children: [
+            {
+                path: ':id',
+                loadComponent: () =>
+                    import('./pages/matches/match-detail/match-detail').then(m => m.MatchDetail),
+            },
+        ],
     },
     {
         path: 'ranking',
@@ -144,7 +143,7 @@ export const routes: Routes = [
     },
     {
         path: 'profile',
-        component: Profile,
+        loadComponent: () => import('./pages/profile/profile').then(m => m.Profile),
         canActivate: [authGuard]
     },
     {
@@ -154,12 +153,12 @@ export const routes: Routes = [
     },
     {
         path: 'colecao/importar',
-        component: CollectionImport,
+        loadComponent: () => import('./pages/collection/import/import').then(m => m.CollectionImport),
         canActivate: [authGuard]
     },
     {
         path: 'colecao/edicao/:code',
-        component: SetBinder,
+        loadComponent: () => import('./pages/collection/set-binder/set-binder').then(m => m.SetBinder),
         canActivate: [authGuard]
     },
     // 'decks/novo' antes de 'decks/:id', senão "novo" vira id de deck.
@@ -180,19 +179,22 @@ export const routes: Routes = [
     },
     // Estatísticas por deck: o :commander é o deckKey normalizado, para o
     // link ser compartilhável e o voltar do navegador funcionar.
+    // Deck e confrontos são filhos da lista, como em Partidas: lado a lado no
+    // desktop, um por vez no celular.
     {
         path: 'estatisticas',
         component: Stats,
-        canActivate: [authGuard]
-    },
-    {
-        path: 'estatisticas/:commander',
-        component: DeckStatsPage,
-        canActivate: [authGuard]
-    },
-    {
-        path: 'estatisticas/:commander/confrontos',
-        component: Matchups,
-        canActivate: [authGuard]
+        canActivate: [authGuard],
+        children: [
+            // Sob demanda, como os outros detalhes: o bundle inicial está no teto.
+            {
+                path: ':commander',
+                loadComponent: () => import('./pages/stats/deck-stats/deck-stats').then(m => m.DeckStatsPage),
+            },
+            {
+                path: ':commander/confrontos',
+                loadComponent: () => import('./pages/stats/matchups/matchups').then(m => m.Matchups),
+            },
+        ],
     }
 ];

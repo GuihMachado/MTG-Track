@@ -197,6 +197,12 @@
   --warning-rgb: 245 180 84;
   --danger-rgb: 255 107 133;
 
+  /* Largura do menu lateral do desktop. Zero enquanto ele não está na tela —
+     a regra logo abaixo do :root liga o valor. Quem usa: o próprio menu, o
+     respiro do <main>, a barra do header e as pílulas fixas, que centralizam
+     no conteúdo e não na janela. */
+  --shell-left: 0px;
+
   /* Levitação: o fundo desce abaixo de qualquer placa para que a sombra longa
      tenha onde cair. `background` é a home e as listas; `background-deep` são
      as telas de fluxo e a mesa. */
@@ -344,6 +350,14 @@
   --z-modal: 30;
   --z-toast: 40;
   --z-header: 50;
+}
+
+/* Desktop: o menu lateral só existe nas telas logadas (o App decide) e só
+   aparece a partir de 1024px (o CSS decide). Os dois juntos ligam a largura. */
+@media (min-width: 1024px) {
+  body:has(app-sidebar) {
+    --shell-left: 248px;
+  }
 }
 
 /* ═══════════════ TEMA LIGHT (override explícito) ═══════════════ */
@@ -561,13 +575,13 @@ body {
    o toast por cima do header fixo (h-14). O seletor extra sobe a especificidade
    para vencer o estilo que o próprio componente injeta. */
 @media (max-width: 600px) {
-  body:has(app-header) [data-sonner-toaster][data-y-position='top'] {
+  body:has(app-header:not(.desktop-only)) [data-sonner-toaster][data-y-position='top'] {
     top: 4.5rem;
   }
 
   /* Login, cadastro, mesa e nova partida não têm header: o toast sobe para a
      borda da tela em vez de flutuar num vão de 72px. */
-  body:not(:has(app-header)) [data-sonner-toaster][data-y-position='top'] {
+  body:not(:has(app-header:not(.desktop-only))) [data-sonner-toaster][data-y-position='top'] {
     top: 1.125rem;
   }
 
@@ -1023,6 +1037,13 @@ body [data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-bu
     }
   }
 
+  /* Com o menu lateral, o centro é o do conteúdo, não o da janela. */
+  @media (min-width: 1024px) {
+    .cta-pill {
+      left: calc(50% + var(--shell-left) / 2);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .cta-pill {
       animation: none;
@@ -1140,6 +1161,16 @@ body [data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-bu
     min-height: 100dvh;
     flex-direction: column;
     overflow: hidden;
+  }
+
+  /* Desktop: a tela é desenhada para a largura do celular. Em monitor largo
+     ela vira uma coluna central em vez de esticar o campo de ponta a ponta. */
+  @media (min-width: 1024px) {
+    .auth-entry > :not(.auth-halo) {
+      width: 100%;
+      max-width: 460px;
+      margin-inline: auto;
+    }
   }
 
   .auth-halo {

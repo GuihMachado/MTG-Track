@@ -1,0 +1,143 @@
+/* Abaixo de 1024px o menu é a folha do header; o lateral nem ocupa lugar. */
+:host {
+  display: none;
+}
+
+/* Coluna fixa, não pegajosa: ela é a moldura da tela, então fica parada
+   enquanto o conteúdo rola. A largura sai de --shell-left (styles.css), a
+   mesma variável que empurra o conteúdo, a barra e as pílulas fixas. */
+@media (min-width: 1024px) {
+  :host {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-raised);
+    width: var(--shell-left);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.25rem 0.875rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--hairline);
+    background: linear-gradient(180deg, var(--color-ink-950), var(--background-deep));
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 40px;
+  padding-inline: 0.5rem;
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  box-shadow: 0 0 18px -4px rgb(var(--accent-rgb) / 0.5);
+}
+
+.groups {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.group-label {
+  padding: 0 0.75rem 0.375rem;
+}
+
+/* Item: 42px, sem placa em repouso — numa coluna sempre aberta, oito placas
+   empilhadas viram ruído. A placa (e o ouro) fica só no item da tela atual. */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 42px;
+  padding-inline: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  color: var(--foreground-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.item:hover {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+.item.active {
+  color: var(--foreground);
+  background-image: linear-gradient(
+    180deg,
+    var(--surface-plate-alt-top),
+    var(--surface-plate-alt-bottom)
+  );
+  border-color: rgb(var(--accent-rgb) / 0.42);
+  box-shadow: 0 14px 24px -14px rgb(var(--accent-rgb) / 0.55),
+    0 8px 16px -10px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --ng-icon__color: var(--accent);
+}
+
+.item:focus-visible,
+.brand:focus-visible,
+.account:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+  border: 1px solid var(--hairline);
+  color: var(--foreground);
+  transition: border-color 150ms ease-out;
+}
+
+.account:hover {
+  border-color: var(--hairline-strong);
+}
+
+.account.active {
+  border-color: rgb(var(--accent-rgb) / 0.42);
+}
+
+.account-pic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 999px;
+  object-fit: cover;
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  border: 1px solid var(--hairline-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* No papel o fundo da coluna é a própria folha, um tom abaixo do conteúdo. */
+:host-context(.light) {
+  background: var(--background-deep);
+}
+
+:host-context(.light) .item.active {
+  box-shadow: 0 10px 20px -14px rgb(var(--accent-rgb) / 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}

@@ -308,3 +308,17 @@
     animation: none;
   }
 }
+
+/* Desktop: aberto no painel ao lado da lista de Estatísticas. Sem altura de
+   tela, sem fundo próprio (o painel é a placa) e sem voltar — a lista está
+   ali do lado. A arte continua no topo, agora recortada pelo painel. */
+@media (min-width: 1024px) {
+  :host-context(.detail-pane) .page {
+    min-height: 0;
+    background: none;
+  }
+
+  :host-context(.detail-pane) header .glass-btn:first-child {
+    visibility: hidden;
+  }
+}

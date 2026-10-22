@@ -277,3 +277,70 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+/* ─── Desktop ──────────────────────────────────────────────────
+   Arte mais alta, listas à esquerda e o painel de progresso (com a ação de
+   proxiar) parado à direita enquanto a lista rola. */
+.deck-cols {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-cta {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  margin-top: 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  /* A barra do desktop já ocupa 4rem acima da tela. */
+  .page {
+    min-height: calc(100dvh - 4rem);
+  }
+
+  .hero {
+    height: 300px;
+  }
+
+  .hero-veil {
+    height: 340px;
+  }
+
+  .deck-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .deck-side {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: calc(4rem + 16px);
+  }
+
+  .deck-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .deck-main > :first-child {
+    margin-top: 1rem;
+  }
+
+  /* Deck sem lista: não há o que pôr à esquerda — o convite ocupa a largura. */
+  .deck-cols:has(.empty-list) {
+    display: block;
+  }
+
+  .deck-cols:has(.empty-list) .deck-side {
+    position: static;
+  }
+}
