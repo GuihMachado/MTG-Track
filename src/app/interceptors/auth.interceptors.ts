@@ -1,7 +1,7 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, tap, throwError } from 'rxjs';
 import { markSessionExpired } from '../shared/http/session-expired';
 import { NotificationService } from '../shared/notification/notification.service';
 import { SessionService } from '../shared/session/session.service';
@@ -26,6 +26,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     : req;
 
   return next(request).pipe(
+    tap(event => {
+      // Sessão deslizante: com o token de mais de um dia, a API devolve um
+      // substituto de 30 dias neste cabeçalho. Trocar aqui é o que mantém o
+      // PWA logado enquanto for usado pelo menos uma vez por mês.
+      if (!token || !(event instanceof HttpResponse)) return;
+      const renewed = event.headers.get('X-Session-Token');
+      if (renewed && localStorage.getItem('auth-token') === token) {
+        localStorage.setItem('auth-token', renewed);
+      }
+    }),
     catchError((error: unknown) => {
       // 401 mesmo tendo mandado token = token expirado ou inválido: derruba a sessão.
       if (token && error instanceof HttpErrorResponse && error.status === 401) {
