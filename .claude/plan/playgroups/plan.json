@@ -303,7 +303,7 @@
       "id": "fase2",
       "title": "Propostas visuais (mockups) e parada unica",
       "file": "fase02-propostas-visuais.md",
-      "status": "awaiting-human",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C2.1",
@@ -332,8 +332,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Aval do usuario registrado, com os ajustes pedidos ja aplicados nos mockups e no mapa.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Aval humano no chat em 2026-12-05, resposta literal do dono do produto: \"os mockups estao ok\". Aprovados sem ajustes os 19 estados de mockups/index.html (76 prints em pr/images/)."
         },
         {
           "id": "C2.G2",
@@ -342,8 +342,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Saida de `npm run db:check` contra a producao, colada pelo usuario, com \"Schema pronto para o deploy\". Sem isso a fase 3 nao pode ser pushada: as entidades novas quebrariam as leituras de partida.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Executado pelo humano em produção em 2026-12-05 (Neon ep-cool-surf…sa-east-1/neondb):\nnpm run db:sql -- db/2026-12-04-playgroups.sql  → \"✔ aplicado.\"\nnpm run db:check (saída colada no chat, avisos de sslmode omitidos):\n✔ tabela house_rules / collection_entries / decks / deck_cards / playgroups / playgroup_members\n✔ coluna matches.isFun, users.avatar, match_players.deck_id, matches.tableState, matches.tableSavedAt, users.pinHash, users.tempPinHash, users.tempPinExpiresAt, users.tempPinSentAt, users.failedAttempts, users.lockedUntil, collection_entries.oracleText/keywords/imageUrl/manaCost/rarity\n✔ coluna matches.playgroup_id\n✔ coluna house_rules.playgroup_id\n✔ extensão uuid-ossp\n✔ match_players.commander varchar(120)\n✔ users.password nula\nSchema pronto para o deploy."
         }
       ]
     },
