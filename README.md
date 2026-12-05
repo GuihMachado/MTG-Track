@@ -2,6 +2,37 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.2.
 
+## Playgroups
+
+O front **segue o `enforced` da API** (`GET /playgroups`): não há chave própria. Com a chave da API
+desligada (`PLAYGROUPS_ENFORCED`), nada da feature aparece — sem seletor, sem estado vazio, sem
+total no perfil — e o app se comporta como antes.
+
+Com a chave ligada:
+
+- O playgroup ativo vai em toda requisição no cabeçalho `X-Playgroup-Id` (interceptor). Recusa
+  `403 not-a-member` troca para outro playgroup com um aviso; sem nenhum playgroup, as telas de jogo
+  (Home, Partidas, Ranking, Estatísticas, Regras, Nova partida) mostram o estado vazio com
+  "Criar playgroup" e "Tenho um link de convite". Coleção, proxies e busca de cartas seguem
+  funcionando: dado de cartas é da pessoa.
+- Rotas novas:
+  - `/convite/:token` — abre o link de convite, logado ou não (sem `authGuard`). Deslogado, guarda o
+    convite e o retoma depois do login ou do cadastro;
+  - `/playgroup` — gestão do playgroup ativo: membros e papéis, link, renomear, sair, transferir
+    a posse e apagar. Cada ação aparece só para o papel que pode executá-la; a API decide de verdade.
+- O seletor de playgroup fica no menu lateral (desktop) e na folha do menu (celular), com
+  "Gerenciar", "Criar playgroup" e "Tenho um link de convite".
+- O perfil mostra o **total geral** (vitórias, partidas, win rate) somando os playgroups atuais.
+
+Chaves no `localStorage`:
+
+| Chave | O que guarda |
+| --- | --- |
+| `playgroup-id` | Playgroup ativo. Sem ela (ou com um id que a conta não tem), o app escolhe o primeiro da lista |
+| `pending-invite` | `{ token, accepted }` de um convite aberto deslogado, retomado depois do login/cadastro |
+
+As duas saem no logout.
+
 ## Development server
 
 To start a local development server, run:
