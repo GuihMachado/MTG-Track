@@ -175,6 +175,12 @@ export const routes: Routes = [
         component: Proxies,
         canActivate: [authGuard]
     },
+    // Gestão do playgroup ativo: tela de uso raro, sob demanda.
+    {
+        path: 'playgroup',
+        loadComponent: () => import('./pages/playgroup/manage/manage').then(m => m.PlaygroupManage),
+        canActivate: [authGuard]
+    },
     {
         path: 'profile',
         loadComponent: () => import('./pages/profile/profile').then(m => m.Profile),

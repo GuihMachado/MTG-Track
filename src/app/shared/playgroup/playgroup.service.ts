@@ -126,6 +126,15 @@ export class PlaygroupService {
     this.router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' });
   }
 
+  /**
+   * Saiu (ou apagou) o playgroup ativo: recarrega a lista e cai em outro
+   * playgroup ou no estado vazio, na Home (EC-010).
+   */
+  async leftActive(): Promise<void> {
+    await this.load();
+    this.router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' });
+  }
+
   requestCreate(): void {
     this.createRequests.update(n => n + 1);
   }

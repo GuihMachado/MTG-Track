@@ -24,6 +24,8 @@ export interface PlaygroupMemberView {
   name: string;
   avatar: string | null;
   role: PlaygroupRole;
+  /** ISO; vira "Desde mar 2026" na gestão. */
+  joinedAt: string;
 }
 
 export interface PlaygroupDetail {

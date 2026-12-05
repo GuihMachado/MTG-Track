@@ -1,0 +1,107 @@
+<section class="container-page page">
+  @if (detail(); as d) {
+    <header class="head">
+      <button type="button" class="back" (click)="back()" aria-label="Voltar">
+        <ng-icon hlm name="lucideArrowLeft" class="!size-4" />
+      </button>
+      <div class="txt">
+        <p class="label-caps">Playgroup · {{ d.members.length }} {{ d.members.length === 1 ? 'membro' : 'membros' }}</p>
+        <h1 class="title-screen mt-1">{{ d.name }}</h1>
+      </div>
+      @if (canAdmin()) {
+        <button type="button" hlmBtn variant="outline" class="rename" (click)="rename()">
+          <ng-icon hlm name="lucidePencil" class="!size-4" /><span>Renomear</span>
+        </button>
+      }
+    </header>
+
+    <div class="cols">
+      <section class="card plate right" aria-label="Membros">
+        <div class="card-head"><span class="label-caps">Membros</span><span class="label-caps">{{ d.members.length }}</span></div>
+        <ul class="members">
+          @for (member of members(); track member.id) {
+            @let actions = actionsOf(member);
+            <li class="member plate-alt" [attr.data-member]="member.name">
+              <span class="avatar">{{ mark(member.name) }}</span>
+              <span class="who">
+                <span class="nm">{{ member.name }}</span>
+                <span class="since">{{ since(member) }}</span>
+              </span>
+              @if (member.role === 'owner') {
+                <span class="role role-owner"><ng-icon hlm name="lucideCrown" class="!size-[11px]" />Dono</span>
+              } @else if (member.role === 'admin') {
+                <span class="role role-admin"><ng-icon hlm name="lucideShield" class="!size-[11px]" />Admin</span>
+              }
+              @if (canAdmin()) {
+                @if (actions.length) {
+                  <button type="button" class="kebab" [class.on]="menuFor() === member.id" (click)="toggleMenu(member, $event)"
+                          [attr.aria-expanded]="menuFor() === member.id" [attr.aria-label]="'Ações para ' + member.name">
+                    <ng-icon hlm name="lucideEllipsisVertical" class="!size-4" />
+                  </button>
+                } @else {
+                  <span class="kebab" aria-hidden="true"></span>
+                }
+              }
+              @if (menuFor() === member.id) {
+                <div class="menu glass-panel" role="menu" (click)="$event.stopPropagation()">
+                  @for (action of actions; track action) {
+                    @switch (action) {
+                      @case ('promote') {
+                        <button type="button" role="menuitem" (click)="act(action, member)"><ng-icon hlm name="lucideShieldCheck" class="!size-4" />Promover a administrador</button>
+                      }
+                      @case ('demote') {
+                        <button type="button" role="menuitem" (click)="act(action, member)"><ng-icon hlm name="lucideShieldMinus" class="!size-4" />Voltar a membro</button>
+                      }
+                      @case ('transfer') {
+                        <button type="button" role="menuitem" (click)="act(action, member)"><ng-icon hlm name="lucideCrown" class="!size-4" />Transferir posse</button>
+                      }
+                      @case ('remove') {
+                        @if (actions.length > 1) { <div class="sep"></div> }
+                        <button type="button" role="menuitem" class="danger" (click)="act(action, member)"><ng-icon hlm name="lucideUserMinus" class="!size-4" />Remover do playgroup</button>
+                      }
+                    }
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card plate" aria-label="Link de convite">
+        <div class="card-head"><span class="label-caps">Link de convite</span></div>
+        <p class="muted desc">
+          Quem abrir este link entra direto no playgroup.@if (canAdmin()) { Renovar faz o link atual parar de funcionar na hora.}
+        </p>
+        <div class="invite-link">
+          <ng-icon hlm name="lucideLink" class="!size-4 flex-none" />
+          <span class="url" data-invite-link>{{ link() }}</span>
+        </div>
+        @if (canAdmin()) {
+          <div class="two">
+            <button type="button" class="btn-primary pill" (click)="copy()"><ng-icon hlm name="lucideCopy" class="!size-4 text-accent" />Copiar</button>
+            <button type="button" hlmBtn variant="outline" class="pill" [disabled]="busy()" (click)="renew()"><ng-icon hlm name="lucideRefreshCw" class="!size-4" />Renovar</button>
+          </div>
+        } @else {
+          <button type="button" class="btn-primary pill" (click)="copy()"><ng-icon hlm name="lucideCopy" class="!size-4 text-accent" />Copiar link</button>
+        }
+      </section>
+
+      <section class="card plate" aria-label="Saída">
+        <span class="label-caps">Saída</span>
+        <div class="exit">
+          <button type="button" hlmBtn variant="outline" class="row" [disabled]="busy()" (click)="leave()">
+            <ng-icon hlm name="lucideLogOut" class="!size-4" />Sair do playgroup
+          </button>
+          @if (role() === 'owner') {
+            <button type="button" hlmBtn variant="ghost" class="row danger" [disabled]="busy()" (click)="remove()">
+              <ng-icon hlm name="lucideTrash2" class="!size-4" />Apagar playgroup
+            </button>
+          }
+        </div>
+      </section>
+    </div>
+  } @else {
+    <p class="muted loading">Abrindo o playgroup…</p>
+  }
+</section>

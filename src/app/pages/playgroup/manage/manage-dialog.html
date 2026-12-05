@@ -1,0 +1,99 @@
+<div class="dlg no-dialog-x" role="alertdialog">
+  @switch (ctx.kind) {
+    @case ('remove') {
+      @if (ctx.kind === 'remove') {
+        <h2>Remover {{ ctx.member.name }} do playgroup?</h2>
+        <p>A pessoa perde o acesso e sai do ranking e da escolha de jogadores. As partidas dela continuam no histórico.</p>
+        <button type="button" class="check plate-quiet" role="checkbox" [attr.aria-checked]="renew()" (click)="renew.set(!renew())">
+          <span class="box" [class.off]="!renew()">
+            @if (renew()) { <ng-icon hlm name="lucideCheck" class="!size-3.5" /> }
+          </span>
+          <span>
+            <b>Renovar o link de convite agora</b><br />
+            <span class="muted small">O link atual para de funcionar — assim a pessoa não volta por ele.</span>
+          </span>
+        </button>
+        <div class="actions">
+          <button type="button" hlmBtn variant="ghost" (click)="cancel()">Cancelar</button>
+          <button type="button" class="btn-danger" data-confirm (click)="confirmRemove()">Remover</button>
+        </div>
+      }
+    }
+    @case ('transfer') {
+      @if (ctx.kind === 'transfer') {
+        <h2>{{ ctx.leaving ? 'Antes de sair, passe a posse' : 'Transferir a posse' }}</h2>
+        <p>
+          @if (ctx.leaving) {
+            Todo playgroup precisa de um dono. Escolha quem fica com a posse — você continua como administrador e depois pode sair.
+          } @else {
+            A pessoa escolhida vira a dona do playgroup. Você continua como administrador.
+          }
+        </p>
+        <div class="pick" role="radiogroup">
+          @for (member of ctx.candidates; track member.id) {
+            <button type="button" class="plate-quiet" role="radio" [attr.aria-checked]="picked() === member.id" (click)="picked.set(member.id)">
+              <span class="radio" [class.on]="picked() === member.id"></span>
+              <span class="avatar sm">{{ mark(member.name) }}</span>
+              <span class="nm">{{ member.name }}</span>
+              @if (member.role === 'admin') {
+                <span class="role role-admin"><ng-icon hlm name="lucideShield" class="!size-[11px]" />Admin</span>
+              }
+            </button>
+          }
+        </div>
+        <div class="actions">
+          <button type="button" hlmBtn variant="ghost" (click)="cancel()">Cancelar</button>
+          <button type="button" class="btn-primary pill" data-confirm [disabled]="picked() === null" (click)="confirmTransfer()">
+            <ng-icon hlm name="lucideArrowRightLeft" class="!size-4 text-accent" />Transferir posse
+          </button>
+        </div>
+      }
+    }
+    @case ('only') {
+      <h2>Você é o único membro</h2>
+      <p>Sem outro membro não há para quem passar a posse. Para sair, só apagando o playgroup — ou chame alguém pelo link e transfira depois.</p>
+      <div class="actions">
+        <button type="button" hlmBtn variant="ghost" (click)="cancel()">Cancelar</button>
+        <button type="button" class="btn-danger" data-confirm (click)="confirmOnly()">
+          <ng-icon hlm name="lucideTrash2" class="!size-4" />Apagar playgroup
+        </button>
+      </div>
+    }
+    @case ('delete') {
+      @if (ctx.kind === 'delete') {
+        <h2>Apagar {{ ctx.name }}?</h2>
+        <div class="lists">
+          <div><ng-icon hlm name="lucideTrash2" class="!size-4 flex-none danger" /><span>Some de vez, para todos: <b>partidas, ranking, estatísticas e Regras da Casa</b>.</span></div>
+          <div><ng-icon hlm name="lucideCheck" class="!size-4 flex-none ok" /><span>Fica com cada um: decks e coleção.</span></div>
+        </div>
+        <div class="grid gap-[7px]">
+          <label class="label-caps" for="delete-name">Digite {{ ctx.name }} para confirmar</label>
+          <div class="field-well">
+            <input id="delete-name" class="field-input" type="text" autocomplete="off" [value]="typed()" (input)="typed.set($any($event.target).value)" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" hlmBtn variant="ghost" (click)="cancel()">Cancelar</button>
+          <button type="button" class="btn-danger" data-confirm [disabled]="!deleteReady()" (click)="confirmDelete()">Apagar para sempre</button>
+        </div>
+      }
+    }
+    @case ('rename') {
+      <h2>Renomear playgroup</h2>
+      <form class="grid gap-[7px]" (submit)="$event.preventDefault(); confirmRename()" novalidate>
+        <label class="label-caps" for="rename-name">Nome do playgroup</label>
+        <div class="field-well" [class.invalid]="!!renameError()">
+          <input id="rename-name" class="field-input" type="text" autocomplete="off" maxlength="60" [value]="typed()" (input)="onType($any($event.target).value)"
+                 [attr.aria-invalid]="!!renameError()" />
+        </div>
+        @if (renameError(); as message) {
+          <p class="err"><ng-icon hlm name="lucideTriangleAlert" class="!size-3.5 flex-none" />{{ message }}</p>
+        }
+      </form>
+      <div class="actions">
+        <button type="button" hlmBtn variant="ghost" (click)="cancel()">Cancelar</button>
+        <button type="button" class="btn-primary pill" data-confirm (click)="confirmRename()">Salvar</button>
+      </div>
+    }
+  }
+</div>

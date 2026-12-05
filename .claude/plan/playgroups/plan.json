@@ -350,6 +350,27 @@
       "source": "inferred",
       "why": "O mockup não tem X nesse estado e o hlm-dialog-content sempre desenha o botão; a regra não alcança nenhum diálogo existente.",
       "phase": "fase7"
+    },
+    {
+      "id": "gestao-em-dialogo-centrado",
+      "decision": "Os diálogos da gestão (remover, transferir, dono único, apagar, renomear) são diálogos centrados, sem X, e não a folha de baixo; no desktop centram na área de conteúdo (margem de --shell-left).",
+      "source": "inferred",
+      "why": "É o que o mockup gestao.html desenha em todos os estados; a folha de baixo fica para colar convite e criar.",
+      "phase": "fase8"
+    },
+    {
+      "id": "joined-at-na-lista-de-membros",
+      "decision": "A visão de membro da API ganha joinedAt (aditivo) para o \"Desde mar 2026\" e a ordem dentro do papel.",
+      "source": "inferred",
+      "why": "O mockup mostra desde quando cada um é membro e a coluna já existia; nada muda com a chave desligada (diff HTTP vazio).",
+      "phase": "fase8"
+    },
+    {
+      "id": "sair-confirma-por-aviso",
+      "decision": "Membro e admin confirmam a saída pelo aviso com ação (notify.confirm), sem diálogo próprio; só o dono tem diálogo (transferir ou dono único).",
+      "source": "inferred",
+      "why": "O mockup não desenha confirmação para a saída comum, e o app já confirma ações destrutivas leves assim.",
+      "phase": "fase8"
     }
   ],
   "phases": [
@@ -973,7 +994,7 @@
       "id": "fase8",
       "title": "Front: gestao do playgroup",
       "file": "fase08-front-gestao.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C8.1",
@@ -982,8 +1003,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-membro.png x mockup-<ancora do mapa RF<->ancora>-membro.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. ",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs), rede registrada por script de página (XHR/fetch). Mesa de Quinta = 95ad57af, 5 membros QA (Rafa dono, Caio admin, Leo, Dani, Eva), joinedAt ajustado para espelhar o mockup.\nPares: app-gestao-membro-dark-{375,1440}.png x mockup-gestao-membro-dark-{375,1440}.png. Conta Leo QA (membro), rota /playgroup.\nLeitura da tela: {\"head\":\"PLAYGROUP · 5 MEMBROS | Mesa de Quinta\",\"membros\":[\"R Rafa QA Desde jan 2026 DONO\",\"C Caio QA Desde mar 2026 ADMIN\",\"L Leo QA Você\",\"D Dani QA Desde ago 2026\",\"E Eva QA Desde nov 2026\"],\"link\":\"http://localhost:4200/convite/XVXt8TyO…\",\"botoes\":[\"Copiar link\",\"Sair do playgroup\"]}\nPapel de cada um visível (Dono/Admin), link visível e copiável; nenhum menu de membro, sem Renomear, Renovar ou Apagar."
         },
         {
           "id": "C8.2",
@@ -992,8 +1013,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-dono.png x mockup-<ancora do mapa RF<->ancora>-dono.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Mais a leitura da tela como admin: sem promover, rebaixar, transferir e apagar.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs), rede registrada por script de página (XHR/fetch). Mesa de Quinta = 95ad57af, 5 membros QA (Rafa dono, Caio admin, Leo, Dani, Eva), joinedAt ajustado para espelhar o mockup.\nPares: app-gestao-dono-dark-{375,1440}.png x mockup-gestao-dono-dark-{375,1440}.png (menu do 3º membro aberto). Conta Rafa QA (dono).\nDono: cabeçalho com Renomear; menu em todo membro menos ele mesmo (\"R Rafa QA Você DONO\" sem menu; Caio ADMIN [menu], Leo/Dani/Eva [menu]); menu do membro = \"Promover a administrador | Transferir posse | Remover do playgroup\"; link com Copiar + Renovar; Saída com Sair + Apagar.\nAdmin (Rafa depois de transferir a posse para Caio, C8.7 antes do rebaixamento): botões [\"Renomear\",\"Copiar\",\"Renovar\",\"Sair do playgroup\"] — sem Apagar; menu só no membro comum: menuDeMembro \"Remover do playgroup\" (sem promover, rebaixar, transferir); menuNoDono: false (nenhum menu no dono)."
         },
         {
           "id": "C8.3",
@@ -1002,8 +1023,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-remover.png x mockup-<ancora do mapa RF<->ancora>-remover.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Com a opcao marcada: o membro some da lista e o link exibido muda.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs), rede registrada por script de página (XHR/fetch). Mesa de Quinta = 95ad57af, 5 membros QA (Rafa dono, Caio admin, Leo, Dani, Eva), joinedAt ajustado para espelhar o mockup.\nPares: app-gestao-remover-dark-{375,1440}.png x mockup-gestao-remover-dark-{375,1440}.png (opção desmarcada, como no mockup).\nDiálogo: \"Remover Leo QA do playgroup? | A pessoa perde o acesso e sai do ranking e da escolha de jogadores. As partidas dela continuam no histórico. | Renovar o link de convite agora | O link atual para de funcionar — assim a pessoa não volta por ele. | Cancelar | Remover\".\nCom a opção marcada (Eva): {\"acao\":\"remover Eva com renovar marcado\",\"marcado\":\"true\",\"rede\":[\"DELETE /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b/members/89 -> 200\"],\"membros\":[\"R | Rafa QA | Você | DONO\",\"C | Caio QA | Desde mar 2026 | ADMIN [menu]\",\"L | Leo QA | Desde jun 2026 [menu]\",\"D | Dani QA | Desde ago 2026 [menu]\"],\"linkAntes\":\"http://localhost:4200/convite/g3K7l_Te8KQtayQmZ-XSf-9dDOvlRqp4\",\"linkDepois\":\"http://localhost:4200/convite/bm6tim8mI8tH7_lP_pOCMtO6k9-BZSwR\",\"mudou\":true}\nEva some da lista e o link exibido muda."
         },
         {
           "id": "C8.4",
@@ -1012,8 +1033,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-dono-saindo.png x mockup-<ancora do mapa RF<->ancora>-dono-saindo.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Mais a leitura da tela com o dono como unico membro.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs), rede registrada por script de página (XHR/fetch). Mesa de Quinta = 95ad57af, 5 membros QA (Rafa dono, Caio admin, Leo, Dani, Eva), joinedAt ajustado para espelhar o mockup.\nPares: app-gestao-dono-saindo-dark-{375,1440}.png x mockup-gestao-dono-saindo-dark-{375,1440}.png; extra app-gestao-dono-unico-dark-{375,1440}.png x mockup-gestao-dono-unico-dark-{375,1440}.png.\nDono (Rafa) clica Sair: \"Antes de sair, passe a posse | Todo playgroup precisa de um dono. Escolha quem fica com a posse — você continua como administrador e depois pode sair. | Caio QA ADMIN | Leo QA | Dani QA | Eva QA | Cancelar | Transferir posse\" (Transferir desabilitado até escolher).\nDono como único membro (Eva cria \"Solo da Eva\" via POST /playgroups -> 201):\n{\"tela\":{\"head\":\"PLAYGROUP · 1 MEMBRO | Solo da Eva | Renomear\",\"membros\":[\"E | Eva QA | Você | DONO\"],\"link\":\"http://localhost:4200/convite/u_1f9LpGED-jFjhYg3lJ9KOIztXPwCN_\"}}\n{\"dialogo\":\"Você é o único membro | Sem outro membro não há para quem passar a posse. Para sair, só apagando o playgroup — ou chame alguém pelo link e transfira depois. | Cancelar | Apagar playgroup\"}"
         },
         {
           "id": "C8.5",
@@ -1022,8 +1043,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-apagar.png x mockup-<ancora do mapa RF<->ancora>-apagar.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Botao desabilitado ate o nome bater; apos apagar, a pessoa cai em outro playgroup ou no vazio.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs), rede registrada por script de página (XHR/fetch). Mesa de Quinta = 95ad57af, 5 membros QA (Rafa dono, Caio admin, Leo, Dani, Eva), joinedAt ajustado para espelhar o mockup.\nPares: app-gestao-apagar-dark-{375,1440}.png x mockup-gestao-apagar-dark-{375,1440}.png (nome digitado, campo em foco).\nBotão \"Apagar para sempre\": vazio_desabilitado true, \"Mesa de\" desabilitado true, \"Mesa de Quinta\" desabilitado false.\nApagando de fato (Eva, dono único de \"Solo da Eva\", 375 e 1440):\nshot D:/Projetos/MTG-track/MTG-ui/.claude/plan/playgroups/pr/images/app-gestao-dono-unico-dark-375.png\nshot D:/Projetos/MTG-track/MTG-ui/.claude/plan/playgroups/pr/images/app-gestao-dono-unico-dark-1440.png\nBanco depois: SELECT count(*) FROM playgroups WHERE name='Solo da Eva' -> 0. A pessoa cai no estado vazio (era o único playgroup dela)."
         },
         {
           "id": "C8.6",
@@ -1032,8 +1053,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Para cada acao: a requisicao de rede com resposta 2xx e o texto da tela depois dela; o nome novo visivel na navegacao de outra conta apos recarregar; quem sai cai em outro playgroup ou no vazio (EC-010).",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs), rede registrada por script de página (XHR/fetch). Mesa de Quinta = 95ad57af, 5 membros QA (Rafa dono, Caio admin, Leo, Dani, Eva), joinedAt ajustado para espelhar o mockup.\nRafa QA (dono) em /playgroup a 1440, cada ação com a rede (não-GET) e a tela depois:\n{\"antes\":{\"head\":\"PLAYGROUP · 5 MEMBROS | Mesa de Quinta | Renomear\",\"membros\":[\"R | Rafa QA | Você | DONO\",\"C | Caio QA | Desde mar 2026 | ADMIN [menu]\",\"L | Leo QA | Desde jun 2026 [menu]\",\"D | Dani QA | Desde ago 2026 [menu]\",\"E | Eva QA | Desde nov 2026 [menu]\"],\"link\":\"http://localhost:4200/convite/XVXt8TyOhNWK7Wr447UlNbP2fcWx0elg\"}}\n{\"acao\":\"promover Dani\",\"rede\":[\"PATCH /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b/members/88 -> 200\"],\"toast\":[\"Dani QA agora é administrador\"],\"tela\":[\"R | Rafa QA | Você | DONO\",\"C | Caio QA | Desde mar 2026 | ADMIN [menu]\",\"D | Dani QA | Desde ago 2026 | ADMIN [menu]\",\"L | Leo QA | Desde jun 2026 [menu]\",\"E | Eva QA | Desde nov 2026 [menu]\"]}\n{\"acao\":\"rebaixar Dani\",\"rede\":[\"PATCH /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b/members/88 -> 200\"],\"toast\":[\"Dani QA voltou a membro\"],\"tela\":[\"R | Rafa QA | Você | DONO\",\"C | Caio QA | Desde mar 2026 | ADMIN [menu]\",\"L | Leo QA | Desde jun 2026 [menu]\",\"D | Dani QA | Desde ago 2026 [menu]\",\"E | Eva QA | Desde nov 2026 [menu]\"]}\n{\"acao\":\"renovar link\",\"rede\":[\"POST /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b/invite/renew -> 200\"],\"antes\":\"http://localhost:4200/convite/XVXt8TyOhNWK7Wr447UlNbP2fcWx0elg\",\"depois\":\"http://localhost:4200/convite/g3K7l_Te8KQtayQmZ-XSf-9dDOvlRqp4\",\"toast\":[\"Link renovado | O link anterior parou de funcionar.\",\"Dani QA voltou a membro\"]}\n{\"acao\":\"renomear\",\"rede\":[\"PATCH /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b -> 200\"],\"cabecalho\":\"PLAYGROUP · 5 MEMBROS | Mesa de Quinta Feira | Renomear\",\"navegacao\":[\"M | PLAYGROUP | Mesa de Quinta Feira\",\"Mesa de Quinta Feira\"]}\n{\"acao\":\"remover Eva com renovar marcado\",\"marcado\":\"true\",\"rede\":[\"DELETE /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b/members/89 -> 200\"],\"membros\":[\"R | Rafa QA | Você | DONO\",\"C | Caio QA | Desde mar 2026 | ADMIN [menu]\",\"L | Leo QA | Desde jun 2026 [menu]\",\"D | Dani QA | Desde ago 2026 [menu]\"],\"linkAntes\":\"http://localhost:4200/convite/g3K7l_Te8KQtayQmZ-XSf-9dDOvlRqp4\",\"linkDepois\":\"http://localhost:4200/convite/bm6tim8mI8tH7_lP_pOCMtO6k9-BZSwR\",\"mudou\":true}\n{\"acao\":\"transferir para Caio\",\"rede\":[\"POST /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b/transfer -> 200\"],\"toast\":[\"Caio QA agora é o dono | Você continua como administrador.\"],\"tela\":{\"head\":\"PLAYGROUP · 4 MEMBROS | Mesa de Quinta Feira | Renomear\",\"membros\":[\"C | Caio QA | Desde mar 2026 | DONO\",\"R | Rafa QA | Você | ADMIN\",\"L | Leo QA | Desde jun 2026 [menu]\",\"D | Dani QA | Desde ago 2026 [menu]\"],\"link\":\"http://localhost:4200/convite/bm6tim8mI8tH7_lP_pOCMtO6k9-BZSwR\"},\"botoes\":[\"Renomear\",\"Copiar\",\"Renovar\",\"Sair do playgroup\"]}\nOutra conta (Leo) recarregada depois do renomear, e a saída dele (EC-010):\n{\"conta\":\"Leo, recarregado depois do renomear\",\"navegacao\":[\"M | PLAYGROUP | Mesa de Quinta Feira\",\"Mesa de Quinta Feira\"]}\n{\"acao\":\"Leo sai\",\"confirmacao\":[\"Sair de Mesa de Quinta Feira? | Suas partidas continuam no histórico do grupo. | Cancelar | Sair\"],\"rede\":[\"POST /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b/leave -> 204\"],\"url\":\"/dashboard\",\"tela\":\"SEM PLAYGROUP | Home | Você ainda não está em um playgroup | Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você joga. Crie o seu ou entre pelo link que alguém te mandou. | Criar playgroup | Tenho um link de convite | Coleção | Proxies | Buscar carta | Isso aqui continua funcionando sem playgroup.\",\"toast\":[\"Você saiu de Mesa de Quinta Feira\"]}\nServidor depois (SQL local):\n[{\"name\":\"Mesa de Quinta Feira\",\"inviteToken\":\"bm6tim8mI8tH7_lP_pOCMtO6k9-BZSwR\",\"membro\":\"Dani QA\",\"role\":\"member\"},{\"name\":\"Mesa de Quinta Feira\",\"inviteToken\":\"bm6tim8mI8tH7_lP_pOCMtO6k9-BZSwR\",\"membro\":\"Rafa QA\",\"role\":\"member\"},{\"name\":\"Mesa de Quinta Feira\",\"inviteToken\":\"bm6tim8mI8tH7_lP_pOCMtO6k9-BZSwR\",\"membro\":\"Caio QA\",\"role\":\"owner\"}]\nRafa aparece como member no banco por causa do rebaixamento do C8.7, feito depois.\nng test (servidor parado): 243/243 passaram, incluindo manage-rules.spec (7 testes: ações por papel, ordem, desde, candidatos, nome para apagar). ng build ok: inicial 1.47 MB (teto 1.5 MB); a gestão vai em chunk sob demanda (manage, 28 kB)."
         },
         {
           "id": "C8.7",
@@ -1042,8 +1063,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Papel rebaixado direto no banco com a tela aberta: texto do aviso na acao seguinte e a tela relida sem as acoes administrativas.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs), rede registrada por script de página (XHR/fetch). Mesa de Quinta = 95ad57af, 5 membros QA (Rafa dono, Caio admin, Leo, Dani, Eva), joinedAt ajustado para espelhar o mockup.\nRafa QA (admin, depois de passar a posse a Caio) com /playgroup aberto; papel rebaixado no banco pelo roteiro (UPDATE playgroup_members SET role='member') e então tenta remover Dani:\n{\"antes\":{\"head\":\"PLAYGROUP · 3 MEMBROS | Mesa de Quinta Feira | Renomear\",\"membros\":[\"C | Caio QA | Desde mar 2026 | DONO\",\"R | Rafa QA | Você | ADMIN\",\"D | Dani QA | Desde ago 2026 [menu]\"],\"link\":\"http://localhost:4200/convite/bm6tim8mI8tH7_lP_pOCMtO6k9-BZSwR\"},\"botoes\":[\"Renomear\",\"Copiar\",\"Renovar\",\"Sair do playgroup\"]}\n{\"papel\":\"admin\",\"menuDeMembro\":\"Remover do playgroup\",\"menuNoDono\":false}\nUPDATE 1\n{\"acao\":\"remover Dani depois do rebaixamento no banco\",\"rede\":[\"DELETE /playgroups/95ad57af-68a9-4b4e-8543-990826bd3f0b/members/88 -> 403\"],\"toast\":[\"Só o dono ou um administrador remove membros. | A tela foi atualizada com o seu papel atual.\"],\"depois\":{\"head\":\"PLAYGROUP · 3 MEMBROS | Mesa de Quinta Feira\",\"membros\":[\"C | Caio QA | Desde mar 2026 | DONO\",\"R | Rafa QA | Você\",\"D | Dani QA | Desde ago 2026\"],\"link\":\"http://localhost:4200/convite/bm6tim8mI8tH7_lP_pOCMtO6k9-BZSwR\"},\"botoes\":[\"Copiar link\",\"Sair do playgroup\"]}\nAviso exibido e tela relida sem Renomear, Renovar, menus e Apagar."
         },
         {
           "id": "C8.P",
@@ -1052,8 +1073,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Sub-agent de contexto limpo (nao o que implementou) recebeu cada par app x mockup desta fase e o texto do criterio, e comparou estrutura e tokens. Veredito por par, com as divergencias que sobraram. Divergencia estrutural/de token real => corrigir e re-comparar, teto de 2 rodadas; esgotado o teto, met:true com a divergencia residual declarada na evidencia e escalada como item nominal do H.2 — a fase nao trava. Sem sub-agent disponivel: auto-veredito declarado como tal e escalado ao H.2.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Dois sub-agents de contexto limpo (não o implementador) receberam os pares app x mockup desta fase (gestao-membro, -dono, -remover, -dono-saindo, -dono-unico, -apagar; 375 e 1440, escuro) e o texto dos critérios.\nRodada 1 (12 pares): membro 375 PASS, membro 1440 PASS c/ resíduo, dono 375 PASS, dono 1440 PASS c/ resíduo, dono-saindo 375 PASS c/ resíduo; FAIL em remover, dono-unico e apagar (375 e 1440) e dono-saindo 1440 — três defeitos repetidos: botão de perigo em pílula (mockup: raio ~12px, 42px), \"Cancelar\" em texto forte (mockup: muted), diálogo de desktop centrado na janela com ~427px (mockup: centrado na área de conteúdo, ~460px). Estrutura igual em todos.\nCorrigido entre as rodadas: botão de perigo local (.btn-danger, raio 12px, 42px, fundo vinho translúcido); Cancelar em --foreground-muted; diálogo com lg:w-[460px] e margem de --shell-left (centro no meio do conteúdo); diálogos de escolha focam o título (sem anel de foco no contêiner) e não mostram o X (o mockup não tem).\nRodada 2 (8 pares de diálogo re-comparados): 8/8 PASS c/ resíduo, nenhum FAIL. Diálogo no 1440 em x≈614–1074 nos dois.\nResíduo declarado (escalado ao H.2):\n- \"Cancelar\" com peso ~500 (mockup ~600) — variant ghost do hlmBtn.\n- Título→texto do diálogo ~5px maior que o mockup.\n- Casca do desktop: conteúdo com ~32px a menos de recuo lateral que o mockup e cabeçalho ~12px mais alto; dica \"Ctrl K\" na busca (é da casca, não da tela).\n- Véu do diálogo no mobile borra mais o fundo que o mockup."
         }
       ]
     },
