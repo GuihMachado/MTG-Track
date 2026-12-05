@@ -139,9 +139,9 @@ export class PlaygroupService {
    * ou o playgroup foi apagado): avisa, recarrega a lista e cai em outro
    * playgroup ou no vazio. Não derruba a sessão.
    */
-  lostAccess(): Promise<void> {
+  lostAccess(refusedId: string | null = this.activeId()): Promise<void> {
     // Várias chamadas da mesma tela recusam juntas: um aviso só.
-    this.losing ??= this.handleLostAccess().finally(() => (this.losing = null));
+    this.losing ??= this.handleLostAccess(refusedId).finally(() => (this.losing = null));
     return this.losing;
   }
 
@@ -149,17 +149,18 @@ export class PlaygroupService {
   /** Já avisou (e navegou) por uma perda de acesso com a lista fora do ar. */
   private warnedWhileDown = false;
 
-  private async handleLostAccess(): Promise<void> {
-    const refusedId = this.activeId();
-    const lostName = this.active()?.name;
+  private async handleLostAccess(refusedId: string | null): Promise<void> {
+    const lostName = this.list().find(p => p.id === refusedId)?.name;
     const answered = await this.load();
     if (!answered) {
       // Lista fora do ar (RV2.3): o id que a API acabou de recusar sai do
       // cabeçalho, senão cada tela leva 403 de novo e o aviso vira laço.
       // Avisa e navega uma vez só até a lista responder.
+      // Se a recusa foi de outro playgroup (gestão, pelo id do caminho), o
+      // ativo continua valendo e fica (RV3.1).
       const remaining = this.list().filter(p => p.id !== refusedId);
       this.list.set(remaining);
-      this.setActive(chooseActive(null, remaining));
+      if (refusedId === this.activeId()) this.setActive(chooseActive(null, remaining));
       if (this.warnedWhileDown) return;
       this.warnedWhileDown = true;
     }

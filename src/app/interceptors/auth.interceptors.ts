@@ -8,6 +8,16 @@ import { SessionService } from '../shared/session/session.service';
 import { PlaygroupService } from '../shared/playgroup/playgroup.service';
 import { environment } from '../../environments/environment';
 
+/**
+ * Qual playgroup a API recusou: nas rotas `/playgroups/:id` ela confere o id
+ * do caminho; nas de jogo, o do cabeçalho (RV3.1).
+ */
+export function refusedPlaygroupId(url: string, headerId: string | null): string | null {
+  const path = url.startsWith(environment.apiUrl) ? url.slice(environment.apiUrl.length) : url;
+  const match = /^\/playgroups\/([^/?#]+)/.exec(path);
+  return match ? decodeURIComponent(match[1]) : headerId;
+}
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // Só a nossa API leva o token; chamadas externas (ex.: Scryfall) passam
   // limpas — anexar o Bearer nelas vazaria o JWT para terceiros.
@@ -62,7 +72,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         const code = (error.error as { code?: string } | null)?.code;
         if (error.status === 403 && code === 'not-a-member') {
           markSessionExpired(error);
-          void playgroups.lostAccess();
+          void playgroups.lostAccess(refusedPlaygroupId(request.url, request.headers.get('X-Playgroup-Id')));
         } else if (error.status === 409 && code === 'no-playgroup') {
           markSessionExpired(error);
           // Só navega quando a lista voltou dizendo que a feature vale: com a

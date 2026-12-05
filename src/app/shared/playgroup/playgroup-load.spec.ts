@@ -161,6 +161,27 @@ describe('PlaygroupService · carga da lista', () => {
       expect(localStorage.getItem(PLAYGROUP_KEY)).toBeNull();
     });
 
+    it('403 de outro playgroup (gestão, pelo id do caminho) não derruba o ativo válido', async () => {
+      const done = playgroups.load();
+      backend.expectOne(LIST).flush({ enforced: true, playgroups: [
+        { id: 'pg-guardado', name: 'Mesa', role: 'member' },
+        { id: 'pg-x', name: 'Quinta', role: 'member' },
+      ] });
+      await done;
+
+      http.get(`${LIST}/pg-x`).subscribe({ error: () => undefined });
+      backend.expectOne(`${LIST}/pg-x`).flush(NOT_A_MEMBER, { status: 403, statusText: 'Forbidden' });
+      await listDown();
+
+      expect(playgroups.activeId()).toBe('pg-guardado');
+      expect(localStorage.getItem(PLAYGROUP_KEY)).toBe('pg-guardado');
+      expect(playgroups.list().map(p => p.id)).toEqual(['pg-guardado']);
+      expect(warnings).toHaveBeenCalledTimes(1);
+      expect(warnings.mock.calls[0][0]).toBe('Você não faz mais parte de Quinta');
+      await screenOpens();
+      expect(sent).toEqual(['pg-guardado']);
+    });
+
     it('quando a lista volta, vale a resposta dela', async () => {
       await loadAnswering(503);
       await screenOpens();
