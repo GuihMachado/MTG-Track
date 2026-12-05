@@ -273,6 +273,27 @@
       "source": "inferred",
       "why": "Segue o padrao de erros da API (memoria mtg-api-erros-como-500) sem mexer no contrato das rotas existentes.",
       "phase": "fase4"
+    },
+    {
+      "id": "mudanca-de-membros-serializada-por-playgroup",
+      "decision": "Toda mudanca de membros (renovar, papel, remover, sair, transferir, apagar) roda numa transacao que trava a linha do playgroup (SELECT ... FOR UPDATE) e rele o papel de quem chama dentro dela.",
+      "source": "inferred",
+      "why": "Serializar por playgroup evita deadlock entre travas de linhas de membros e cumpre EC-008/EC-011 sem logica de retry.",
+      "phase": "fase5"
+    },
+    {
+      "id": "contrato-das-rotas-de-membros",
+      "decision": "Respostas: renovar => { inviteToken }; papel, remover e transferir => o detalhe atualizado do playgroup; sair e apagar => 204. Codes: owner-protected (mexer no dono), owner-must-transfer (409, dono saindo), name-mismatch (400), member-not-found (404), invalid-invite (404, igual para inexistente/renovado/apagado). renewInvite vai no corpo do DELETE ou em ?renewInvite=true.",
+      "source": "inferred",
+      "why": "O plano fixa as rotas e as regras, nao o formato da resposta; devolver o detalhe deixa o front redesenhar a lista sem outra chamada (EC-008: o segundo ve a lista atual).",
+      "phase": "fase5"
+    },
+    {
+      "id": "previa-do-convite-limite-60",
+      "decision": "O limite por IP da previa do convite e de 60 chamadas em 15 minutos (o authLimiter e 20).",
+      "source": "inferred",
+      "why": "A previa e aberta varias vezes no fluxo (convite, login, cadastro, volta ao convite); 60 ainda torna adivinhar tokens de 32 caracteres inviavel.",
+      "phase": "fase5"
     }
   ],
   "phases": [
@@ -552,7 +573,7 @@
       "id": "fase5",
       "title": "API: convite, membros e ciclo de vida",
       "file": "fase05-convite-e-membros.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C5.1",
@@ -561,8 +582,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /invites/:token sem sessao => { name }; token inexistente, renovado e de playgroup apagado => a mesma resposta 404, sem campo que os distinga.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 35/35 pass, 0 fail) — test/convite.test.ts:\n✔ C5.1 a prévia do convite devolve só o nome; link inválido não revela nada (2598.8353ms)\nC5.1 prévia → 200 {\"name\":\"Quinta do Commander\"} | inexistente/renovado/apagado/lixo → 404 404 404 404 {\"message\":\"Este convite não vale mais. Peça um link novo a quem te convidou.\",\"code\":\"invalid-invite\"}\n\nChave desligada (mesma rodada): ✔ com a chave desligada o convite é recusado (78.9938ms) — GET /invites, POST accept e renew → 404 disabled.\nRegressão: retrato do mtg_db com o código da fase 5 = referência da fase 1 (diff vazio); HTTP API a5f7695 x fase 5, 75 GETs com a chave desligada → diff vazio."
         },
         {
           "id": "C5.2",
@@ -571,8 +592,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: POST /invites/:token/accept => membro com papel \"member\"; segunda chamada => alreadyMember:true e 1 linha so no banco.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 35/35 pass, 0 fail) — test/convite.test.ts:\n✔ C5.2 aceitar cria o vínculo na hora, sem duplicar (165.4804ms)\nC5.2 1ª → {\"playgroup\":{\"id\":\"e0d13f5b-1557-4ab5-80dd-9bcd93cdd077\",\"name\":\"Mesa do Bairro\",\"role\":\"member\"},\"alreadyMember\":false} | 2ª → alreadyMember: true | linhas no banco: 1"
         },
         {
           "id": "C5.3",
@@ -581,8 +602,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: qualquer membro le o token no detalhe; dono e admin renovam, membro e recusado; o token antigo passa a responder 404 e o novo aceita varias contas.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 35/35 pass, 0 fail) — test/convite.test.ts:\n✔ C5.3 um link vigente por playgroup; dono e admin renovam, membro não; o antigo morre na hora (562.7544ms)\nC5.3 detalhe mostra o token aos 3 papéis | renovar membro/admin/dono → 403 200 200 | token antigo → 404 | novo aceitou 3 contas → [\"member\",\"member\",\"member\"] | membros: 6"
         },
         {
           "id": "C5.4",
@@ -591,8 +612,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: matriz dono/admin/membro x listar, promover, rebaixar, remover membro, remover admin, remover dono — cada celula com o resultado da tabela da concepcao.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG; 35/35 pass) — test/membros.test.ts:\n✔ C5.4 a tabela de permissões vale papel por papel (14209.4738ms)\nC5.4 matriz:\n  listar membros: owner=200, admin=200, member=200\n  promover membro: owner=200, admin=403 forbidden-role, member=403 forbidden-role\n  rebaixar admin: owner=200, admin=403 forbidden-role, member=403 forbidden-role\n  remover membro: owner=200, admin=200, member=403 forbidden-role\n  remover admin: owner=200, admin=403 forbidden-role, member=403 forbidden-role\n  remover dono: owner=403 owner-protected, admin=403 owner-protected, member=403 forbidden-role\n  renomear: owner=200, admin=200, member=403 forbidden-role\n  renovar link: owner=200, admin=200, member=403 forbidden-role\n  transferir posse: owner=200, admin=403 forbidden-role, member=403 forbidden-role\n  apagar: owner=204, admin=403 forbidden-role, member=403 forbidden-role\n(tabela da concepção: renomear/renovar/remover membro = dono+admin; remover admin/promover/rebaixar/transferir/apagar = só dono; dono não é removido por ninguém)"
         },
         {
           "id": "C5.5",
@@ -601,8 +622,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: DELETE do membro com renewInvite:true remove e troca o token numa chamada; o removido entra de novo com o token novo.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 35/35 pass, 0 fail) — test/convite.test.ts:\n✔ C5.5 remover pode renovar o link na mesma ação, e remover não bloqueia (176.6216ms)\nC5.5 DELETE com renewInvite → 200, token trocado: true | token antigo → 404 | removido volta com o novo → 200 | sem renovar o token fica e ele volta → 200"
         },
         {
           "id": "C5.6",
@@ -611,8 +632,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: apos transferir, o antigo dono e \"admin\" e o alvo e \"owner\"; remover o novo dono e recusado; consulta ao banco mostra 1 dono; o indice unico parcial recusa um segundo dono inserido direto.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG; 35/35 pass) — test/membros.test.ts:\n✔ C5.6 transferir a posse mantém exatamente um dono (459.0871ms)\nC5.6 transferir → 200 | antigo dono: admin | alvo: owner | remover o novo dono → 403 owner-protected | donos no banco: 1 | 2º dono direto no banco → recusado pelo índice uq_playgroup_members_owner"
         },
         {
           "id": "C5.7",
@@ -621,8 +642,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: POST /playgroups/:id/leave por membro e admin remove o vinculo; pelo dono e recusado com a mensagem de transferir antes, inclusive quando e o unico membro.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG; 35/35 pass) — test/membros.test.ts:\n✔ C5.7 membro e administrador saem; o dono não (463.8787ms)\nC5.7 sair membro/admin → 204 204 | dono → 409 {\"message\":\"Transfira a posse antes de sair. Se você é o único membro, a saída é apagar o playgroup.\",\"code\":\"owner-must-transfer\"} | dono único membro → 409"
         },
         {
           "id": "C5.8",
@@ -631,8 +652,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: nome errado e admin sao recusados; com o nome certo, partidas, match_players e house_rules do playgroup somem do banco e as contagens de decks e collection_entries dos membros ficam iguais.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG; 35/35 pass) — test/membros.test.ts:\n✔ C5.8 só o dono apaga, digitando o nome; some o dado de jogo, ficam decks e coleção (432.9266ms)\nC5.8 nome errado → 400 name-mismatch | admin → 403 | antes: {\"matches\":1,\"matchPlayers\":2,\"houseRules\":1,\"members\":5,\"decks\":1,\"collection\":1} | depois: {\"matches\":0,\"matchPlayers\":0,\"houseRules\":0,\"members\":0,\"decks\":1,\"collection\":1}"
         },
         {
           "id": "C5.9",
@@ -641,8 +662,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: duas chamadas DELETE em paralelo: as duas respondem sucesso com a lista atual, sem 500.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG; 35/35 pass) — test/membros.test.ts:\n✔ C5.9 duas remoções simultâneas do mesmo membro terminam sem erro confuso (391.2756ms)\nC5.9 DELETE paralelos → 200 200 | membros na resposta: 4 4"
         },
         {
           "id": "C5.10",
@@ -651,8 +672,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: apos o rebaixamento, renomear/remover/renovar pelo ex-admin => recusa com mensagem; o detalhe devolve o papel atual.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG; 35/35 pass) — test/membros.test.ts:\n✔ C5.10 admin rebaixado ou removido tem a próxima ação administrativa recusada (401.3614ms)\nC5.10 ex-admin renomear/remover/renovar → 403 403 403 forbidden-role | detalhe devolve papel: member | admin removido → 403 not-a-member"
         }
       ]
     },
