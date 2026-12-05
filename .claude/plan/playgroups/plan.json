@@ -322,6 +322,34 @@
       "source": "inferred",
       "why": "Declarar a rota sem o componente exigiria um placeholder descartável; as fases 7 e 8 já listam app.routes.ts nos arquivos alterados.",
       "phase": "fase6"
+    },
+    {
+      "id": "login-com-convite-volta-ao-convite",
+      "decision": "Depois do login, qualquer convite pendente (Entrar ou Criar conta) leva a /convite/:token para confirmar; só o fim do cadastro (criar PIN) com pendente aceito entra direto.",
+      "source": "inferred",
+      "why": "Quem entrou com PIN próprio não passou pelo criar PIN; a confirmação explícita é o caminho do FX-002.",
+      "phase": "fase7"
+    },
+    {
+      "id": "criar-pin-com-convite-de-entrar",
+      "decision": "No criar PIN, convite pendente não aceito (Entrar com o PIN do email) volta para /convite/:token em vez da Home.",
+      "source": "inferred",
+      "why": "Login com PIN temporário passa pelo criar PIN antes de existir sessão; sem isso o convite se perdia nesse caminho.",
+      "phase": "fase7"
+    },
+    {
+      "id": "convite-com-partida-volta-a-mesa",
+      "decision": "Aceitar convite com partida aberta neste aparelho volta para /match depois de entrar (EC-002).",
+      "source": "inferred",
+      "why": "A mesa é o lugar da partida em andamento; ir à Home trocaria o contexto sem trocar o ativo.",
+      "phase": "fase7"
+    },
+    {
+      "id": "sucesso-sem-x",
+      "decision": "A folha de sucesso ao criar esconde o X do diálogo com uma regra global restrita a conteúdo marcado (.no-dialog-x); fechar é o Agora não.",
+      "source": "inferred",
+      "why": "O mockup não tem X nesse estado e o hlm-dialog-content sempre desenha o botão; a regra não alcança nenhum diálogo existente.",
+      "phase": "fase7"
     }
   ],
   "phases": [
@@ -817,7 +845,7 @@
       "id": "fase7",
       "title": "Front: criar playgroup e entrar por convite",
       "file": "fase07-front-criar-e-convite.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C7.1",
@@ -826,8 +854,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-criar-formulario.png x mockup-<ancora do mapa RF<->ancora>-formulario.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Aberto pelas duas entradas.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nPares: app-criar-form-dark-{1440,375}.png x mockup-criar-form-dark-{1440,375}.png.\nEntradas: pelo estado vazio (Caio QA a 1440, Eva QA a 375: botão 'Criar playgroup' abre a folha) e pelo seletor:\naberto pelo seletor: Criar playgroup\nA folha pede só o nome (campo 'Nome do playgroup', contador n/40, dica 'De 3 a 40 caracteres…')."
         },
         {
           "id": "C7.2",
@@ -836,8 +864,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-criar-erro.png x mockup-<ancora do mapa RF<->ancora>-erro.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Lista de playgroups igual antes e depois.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nPares: app-criar-erro-dark-{1440,375}.png x mockup-criar-erro-dark-{1440,375}.png.\nNome 'Qu' + enviar — lista de playgroups da conta (GET /playgroups) antes, mensagem no campo, lista depois:\n{\"playgroups\":[]}\n{\"erro\":\"O nome precisa ter de 3 a 40 caracteres.\"}\n{\"playgroups\":[]}\nNada criado: a lista continua vazia."
         },
         {
           "id": "C7.3",
@@ -846,8 +874,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-criar-sucesso.png x mockup-<ancora do mapa RF<->ancora>-sucesso.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Nome do playgroup novo na navegacao e o conteudo da area de transferencia igual ao link exibido.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nPares: app-criar-sucesso-dark-{1440,375}.png x mockup-criar-sucesso-dark-{1440,375}.png.\nDepois de criar 'Quinta do Commander' (rodada a 1440, Caio QA):\n{\"erro\":null}\n{\"ativoNaNavegacao\":[\"Quinta do Commander\",\"Quinta do Commander\"],\"url\":\"/dashboard\",\"linkExibido\":\"http://localhost:4200/convite/r-YBdscDKHlgktYLRWUsYMOimFxPeE78\"}\n{\"areaDeTransferencia\":\"http://localhost:4200/convite/r-YBdscDKHlgktYLRWUsYMOimFxPeE78\"}\n{\"playgroups\":[\"Quinta do Commander\"]}\nO nome novo aparece na navegação (menu lateral e pílula), a Home dele abre por trás, e a área de transferência lida após 'Copiar link' é igual ao link exibido. Ajustes nesta fase: link longo estourava a folha (contain: inline-size) e ícone de copiar em accent."
         },
         {
           "id": "C7.4",
@@ -856,8 +884,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-convite-logado.png x mockup-<ancora do mapa RF<->ancora>-logado.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Apos confirmar: URL /dashboard e o playgroup novo ativo.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nPares: app-convite-logado-dark-{1440,375}.png x mockup-convite-logado-dark-{1440,375}.png (Dani QA, fora da Liga).\n== c74-1440\n/convite/1wswED_AikkrgZzg7ITNxfOaNgwDlaMt :: CONVITE PARA PLAYGROUP L Você foi chamado para jogar no Liga do Bairro D Entrando como Dani QA Entrar no playgroup Agora não Ao entrar, os membros veem seu nome no ranking e nas partidas deste playgroup. Seus decks e sua coleção continuam seus.\n{\"url\":\"/dashboard\",\"ativo\":\"6fe3b438-727d-46a5-822d-3ec1da7cf4c5\",\"nav\":\"Liga do Bairro\",\"aviso\":\"Você entrou em Liga do Bairro Bom jogo!\"}"
         },
         {
           "id": "C7.5",
@@ -866,8 +894,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-convite-deslogado.png x mockup-<ancora do mapa RF<->ancora>-deslogado.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. ",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nPares: app-convite-deslogado-dark-{1440,375}.png x mockup-convite-deslogado-dark-{1440,375}.png (sem sessão).\n== c75\n/convite/1wswED_AikkrgZzg7ITNxfOaNgwDlaMt :: CONVITE PARA PLAYGROUP L Você foi chamado para jogar no Liga do Bairro Entre na sua conta para aceitar. Ainda não tem? Crie agora — no fim do cadastro você já entra no playgroup. Já tenho conta · entrar Criar conta Termine o cadastro neste mesmo navegador: se abrir o email do PIN em outro aparelho,"
         },
         {
           "id": "C7.6",
@@ -876,8 +904,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-convite-invalido.png x mockup-<ancora do mapa RF<->ancora>-invalido.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Token renovado, de playgroup apagado e inventado mostram a mesma tela.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nPares: app-convite-invalido-dark-{1440,375}.png x mockup-convite-invalido-dark-{1440,375}.png.\nAPI: os três tokens respondem 404 invalid-invite com a mesma mensagem (token antigo após renovar o convite de Caio; token do playgroup de Eva após DELETE /playgroups/:id = 204; token inventado). Texto lido de cada página:\n== c76\n/convite/inventadoInexistente123 :: CONVITE Este convite não vale mais O link pode ter sido renovado, o playgroup pode ter sido apagado, ou o endereço chegou incompleto. Peça um link novo a quem te convidou. Ir para o início\n/convite/r-YBdscDKHlgktYLRWUsYMOimFxPeE78 :: CONVITE Este convite não vale mais O link pode ter sido renovado, o playgroup pode ter sido apagado, ou o endereço chegou incompleto. Peça um link novo a quem te convidou. Ir para o início\n/convite/CthzuSpl7lpknF0kw1RJZhIRTnjKRTwD :: CONVITE Este convite não vale mais O link pode ter sido renovado, o playgroup pode ter sido apagado, ou o endereço chegou incompleto. Peça um link novo a quem te convidou. Ir para o início\nAs três telas são idênticas e nenhuma mostra nome de playgroup."
         },
         {
           "id": "C7.7",
@@ -886,8 +914,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Sequencia de URLs no navegador: /convite/:token -> / (login) -> /convite/:token, sem passar por /dashboard.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nCaio QA (PIN conhecido), sem sessão, Liga do Bairro: 'Já tenho conta · entrar' -> login com e-mail e PIN digitados (Input.insertText) -> enviar:\n{\"url\":\"/\",\"pendente\":\"{\\\"token\\\":\\\"1wswED_AikkrgZzg7ITNxfOaNgwDlaMt\\\",\\\"accepted\\\":false}\"}\n{\"url\":\"/convite/1wswED_AikkrgZzg7ITNxfOaNgwDlaMt\",\"telaDoConvite\":true,\"pendente\":null}\nsequencia de URLs: /__blank__ -> /convite/1wswED_AikkrgZzg7ITNxfOaNgwDlaMt -> / -> /convite/1wswED_AikkrgZzg7ITNxfOaNgwDlaMt\n(__blank__ é a página técnica do driver para gravar o localStorage.) Sem /dashboard na sequência; o pendente é apagado ao voltar logado."
         },
         {
           "id": "C7.8",
@@ -896,8 +924,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Fluxo completo no navegador com a API local (PIN temporario lido do console da API): cadastro -> login com o PIN do email -> criar PIN -> /dashboard com o playgroup do convite ativo; a linha de playgroup_members da conta nova no banco.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nFluxo completo sem sessão: /convite (Liga) -> 'Criar conta' -> /register (nome, e-mail) -> login com o PIN temporário lido do console da API -> /criar-pin (PIN novo + confirmação) -> Home:\n{\"url\":\"/register\",\"pendente\":\"{\\\"token\\\":\\\"1wswED_AikkrgZzg7ITNxfOaNgwDlaMt\\\",\\\"accepted\\\":true}\"}\n{\"url\":\"/\"}\n248476\n{\"emailNoLogin\":\"fabi.qa@local.test\"}\n{\"url\":\"/criar-pin\"}\n{\"url\":\"/dashboard\",\"ativo\":\"6fe3b438-727d-46a5-822d-3ec1da7cf4c5\",\"nav\":\"Liga do Bairro\",\"vazio\":false,\"pendente\":null,\"avisos\":\"Você entrou em Liga do Bairro Bom jogo! / PIN criado. Bem-vindo, Fabi QA! Da próxima vez, entre com ele.\"}\n[{\"id\":74,\"email\":\"fabi.qa@local.test\",\"playgroup\":\"Liga do Bairro\",\"role\":\"member\"}]\nÚltima linha = SELECT no banco local: playgroup_members da conta nova (Fabi QA, id 74) em Liga do Bairro como member."
         },
         {
           "id": "C7.9",
@@ -906,8 +934,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Texto do aviso exibido, playgroup ativo trocado e a contagem de vinculos da conta inalterada no banco.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nRafa QA (já membro da Liga como admin, ativo Mesa de Quinta) abre o convite da Liga e confirma — vínculos da conta no banco antes, estado/aviso, vínculos depois:\n[{\"vinculos\":\"2\"}]\n{\"url\":\"/dashboard\",\"ativo\":\"6fe3b438-727d-46a5-822d-3ec1da7cf4c5\",\"nav\":\"Liga do Bairro\",\"aviso\":\"Você já faz parte de Liga do Bairro Agora ele é o seu playgroup ativo.\"}\n[{\"vinculos\":\"2\"}]"
         },
         {
           "id": "C7.10",
@@ -916,8 +944,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Com matchId no localStorage: vinculo criado no banco, localStorage[\"playgroup-id\"] inalterado e a mesa ainda acessivel em /match.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\nLeo QA (só Mesa de Quinta) com partida real aberta (POST /match/start -> matchId 81, guardado em localStorage.matchId), abre o convite da Liga e confirma — vínculos antes, estado, mesa, vínculos depois:\n[{\"name\":\"Mesa de Quinta\"}]\n{\"url\":\"/match\",\"matchId\":\"81\",\"ativo\":\"62fddf76-344d-4625-83ce-b0f8e947334e\",\"aviso\":\"Você entrou em Liga do Bairro Ele fica no seletor; troque quando a partida acabar.\"}\n{\"depoisNaMesa\":\"/match\",\"matchId\":\"81\",\"texto\":\"− + LEO QA 40 U − + RAFA QA 40 R 1 TURNO\"}\n[{\"name\":\"Mesa de Quinta\"},{\"name\":\"Liga do Bairro\"}]\nPrimeira tentativa com matchId inventado (999999) foi descartada: a mesa recusou a partida inexistente. Com a partida real: entra na Liga, playgroup-id continua 62fddf76 (Mesa de Quinta), volta para /match e a mesa abre com os dois jogadores."
         },
         {
           "id": "C7.11",
@@ -926,8 +954,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Token renovado no meio do cadastro: ao criar o PIN a pessoa cai no estado vazio com o aviso do FX-005; sem convite pendente no navegador (outro aparelho), cai no vazio sem erro.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (PLAYGROUPS_ENFORCED=true, mtg_db local, PIN temporário no console da API por falta de BREVO_API_KEY) + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Liga do Bairro = 6fe3b438, convite 1wswED_…; contas QA @local.test.\n== a) token renovado no meio do cadastro\n{\"url\":\"/register\",\"pendente\":\"{\\\"token\\\":\\\"RhV7HcI_NLcEQaQLAGk0XKoLOL4hu8g7\\\",\\\"accepted\\\":true}\"}\n{\"url\":\"/\"}\n071701\n{\"emailNoLogin\":\"gil.qa@local.test\"}\n{\"url\":\"/criar-pin\"}\n{\"inviteToken\":\"Mnycxxvr0CpG287Xp8eI74gtPabnuHUt\"}\n{\"url\":\"/dashboard\",\"ativo\":null,\"nav\":\"Nenhum ainda\",\"vazio\":true,\"pendente\":null,\"avisos\":\"Este convite não vale mais Peça um link novo a quem te convidou.\"}\n[{\"id\":75,\"email\":\"gil.qa@local.test\",\"playgroup\":null,\"role\":null}]\n== b) sem convite pendente (outro aparelho)\n{\"url\":\"/register\",\"pendente\":null}\n{\"url\":\"/\"}\n806869\n{\"emailNoLogin\":\"hugo.qa@local.test\"}\n{\"url\":\"/criar-pin\"}\n{\"url\":\"/dashboard\",\"ativo\":null,\"nav\":\"Nenhum ainda\",\"vazio\":true,\"pendente\":null,\"avisos\":\"\"}\n[{\"id\":76,\"email\":\"hugo.qa@local.test\",\"playgroup\":null,\"role\":null}]\na) Gil QA clicou 'Criar conta' no convite de 'Quinta do Commander'; o dono renovou o convite (linha inviteToken) entre o login com o PIN do e-mail e o criar PIN: cai na Home vazia com o aviso do FX-005, sem vínculo no banco. b) Hugo QA cadastrou sem convite pendente (como em outro aparelho): cai no vazio sem erro."
         },
         {
           "id": "C7.P",
@@ -936,8 +964,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Sub-agent de contexto limpo (nao o que implementou) recebeu cada par app x mockup desta fase e o texto do criterio, e comparou estrutura e tokens. Veredito por par, com as divergencias que sobraram. Divergencia estrutural/de token real => corrigir e re-comparar, teto de 2 rodadas; esgotado o teto, met:true com a divergencia residual declarada na evidencia e escalada como item nominal do H.2 — a fase nao trava. Sem sub-agent disponivel: auto-veredito declarado como tal e escalado ao H.2.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Dois sub-agents de contexto limpo (não o implementador) receberam os pares app x mockup desta fase e o texto dos critérios.\nRodada 1 (12 pares): C7.1 PASS c/ resíduo (2); C7.2 FAIL (2) — campo inválido somava o anel de foco roxo; C7.3 FAIL (2) — X de fechar que o mockup não tem, botões 44px vs 40px; C7.4 PASS c/ resíduo (2); C7.5 PASS c/ resíduo (2); C7.6 PASS (2).\nCorrigido entre as rodadas: sucesso sem o X do diálogo (regra :has(.no-dialog-x) em styles.css, só conteúdo novo usa); inválido substitui o anel de foco nas folhas de playgroup (regra local, telas atuais intocadas); botões do sucesso a 40px; \"Agora não\" peso 600; inicial do \"Entrando como\" em tom muted; ícones de copiar e de entrar em accent; link longo contido (antes estourava a folha a 375).\nRodada 2 (7 pares re-comparados): erro 1440 e 375, sucesso 1440 e 375, deslogado 1440, formulário 375 = PASS c/ resíduo; logado 375 = PASS. Nenhum FAIL.\nResíduo declarado (teto de 2 rodadas esgotado; escalado ao H.2):\n- X de fechar das folhas: inset ~24px (mockup ~31px) e cor mais clara (#aeaab7 vs #6b6483) — vem do hlm-dialog-content do app.\n- Diálogo de criar no desktop ~447px (mockup ~459px), padding lateral 24 vs 26; título->descrição ~3px maior; erro->botão ~3–4px maior.\n- Botão secundário (Compartilhar, Criar conta) com fundo mais escuro que o mockup (~#181625 vs #1f1d2a) — é o variant outline do hlmBtn do app."
         }
       ]
     },

@@ -5,10 +5,18 @@ import { firstValueFrom } from 'rxjs';
 import { PlaygroupApiService } from '../../services/playgroup-api.service';
 import { PlaygroupSummary } from '../../models/playgroup.models';
 import { NotificationService } from '../notification/notification.service';
-import { canSwitch, chooseActive } from './playgroup-choice';
+import { HttpErrorResponse } from '@angular/common/http';
+import { PendingInvite, canSwitch, chooseActive, joinOutcome, parsePendingInvite } from './playgroup-choice';
 
 /** Playgroup ativo neste aparelho (decisão cabecalho-x-playgroup-id). */
 export const PLAYGROUP_KEY = 'playgroup-id';
+export const PENDING_INVITE_KEY = 'pending-invite';
+
+/** Texto do FX-005, o mesmo na página do convite e no fim do cadastro. */
+export const INVALID_INVITE = {
+  title: 'Este convite não vale mais',
+  description: 'Peça um link novo a quem te convidou.',
+};
 
 /**
  * Dono do playgroup ativo no front: a lista da conta, qual está ativo e se a
@@ -126,13 +134,64 @@ export class PlaygroupService {
     this.pasteInviteRequests.update(n => n + 1);
   }
 
+  /** Convite guardado para depois do login ou do cadastro. */
+  pendingInvite(): PendingInvite | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+    return parsePendingInvite(localStorage.getItem(PENDING_INVITE_KEY));
+  }
+
+  setPendingInvite(token: string, accepted: boolean): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    localStorage.setItem(PENDING_INVITE_KEY, JSON.stringify({ token, accepted }));
+  }
+
+  clearPendingInvite(): void {
+    if (isPlatformBrowser(this.platformId)) localStorage.removeItem(PENDING_INVITE_KEY);
+  }
+
+  /**
+   * Aceita o convite e aplica as regras de entrada (EC-001, EC-002), com o
+   * aviso de cada caso. Devolve 'invalid' quando o convite não vale mais
+   * (FX-005); outras falhas sobem para quem chamou.
+   */
+  async join(token: string): Promise<'joined' | 'already' | 'kept-match' | 'invalid'> {
+    let accepted;
+    try {
+      accepted = await firstValueFrom(this.api.acceptInvite(token));
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 404) return 'invalid';
+      throw error;
+    }
+    const { playgroup, alreadyMember } = accepted;
+    const outcome = joinOutcome(alreadyMember, this.matchInProgress());
+    if (outcome === 'kept-match') {
+      // A partida aberta pertence ao playgroup atual: o novo entra na lista,
+      // mas o ativo não muda (load mantém o guardado).
+      await this.load();
+      this.notify.success(`Você entrou em ${playgroup.name}`, {
+        description: 'Ele fica no seletor; troque quando a partida acabar.',
+      });
+    } else {
+      await this.adopt(playgroup.id);
+      if (outcome === 'already') {
+        this.notify.info(`Você já faz parte de ${playgroup.name}`, { description: 'Agora ele é o seu playgroup ativo.' });
+      } else {
+        this.notify.success(`Você entrou em ${playgroup.name}`, { description: 'Bom jogo!' });
+      }
+    }
+    return outcome;
+  }
+
   /** Logout / sessão expirada. */
   clear(): void {
     this.enforced.set(null);
     this.list.set([]);
     this.activeId.set(null);
     this.loading = null;
-    if (isPlatformBrowser(this.platformId)) localStorage.removeItem(PLAYGROUP_KEY);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(PLAYGROUP_KEY);
+      localStorage.removeItem(PENDING_INVITE_KEY);
+    }
   }
 
   matchInProgress(): boolean {

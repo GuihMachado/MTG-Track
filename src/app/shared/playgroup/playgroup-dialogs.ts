@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { PlaygroupService } from './playgroup.service';
 import { PasteInviteSheet } from './paste-invite-sheet';
+import { CreatePlaygroupSheet } from '../../pages/playgroup/create-sheet/create-sheet';
 
 /**
  * Folha no celular (presa à borda de baixo), diálogo centrado no desktop —
@@ -23,6 +24,7 @@ export class PlaygroupDialogs {
   private playgroups = inject(PlaygroupService);
   private dialog = inject(HlmDialogService);
   private handledPaste = 0;
+  private handledCreate = 0;
 
   constructor() {
     effect(() => {
@@ -30,6 +32,12 @@ export class PlaygroupDialogs {
       if (requests <= this.handledPaste) return;
       this.handledPaste = requests;
       untracked(() => this.dialog.open(PasteInviteSheet, { contentClass: PLAYGROUP_SHEET_CLASS }));
+    });
+    effect(() => {
+      const requests = this.playgroups.createRequests();
+      if (requests <= this.handledCreate) return;
+      this.handledCreate = requests;
+      untracked(() => this.dialog.open(CreatePlaygroupSheet, { contentClass: PLAYGROUP_SHEET_CLASS }));
     });
   }
 }

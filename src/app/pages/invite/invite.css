@@ -1,0 +1,23 @@
+/* Página do convite — porte do mockup convite.html (logado / deslogado / inválido). */
+:host { display: block; }
+.entry { position: relative; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 22px; overflow: hidden; }
+.entry-halo { position: absolute; left: 50%; top: 18%; width: 420px; height: 420px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgb(var(--accent-rgb) / .16), transparent 62%); pointer-events: none; }
+.entry.bad .entry-halo { background: radial-gradient(circle, rgb(var(--warning-rgb) / .12), transparent 62%); }
+.entry-box { position: relative; width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.invite-card { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 22px 22px; border-radius: 24px; }
+.invite-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; font-size: 26px; font-weight: 700; color: var(--accent); background: rgb(var(--accent-rgb) / .1); border: 1px solid var(--accent-line); box-shadow: 0 18px 34px -16px rgb(var(--accent-rgb) / .7); }
+.invite-mark.skeleton { box-shadow: none; opacity: .5; }
+.invite-name { margin-top: 4px; font-size: 26px; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; overflow-wrap: anywhere; }
+.invite-name.small { margin-top: 0; font-size: 21px; }
+.muted { color: var(--foreground-muted); }
+.lead { font-size: 14px; }
+.body { font-size: 14px; line-height: 1.5; }
+.who { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 999px; font-size: 13px; color: var(--foreground-muted); max-width: 100%; }
+.who b { color: var(--foreground); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 8%, transparent); border: 1px solid var(--hairline-strong); font-size: 12px; font-weight: 700; color: var(--foreground-muted); }
+.stack { display: grid; gap: 10px; width: 100%; margin-top: 4px; }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 999px; font-size: 14.5px; font-weight: 600; }
+.pill.lg { height: 50px; font-size: 15px; }
+.later { width: 100%; color: var(--foreground-muted); font-weight: 600; }
+.fine { font-size: 12.5px; line-height: 1.5; color: var(--foreground-subtle); }
+.bad-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: var(--warning); background: var(--warning-bg); border: 1px solid color-mix(in oklab, var(--warning) 40%, transparent); }

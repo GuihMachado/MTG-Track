@@ -1,0 +1,56 @@
+<span class="grabber" aria-hidden="true"></span>
+@if (created(); as done) {
+  <div class="sheet no-dialog-x">
+    <span class="done-icon"><ng-icon hlm name="lucideCircleCheck" class="!size-[26px]" /></span>
+    <div>
+      <h2>{{ done.name }} está pronto</h2>
+      <p class="mt-1.5">Você é o dono e o playgroup já está ativo. Mande o link para quem vai jogar — quem abrir entra direto.</p>
+    </div>
+    <div class="grid gap-[7px]">
+      <span class="label-caps">Link de convite</span>
+      <div class="invite-link">
+        <ng-icon hlm name="lucideLink" class="!size-4 flex-none" />
+        <span class="url" data-invite-link>{{ done.link }}</span>
+      </div>
+    </div>
+    <div class="row-actions" [class.single]="!canShare">
+      <button type="button" class="btn-primary pill" (click)="copy()">
+        <ng-icon hlm name="lucideCopy" class="!size-4 text-accent" />Copiar link
+      </button>
+      @if (canShare) {
+        <button type="button" hlmBtn variant="outline" class="pill" (click)="share()">
+          <ng-icon hlm name="lucideShare2" class="!size-4" />Compartilhar
+        </button>
+      }
+    </div>
+    <button type="button" hlmBtn variant="ghost" class="later" (click)="close()">Agora não</button>
+  </div>
+} @else {
+  <form class="sheet" (submit)="$event.preventDefault(); submit()" novalidate>
+    <div>
+      <h2>Criar playgroup</h2>
+      <p class="mt-1.5">O grupo com quem você joga. Partidas, ranking e Regras da Casa ficam só entre vocês.</p>
+    </div>
+    <div class="grid gap-[7px]">
+      <label class="label-caps" for="playgroup-name">Nome do playgroup</label>
+      <div class="field-well" [class.invalid]="!!error()">
+        <ng-icon hlm size="17px" class="field-icon" name="lucideUsers" aria-hidden="true" />
+        <input id="playgroup-name" class="field-input" type="text" autocomplete="off" maxlength="60"
+               placeholder="Quinta do Commander" [value]="name()" (input)="onInput($any($event.target).value)"
+               [attr.aria-invalid]="!!error()"
+               [attr.aria-describedby]="error() ? 'playgroup-name-error' : 'playgroup-name-help'" />
+        <span class="counter" [class.over]="name().trim().length > max">{{ name().trim().length }}/{{ max }}</span>
+      </div>
+      @if (error(); as message) {
+        <p id="playgroup-name-error" class="field-error">
+          <ng-icon hlm name="lucideTriangleAlert" class="!size-3.5 flex-none" />{{ message }}
+        </p>
+      } @else {
+        <p id="playgroup-name-help" class="field-hint">De 3 a 40 caracteres. Você será o dono e pode renomear depois.</p>
+      }
+    </div>
+    <button type="submit" class="btn-primary pill lg" [disabled]="saving()">
+      {{ saving() ? 'Criando…' : 'Criar playgroup' }}
+    </button>
+  </form>
+}

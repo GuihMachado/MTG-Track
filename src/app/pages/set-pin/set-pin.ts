@@ -6,6 +6,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { AuthService } from '../../services/auth-service';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { SessionService } from '../../shared/session/session.service';
+import { INVALID_INVITE, PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { isValidPin, isWeakPin } from '../../shared/forms/pin-rules';
 import { fieldMessage, PIN_MISMATCH_MESSAGE } from '../../shared/forms/validation-messages';
 import { PinField } from '../../shared/pin-field/pin-field';
@@ -36,6 +37,7 @@ export class SetPin {
   private notify = inject(NotificationService);
   private router = inject(Router);
   private session = inject(SessionService);
+  private playgroups = inject(PlaygroupService);
 
   /** O guard da rota garante o passe; o nome só cumprimenta. */
   protected readonly name = this.session.pinSetup()?.name ?? '';
@@ -94,7 +96,7 @@ export class SetPin {
         this.notify.success(`PIN criado. Bem-vindo, ${data.user.name}!`, {
           description: 'Da próxima vez, entre com ele.',
         });
-        this.router.navigate(['/dashboard']);
+        void this.finishInvite();
       },
       error: error => {
         this.saving.set(false);
@@ -119,5 +121,31 @@ export class SetPin {
         this.notify.apiError(error, { fallback: 'Não foi possível criar o PIN agora.' });
       },
     });
+  }
+
+  /**
+   * Fim do cadastro: com convite pendente aceito ("Criar conta" no convite),
+   * entra no playgroup antes de abrir a Home (CA-005.4). Convite que deixou de
+   * valer no caminho cai no vazio com o aviso do FX-005 (EC-012). Pendente de
+   * quem escolheu "Entrar" volta à página do convite para confirmar.
+   */
+  private async finishInvite(): Promise<void> {
+    const invite = this.playgroups.pendingInvite();
+    if (!invite) {
+      this.router.navigate(['/dashboard']);
+      return;
+    }
+    if (!invite.accepted) {
+      this.router.navigate(['/convite', invite.token]);
+      return;
+    }
+    this.playgroups.clearPendingInvite();
+    try {
+      const outcome = await this.playgroups.join(invite.token);
+      if (outcome === 'invalid') this.notify.warning(INVALID_INVITE.title, { description: INVALID_INVITE.description });
+    } catch (error) {
+      this.notify.apiError(error, { fallback: 'Não deu para entrar no playgroup do convite.' });
+    }
+    this.router.navigate(['/dashboard']);
   }
 }

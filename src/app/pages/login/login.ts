@@ -10,6 +10,7 @@ import { HlmIcon } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { SessionService } from '../../shared/session/session.service';
+import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { FieldName, fieldMessage } from '../../shared/forms/validation-messages';
 import { pinValidator } from '../../shared/forms/pin-rules';
 import { PinField } from '../../shared/pin-field/pin-field';
@@ -48,6 +49,7 @@ export class Login {
   private router = inject(Router);
   // Dono das chaves da sessão: grava o token e busca o perfil (inclui o ícone).
   private session = inject(SessionService);
+  private playgroups = inject(PlaygroupService);
   private readonly destroy = new Subject<void>();
 
   constructor() {
@@ -120,7 +122,9 @@ export class Login {
 
         this.session.signIn(data);
         this.notify.success(`Bem-vindo, ${data.user.name}!`, { description: 'Login efetuado com sucesso.' });
-        this.router.navigate(['/dashboard']);
+        // Veio de um link de convite: volta para confirmar (CA-005.3).
+        const invite = this.playgroups.pendingInvite();
+        this.router.navigate(invite ? ['/convite', invite.token] : ['/dashboard']);
       },
       error: (error) => {
         this.loading.set(false);

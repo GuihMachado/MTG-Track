@@ -103,6 +103,11 @@ export const routes: Routes = [
         // Sob demanda: telas de uso raro fora do bundle inicial, que está no limite.
         loadComponent: () => import('./pages/recover-pin/recover-pin').then(m => m.RecoverPin)
     },
+    // Link de convite: aberto logado ou não (sem authGuard), sob demanda.
+    {
+        path: 'convite/:token',
+        loadComponent: () => import('./pages/invite/invite').then(m => m.Invite)
+    },
     {
         path: 'criar-pin',
         loadComponent: () => import('./pages/set-pin/set-pin').then(m => m.SetPin),

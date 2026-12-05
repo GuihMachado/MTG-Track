@@ -1,4 +1,4 @@
-import { canSwitch, chooseActive, inviteTokenFrom, playgroupMark } from './playgroup-choice';
+import { canSwitch, chooseActive, inviteTokenFrom, joinOutcome, parsePendingInvite, playgroupMark } from './playgroup-choice';
 import { PlaygroupSummary } from '../../models/playgroup.models';
 
 const pg = (id: string, name = id): PlaygroupSummary => ({
@@ -55,5 +55,33 @@ describe('playgroupMark', () => {
   });
   it('sem nome, interrogação', () => {
     expect(playgroupMark('')).toBe('?');
+  });
+});
+
+describe('parsePendingInvite', () => {
+  it('lê token e aceite', () => {
+    expect(parsePendingInvite('{"token":"k3Jd9xQ2pLmA","accepted":true}')).toEqual({ token: 'k3Jd9xQ2pLmA', accepted: true });
+  });
+  it('aceite ausente vale como não aceito', () => {
+    expect(parsePendingInvite('{"token":"k3Jd9xQ2pLmA"}')).toEqual({ token: 'k3Jd9xQ2pLmA', accepted: false });
+  });
+  it('vazio, JSON quebrado ou token estranho vale como nenhum', () => {
+    expect(parsePendingInvite(null)).toBeNull();
+    expect(parsePendingInvite('{oops')).toBeNull();
+    expect(parsePendingInvite('{"token":"../x"}')).toBeNull();
+    expect(parsePendingInvite('{"token":123}')).toBeNull();
+  });
+});
+
+describe('joinOutcome', () => {
+  it('partida aberta: entra sem trocar o ativo, mesmo se já membro', () => {
+    expect(joinOutcome(false, true)).toBe('kept-match');
+    expect(joinOutcome(true, true)).toBe('kept-match');
+  });
+  it('já membro: só ativa', () => {
+    expect(joinOutcome(true, false)).toBe('already');
+  });
+  it('novo: entra e ativa', () => {
+    expect(joinOutcome(false, false)).toBe('joined');
   });
 });

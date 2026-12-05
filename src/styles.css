@@ -1513,3 +1513,9 @@ body [data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-bu
     animation: none;
   }
 }
+
+/* Playgroups: estados de folha sem o X do diálogo (ex.: sucesso ao criar). Só
+   vale para conteúdo marcado com .no-dialog-x — nada do app atual usa. */
+hlm-dialog-content:has(.no-dialog-x) > button[hlmDialogClose] {
+  display: none;
+}

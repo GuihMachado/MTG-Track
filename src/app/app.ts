@@ -46,6 +46,7 @@ export class App {
     '/register',
     '/recuperar-pin',
     '/criar-pin',
+    '/convite',
     '/match',
     '/play',
     '/colecao/importar',
@@ -63,7 +64,7 @@ export class App {
   // detalhes que no celular escondem o header. Ficam de fora as telas de
   // entrada e o par da mesa — nova partida e a partida são tela cheia em
   // qualquer largura.
-  private bareRoutes = ['/', '/register', '/recuperar-pin', '/criar-pin', '/match', '/play'];
+  private bareRoutes = ['/', '/register', '/recuperar-pin', '/criar-pin', '/convite', '/match', '/play'];
 
   showHeader = signal(true);
   /** Menu lateral + barra do desktop (a largura quem decide é o CSS). */

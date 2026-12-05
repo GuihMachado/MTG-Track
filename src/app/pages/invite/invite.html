@@ -1,0 +1,65 @@
+<section class="entry" [class.bad]="state() === 'invalid'">
+  <div class="entry-halo" aria-hidden="true"></div>
+  <div class="entry-box">
+    @switch (state()) {
+      @case ('loading') {
+        <span class="label-caps">Convite para playgroup</span>
+        <div class="invite-card plate" aria-busy="true">
+          <span class="invite-mark skeleton"></span>
+          <p class="muted">Abrindo o convite…</p>
+        </div>
+      }
+      @case ('invalid') {
+        <span class="label-caps">Convite</span>
+        <div class="invite-card plate" role="alert">
+          <span class="bad-icon"><ng-icon hlm name="lucideUnlink" class="!size-7" /></span>
+          <h1 class="invite-name small">Este convite não vale mais</h1>
+          <p class="muted body">O link pode ter sido renovado, o playgroup pode ter sido apagado, ou o endereço chegou incompleto. Peça um link novo a quem te convidou.</p>
+          <div class="stack">
+            <button type="button" class="btn-primary pill lg" (click)="home()">Ir para o início</button>
+          </div>
+        </div>
+      }
+      @case ('signed-in') {
+        <span class="label-caps">Convite para playgroup</span>
+        <div class="invite-card plate">
+          <span class="invite-mark">{{ mark(name()) }}</span>
+          <div>
+            <p class="muted lead">Você foi chamado para jogar no</p>
+            <h1 class="invite-name">{{ name() }}</h1>
+          </div>
+          <span class="who plate-quiet">
+            <span class="avatar">{{ mark(userName()) }}</span>Entrando como <b>{{ userName() }}</b>
+          </span>
+          <div class="stack">
+            <button type="button" class="btn-primary pill lg" [disabled]="joining()" (click)="accept()">
+              {{ joining() ? 'Entrando…' : 'Entrar no playgroup' }}
+            </button>
+            <button type="button" hlmBtn variant="ghost" class="later" (click)="later()">Agora não</button>
+          </div>
+        </div>
+        <p class="fine">Ao entrar, os membros veem seu nome no ranking e nas partidas deste playgroup.<br />Seus decks e sua coleção continuam seus.</p>
+      }
+      @case ('signed-out') {
+        <span class="label-caps">Convite para playgroup</span>
+        <div class="invite-card plate">
+          <span class="invite-mark">{{ mark(name()) }}</span>
+          <div>
+            <p class="muted lead">Você foi chamado para jogar no</p>
+            <h1 class="invite-name">{{ name() }}</h1>
+          </div>
+          <p class="muted body">Entre na sua conta para aceitar. Ainda não tem? Crie agora — no fim do cadastro você já entra no playgroup.</p>
+          <div class="stack">
+            <button type="button" class="btn-primary pill lg" (click)="signIn()">
+              <ng-icon hlm name="lucideLogIn" class="!size-4 text-accent" />Já tenho conta · entrar
+            </button>
+            <button type="button" hlmBtn variant="outline" class="pill lg" (click)="signUp()">
+              <ng-icon hlm name="lucideUserPlus" class="!size-4" />Criar conta
+            </button>
+          </div>
+        </div>
+        <p class="fine">Termine o cadastro neste mesmo navegador: se abrir o email do PIN em outro aparelho, abra o link do convite de novo depois.</p>
+      }
+    }
+  </div>
+</section>

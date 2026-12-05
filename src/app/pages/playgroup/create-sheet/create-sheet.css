@@ -1,0 +1,23 @@
+/* Folha de criar playgroup — porte do mockup criar.html (form / erro / sucesso). */
+:host { display: block; min-width: 0; }
+.grabber { display: block; width: 40px; height: 4px; border-radius: 99px; background: var(--hairline-strong); margin: 0 auto 14px; }
+.sheet { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sheet > * { min-width: 0; }
+h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; padding-right: 32px; }
+p { font-size: 14px; line-height: 1.5; color: var(--foreground-muted); }
+.counter { margin-left: auto; padding-left: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--foreground-subtle); flex: none; }
+.counter.over { color: var(--danger); }
+.field-hint { font-size: 12.5px; color: var(--foreground-subtle); }
+.field-error { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--danger); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 999px; font-size: 14.5px; font-weight: 600; }
+.pill.lg { height: 50px; font-size: 15px; }
+.done-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; color: var(--success); background: var(--success-bg); border: 1px solid color-mix(in oklab, var(--success) 40%, transparent); }
+.invite-link { contain: inline-size; display: flex; align-items: center; gap: 10px; height: 46px; padding-inline: 13px; border-radius: 12px; background: color-mix(in oklab, var(--foreground) 3%, transparent); border: 1px dashed var(--hairline-strong); color: var(--accent); }
+.invite-link .url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 12.5px; color: var(--foreground-muted); }
+.row-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row-actions.single { grid-template-columns: 1fr; }
+.later { width: 100%; color: var(--foreground-muted); font-weight: 600; }
+.row-actions .pill { height: 40px; font-size: 14px; }
+/* Inválido substitui o anel de foco (não somam). */
+.field-well.invalid:focus-within { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4); border-color: color-mix(in oklab, var(--danger) 55%, transparent); }
+@media (min-width: 1024px) { .grabber { display: none; } }
