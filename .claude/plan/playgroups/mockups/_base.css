@@ -1,0 +1,241 @@
+/* Mockups de Playgroups — base comum.
+   Os tokens vêm de _tokens.css (gerado de src/styles.css). As peças abaixo
+   copiam as do app (plate, label-caps, btn-primary, field-well, menu lateral,
+   barra, folha) para a proposta já nascer no vocabulário da Levitação.
+   As telas usam container query (@container app) no lugar de media query:
+   o mesmo HTML vira 375px ou 1440px dentro do quadro do previewer. */
+
+@font-face { font-family: 'Inter'; font-weight: 400; src: url(fonts/inter-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; src: url(fonts/inter-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; src: url(fonts/inter-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; src: url(fonts/inter-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 500; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Grenze Gotisch'; font-weight: 600; src: url(fonts/grenze-gotisch-latin-600-normal.woff2) format('woff2'); }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-color: var(--border); }
+html, body { background: #0b0a10; color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+
+/* ─── Previewer ─────────────────────────────────────────────── */
+.pv-bar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 10px 16px; background: #000; color: #ddd; border-bottom: 1px solid #333;
+  font: 12px/1.3 ui-monospace, monospace;
+}
+.pv-bar strong { color: #fff; font-weight: 700; }
+.pv-bar select, .pv-bar button { background: #1b1b1f; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 4px 8px; font: inherit; }
+.pv-bar .pv-od { color: #E6C77F; }
+.pv-stage { display: flex; justify-content: center; padding: 24px 0 48px; }
+.pv-bare .pv-bar { display: none; }
+.pv-bare .pv-stage { padding: 0; }
+
+/* Quadro do aparelho: a tela do app inteira mora aqui dentro. */
+.device {
+  position: relative;
+  container: app / inline-size;
+  width: 375px; height: 812px;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  outline: 1px solid #2a2a30;
+}
+.device[data-w='1440'] { width: 1440px; height: 900px; }
+.pv-bare .device { outline: 0; }
+html.light .device { background: var(--background); }
+
+/* ─── Vocabulário da Levitação (cópia das @utility do app) ─── */
+.plate { background-color: var(--surface-plate-bottom); background-image: linear-gradient(180deg, var(--surface-plate-top), var(--surface-plate-bottom)); border: 1px solid var(--hairline); box-shadow: var(--elev-2); }
+.plate-high { background-color: var(--surface-plate-bottom); background-image: linear-gradient(180deg, var(--surface-plate-top), var(--surface-plate-bottom)); border: 1px solid var(--hairline); box-shadow: var(--elev-3); }
+.plate-alt { background-color: var(--surface-plate-alt-bottom); background-image: linear-gradient(180deg, var(--surface-plate-alt-top), var(--surface-plate-alt-bottom)); border: 1px solid var(--hairline); box-shadow: var(--elev-1); }
+.plate-quiet { background-color: color-mix(in oklab, var(--foreground) 3%, transparent); border: 1px solid var(--hairline); }
+.glass-panel { background-color: var(--glass-panel); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--hairline-strong); box-shadow: var(--elev-3); }
+.label-caps { font-family: var(--font-mono); font-size: .625rem; font-weight: 500; letter-spacing: .16em; line-height: 1.2; text-transform: uppercase; color: var(--text-faint); }
+.title-screen { font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.title-section { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.muted { color: var(--foreground-muted); }
+.subtle { color: var(--foreground-subtle); }
+.mono { font-family: var(--font-mono); }
+.numeral { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.ic { width: 18px; height: 18px; flex: none; }
+.ic svg { width: 100%; height: 100%; }
+.ic-sm { width: 16px; height: 16px; }
+.ic-xs { width: 14px; height: 14px; }
+.ic-lg { width: 22px; height: 22px; }
+
+/* Botões: pílula escura (primário), linha em vidro (secundário), fantasma. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding-inline: 18px; border-radius: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.btn-pill { border-radius: 999px; }
+.btn-primary { background-image: var(--btn-primary-bg); border: 1px solid var(--btn-primary-border); color: var(--btn-primary-fg); box-shadow: var(--btn-primary-shadow); }
+.btn-primary .ic { color: var(--accent); }
+.btn-primary:disabled { background-image: var(--btn-primary-bg-off); border-color: var(--btn-primary-border-off); color: var(--btn-primary-fg-off); box-shadow: var(--btn-primary-shadow-off); cursor: not-allowed; }
+.btn-outline { background: var(--glass-field); border: 1px solid var(--input); color: var(--foreground); }
+.btn-ghost { color: var(--foreground-muted); }
+.btn-danger { background: color-mix(in oklab, var(--danger) 14%, transparent); border: 1px solid color-mix(in oklab, var(--danger) 45%, transparent); color: var(--danger); }
+.btn-danger-ghost { color: var(--danger); }
+.btn-block { width: 100%; }
+.btn-lg { height: 50px; font-size: 15px; }
+
+/* Poço de campo (o campo afunda, o botão levita). */
+.field { display: grid; gap: 7px; }
+.field-well { display: flex; align-items: center; gap: 11px; height: 50px; padding-inline: 14px; border-radius: 14px; background: color-mix(in oklab, var(--foreground) 3%, transparent); border: 1px solid var(--input); box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+html.light .field-well { box-shadow: inset 0 1px 2px rgba(23,19,31,.12); }
+.field-well .ic { color: var(--text-faint); }
+.field-well.focus { border-color: var(--color-arcane-500); box-shadow: 0 0 0 3px rgba(124,92,255,.18), inset 0 1px 2px rgba(0,0,0,.4); }
+.field-well.focus .ic { color: var(--color-arcane-300); }
+.field-well.invalid { background: color-mix(in oklab, var(--danger) 5%, transparent); border-color: color-mix(in oklab, var(--danger) 55%, transparent); }
+.field-well.invalid .ic { color: var(--danger); }
+.field-input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; font-size: 15px; color: var(--foreground); }
+.field-input::placeholder { color: var(--text-faint); }
+.field-hint { font-size: 12.5px; color: var(--foreground-subtle); }
+.field-error { font-size: 12.5px; color: var(--danger); display: flex; gap: 6px; align-items: center; }
+.counter { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
+
+/* Selos de papel: ouro para o dono, vidro para o admin. */
+.role { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding-inline: 7px; border-radius: 999px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.role .ic { width: 11px; height: 11px; }
+.role-owner { color: var(--accent); background: rgb(var(--accent-rgb) / .1); border: 1px solid var(--accent-line); }
+.role-admin { color: var(--foreground-muted); background: var(--glass); border: 1px solid var(--hairline-strong); }
+.role-you { color: var(--foreground-subtle); border: 1px dashed var(--hairline-strong); }
+
+.avatar { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 8%, transparent); border: 1px solid var(--hairline-strong); font-size: 14px; font-weight: 700; }
+
+.note { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border-radius: 12px; font-size: 13px; line-height: 1.45; }
+.note .ic { margin-top: 1px; }
+.note-warn { background: var(--warning-bg); border: 1px solid color-mix(in oklab, var(--warning) 35%, transparent); color: var(--foreground); }
+.note-warn .ic { color: var(--warning); }
+.note-danger { background: var(--danger-bg); border: 1px solid color-mix(in oklab, var(--danger) 35%, transparent); }
+.note-danger .ic { color: var(--danger); }
+.note-info { background: var(--info-bg); border: 1px solid color-mix(in oklab, var(--info) 30%, transparent); }
+.note-info .ic { color: var(--info); }
+
+/* Caixa do link de convite: dado em mono, uma linha, cortado no fim. */
+.invite-link { display: flex; align-items: center; gap: 10px; height: 46px; padding-inline: 13px; border-radius: 12px; background: color-mix(in oklab, var(--foreground) 3%, transparent); border: 1px dashed var(--hairline-strong); }
+.invite-link .ic { color: var(--accent); }
+.invite-link .url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 12.5px; color: var(--foreground-muted); }
+
+/* ─── Moldura do app: barra, menu lateral, folha ─────────────── */
+.app { position: absolute; inset: 0; display: flex; }
+.sidebar { display: none; }
+.app-main { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.bar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; height: 56px; display: flex; align-items: center; gap: 10px; padding-inline: 16px; background: color-mix(in oklab, var(--background) 72%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hairline); }
+.icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid var(--hairline-strong); }
+html.light .icon-btn { background: rgba(23,19,31,.05); }
+.avatar-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--hairline-strong); background: rgba(255,255,255,.08); font-size: 14px; font-weight: 700; }
+html.light .avatar-btn { background: rgba(23,19,31,.05); }
+.spacer { flex: 1; }
+.top-search, .top-play, .desk-only { display: none; }
+.content { position: absolute; inset: 56px 0 0 0; overflow-y: auto; scrollbar-width: none; padding: 18px 16px 120px; }
+
+/* Nome do playgroup ativo na barra do celular: pílula pequena ao lado do menu. */
+.pg-chip { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 200px; height: 32px; padding-inline: 11px 9px; border-radius: 999px; background: var(--glass); border: 1px solid var(--hairline-strong); font-size: 13px; font-weight: 600; }
+.pg-chip .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-chip .ic { width: 14px; height: 14px; color: var(--accent); }
+.pg-chip .chev { color: var(--foreground-subtle); }
+
+@container app (min-width: 1024px) {
+  .sidebar { display: flex; flex-direction: column; gap: 1.25rem; width: 248px; flex: none; padding: 1.25rem .875rem; border-right: 1px solid var(--hairline); background: linear-gradient(180deg, var(--color-ink-950), var(--background-deep)); overflow: hidden; }
+  html.light .sidebar { background: var(--background-deep); }
+  .bar { height: 64px; padding-inline: 32px; gap: 12px; }
+  .bar .mobile-only, .pg-chip { display: none; }
+  .top-search { display: flex; flex: 1 1 280px; max-width: 440px; align-items: center; gap: 10px; height: 42px; padding-inline: 14px; border-radius: 14px; background: var(--glass-field); border: 1px solid var(--input); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); color: var(--foreground-subtle); font-size: 14px; }
+  html.light .top-search { box-shadow: inset 0 1px 2px rgba(23,19,31,.12); }
+  .top-play { display: inline-flex; height: 40px; border-radius: 999px; }
+  .desk-only { display: grid; }
+  .content { inset: 64px 0 0 0; padding: 32px 32px 48px; }
+  .content-inner { max-width: 1120px; margin: 0 auto; }
+}
+
+.brand { display: flex; align-items: center; gap: .75rem; height: 40px; padding-inline: .5rem; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.brand-icon { width: 34px; height: 34px; border-radius: 10px; background: radial-gradient(circle at 50% 45%, #E6C77F 0 24%, #2a2340 25% 100%); box-shadow: 0 0 18px -4px rgb(var(--accent-rgb) / .5); }
+.groups { display: flex; flex: 1; flex-direction: column; gap: 1.25rem; }
+.group { display: flex; flex-direction: column; gap: 4px; }
+.group-label { padding: 0 .75rem .375rem; }
+.item { display: flex; align-items: center; gap: .75rem; height: 42px; padding-inline: .75rem; border-radius: 12px; border: 1px solid transparent; color: var(--foreground-muted); font-size: 14px; font-weight: 500; }
+.item.active { color: var(--foreground); background-image: linear-gradient(180deg, var(--surface-plate-alt-top), var(--surface-plate-alt-bottom)); border-color: rgb(var(--accent-rgb) / .42); box-shadow: 0 14px 24px -14px rgb(var(--accent-rgb) / .55), 0 8px 16px -10px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
+.item.active .ic { color: var(--accent); }
+.account { display: flex; align-items: center; gap: .75rem; padding: .625rem .75rem; border-radius: 14px; background: color-mix(in oklab, var(--foreground) 3%, transparent); border: 1px solid var(--hairline); }
+
+/* ─── NOVO · seletor de playgroup ─────────────────────────────
+   Mora no topo do menu lateral (logo abaixo da marca) e no topo da folha do
+   celular: é a moldura da navegação, então o nome do ativo fica sempre à vista. */
+.pg-switch { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; border-radius: 14px; text-align: left; }
+.pg-switch.open { border-color: var(--hairline-strong); }
+.pg-mark { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: rgb(var(--accent-rgb) / .1); border: 1px solid var(--accent-line); color: var(--accent); font-weight: 700; font-size: 14px; }
+.pg-switch .txt { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.pg-switch .nm { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-switch .chev { color: var(--foreground-subtle); }
+
+.pg-panel { border-radius: 16px; padding: 6px; display: grid; gap: 2px; }
+.pg-panel .sec { padding: 8px 10px 6px; }
+.pg-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 10px; font-size: 14px; text-align: left; width: 100%; }
+.pg-opt .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.pg-opt.active { background: var(--hairline-strong); }
+.pg-opt.active .check { color: var(--foreground); }
+.pg-opt .check { color: transparent; }
+.pg-opt.locked { opacity: .5; }
+.pg-opt.action { color: var(--foreground-muted); }
+.pg-opt.action .ic { color: var(--foreground-subtle); }
+.pg-sep { height: 1px; margin: 4px 6px; background: var(--hairline); }
+.pg-mini { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 8px; background: color-mix(in oklab, var(--foreground) 6%, transparent); border: 1px solid var(--hairline); font-size: 12px; font-weight: 700; }
+.pg-opt.active .pg-mini { background: rgb(var(--accent-rgb) / .12); border-color: var(--accent-line); color: var(--accent); }
+
+/* ─── Folha (sheet) e diálogo ─────────────────────────────── */
+.scrim { position: absolute; inset: 0; z-index: 20; background: rgba(4,3,8,.62); backdrop-filter: blur(3px); }
+html.light .scrim { background: rgba(22,19,31,.32); }
+.sheet-left { position: absolute; z-index: 21; top: 0; bottom: 0; left: 0; width: 86%; max-width: 340px; padding: 22px 14px; display: flex; flex-direction: column; gap: 14px; border-radius: 0 22px 22px 0; }
+.sheet-bottom { position: absolute; z-index: 21; left: 0; right: 0; bottom: 0; padding: 10px 18px 26px; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; gap: 16px; }
+.grabber { width: 40px; height: 4px; border-radius: 99px; background: var(--hairline-strong); margin: 0 auto 4px; }
+.dialog { position: absolute; z-index: 21; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); padding: 22px 20px 18px; border-radius: 22px; display: flex; flex-direction: column; gap: 14px; }
+.dialog h2, .sheet-bottom h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.dialog p, .sheet-bottom p { font-size: 14px; line-height: 1.5; color: var(--foreground-muted); }
+.dialog .actions, .sheet-bottom .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+.sheet-x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--foreground-subtle); }
+@container app (min-width: 1024px) {
+  /* No desktop a folha de baixo vira diálogo centrado no conteúdo. */
+  .sheet-bottom { left: calc(50% + 124px); right: auto; bottom: auto; top: 50%; width: 460px; transform: translate(-50%, -50%); padding: 26px 26px 22px; border-radius: 22px; }
+  .sheet-bottom .grabber { display: none; }
+  .dialog { left: calc(50% + 124px); right: auto; width: 460px; transform: translate(-50%, -50%); }
+}
+
+.menu-title { font-size: 1.0625rem; font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 12px; height: 46px; padding-inline: 12px; border-radius: 12px; font-size: 14.5px; font-weight: 500; color: var(--foreground-muted); }
+.nav-item.active { color: var(--foreground); background-image: linear-gradient(180deg, var(--surface-plate-alt-top), var(--surface-plate-alt-bottom)); border: 1px solid rgb(var(--accent-rgb) / .42); box-shadow: var(--elev-1); }
+.nav-item.active .ic { color: var(--accent); }
+
+/* Pedaço de tela de fundo, só para dar contexto (a tela por trás do overlay). */
+.ghost-screen { display: grid; gap: 12px; }
+.ghost-row { height: 64px; border-radius: 18px; }
+.ghost-head { height: 26px; width: 55%; border-radius: 8px; background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+.ghost-line { height: 12px; border-radius: 6px; background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+
+/* Telas abertas (convite): mesma caixa centrada das telas de entrada. */
+.entry { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px 22px; overflow: hidden; }
+.entry-halo { position: absolute; left: 50%; top: 18%; width: 420px; height: 420px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgb(var(--accent-rgb) / .16), transparent 62%); pointer-events: none; }
+.entry-box { position: relative; width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.entry-icon { width: 76px; height: 76px; border-radius: 22px; }
+
+/* A folha do menu só existe no celular: no desktop o menu lateral já está aberto. */
+@container app (min-width: 1024px) {
+  .menu-scrim, .sheet-left { display: none; }
+}
+
+/* Armadilha 2 do projeto: item de grade nasce com min-width:auto e estoura. */
+.pg-panel > * { min-width: 0; }
+/* Captura: a janela headless tem largura mínima maior que 375 — o quadro
+   encosta à esquerda para a imagem sair inteira. */
+.pv-bare .pv-stage { justify-content: flex-start; }
+
+@container app (min-width: 1024px) {
+  /* No desktop a lista sai do menu lateral como painel flutuante, mais largo
+     que a coluna (o menu suspenso do app faz o mesmo, por overlay). */
+  .sidebar { position: relative; overflow: visible; z-index: 6; }
+  .sidebar .pg-panel { position: absolute; left: 14px; top: 136px; width: 312px; z-index: 30; margin-top: 0 !important; }
+}
+.field > * { min-width: 0; }

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Playgroups · Página do convite</title>
+<link rel="stylesheet" href="_tokens.css" />
+<link rel="stylesheet" href="_base.css" />
+<style>
+  .invite-card { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 22px 22px; border-radius: 24px; }
+  .invite-name { font-size: 26px; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
+  .invite-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; font-size: 26px; font-weight: 700; color: var(--accent); background: rgb(var(--accent-rgb) / .1); border: 1px solid var(--accent-line); box-shadow: 0 18px 34px -16px rgb(var(--accent-rgb) / .7); }
+  .who { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 999px; font-size: 13px; color: var(--foreground-muted); }
+  .who .avatar { width: 28px; height: 28px; font-size: 12px; }
+  .stack { display: grid; gap: 10px; width: 100%; }
+  .fine { font-size: 12.5px; line-height: 1.5; color: var(--foreground-subtle); }
+  .bad-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: var(--warning); background: var(--warning-bg); border: 1px solid color-mix(in oklab, var(--warning) 40%, transparent); }
+  .bad-icon .ic { width: 28px; height: 28px; }
+</style>
+</head>
+<body>
+
+<!-- RF-005 · CA-005.1 / CA-005.2 — logado: nome do playgroup e confirmação. -->
+<template data-state="logado" data-label="Convite · logado" data-od-id="convite-logado">
+  <div class="entry">
+    <div class="entry-halo"></div>
+    <div class="entry-box">
+      <span class="label-caps">Convite para playgroup</span>
+      <div class="invite-card plate">
+        <span class="invite-mark">M</span>
+        <div><p class="muted" style="font-size:14px">Você foi chamado para jogar no</p>
+          <p class="invite-name" style="margin-top:4px">Magicria</p></div>
+        <span class="who plate-quiet"><span class="avatar">G</span>Entrando como <b style="color:var(--foreground);font-weight:600">Guilherme</b></span>
+        <div class="stack" style="margin-top:4px">
+          <button class="btn btn-primary btn-pill btn-lg btn-block">Entrar no playgroup</button>
+          <button class="btn btn-ghost btn-block">Agora não</button>
+        </div>
+      </div>
+      <p class="fine">Ao entrar, os membros veem seu nome no ranking e nas partidas deste playgroup.<br />Seus decks e sua coleção continuam seus.</p>
+    </div>
+  </div>
+</template>
+
+<!-- RF-005 · CA-005.3 / CA-005.4 — deslogado: entrar ou criar conta; o convite atravessa o cadastro. -->
+<template data-state="deslogado" data-label="Convite · deslogado" data-od-id="convite-deslogado">
+  <div class="entry">
+    <div class="entry-halo"></div>
+    <div class="entry-box">
+      <span class="label-caps">Convite para playgroup</span>
+      <div class="invite-card plate">
+        <span class="invite-mark">M</span>
+        <div><p class="muted" style="font-size:14px">Você foi chamado para jogar no</p>
+          <p class="invite-name" style="margin-top:4px">Magicria</p></div>
+        <p class="muted" style="font-size:14px;line-height:1.5">Entre na sua conta para aceitar. Ainda não tem? Crie agora — no fim do cadastro você já entra no playgroup.</p>
+        <div class="stack" style="margin-top:4px">
+          <button class="btn btn-primary btn-pill btn-lg btn-block"><i data-ic="logIn" class="ic ic-sm"></i>Já tenho conta · entrar</button>
+          <button class="btn btn-outline btn-pill btn-lg btn-block"><i data-ic="userPlus" class="ic ic-sm"></i>Criar conta</button>
+        </div>
+      </div>
+      <p class="fine">Termine o cadastro neste mesmo navegador: se abrir o email do PIN em outro aparelho, abra o link do convite de novo depois.</p>
+    </div>
+  </div>
+</template>
+
+<!-- FX-005 — renovado, apagado ou inexistente: mesma mensagem, nada do playgroup aparece. -->
+<template data-state="invalido" data-label="Convite · inválido" data-od-id="convite-invalido">
+  <div class="entry">
+    <div class="entry-halo" style="background:radial-gradient(circle, rgb(var(--warning-rgb) / .12), transparent 62%)"></div>
+    <div class="entry-box">
+      <span class="label-caps">Convite</span>
+      <div class="invite-card plate">
+        <span class="bad-icon"><i data-ic="unlink" class="ic"></i></span>
+        <p class="invite-name" style="font-size:21px">Este convite não vale mais</p>
+        <p class="muted" style="font-size:14px;line-height:1.5">O link pode ter sido renovado, o playgroup pode ter sido apagado, ou o endereço chegou incompleto. Peça um link novo a quem te convidou.</p>
+        <div class="stack" style="margin-top:4px">
+          <button class="btn btn-primary btn-pill btn-lg btn-block">Ir para o início</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="_icons.js"></script>
+<script src="_previewer.js"></script>
+</body>
+</html>

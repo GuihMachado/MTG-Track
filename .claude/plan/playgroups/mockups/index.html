@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Playgroups · Propostas visuais</title>
+<link rel="stylesheet" href="_tokens.css" />
+<style>
+  body { margin: 0; padding: 32px 24px 64px; background: var(--background); color: var(--foreground); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
+  p { color: var(--foreground-muted); margin: 0 0 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font: 500 10px/1.2 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--text-faint); }
+  code { font: 12.5px 'JetBrains Mono', monospace; color: var(--accent); }
+  a { color: var(--foreground); }
+  .w a { color: var(--foreground-muted); margin-right: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Playgroups — propostas visuais</h1>
+  <p>Uma linha por estado. Cada página tem o previewer no topo (estado, tema claro/escuro, 375px/1440px).
+     A âncora (<code>data-od-id</code>) é a que os critérios de paridade das fases 6 a 9 usam.</p>
+  <table>
+    <thead><tr><th>RF</th><th>Superfície · estado</th><th>Âncora</th><th>Abrir</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<script>
+  const ROWS = [
+    ['RF-002', 'Seletor · lista com o ativo', 'seletor.html', 'lista', 'seletor-lista'],
+    ['RF-002', 'Seletor · bloqueado por partida', 'seletor.html', 'bloqueado', 'seletor-bloqueado'],
+    ['RF-002', 'Nome na navegação · menu lateral e barra', 'seletor.html', 'nav-lateral', 'nav-lateral'],
+    ['RF-002', 'Nome na navegação · folha do celular', 'seletor.html', 'nav-folha', 'nav-folha'],
+    ['RF-009', 'Estado vazio · sem playgroup', 'vazio.html', 'vazio', 'vazio'],
+    ['RF-009', 'Estado vazio · colar o link', 'vazio.html', 'colar-link', 'vazio-colar-link'],
+    ['RF-001', 'Criar · formulário', 'criar.html', 'form', 'criar-form'],
+    ['RF-001', 'Criar · erro de nome', 'criar.html', 'erro', 'criar-erro'],
+    ['RF-001', 'Criar · sucesso com o link', 'criar.html', 'sucesso', 'criar-sucesso'],
+    ['RF-005', 'Convite · logado', 'convite.html', 'logado', 'convite-logado'],
+    ['RF-005', 'Convite · deslogado', 'convite.html', 'deslogado', 'convite-deslogado'],
+    ['RF-005', 'Convite · inválido', 'convite.html', 'invalido', 'convite-invalido'],
+    ['RF-006', 'Gestão · visão do membro', 'gestao.html', 'membro', 'gestao-membro'],
+    ['RF-004, RF-006', 'Gestão · dono/admin', 'gestao.html', 'dono', 'gestao-dono'],
+    ['RF-006', 'Gestão · remover com renovar', 'gestao.html', 'remover', 'gestao-remover'],
+    ['RF-007', 'Gestão · dono saindo (transferir)', 'gestao.html', 'dono-saindo', 'gestao-dono-saindo'],
+    ['RF-007', 'Gestão · dono único membro', 'gestao.html', 'dono-unico', 'gestao-dono-unico'],
+    ['RF-008', 'Gestão · apagar', 'gestao.html', 'apagar', 'gestao-apagar'],
+    ['RF-010', 'Perfil · total geral', 'perfil.html', 'total', 'perfil-total'],
+  ];
+  document.getElementById('rows').innerHTML = ROWS.map(([rf, label, file, state, od]) => `
+    <tr><td>${rf}</td><td>${label}</td><td><code>${od}</code></td>
+      <td class="w"><a href="${file}?state=${state}&w=375">375</a><a href="${file}?state=${state}&w=1440">1440</a><a href="${file}?state=${state}&w=375&theme=light">claro</a></td></tr>`).join('');
+</script>
+</body>
+</html>

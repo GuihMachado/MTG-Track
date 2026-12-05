@@ -206,6 +206,38 @@
       "rationale": "Reusa o codigo existente e cumpre o CA-001.4 sem transacao extra na criacao.",
       "source": "inferred",
       "rejected": "Criar a linha junto com o playgroup."
+    },
+    {
+      "id": "seletor-no-topo-do-menu",
+      "scope": "feature",
+      "decision": "O seletor de playgroup fica no topo do menu lateral (desktop) e da folha do menu (celular); no celular o nome do ativo tambem aparece como pilula na barra, ao lado do botao de menu. A lista abre como painel de vidro com papel por playgroup e as acoes Gerenciar, Criar playgroup e Tenho um link de convite.",
+      "rationale": "CA-002.3 pede o nome sempre visivel na navegacao; no celular a folha so aparece quando aberta, entao a barra precisa mostrar o nome.",
+      "source": "inferred",
+      "rejected": "Seletor so no dropdown do avatar; nome so dentro da folha."
+    },
+    {
+      "id": "colar-link-no-vazio",
+      "scope": "feature",
+      "decision": "\"Tenho um link de convite\" abre uma folha para colar o link (ou so o codigo) e leva a pagina do convite.",
+      "rationale": "O estado vazio precisa de uma acao concreta para quem recebeu o link por outro meio (CA-009.2).",
+      "source": "inferred",
+      "rejected": "Botao que so explica para abrir o link."
+    },
+    {
+      "id": "criar-e-renomear-em-folha",
+      "scope": "feature",
+      "decision": "Criar playgroup e uma folha sobre a tela atual (dialogo centrado no desktop) com so o nome; renomear reusa a mesma folha com o nome preenchido.",
+      "rationale": "Cumpre CA-001.1 (sem passo de papel) e o desistir volta para onde estava sem navegar.",
+      "source": "inferred",
+      "rejected": "Tela propria /playgroup/novo."
+    },
+    {
+      "id": "acoes-de-membro-em-menu",
+      "scope": "feature",
+      "decision": "Na gestao, as acoes sobre cada membro (promover/rebaixar, transferir posse, remover) ficam num menu por linha; a opcao de renovar o link no dialogo de remover vem desmarcada.",
+      "rationale": "Lista limpa para o membro comum; renovar invalida o link para todos os que ainda nao entraram, entao nao deve acontecer sem escolha explicita (CA-006.4).",
+      "source": "inferred",
+      "rejected": "Botoes visiveis em cada linha; renovar marcado por padrao."
     }
   ],
   "phases": [
@@ -271,7 +303,7 @@
       "id": "fase2",
       "title": "Propostas visuais (mockups) e parada unica",
       "file": "fase02-propostas-visuais.md",
-      "status": "pending",
+      "status": "awaiting-human",
       "acceptanceCriteria": [
         {
           "id": "C2.1",
@@ -280,8 +312,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Listagem de `mockups/` e grep das ancoras `data-od-id` em cada arquivo, uma por superficie/estado; cada pagina abre em tema claro e escuro a 375px e 1440px (prints em .claude/plan/playgroups/pr/images/mockup-*.png).",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "$ ls mockups/\n_base.css _icons.js _previewer.js _tokens.css convite.html criar.html fonts/ gestao.html index.html perfil.html seletor.html vazio.html \n$ grep -o \"data-od-id=\\\"[^\\\"]*\\\"\" mockups/*.html (âncoras de estado, nos <template data-state>)\nmockups/convite.html:data-state=\"logado\" data-od-id=\"convite-logado\"\nmockups/convite.html:data-state=\"deslogado\" data-od-id=\"convite-deslogado\"\nmockups/convite.html:data-state=\"invalido\" data-od-id=\"convite-invalido\"\nmockups/criar.html:data-state=\"form\" data-od-id=\"criar-form\"\nmockups/criar.html:data-state=\"erro\" data-od-id=\"criar-erro\"\nmockups/criar.html:data-state=\"sucesso\" data-od-id=\"criar-sucesso\"\nmockups/gestao.html:data-state=\"membro\" data-od-id=\"gestao-membro\"\nmockups/gestao.html:data-state=\"dono\" data-od-id=\"gestao-dono\"\nmockups/gestao.html:data-state=\"remover\" data-od-id=\"gestao-remover\"\nmockups/gestao.html:data-state=\"dono-saindo\" data-od-id=\"gestao-dono-saindo\"\nmockups/gestao.html:data-state=\"dono-unico\" data-od-id=\"gestao-dono-unico\"\nmockups/gestao.html:data-state=\"apagar\" data-od-id=\"gestao-apagar\"\nmockups/perfil.html:data-state=\"total\" data-od-id=\"perfil-total\"\nmockups/seletor.html:data-state=\"lista\" data-od-id=\"seletor-lista\"\nmockups/seletor.html:data-state=\"bloqueado\" data-od-id=\"seletor-bloqueado\"\nmockups/seletor.html:data-state=\"nav-lateral\" data-od-id=\"nav-lateral\"\nmockups/seletor.html:data-state=\"nav-folha\" data-od-id=\"nav-folha\"\nmockups/vazio.html:data-state=\"vazio\" data-od-id=\"vazio\"\nmockups/vazio.html:data-state=\"colar-link\" data-od-id=\"vazio-colar-link\"\n$ ls pr/images/mockup-*.png | wc -l  → 76 prints (19 estados × escuro/claro × 375/1440), capturados com Edge headless pelo previewer (?state=…&theme=…&w=…&bare=1)"
         },
         {
           "id": "C2.2",
@@ -290,8 +322,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Para cada linha do mapa, saida do grep da ancora no arquivo de mockup citado, sem nenhuma ancora ausente; RF sem tela marcado como tal.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "$ para cada âncora do mapa: grep -c \"data-od-id=\\\"<âncora>\\\"\" <arquivo>\nmockups/seletor.html seletor-lista → 1\nmockups/seletor.html seletor-bloqueado → 1\nmockups/seletor.html nav-lateral → 1\nmockups/seletor.html nav-folha → 1\nmockups/vazio.html vazio → 1\nmockups/criar.html criar-form → 1\nmockups/criar.html criar-erro → 1\nmockups/criar.html criar-sucesso → 1\nmockups/convite.html convite-logado → 1\nmockups/convite.html convite-deslogado → 1\nmockups/convite.html convite-invalido → 1\nmockups/gestao.html gestao-membro → 1\nmockups/gestao.html gestao-dono → 1\nmockups/gestao.html gestao-remover → 1\nmockups/gestao.html gestao-dono-saindo → 1\nmockups/gestao.html gestao-apagar → 1\nmockups/perfil.html perfil-total → 1\nnav-barra (pílula da barra) → gerada pelo previewer a partir de data-chip-id=\"nav-barra\" em seletor.html: 1\nRF-003 e RF-011 marcados no mapa como \"sem tela\" (linhas \"— | sem tela própria\" e \"— | sem tela: transição de dados\").\nAusentes: 0"
         },
         {
           "id": "C2.G1",

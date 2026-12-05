@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Playgroups · Estado vazio</title>
+<link rel="stylesheet" href="_tokens.css" />
+<link rel="stylesheet" href="_base.css" />
+<style>
+  .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 30px 22px 24px; border-radius: 22px; margin-top: 8px; }
+  .empty-icon { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: var(--accent); background: rgb(var(--accent-rgb) / .08); border: 1px solid var(--accent-line); box-shadow: 0 16px 30px -16px rgb(var(--accent-rgb) / .6); }
+  .empty-icon .ic { width: 28px; height: 28px; }
+  .empty h2 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+  .empty p { font-size: 14px; line-height: 1.55; color: var(--foreground-muted); max-width: 340px; }
+  .empty .actions { display: grid; gap: 10px; width: 100%; max-width: 340px; margin-top: 6px; }
+  .still { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+  .still span { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding-inline: 10px; border-radius: 999px; font-size: 12.5px; color: var(--foreground-muted); background: var(--glass); border: 1px solid var(--hairline); }
+  .still .ic { width: 13px; height: 13px; }
+  @container app (min-width: 1024px) {
+    .empty { max-width: 560px; margin: 40px auto 0; padding: 44px 40px 34px; }
+    .empty .actions { grid-template-columns: 1fr 1fr; max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- RF-009 · CA-009.2 — as seis telas de jogo (Home, Nova partida, Partidas,
+     Ranking, Estatísticas, Regras) mostram este vazio, com o título da própria tela. -->
+<template id="empty-main">
+  <div>
+    <p class="label-caps">Sem playgroup</p>
+    <h1 class="title-screen" style="margin-top:6px">Partidas</h1>
+  </div>
+  <div class="empty plate">
+    <span class="empty-icon"><i data-ic="users" class="ic"></i></span>
+    <h2>Você ainda não está em um playgroup</h2>
+    <p>Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você joga.
+       Crie o seu ou entre pelo link que alguém te mandou.</p>
+    <div class="actions">
+      <button class="btn btn-primary btn-pill btn-lg"><i data-ic="plus" class="ic ic-sm"></i>Criar playgroup</button>
+      <button class="btn btn-outline btn-pill btn-lg"><i data-ic="ticket" class="ic ic-sm"></i>Tenho um link de convite</button>
+    </div>
+    <div class="still">
+      <span><i data-ic="libraryBig" class="ic"></i>Coleção</span>
+      <span><i data-ic="printer" class="ic"></i>Proxies</span>
+      <span><i data-ic="search" class="ic"></i>Buscar carta</span>
+    </div>
+    <p style="font-size:12.5px;color:var(--foreground-subtle)">Isso aqui continua funcionando sem playgroup.</p>
+  </div>
+</template>
+
+<template data-state="vazio" data-label="Estado vazio · sem playgroup" data-od-id="vazio"
+          data-shell="/matchs" data-no-playgroup="true">
+  <div data-main><div data-include="empty-main"></div></div>
+</template>
+
+<!-- "Tenho um link de convite": cola o link (ou só o código) e abre a página do convite. -->
+<template data-state="colar-link" data-label="Estado vazio · colar o link" data-od-id="vazio-colar-link"
+          data-shell="/matchs" data-no-playgroup="true">
+  <div data-main><div data-include="empty-main"></div></div>
+  <div data-overlay class="scrim"></div>
+  <div data-overlay class="sheet-bottom plate-high">
+    <span class="grabber"></span>
+    <button class="sheet-x"><i data-ic="x" class="ic ic-sm"></i></button>
+    <div><h2>Entrar por convite</h2><p style="margin-top:6px">Cole o link que te mandaram. Você vê o nome do playgroup antes de entrar.</p></div>
+    <div class="field">
+      <span class="label-caps">Link do convite</span>
+      <label class="field-well focus"><i data-ic="link" class="ic ic-sm"></i>
+        <input class="field-input mono" style="font-size:13px" value="https://mtg-track.app/convite/k3Jd9xQ2…" /></label>
+    </div>
+    <button class="btn btn-primary btn-pill btn-lg btn-block">Ver convite</button>
+  </div>
+</template>
+
+<script src="_icons.js"></script>
+<script src="_previewer.js"></script>
+</body>
+</html>

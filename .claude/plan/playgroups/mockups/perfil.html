@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Playgroups · Total geral no perfil</title>
+<link rel="stylesheet" href="_tokens.css" />
+<link rel="stylesheet" href="_base.css" />
+<style>
+  .head { display: flex; align-items: center; gap: 12px; }
+  .back { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--hairline-strong); background: rgba(255,255,255,.06); flex: none; }
+  html.light .back { background: rgba(23,19,31,.05); }
+  .stack { display: grid; gap: 16px; margin-top: 24px; }
+  .row { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 18px; }
+  .pic { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 999px; font-size: 26px; font-weight: 700; background: color-mix(in oklab, var(--foreground) 8%, transparent); border: 1px solid var(--hairline-strong); flex: none; }
+  .total { padding: 16px; border-radius: 18px; display: grid; gap: 14px; }
+  .total-head { display: flex; align-items: center; gap: 10px; }
+  .total-head .ic { color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat { display: grid; justify-items: center; gap: 6px; padding: 14px 6px 12px; border-radius: 14px; }
+  .stat .numeral { font-size: 36px; line-height: 1; }
+  .stat.win .numeral { color: var(--accent); text-shadow: 0 0 22px rgb(var(--accent-rgb) / .45); }
+  .fineprint { font-size: 12.5px; line-height: 1.5; color: var(--foreground-subtle); }
+  .ghost-field { display: grid; gap: 8px; }
+  @container app (min-width: 1024px) {
+    .wrap { max-width: 880px; }
+    .stat .numeral { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- RF-010 · CA-010.1 / CA-010.2 — o total soma os playgroups atuais, com as regras do
+     ranking; nada de adversário, partida ou nome de playgroup. -->
+<template data-state="total" data-label="Perfil · total geral" data-od-id="perfil-total" data-shell="/profile">
+  <div data-main>
+    <div class="wrap">
+      <div class="head">
+        <span class="back"><i data-ic="arrowLeft" class="ic ic-sm"></i></span>
+        <div><h1 class="title-screen">Meu perfil</h1><p class="subtle" style="font-size:13px;margin-top:2px">Como a mesa te vê: nome, email e ícone.</p></div>
+      </div>
+      <div class="stack">
+        <div class="row plate"><span class="pic">G</span>
+          <div style="display:grid;gap:8px;flex:1;min-width:0"><p class="label-caps">Ícone de perfil</p>
+            <div><span class="btn btn-primary" style="height:36px;padding-inline:12px;font-size:13px">Escolher imagem</span></div></div>
+        </div>
+
+        <section class="total plate">
+          <div class="total-head"><i data-ic="trophy" class="ic ic-sm"></i><span class="label-caps" style="flex:1">Total geral</span></div>
+          <div class="stats">
+            <div class="stat plate-quiet win"><span class="numeral">23</span><span class="label-caps">Vitórias</span></div>
+            <div class="stat plate-quiet"><span class="numeral">58</span><span class="label-caps">Partidas</span></div>
+            <div class="stat plate-quiet"><span class="numeral">40%</span><span class="label-caps">Win rate</span></div>
+          </div>
+          <p class="fineprint">Soma das partidas finalizadas de todos os playgroups de que você participa hoje. Partidas 4Fun ficam de fora, como no ranking. Os números de cada playgroup estão na Home dele.</p>
+        </section>
+
+        <div class="row plate" style="display:grid;gap:12px">
+          <div class="ghost-field"><span class="label-caps">Nome</span><div class="field-well" style="height:42px"><span>Guilherme</span></div></div>
+          <div class="ghost-field"><span class="label-caps">Email</span><div class="field-well" style="height:42px"><span class="muted">guilherme@exemplo.com</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="_icons.js"></script>
+<script src="_previewer.js"></script>
+</body>
+</html>

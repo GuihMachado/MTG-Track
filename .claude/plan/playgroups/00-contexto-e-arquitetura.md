@@ -149,21 +149,21 @@ conta, regras) para o diff antes/depois — é a prova do CA-011.3.
 
 ## Mapa RF ↔ âncora do mockup
 
-Não havia `mockups/` quando o plano foi escrito: a **fase 2** cria as páginas e **preenche a coluna
-de âncora** com os `data-od-id` reais (`C2.2`). As superfícies e os estados abaixo já estão
-travados; cada estado é um critério próprio.
+A **fase 2** criou as páginas em `mockups/` (índice em `mockups/index.html`) e preencheu a coluna de
+âncora com os `data-od-id` reais (`C2.2`). Cada estado é um critério próprio. O mockup é posto no
+estado pela URL do previewer: `<arquivo>?state=<estado>&theme=dark|light&w=375|1440&bare=1`.
 
 | RF | Superfície | Estados (critério) | Arquivo + âncora |
 |---|---|---|---|
-| RF-002 | Seletor de playgroup | lista com ativo (`C6.1`), bloqueado por partida (`C6.5`) | fase 2 |
-| RF-002 | Nome na navegação | menu lateral 1440px e folha 375px (`C6.2`) | fase 2 |
-| RF-009 | Estado vazio | sem playgroup (`C6.6`) | fase 2 |
-| RF-001 | Criar playgroup | formulário (`C7.1`), erro de nome (`C7.2`), sucesso com link (`C7.3`) | fase 2 |
-| RF-005 | Página do convite | logado (`C7.4`), deslogado (`C7.5`), inválido (`C7.6`) | fase 2 |
-| RF-004, RF-006 | Gestão | visão do membro (`C8.1`), dono/admin (`C8.2`), remover com renovar (`C8.3`) | fase 2 |
-| RF-007 | Gestão — dono saindo | explicação + transferir (`C8.4`) | fase 2 |
-| RF-008 | Gestão — apagar | confirmação pelo nome (`C8.5`) | fase 2 |
-| RF-010 | Total no perfil | total geral (`C9.1`) | fase 2 |
+| RF-002 | Seletor de playgroup | lista com ativo (`C6.1`), bloqueado por partida (`C6.5`) | `mockups/seletor.html` → `seletor-lista`, `seletor-bloqueado` |
+| RF-002 | Nome na navegação | menu lateral 1440px e folha 375px (`C6.2`) | `mockups/seletor.html` → `nav-lateral` (com a pílula `nav-barra` da barra do celular), `nav-folha` |
+| RF-009 | Estado vazio | sem playgroup (`C6.6`) | `mockups/vazio.html` → `vazio` (e `vazio-colar-link`, a folha do "Tenho um link") |
+| RF-001 | Criar playgroup | formulário (`C7.1`), erro de nome (`C7.2`), sucesso com link (`C7.3`) | `mockups/criar.html` → `criar-form`, `criar-erro`, `criar-sucesso` |
+| RF-005 | Página do convite | logado (`C7.4`), deslogado (`C7.5`), inválido (`C7.6`) | `mockups/convite.html` → `convite-logado`, `convite-deslogado`, `convite-invalido` |
+| RF-004, RF-006 | Gestão | visão do membro (`C8.1`), dono/admin (`C8.2`), remover com renovar (`C8.3`) | `mockups/gestao.html` → `gestao-membro`, `gestao-dono`, `gestao-remover` |
+| RF-007 | Gestão — dono saindo | explicação + transferir (`C8.4`) | `mockups/gestao.html` → `gestao-dono-saindo`, `gestao-dono-unico` |
+| RF-008 | Gestão — apagar | confirmação pelo nome (`C8.5`) | `mockups/gestao.html` → `gestao-apagar` |
+| RF-010 | Total no perfil | total geral (`C9.1`) | `mockups/perfil.html` → `perfil-total` |
 | RF-003 | — | sem tela própria: muda o conteúdo das telas existentes | — |
 | RF-011 | — | sem tela: transição de dados | — |
 
