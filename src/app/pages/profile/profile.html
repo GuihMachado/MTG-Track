@@ -55,6 +55,25 @@
         </div>
       </div>
 
+      <!-- Total geral (RF-010): três números somando os playgroups atuais, nada mais. -->
+      @if (total(); as t) {
+        <section class="total plate" aria-label="Total geral">
+          <div class="total-head">
+            <ng-icon hlm size="sm" name="lucideTrophy" class="text-accent" />
+            <span class="label-caps flex-1">Total geral</span>
+          </div>
+          <div class="stats">
+            <div class="stat plate-quiet win"><span class="numeral" data-total="wins">{{ t.wins }}</span><span class="label-caps">Vitórias</span></div>
+            <div class="stat plate-quiet"><span class="numeral" data-total="total">{{ t.total }}</span><span class="label-caps">Partidas</span></div>
+            <div class="stat plate-quiet"><span class="numeral" data-total="winRate">{{ t.winRate }}%</span><span class="label-caps">Win rate</span></div>
+          </div>
+          <p class="fineprint">
+            Soma das partidas finalizadas de todos os playgroups de que você participa hoje. Partidas 4Fun
+            ficam de fora, como no ranking. Os números de cada playgroup estão na Home dele.
+          </p>
+        </section>
+      }
+
       <div class="plate flex flex-col gap-4 rounded-lg p-4 lg:grid lg:grid-cols-2">
         <div class="grid gap-1.5">
           <label hlmLabel for="profile-name">Nome</label>

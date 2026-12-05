@@ -1,4 +1,4 @@
-import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -7,7 +7,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { lucideCamera, lucideKeyRound, lucideTrash2, lucideUser } from '@ng-icons/lucide';
+import { lucideCamera, lucideKeyRound, lucideTrash2, lucideTrophy, lucideUser } from '@ng-icons/lucide';
 import { Router } from '@angular/router';
 import { BackButton } from '../../shared/back-button/back-button';
 import { ChangePinSheet } from './change-pin-sheet/change-pin-sheet';
@@ -15,6 +15,9 @@ import { NotificationService } from '../../shared/notification/notification.serv
 import { ProfileService } from '../../shared/profile/profile.service';
 import { UserService } from '../../services/user-service';
 import { readSquareImage } from './avatar-image';
+import { MatchService } from '../../services/match-service';
+import { OverallTotal } from '../../models/match.models';
+import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 
 /** Lado do ícone gravado. 256px cobre o maior uso (perfil) com folga. */
 export const AVATAR_SIZE = 256;
@@ -33,7 +36,7 @@ export const AVATAR_SIZE = 256;
     BackButton,
     ChangePinSheet
   ],
-  providers: [provideIcons({ lucideCamera, lucideKeyRound, lucideTrash2, lucideUser })],
+  providers: [provideIcons({ lucideCamera, lucideKeyRound, lucideTrash2, lucideTrophy, lucideUser })],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
@@ -52,6 +55,10 @@ export class Profile implements OnInit {
   protected pinSheetOpen = signal(false);
   private router = inject(Router);
   private savedAvatar: string | null = null;
+  private matchService = inject(MatchService);
+  protected playgroups = inject(PlaygroupService);
+  /** Total geral (RF-010): só existe com playgroups ligados. */
+  protected total = signal<OverallTotal | null>(null);
 
   protected initial = computed(() => {
     const name = String(this.form.get('name')?.value ?? '').trim();
@@ -62,6 +69,15 @@ export class Profile implements OnInit {
     this.form = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
+    });
+
+    // O total só aparece com a chave ligada; com ela desligada o perfil fica como era.
+    effect(() => {
+      if (this.playgroups.enforced() !== true) return;
+      untracked(() => this.matchService.getTotal().subscribe({
+        next: total => this.total.set(total),
+        error: () => this.total.set(null),
+      }));
     });
   }
 

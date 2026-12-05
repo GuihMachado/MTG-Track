@@ -371,6 +371,13 @@
       "source": "inferred",
       "why": "O mockup não desenha confirmação para a saída comum, e o app já confirma ações destrutivas leves assim.",
       "phase": "fase8"
+    },
+    {
+      "id": "ensaio-em-copia-limpa-do-dev",
+      "decision": "O ensaio da virada roda em mtg_db_ensaio9: pg_dump do mtg_db local com as contas QA removidas, o que devolve o estado de antes da virada (0 playgroups, as 40 partidas da referência). O mtg_db de desenvolvimento não é tocado.",
+      "source": "inferred",
+      "why": "O mtg_db já tem playgroups das contas QA e o script de virada se recusa a rodar com a tabela preenchida; a cópia limpa reproduz exatamente o retrato de referência da fase 1.",
+      "phase": "fase9"
     }
   ],
   "phases": [
@@ -1082,7 +1089,7 @@
       "id": "fase9",
       "title": "Front: total geral no perfil e ensaio da virada",
       "file": "fase09-front-perfil-e-ensaio.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C9.1",
@@ -1091,8 +1098,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-perfil-total.png x mockup-<ancora do mapa RF<->ancora>-total.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Os tres numeros da tela iguais a resposta da rota do total.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Chave ligada, banco mtg_db, conta Rafa QA (Mesa de Quinta + Liga do Bairro).\nPares: app-perfil-total-dark-{375,1440}.png x mockup-perfil-total-dark-{375,1440}.png.\nNúmeros da tela x resposta de GET /match/total:\n{\"rota\":200,\"api\":{\"wins\":2,\"total\":3,\"winRate\":67},\"tela\":{\"wins\":\"2\",\"total\":\"3\",\"winRate\":\"67%\"},\"temNomeDePlaygroup\":false}\n{\"rota\":200,\"api\":{\"wins\":2,\"total\":3,\"winRate\":67},\"tela\":{\"wins\":\"2\",\"total\":\"3\",\"winRate\":\"67%\"},\"temNomeDePlaygroup\":false}\nBloco só com os três números e o texto miúdo; sem adversários e sem nome de playgroup (temNomeDePlaygroup false). Com enforced:false o bloco não aparece: o efeito só busca o total quando o serviço de playgroups diz enforced === true (rollback do C9.3: perfil igual ao de antes).\nng test (servidor parado): 22 arquivos, 243/243. ng build ok, inicial 1.47 MB (teto 1.5 MB)."
         },
         {
           "id": "C9.2",
@@ -1101,8 +1108,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Texto lido da escolha de jogador e da folha de emprestimo em /play com dois playgroups: nenhuma conta ou deck do outro aparece.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Chave ligada, banco mtg_db. Rafa QA é membro de dois playgroups; decks QA: Bruna (Liga), Leo e Caio (Quinta).\nEm /play, seletor de jogador do assento 1 aberto e, com Rafa escolhido (sem deck próprio), a folha de empréstimo:\nMesa de Quinta ativa:\n{\"jogadores\":[\"Rafa QA\",\"Leo QA\",\"Caio QA\",\"Dani QA\",\"Eva QA\"],\"folhaDeEmprestimo\":[\"CAIO QA | Deck do Caio (Quinta) | Krenko\",\"LEO QA | Deck do Leo (Quinta) | Meren\"]}\nLiga do Bairro ativa:\n{\"jogadores\":[\"Rafa QA\",\"Bruna QA\"],\"folhaDeEmprestimo\":[\"BRUNA QA | Deck da Bruna (Liga) | Talrand\"]}\nNenhuma conta ou deck do outro playgroup aparece. A API já filtra (GET /users e /decks/table com X-Playgroup-Id devolvem só membros/decks do ativo); a tela não presumia 'todos os usuários', nada a ajustar em new-match."
         },
         {
           "id": "C9.3",
@@ -1111,8 +1118,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Em copia do banco local, com a chave ligada apos `virada-playgroups.mjs`: diff vazio entre o retrato de antes (chave desligada) e o de depois lido como membro da Magicria, e a leitura de ranking, historico e regras no navegador.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Ensaio numa cópia do banco local: mtg_db_ensaio9 (pg_dump de mtg_db; contas QA removidas pelo qa-seed clean -> 0 playgroups, 40 partidas, 7 contas, 1 regras).\n1. Chave desligada: snapshot-jogo.mjs --local -> ensaio9-A.json, sha 88797cb266eda271… (igual ao retrato de referência da fase 1).\n2-3. virada + chave ligada (dentro do roteiro do navegador, saída abaixo).\n4. Retrato B depois da virada: diff ensaio9-A.json ensaio9-B.json vazio; os dois sha 88797cb266eda271e87fbc63c7058cfe7a8fc3a190343722f6ffc49aa7b01796.\nLeitura no navegador como Machadao (dono da Magicria), antes e depois:\n{\"passo\":\"antes da virada (chave desligada)\",\"playgroupId\":null,\"chip\":null,\"dashboard\":\"DECK DA VEZ | Cosmic Spider-Man | 0V · 0D · 0% | Ver estatísticas | WIN RATE | 75% | SEQUÊNCIA | 2 vitórias | PARTIDAS | 16 | 12V · 4D | Últimas partidas | tudo | Mesa aberta · 4 jogadores | Em andamento · 96925 min | Voltar | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 37 min | 4FUN | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 1 min | 4FUN | Derrota vs. Renatao | Agate As\"}\n→ banco: localhost:5432/mtg_db_ensaio9 (local)\n✔ playgroup Magicria criado (c72ffa65-3c64-4896-9cbd-652f9859bb2e).\n  dono: conta 2 (Machadao)\n  contas vinculadas: 7 (1 dona, 6 membros)\n  partidas atribuídas: 40\n  regras da casa atribuídas: 1\nAPI mtg_db_ensaio9 flag=true no ar\nrecarregado\n{\"passo\":\"mesma sessão, recarregada com a chave ligada\",\"playgroupId\":\"c72ffa65-3c64-4896-9cbd-652f9859bb2e\",\"chip\":\"Magicria\",\"seletor\":\"M | PLAYGROUP | Magicria\",\"passouPeloVazio\":null,\"dashboard\":\"DECK DA VEZ | Cosmic Spider-Man | 0V · 0D · 0% | Ver estatísticas | WIN RATE | 75% | SEQUÊNCIA | 2 vitórias | PARTIDAS | 16 | 12V · 4D | Últimas partidas | tudo | Mesa aberta · 4 jogadores | Em andamento · 96926 min | Voltar | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 37 min | 4FUN | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 1 min | 4FUN | Derrota vs. Renatao | Agate As\"}\n{\"ranking\":\"Ranking | Vitórias da mesa. Partidas 4Fun ficam fora da conta. | Machadao Teste | 11 | vitórias · 21 jogos · 52% | Leo Teste | 5 | vitórias · 9 jogos · 56% | Machadao (você) | 5 | vitórias · 7 jogos · 71% | Machadao Teste | 52% | 11 | 21 jogos | Leo Teste | 56% | 5 | 9 jogos | Machadao (você) | 71% | 5 | 7 jogos | 4 | Renatao Teste | 27% | 3 | 11 jogos | 5 | Bianca Teste | 25% | 2 | 8 jogos | 6 | Renatao | 29% | 2 | 7 jogos | 7 | Probe Dev | 0% | 0 | 0 jogos\"}\n{\"historico\":\"Partidas | Todo o histórico da mesa, do mais recente para o mais antigo. | JOGADAS | 16 | VITÓRIAS | 12 | DERROTAS | 4 | Todas | Vitórias | Derrotas | 4Fun | Em andamento | Mesa aberta · 4 jogadores | Em andamento · 96926 min | Encerrar | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 37 min | 4FUN | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 1 min | 4FUN | Derrota vs. Renatao | Agate Assault | · 6 min | 4FUN | Vitória vs. Renatao | Dance of the Tumbleweeds | · 3 min | 4FUN\"}\n{\"regras\":\"\",\"passouPeloVazio\":null}\n{\"regras\":\"Regras da Casa\\n\\nAcordos da mesa para as partidas de Commander\\n\\nÚltima atualização: 24/08/2026 01:41\\n\\nEditar regras\\nAdicionar à banlist\\nResetar padrão\\n1\\n1. Mulligan\\n\\nTodo mundo compra 7, avalia e pode baixar uma mão de graça uma ve\n7. Rollback (chave desligada de novo, mesma cópia):\nAPI mtg_db_ensaio9 flag=false no ar\n[{\"id\":\"c72ffa65-3c64-4896-9cbd-652f9859bb2e\"}]\nc72ffa65-3c64-4896-9cbd-652f9859bb2e\n{\"passo\":\"rollback: chave desligada\",\"chip\":null,\"seletor\":\"\",\"dashboard\":\"DECK DA VEZ | Cosmic Spider-Man | 0V · 0D · 0% | Ver estatísticas | WIN RATE | 75% | SEQUÊNCIA | 2 vitórias | PARTIDAS | 16 | 12V · 4D | Últimas partidas | tudo | Mesa aberta · 4 jogadores | Em andamento · 96929 min | Voltar | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 37 min | 4FUN | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 1 min | 4FUN | Derrota vs. Renatao | Agate As\"}\n{\"ranking\":\"Ranking | Vitórias da mesa. Partidas 4Fun ficam fora da conta. | Machadao Teste | 11 | vitórias · 21 jogos · 52% | Leo Teste | 5 | vitórias · 9 jogos · 56% | Machadao (você) | 5 | vitórias · 7 jogos · 71% | Machadao Teste | 52% | 11 | 21 jogos | Leo Teste | 56% | 5 | 9 jogos | Machadao (você) | 71% | 5 | 7 jogos | 4 | Renatao Teste | 27% | 3 | 11 jogos | 5 | Bianca Teste | 25% | 2 | 8 jogos | 6 | Renatao | 29% | 2 | 7 jogos | 7 | Nova Depois QA | 0% | 0 | 0 jogos | 8 | Probe Dev | 0% | 0 | 0 jogos\"}\nRetrato C depois do rollback: igual a A fora a conta criada no C9.5 (comparação com a conta removida: true). Capturas: ensaio-virada-antes-1440.png, ensaio-virada-depois-1440.png, ensaio-rollback-1440.png."
         },
         {
           "id": "C9.4",
@@ -1121,8 +1128,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador com auth-token valido e sem \"playgroup-id\" no localStorage: apos recarregar com a chave ligada, o nome Magicria na navegacao e o dashboard com dados; nenhuma passagem pelo estado vazio.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Cópia mtg_db_ensaio9. Navegador com auth-token válido do Machadao e SEM playgroup-id no localStorage, aberto com a chave desligada ANTES da virada; depois virada + API reiniciada com a chave ligada, e a mesma aba recarregada. Um MutationObserver injetado em todo documento grava 'saw-empty' se app-no-playgroup aparecer.\n{\"passo\":\"antes da virada (chave desligada)\",\"playgroupId\":null,\"chip\":null,\"dashboard\":\"DECK DA VEZ | Cosmic Spider-Man | 0V · 0D · 0% | Ver estatísticas | WIN RATE | 75% | SEQUÊNCIA | 2 vitórias | PARTIDAS | 16 | 12V · 4D | Últimas partidas | tudo | Mesa aberta · 4 jogadores | Em andamento · 96925 min | Voltar | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 37 min | 4FUN | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 1 min | 4FUN | Derrota vs. Renatao | Agate As\"}\n{\"passo\":\"mesma sessão, recarregada com a chave ligada\",\"playgroupId\":\"c72ffa65-3c64-4896-9cbd-652f9859bb2e\",\"chip\":\"Magicria\",\"seletor\":\"M | PLAYGROUP | Magicria\",\"passouPeloVazio\":null,\"dashboard\":\"DECK DA VEZ | Cosmic Spider-Man | 0V · 0D · 0% | Ver estatísticas | WIN RATE | 75% | SEQUÊNCIA | 2 vitórias | PARTIDAS | 16 | 12V · 4D | Últimas partidas | tudo | Mesa aberta · 4 jogadores | Em andamento · 96926 min | Voltar | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 37 min | 4FUN | Vitória vs. Renatao | Norman Osborn // Green Goblin | · 1 min | 4FUN | Derrota vs. Renatao | Agate As\"}\npassouPeloVazio: null em todas as leituras (dashboard, ranking, histórico, regras). Navegação mostra Magicria; o dashboard tem os mesmos números de antes."
         },
         {
           "id": "C9.5",
@@ -1131,8 +1138,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Conta nova no ensaio: estado vazio nas telas de jogo e 409 nas rotas de jogo na lista de requisicoes.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local + ng serve :4200; Edge headless via CDP (cdp-shot.mjs). Cópia mtg_db_ensaio9, chave ligada, depois da virada. Conta nova criada sem convite (Nova Depois QA):\n{\"conta\":\"Nova Depois QA\",\"id\":91}\n{\"tela\":\"SEM PLAYGROUP | Home | Você ainda não está em um playgroup | Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você joga. Crie o seu ou entre pelo link q\",\"url\":\"/dashboard\"}\n{\"ranking_url\":\"/ranking\",\"tela\":\"SEM PLAYGROUP | Ranking | Você ainda não está em um playgroup | Partidas, rankin\"}\n{\"matchs_url\":\"/matchs\",\"tela\":\"SEM PLAYGROUP | Partidas | Você ainda não está em um playgroup | Partidas, ranki\"}\n{\"rotasDeJogo\":{\"/match\":\"409 no-playgroup\",\"/match/ranking\":\"409 no-playgroup\",\"/users\":\"409 no-playgroup\",\"/house-rules\":\"409 no-playgroup\",\"/decks/table\":\"409 no-playgroup\"},\"meusPlaygroups\":{\"enforced\":true,\"playgroups\":[]},\"requisicoesDoApp\":[\"GET /playgroups -> 200\",\"GET /users/91 -> 200\"]}\nEstado vazio em /dashboard, /ranking e /matchs; as rotas de jogo respondem 409 no-playgroup; o app no vazio só chama GET /playgroups e GET /users/:id (nenhuma rota de jogo). Captura: ensaio-conta-nova-375.png."
         },
         {
           "id": "C9.P",
@@ -1141,8 +1148,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Sub-agent de contexto limpo (nao o que implementou) recebeu cada par app x mockup desta fase e o texto do criterio, e comparou estrutura e tokens. Veredito por par, com as divergencias que sobraram. Divergencia estrutural/de token real => corrigir e re-comparar, teto de 2 rodadas; esgotado o teto, met:true com a divergencia residual declarada na evidencia e escalada como item nominal do H.2 — a fase nao trava. Sem sub-agent disponivel: auto-veredito declarado como tal e escalado ao H.2.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Sub-agent de contexto limpo (não o implementador) recebeu o par app-perfil-total x mockup-perfil-total (375 e 1440, escuro) e o texto do C9.1, com escopo no bloco \"Total geral\".\nRodada 1: 375 PASS; 1440 PASS c/ resíduo. Nenhum FAIL — sem segunda rodada.\nEstrutura e tokens do bloco iguais (troféu + rótulo mono, três cartões ~12px de raio com gap ~8px, numeral display 36/44px, Vitórias em ouro, texto miúdo).\nResíduo declarado (escalado ao H.2):\n- Perfil no desktop: coluna de conteúdo ~815px (x≈436–1251) vs ~878px no mockup (x≈285–1163) — é a casca/largura da página anterior à feature; os cartões ficam ~20px mais estreitos.\n- No 375 o bloco desce ~40px pelo texto de ajuda sob \"Escolher imagem\" (anterior à feature)."
         }
       ]
     },

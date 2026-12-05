@@ -5,6 +5,7 @@ import {
     CreateMatchPayload,
     FinishMatchPayload,
     MatchDto,
+    OverallTotal,
     RankingEntry,
     RecentDeck,
     StartMatchResponse,
@@ -45,6 +46,11 @@ export class MatchService {
 
     getRecentDecks(userId: number, limit = 5): Observable<RecentDeck[]> {
         return this.http.get<RecentDeck[]>(`${this.API_URL}/user/${userId}/recent-decks?limit=${limit}`);
+    }
+
+    /** Total geral da própria conta, somando os playgroups atuais (RF-010). */
+    getTotal(): Observable<OverallTotal> {
+        return this.http.get<OverallTotal>(`${this.API_URL}/total`);
     }
 
     getRanking(top = 10): Observable<RankingEntry[]> {

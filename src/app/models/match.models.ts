@@ -73,6 +73,13 @@ export interface MatchDto {
   tableSavedAt?: string | null;
 }
 
+/** Total geral do perfil (GET /matchs/total): só os três números, sem adversários nem playgroups. */
+export interface OverallTotal {
+    wins: number;
+    total: number;
+    winRate: number;
+}
+
 export interface UserStats {
   wins: number;
   losses: number;

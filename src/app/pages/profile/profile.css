@@ -52,3 +52,15 @@
     animation: none;
   }
 }
+
+/* Total geral (playgroups) — porte do mockup perfil.html. */
+.total { padding: 16px; border-radius: 18px; display: grid; gap: 14px; }
+.total-head { display: flex; align-items: center; gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { display: grid; justify-items: center; gap: 6px; padding: 14px 6px 12px; border-radius: 14px; }
+.stat .numeral { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 36px; line-height: 1; }
+.stat.win .numeral { color: var(--accent); text-shadow: 0 0 22px rgb(var(--accent-rgb) / .45); }
+.fineprint { font-size: 12.5px; line-height: 1.5; color: var(--foreground-subtle); }
+@media (min-width: 1024px) {
+  .stat .numeral { font-size: 44px; }
+}
