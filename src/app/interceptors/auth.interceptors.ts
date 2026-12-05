@@ -65,7 +65,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           void playgroups.lostAccess();
         } else if (error.status === 409 && code === 'no-playgroup') {
           markSessionExpired(error);
-          void playgroups.load().then(() => router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' }));
+          // Só navega quando a lista voltou dizendo que a feature vale: com a
+          // API fora, navegar de novo daria outro 409 e um laço.
+          void playgroups.load().then(() => {
+            if (playgroups.enforced() === true) router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' });
+          });
         }
       }
 

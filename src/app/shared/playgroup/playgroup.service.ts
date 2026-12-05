@@ -10,6 +10,8 @@ import { PendingInvite, canSwitch, chooseActive, joinOutcome, parsePendingInvite
 
 /** Playgroup ativo neste aparelho (decisão cabecalho-x-playgroup-id). */
 export const PLAYGROUP_KEY = 'playgroup-id';
+/** Espera entre as novas tentativas de `GET /playgroups` depois de uma falha passageira. */
+export const RETRY_DELAYS_MS = [2000, 5000, 10000, 20000, 30000, 30000];
 export const PENDING_INVITE_KEY = 'pending-invite';
 
 /** Texto do FX-005, o mesmo na página do convite e no fim do cadastro. */
@@ -57,16 +59,41 @@ export class PlaygroupService {
     }
     this.loading = firstValueFrom(this.api.list())
       .then(({ enforced, playgroups }) => {
+        const recovered = this.failures > 0;
+        this.failures = 0;
         this.enforced.set(enforced);
         this.list.set(enforced ? playgroups : []);
         this.setActive(enforced ? chooseActive(this.stored(), playgroups) : null);
+        // Voltou depois de uma falha e a conta não tem playgroup: as guardas
+        // das telas de jogo rodam de novo e mostram o vazio.
+        if (recovered && this.empty()) this.router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' });
       })
-      .catch(() => {
-        // Sem a lista (API fora, ou antiga sem a rota): segue como hoje.
-        this.enforced.set(false);
-        this.list.set([]);
+      .catch((error: unknown) => {
+        // API antiga, sem a rota: a feature não existe, segue como hoje.
+        if (error instanceof HttpErrorResponse && error.status === 404) {
+          this.enforced.set(false);
+          this.list.set([]);
+          return;
+        }
+        // Falha passageira (cold start, 5xx, rede): só uma resposta da lista
+        // decide `enforced`. O ativo guardado continua indo no cabeçalho e a
+        // lista é pedida de novo, com espera crescente.
+        this.scheduleRetry();
       });
     return this.loading;
+  }
+
+  /** Falhas seguidas de `GET /playgroups`; zera na primeira resposta. */
+  private failures = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private scheduleRetry(): void {
+    if (this.retryTimer || this.failures >= RETRY_DELAYS_MS.length) return;
+    const delay = RETRY_DELAYS_MS[this.failures++];
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.load();
+    }, delay);
   }
 
   /** Espera a primeira carga — as guardas das telas de jogo dependem dela. */
@@ -193,6 +220,9 @@ export class PlaygroupService {
 
   /** Logout / sessão expirada. */
   clear(): void {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    this.failures = 0;
     this.enforced.set(null);
     this.list.set([]);
     this.activeId.set(null);

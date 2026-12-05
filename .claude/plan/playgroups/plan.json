@@ -378,6 +378,34 @@
       "source": "inferred",
       "why": "O mtg_db já tem playgroups das contas QA e o script de virada se recusa a rodar com a tabela preenchida; a cópia limpa reproduz exatamente o retrato de referência da fase 1.",
       "phase": "fase9"
+    },
+    {
+      "id": "apagar-conta-propria-com-a-chave",
+      "decision": "DELETE /users/:id só aceita a própria conta quando PLAYGROUPS_ENFORCED está ligada; com a chave desligada o comportamento de hoje fica (o front não usa a rota).",
+      "source": "inferred",
+      "why": "A regra de execução proíbe mudar o comportamento com a chave desligada; com ela ligada a brecha fura o isolamento entre playgroups (RN-001). Ligar a guarda sempre fica como recomendação no H.3.",
+      "phase": "correcao-pos-review-1"
+    },
+    {
+      "id": "dono-nao-apaga-conta",
+      "decision": "Apagar a conta de quem é dono de algum playgroup é recusado com 409 owner-must-transfer até passar a posse ou apagar o playgroup.",
+      "source": "inferred",
+      "why": "Correção técnica do RV1.2 (playgroup sem dono); a alternativa de transferir automaticamente é decisão de negócio (H.3 B3).",
+      "phase": "correcao-pos-review-1"
+    },
+    {
+      "id": "reconciliacao-da-virada",
+      "decision": "virada-playgroups.mjs ganha --reconcile (idempotente): partidas sem playgroup vão para a Magicria do dono indicado; --with-accounts, opcional, vincula contas sem playgroup. O roteiro manda rodá-la logo depois de ligar a chave e ao religar após rollback.",
+      "source": "inferred",
+      "why": "Partidas abertas com a chave desligada depois da virada sumiriam (RV1.5); vincular contas automaticamente é decisão de negócio (H.3 B4), por isso fica atrás de flag.",
+      "phase": "correcao-pos-review-1"
+    },
+    {
+      "id": "falha-da-lista-nao-desliga",
+      "decision": "Só uma resposta de GET /playgroups decide enforced no front; falha passageira mantém o valor (null na 1ª carga), segue mandando o ativo guardado e tenta de novo com espera crescente; 404 ainda vale como API antiga (false).",
+      "source": "inferred",
+      "why": "RV1.4: cold start desligava a feature e gravava partida no playgroup errado.",
+      "phase": "correcao-pos-review-1"
     }
   ],
   "phases": [
@@ -1195,7 +1223,7 @@
       "id": "revisao",
       "title": "Revisão por contexto novo (loop review→correção)",
       "file": "fase11-revisao.md",
-      "status": "pending",
+      "status": "in-progress",
       "acceptanceCriteria": [
         {
           "id": "R.1",
@@ -1206,6 +1234,74 @@
           "expectedEvidence": "Review conduzido por SUB-AGENT de contexto limpo (não o agente que implementou). Invocar `pr-review-guiado --as-phase` sobre o diff da feature nos dois repos (MTG e MTG-ui, do commit anterior à fase 1 até o HEAD); se houver técnico, a vertente A gera fase11.M-correcao-pos-review.md (entre revisao e inspecao-humana), que é corrigida; re-revisar; met quando um re-review não acha mais nada técnico OU o teto de 2 ciclos foi atingido e o resíduo virou needsHuman. Achados de negócio viram needsHuman (H.3).",
           "met": false,
           "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "correcao-pos-review-1",
+      "title": "Correcao pos-review (ciclo 1)",
+      "file": "fase11.1-correcao-pos-review.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "RV1.1",
+          "criterion": "DELETE /users/:id so apaga a propria conta (IDOR entre playgroups; user-controller.ts:90)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (MTG) com o caso nomeado passando: outra conta recebe 403 e a conta alvo continua no banco (SELECT conferido); a propria conta sem posse recebe 204.",
+          "met": true,
+          "evidence": "Fonte: MTG/test/correcao-review.test.ts (npm test do MTG: 40/40 passaram, banco mtg_test). Os 5 casos novos rodados contra o código de antes (stash das correções): 0 pass / 5 fail; com as correções: 5/5.\n✔ RV1.1 com a chave ligada, DELETE /users/:id só apaga a própria conta\n  DELETE /users/<outra conta> -> 403 \"Você só pode apagar a sua própria conta.\" e SELECT 1 FROM users WHERE id=<alvo> -> 1 linha (continua no banco); DELETE /users/abc -> 400; DELETE da própria conta (sem posse) -> 204 e SELECT -> 0 linhas.\n  Chave desligada: DELETE /users/<outra conta> -> 204, como antes (o front não usa a rota). A guarda vale com PLAYGROUPS_ENFORCED ligada para manter o comportamento de hoje com a chave desligada (decisão inferida apagar-conta-propria-com-a-chave; recomendação em H.3: ligar a guarda sempre)."
+        },
+        {
+          "id": "RV1.2",
+          "criterion": "Conta dona de playgroup nao e apagada sem transferir a posse antes (RN-003; playgroup-member.ts:37, user-repository.ts:90)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` com o caso nomeado: DELETE /users/:id do dono e recusado, o vinculo owner continua no banco (consulta mostrada); depois de transferir a posse, a remocao passa e o playgroup tem exatamente um owner.",
+          "met": true,
+          "evidence": "Fonte: MTG/test/correcao-review.test.ts (npm test do MTG: 40/40 passaram, banco mtg_test). Os 5 casos novos rodados contra o código de antes (stash das correções): 0 pass / 5 fail; com as correções: 5/5.\n✔ RV1.2 dono não apaga a própria conta sem passar a posse; depois de transferir, apaga\n  DELETE /users/<dona> -> 409 code owner-must-transfer (\"Você é dono de um playgroup: transfira a posse ou apague o playgroup antes de apagar a conta.\"); SELECT role ... -> owner (vínculo continua). POST /playgroups/:id/transfer -> 200; DELETE /users/<dona> -> 204; donos do playgroup -> [herdeiro].\n  A conferência e a remoção correm na mesma transação (user-repository.deleteUser, vínculos owner com FOR UPDATE). Política alternativa (transferir automaticamente) fica no H.3 (B3)."
+        },
+        {
+          "id": "RV1.3",
+          "criterion": "Renomear relê o papel dentro da transacao com a linha do playgroup travada (playgroup-service.ts:144)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` com o caso nomeado: Promise.all de setRole(admin->member) e rename pelo admin nunca termina com nome trocado E papel member; o rename perdedor responde 403 forbidden-role.",
+          "met": true,
+          "evidence": "Fonte: MTG/test/correcao-review.test.ts (npm test do MTG: 40/40 passaram, banco mtg_test). Os 5 casos novos rodados contra o código de antes (stash das correções): 0 pass / 5 fail; com as correções: 5/5.\n✔ RV1.3 admin rebaixado enquanto renomeia: o rename espera o lock e é recusado\n  Uma transação à parte (como o setRole) trava a linha do playgroup e rebaixa o admin; o PATCH /playgroups/:id do admin é disparado, espera o lock (316 ms) e, depois do commit, responde 403 forbidden-role; nome no banco continua \"Nome Antigo\".\n  O teste usa o lock explícito em vez de Promise.all porque o Promise.all aceita as duas ordens (renomear antes de ser rebaixado é legítimo e termina com nome novo + papel member); o lock força a ordem em que o defeito aparecia. Contra o código antigo o mesmo caso dá 200 e o nome muda.\n  Correção: rename dentro do withLockedPlaygroup, papel relido na transação, manager.update(Playgroup)."
+        },
+        {
+          "id": "RV1.4",
+          "criterion": "Falha passageira do GET /playgroups nao desliga a feature no front nem tira o X-Playgroup-Id (playgroup.service.ts:64)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `ng test` (spec com XHR falso) com o caso nomeado: /playgroups 503 + playgroup-id guardado => a chamada seguinte a /match leva X-Playgroup-Id e o seletor nao some; /playgroups 404 => sem cabecalho (comportamento de chave desligada preservado); sem laco de navegacao no 409 no-playgroup.",
+          "met": true,
+          "evidence": "Fonte: MTG-ui/src/app/shared/playgroup/playgroup-load.spec.ts (HttpTestingController como XHR falso + o authInterceptor real). ng test com o servidor parado: 23 arquivos, 247/247.\n✔ 503 no GET /playgroups: enforced continua indefinido (null) e a chamada seguinte a /match leva X-Playgroup-Id = o playgroup-id guardado\n✔ depois da falha, pede a lista de novo (2 s, depois 5/10/20/30/30 s) e passa a valer a resposta (enforced true, ativo = o guardado)\n✔ 404 (API antiga, sem a rota): enforced false, /match sai sem o cabeçalho e não há nova tentativa\n✔ chave desligada na resposta: enforced false, sem cabeçalho (nada muda)\nContra o código antigo, o caso 503 falha por construção (o catch fazia enforced.set(false), e headerValue() devolvia null).\nLaço do 409 no-playgroup: o interceptor só navega para /dashboard quando a lista voltou com enforced === true; numa nova tentativa bem-sucedida com a conta sem playgroup, o serviço leva ao vazio uma vez. Seletor e estado vazio continuam só com enforced === true (com null nada da feature aparece, como antes da primeira resposta)."
+        },
+        {
+          "id": "RV1.5",
+          "criterion": "Partidas criadas com a chave desligada depois da virada (janela do restart ou rollback) voltam para a Magicria ao ligar/religar (virada-playgroups.mjs:49,74; README.md:148)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Execucao no banco de teste: partida criada com a chave desligada apos a virada; saida da reconciliacao idempotente (rodada 2x, segunda sem mudancas); com a chave ligada a partida aparece em GET /match e no ranking da Magicria; retrato antes/depois sem diff nas partidas antigas; README sem a frase de que nao precisa refazer.",
+          "met": true,
+          "evidence": "Fonte: MTG/test/correcao-review.test.ts (npm test do MTG: 40/40 passaram, banco mtg_test). Os 5 casos novos rodados contra o código de antes (stash das correções): 0 pass / 5 fail; com as correções: 5/5.\n✔ RV1.5 partida aberta com a chave desligada depois da virada aparece na Magicria após a reconciliação\n  Chave desligada -> virada-playgroups.mjs --owner-email=<dono> --local (Magicria criada) -> POST /match/start ainda com a chave desligada: playgroup_id NULL; conta criada nessa janela.\n  Chave ligada sem reconciliar: GET /match da Magicria não traz a partida.\n  Reconciliação (1ª): \"✔ reconciliação na Magicria | partidas sem playgroup atribuídas: 1 | contas vinculadas como membro: 0 (sem --with-accounts) | contas ainda sem nenhum playgroup: 1\".\n  Depois: PATCH /match/finish -> 200; GET /match da Magicria traz a partida; ranking da Magicria com 1 vitória para o vencedor. 2ª reconciliação: \"partidas sem playgroup atribuídas: 0\" (idempotente). Com --with-accounts: \"contas vinculadas como membro: 1\" e a conta da janela vira member.\n  README: passo 5 \"Reconciliar\" logo após ligar a chave; rollback diz que para religar basta ligar e reconciliar (a frase \"a virada não precisa ser refeita\" saiu). Vincular contas da janela é opcional (--with-accounts) — decisão de negócio no H.3 (B4).\n  Retrato do banco de desenvolvimento depois da fase (sem os dados QA) == referência da fase 1; diff HTTP com a chave desligada (compare-http.sh fase11, HEAD e638f4a x working tree, 106 chamadas): vazio."
+        },
+        {
+          "id": "RV1.6",
+          "criterion": "Aceitar convite de playgroup apagado em paralelo responde 404 invalid-invite, nunca 500 (playgroup-service.ts:177)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` com o caso nomeado: aceite concorrente a DELETE /playgroups/:id responde 404 invalid-invite ou 200, nunca 500 com mensagem do Postgres.",
+          "met": true,
+          "evidence": "Fonte: MTG/test/correcao-review.test.ts (npm test do MTG: 40/40 passaram, banco mtg_test). Os 5 casos novos rodados contra o código de antes (stash das correções): 0 pass / 5 fail; com as correções: 5/5.\n✔ RV1.6 aceitar convite enquanto o playgroup é apagado responde 404 invalid-invite, nunca 500\n  Uma transação à parte trava o playgroup e o apaga; o POST /invites/:token/accept espera o lock e, depois do commit, responde 404 code invalid-invite (contra o código antigo: 500 com a violação de FK do Postgres). Aceite normal em seguida -> 200, alreadyMember false.\n  Correção: acceptInvite numa transação com SELECT ... FOR UPDATE pelo token antes do INSERT."
         }
       ]
     },
@@ -1241,7 +1337,7 @@
           "kind": "structural",
           "needsHuman": true,
           "visual": false,
-          "expectedEvidence": "Cada achado de negocio do pr-review-guiado com a decisao do usuario.",
+          "expectedEvidence": "Cada achado de negocio do pr-review-guiado com a decisao do usuario. Achados de negocio do review ciclo 1 (fase11.1): (B1) dono que transfere a posse pelo 'Sair' nao sai em seguida — decidir se o app conclui a saida apos transferir (FX-007 passo 3); (B2) sessao deslizante de 30d sem revogacao: trocar o PIN nao invalida tokens antigos e token vazado se renova indefinidamente — confirmar o trade-off; (B3) apagar a conta: politica para quem e dono (bloquear x transferir automaticamente) e o que acontece com os vinculos; (B4) contas criadas com a chave desligada apos a virada/rollback: entram ou nao na Magicria na reconciliacao (RV1.5); (B5) criar playgroup sem limite de quantidade/taxa por conta.",
           "met": false,
           "evidence": ""
         },
