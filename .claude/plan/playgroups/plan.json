@@ -252,6 +252,27 @@
       "source": "inferred",
       "why": "Status real com code estavel, como ja decidido em playgroup-error-com-status, para o front distinguir os casos.",
       "phase": "fase3"
+    },
+    {
+      "id": "total-geral-em-match-total",
+      "decision": "O total geral do perfil e GET /match/total, da propria conta, sem o requirePlaygroup (conta sem playgroup recebe zeros). Com a chave desligada soma todas as partidas da conta com as regras do ranking.",
+      "source": "inferred",
+      "why": "O passo 8 sugeria a rota; ela nao depende do playgroup ativo, entao fica fora do middleware para nao recusar 409.",
+      "phase": "fase4"
+    },
+    {
+      "id": "alvo-fora-do-playgroup-como-inexistente",
+      "decision": "Em /match/user/:userId* com a chave ligada, alvo que nao e a propria conta nem membro atual do playgroup ativo recebe a resposta de conta inexistente: lista vazia ou estatisticas zeradas (status 200), igual a um id que nao existe.",
+      "source": "inferred",
+      "why": "C4.2 pede resposta identica a inexistente, e a rota ja respondia 200 vazio para id inexistente.",
+      "phase": "fase4"
+    },
+    {
+      "id": "recusas-de-mesa-no-padrao-do-controller",
+      "decision": "Jogador ou deck de fora no POST /match/start sai 400 com message (o catch do match-controller); deck rapido para quem nao e membro sai pelo handler global (500 com message), como os demais erros de negocio de /decks.",
+      "source": "inferred",
+      "why": "Segue o padrao de erros da API (memoria mtg-api-erros-como-500) sem mexer no contrato das rotas existentes.",
+      "phase": "fase4"
     }
   ],
   "phases": [
@@ -423,7 +444,7 @@
       "id": "fase4",
       "title": "API: isolamento dos dados de jogo",
       "file": "fase04-isolamento-dos-dados.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C4.1",
@@ -432,8 +453,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: dois playgroups com partidas proprias; cada rota de leitura devolve so os ids do playgroup do cabecalho, e registrar partida em um nao muda nenhum numero do ranking do outro.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.1 histórico, ranking, estatísticas, decks recentes e regras de um playgroup não trazem nada do outro (3316.5507ms)\nC4.1 /match A → [1] | B → [2] | ranking A → [[\"Ana\",1,1],[\"Abel\",0,1],[\"Duda\",0,0]] | ranking B antes == depois da partida em A: true"
         },
         {
           "id": "C4.2",
@@ -442,8 +463,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /match/:id, PATCH /match/finish/:id, PUT /match/:id/table e /match/user/:id* de outro playgroup respondem igual a id inexistente; cabecalho com playgroup alheio ou apagado => 403 { code: \"not-a-member\" } identico nos dois casos.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.2 endereço direto a dado de playgroup alheio responde igual a inexistente (78.9082ms)\nC4.2 alheio x inexistente: GET /match/:id 404 | PATCH /match/finish/:id 400 | PUT /match/:id/table 400 | GET /match/user/:id 200 | GET /match/user/:id/stats 200 | GET /match/user/:id/recent-decks 200 | cabeçalho alheio/apagado → 403 403 {\"message\":\"Você não faz parte deste playgroup.\",\"code\":\"not-a-member\"}\n\nrotas enumeradas nos routers: 17; cobertas: DELETE /users/:id, GET /, GET /:id, GET /decks/table, GET /house-rules, GET /ranking, GET /total, GET /user/:userId, GET /user/:userId/recent-decks, GET /user/:userId/stats, GET /users, GET /users/:id, PATCH /finish/:id, POST /decks/player/:userId, POST /house-rules/reset, POST /start, PUT /:id/table, PUT /house-rules, PUT /users/:id\n✔ toda rota dos routers de jogo tem caso nesta suíte (2.297ms)\n✔ GET /users/:id só para a própria conta ou quem divide playgroup (7.7681ms)"
         },
         {
           "id": "C4.3",
@@ -452,8 +473,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /users e GET /decks/table so trazem membros do playgroup ativo; POST /match/start com jogador ou deck de fora => 400 com mensagem; POST /decks/player/:userId de quem nao e membro e recusado.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.3 na nova partida só membros atuais do playgroup ativo e os decks deles (52.9459ms)\nC4.3 /users A → [\"Ana\",\"Abel\",\"Duda\"] | decks da mesa A → [\"Deck da Ana\"] | jogador de fora → 400 | deck de fora → 400 | deck rápido p/ quem não é membro → 500 {\"message\":\"Esse jogador não está no playgroup.\"}"
         },
         {
           "id": "C4.4",
@@ -462,8 +483,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: partida aberta com cabecalho A tem playgroup A no banco; lida e encerrada depois com cabecalho B continua em A e so aparece no historico de A.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.4 a partida pertence ao playgroup ativo na abertura, para sempre (40.6298ms)\nC4.4 aberta com A → playgroup A | encerrada com cabeçalho B → continua em A e só no histórico de A"
         },
         {
           "id": "C4.5",
@@ -472,8 +493,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: apos remover o vinculo, a conta nao esta em /match/ranking nem em /users; as partidas dela seguem em /match com nome, comandante e retrato e ainda contam para os demais; recriado o vinculo, volta ao ranking com os mesmos numeros.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.5 quem saiu some do ranking e da escolha de jogadores, mas segue no histórico (28.0512ms)\nC4.5 Abel antes → {\"userId\":3,\"userName\":\"Abel\",\"wins\":0,\"totalMatches\":2,\"winRate\":0} | fora do ranking/users após sair: true | histórico mantém {\"name\":\"Abel\",\"commander\":\"Comandante de Abel\"} | de volta → {\"userId\":3,\"userName\":\"Abel\",\"wins\":0,\"totalMatches\":2,\"winRate\":0}"
         },
         {
           "id": "C4.6",
@@ -482,8 +503,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: PATCH /match/finish/:id por outro membro com winnerId do removido responde 200; a mesma chamada feita pelo removido e recusada.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.6 partida com jogador removido é encerrada por quem ficou, inclusive com ele como vencedor (22.8207ms)\nC4.6 encerrar pelo removido → 400 {\"message\":\"Partida não encontrada.\"} | por quem ficou, vencedor = removido → 200"
         },
         {
           "id": "C4.7",
@@ -492,8 +513,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /house-rules num playgroup novo devolve o documento padrao; PUT por membro comum em A altera so A; reset em A nao toca B.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.7 cada playgroup tem as próprias Regras da Casa, nascendo no documento padrão (49.8171ms)\nC4.7 playgroup novo → Regras da Casa (6 seções) | PUT do membro em B: B=\"Do Beto\", A intacto | reset em B não toca A | linhas por playgroup: 3"
         },
         {
           "id": "C4.8",
@@ -502,8 +523,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET do total devolve apenas { wins, total, winRate }; 4Fun e partida aberta ficam fora; apos sair de um playgroup as partidas dele saem do total.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.8 o total geral soma só os playgroups atuais, com as regras do ranking (129.2355ms)\nC4.8 total → {\"wins\":1,\"total\":2,\"winRate\":50} | depois de sair do B → {\"wins\":1,\"total\":1,\"winRate\":100}"
         },
         {
           "id": "C4.9",
@@ -512,8 +533,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: /match, /match/ranking, /house-rules, /users => 409 { code: \"no-playgroup\" }; /mtg/search, /collection e /decks respondem 200. Nenhuma recusa usa 401.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 24/24 pass, 0 fail) — test/isolamento.test.ts:\n✔ C4.9 conta sem playgroup é recusada nas rotas de jogo e atendida no resto (1073.9247ms)\nC4.9 recusadas: /match 409 | /match/ranking 409 | /house-rules 409 | /users 409 | /match/user/8 409 | /decks/table 409 || atendidas: /collection 200 | /decks 200 | /match/total 200 | /users/8 200 | /playgroups 200 | /mtg/search?name=Sol%20Ring 200"
         },
         {
           "id": "C4.10",
@@ -522,8 +543,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida de `node scripts/snapshot-jogo.mjs --local` antes e depois, e o diff dos dois JSON vazio. E `npm test` com a suite de regressao da chave desligada passando.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG; 24/24 pass) — test/chave-desligada.test.ts:\n✔ C4.10 chave desligada: rotas de jogo globais, cabeçalho ignorado, partida sem playgroup (3158.2532ms)\nC4.10 chave desligada: partida nova com playgroup_id = null | /match → [1,2] | /users → [\"Membro\",\"Outro\",\"Solto\"] | ranking → [\"Membro\",\"Outro\",\"Solto\"] | regras = linha de menor id: true | cabeçalho inexistente ignorado (todas 200)\n\nRetrato (node scripts/snapshot-jogo.mjs --local, mtg_db 40 partidas/7 contas) com o código da fase 4: sha256 88797cb266eda271…; diff contra snapshot-referencia-fase1.json → vazio.\n\nHTTP chave desligada, mtg_db: API do commit 74f8f3a (porta 3101) x working tree da fase 4 (3102), 75 GETs. diff: só GET /match/total (rota nova; antes caía em /:id → 404 'sintaxe de entrada é inválida para tipo integer: \"NaN\"', agora 200 {wins:5,total:7,winRate:71}); as outras 74 respostas idênticas."
         }
       ]
     },
