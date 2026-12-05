@@ -1244,7 +1244,7 @@
       "id": "revisao",
       "title": "Revisão por contexto novo (loop review→correção)",
       "file": "fase11-revisao.md",
-      "status": "in-progress",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "R.1",
@@ -1253,8 +1253,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Review conduzido por SUB-AGENT de contexto limpo (não o agente que implementou). Invocar `pr-review-guiado --as-phase` sobre o diff da feature nos dois repos (MTG e MTG-ui, do commit anterior à fase 1 até o HEAD); se houver técnico, a vertente A gera fase11.M-correcao-pos-review.md (entre revisao e inspecao-humana), que é corrigida; re-revisar; met quando um re-review não acha mais nada técnico OU o teto de 2 ciclos foi atingido e o resíduo virou needsHuman. Achados de negócio viram needsHuman (H.3).",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ciclo 1: sub-agent de contexto zerado (pr-review-guiado --as-phase) sobre MTG 37b256a..HEAD e MTG-ui 41bd795..HEAD -> 6 achados técnicos (RV1.1-RV1.6) em fase11.1, corrigidos em MTG d41cfda / MTG-ui 343e3f5, com testes que falhavam antes (npm test 40/40, ng test 247/247). Ciclo 2: sub-agent novo -> RV1.1/1.3/1.6 fechados, RV1.2/1.4/1.5 incompletos -> RV2.1-RV2.3 em fase11.2, corrigidos em MTG fadffbc / MTG-ui 44d35d8 (npm test 43/43, ng test 250/250, ng build ok, HTTP com a chave desligada 106 chamadas diff vazio, retrato inalterado). Re-review final (terceiro sub-agent, só leitura): RV2.1, RV2.2, RV2.3 FECHADOS; 3 achados técnicos baixos novos -> teto de 2 ciclos atingido, escalados como needsHuman no H.2 (RV3.1-RV3.3). Achados de negócio -> H.3 (B1-B9)."
         }
       ]
     },
@@ -1368,7 +1368,7 @@
       "id": "inspecao-humana",
       "title": "Inspecao humana e virada em producao",
       "file": "fase12-inspecao-humana.md",
-      "status": "pending",
+      "status": "awaiting-human",
       "acceptanceCriteria": [
         {
           "id": "H.1",
@@ -1388,7 +1388,7 @@
           "visual": false,
           "expectedEvidence": "Lista nominal com o ID de origem, preenchida na execucao, e a decisao do usuario para cada item.",
           "met": false,
-          "evidence": ""
+          "evidence": "# Resíduos acumulados (para H.2 / H.3)\n\n## H.3 — achados fora do escopo (negócio/segurança pré-existente)\n- DELETE /users/:id (user-controller.deleteUser) não confere se o id é o da própria sessão: qualquer conta logada apaga qualquer outra. Pré-existente, fora do escopo dos playgroups; visto na fase 4.\n\n## Fase 6 (C6.P, teto de 2 rodadas esgotado) — para o H.2\n- Seletor e lista 4–9px abaixo do mockup (menu lateral e folha); lista abre ~6px abaixo do gatilho.\n- Estado vazio: card ~12px mais baixo no celular; no desktop os dois botões têm a mesma largura (mockup: largura do conteúdo).\n- Folha do menu no celular: canto superior direito quadrado + X (moldura spartan existente); itens em placa (estilo atual). Mockup: canto arredondado, sem X, só o ativo em placa.\n- Diálogo \"Entrar por convite\" no desktop centrado na viewport (mockup: na área de conteúdo).\n- Mockup tem o nome do playgroup ativo como sobretítulo das telas de jogo; não estava nos passos da fase 6 — decidir se entra.\n\n## Fase 7 (C7.P, teto de 2 rodadas esgotado) — para o H.2\n- X de fechar do diálogo/folha: inset ~24px (mockup ~31px) e cor clara (#aeaab7; mockup #6b6483) — moldura do hlm-dialog-content.\n- Diálogo de criar no desktop ~12px mais estreito; título->descrição ~3px maior; erro->botão ~3–4px maior.\n- Botão secundário (outline do hlmBtn) mais escuro que o mockup (~#181625 vs #1f1d2a), em Compartilhar e Criar conta.\n\n## Incidente no banco LOCAL (mtg_db) — para o H.3, decisão humana\n- A limpeza do script de QA da fase 6 (qa-seed.mjs, \"DELETE users WHERE email LIKE '%@local.test'\") apagou 4 contas de teste anteriores (\"Machadao/Renatao/Bianca/Leo Teste\", ids 32–35), as 24 partidas delas (ids 40–62, 68) e, por CASCADE, os decks e coleção dessas contas. Só banco local; produção não foi tocada.\n- Restaurado na fase 8 a partir do retrato de referência da fase 1 (restore-teste.mjs): contas com os ids originais (e-mail novo *@teste.local, sem PIN), as 24 partidas com jogadores/comandantes/cores/deck_id, e 3 decks com os ids originais mas SEM lista de cartas. Retrato do jogo voltou idêntico ao de referência (sha256 88797cb2…).\n- Não recuperável: listas de cartas desses 3 decks, coleção dessas contas, e-mails/PINs originais.\n- Limpeza de QA restringida a '%.qa@local.test' (só as contas criadas pelos scripts de QA).\n\n## Fase 8 (gestão)\n- Diálogos da gestão: \"Cancelar\" peso ~500 vs ~600 do mockup (ghost do hlmBtn); título→texto ~5px maior.\n- Casca do desktop na gestão: ~32px a menos de recuo lateral e cabeçalho ~12px mais alto que o mockup; \"Ctrl K\" na busca.\n- Véu dos diálogos no mobile borra mais que o mockup.\n\n## Fase 9 (perfil)\n- Perfil no desktop: coluna ~815px vs ~878px do mockup (largura da página, anterior à feature); bloco do total ~40px mais baixo no 375 por causa do texto de ajuda do ícone.\n\n## Revisão — resíduo técnico do teto de 2 ciclos (re-review final)\n- RV3.1 (baixa) MTG-ui playgroup.service.ts handleLostAccess: refusedId é sempre o ativo; um 403 not-a-member de /playgroups/:id de OUTRO playgroup, com a lista fora do ar, tira o ativo válido do cabeçalho até a lista voltar. Correção barata: só tirar o id se a requisição recusada levava aquele X-Playgroup-Id.\n- RV3.2 (baixa) MTG test/correcao-review.test.ts ordem B do RV2.1 usa DELETE cru: prova a defesa affected!==1, não o caminho com o lock do deleteUser real (correto por análise).\n- RV3.3 (baixa) MTG test RV2.2 troca PLAYGROUPS_ENFORCED sem try/finally: uma falha no meio deixa a chave desligada para os testes seguintes (só piora diagnóstico).\n- Pré-existente, fora dos diffs: criar playgroup e apagar a conta ao mesmo tempo, pela mesma conta, ainda pode deixar playgroup sem dono (improvável).\n"
         },
         {
           "id": "H.3",
@@ -1396,7 +1396,7 @@
           "kind": "structural",
           "needsHuman": true,
           "visual": false,
-          "expectedEvidence": "Cada achado de negocio do pr-review-guiado com a decisao do usuario. Achados de negocio do review ciclo 1 (fase11.1): (B1) dono que transfere a posse pelo 'Sair' nao sai em seguida — decidir se o app conclui a saida apos transferir (FX-007 passo 3); (B2) sessao deslizante de 30d sem revogacao: trocar o PIN nao invalida tokens antigos e token vazado se renova indefinidamente — confirmar o trade-off; (B3) apagar a conta: politica para quem e dono (bloquear x transferir automaticamente) e o que acontece com os vinculos; (B4) contas criadas com a chave desligada apos a virada/rollback: entram ou nao na Magicria na reconciliacao (RV1.5); (B5) criar playgroup sem limite de quantidade/taxa por conta. Achados de negocio do review ciclo 2 (fase11.2): (B6) partidas registradas durante um rollback por quem nao e da Magicria (ou com jogadores de playgroups diferentes): destino padrao das que a reconciliacao deixar como ambiguas (ficam fora de qualquer playgroup, vao para o playgroup mais antigo em comum dos jogadores, ou decisao caso a caso) (RV2.2); (B7) com a chave desligada, DELETE /users/:id do dono de um playgroup agora tambem e recusado com 409 owner-must-transfer (antes da virada nao ha dono, entao nada muda; durante um rollback muda) — confirmar que a protecao vale tambem com a chave desligada.",
+          "expectedEvidence": "Cada achado de negocio do pr-review-guiado com a decisao do usuario. Achados de negocio do review ciclo 1 (fase11.1): (B1) dono que transfere a posse pelo 'Sair' nao sai em seguida — decidir se o app conclui a saida apos transferir (FX-007 passo 3); (B2) sessao deslizante de 30d sem revogacao: trocar o PIN nao invalida tokens antigos e token vazado se renova indefinidamente — confirmar o trade-off; (B3) apagar a conta: politica para quem e dono (bloquear x transferir automaticamente) e o que acontece com os vinculos; (B4) contas criadas com a chave desligada apos a virada/rollback: entram ou nao na Magicria na reconciliacao (RV1.5); (B5) criar playgroup sem limite de quantidade/taxa por conta. Achados de negocio do review ciclo 2 (fase11.2): (B6) partidas registradas durante um rollback por quem nao e da Magicria (ou com jogadores de playgroups diferentes): destino padrao das que a reconciliacao deixar como ambiguas (ficam fora de qualquer playgroup, vao para o playgroup mais antigo em comum dos jogadores, ou decisao caso a caso) (RV2.2); (B7) com a chave desligada, DELETE /users/:id do dono de um playgroup agora tambem e recusado com 409 owner-must-transfer (antes da virada nao ha dono, entao nada muda; durante um rollback muda) — confirmar que a protecao vale tambem com a chave desligada. Re-review final: (B8) a reconciliação usa membro ATUAL da Magicria — quem jogou e depois saiu deixa a partida ambígua; considerar membro na data da partida? (B9) com a lista fora do ar, uma segunda perda real de acesso troca o ativo sem aviso (avisa uma vez só). Também: DELETE /users/:id pré-existente (recomendação: guarda da própria conta sempre, hoje só com a chave ligada) e o incidente no banco local (ver H.2).",
           "met": false,
           "evidence": ""
         },
