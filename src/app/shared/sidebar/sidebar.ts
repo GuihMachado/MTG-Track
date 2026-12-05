@@ -15,6 +15,7 @@ import {
 } from '@ng-icons/lucide';
 import { ProfileService } from '../profile/profile.service';
 import { NAV_GROUPS } from '../nav/nav-items';
+import { PlaygroupSwitcher } from '../playgroup/playgroup-switcher';
 
 /**
  * Menu lateral do desktop (≥1024px): a mesma lista da folha do celular, mas
@@ -23,7 +24,7 @@ import { NAV_GROUPS } from '../nav/nav-items';
  */
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, NgIcon, HlmIcon],
+  imports: [RouterLink, RouterLinkActive, NgIcon, HlmIcon, PlaygroupSwitcher],
   providers: [
     provideIcons({
       lucideChartColumn,

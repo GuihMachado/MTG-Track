@@ -35,6 +35,11 @@
     <router-outlet></router-outlet>
   </main>
 
+  <!-- Folhas de playgroup (colar convite, criar): só baixam no primeiro pedido. -->
+  @defer (when playgroups.pasteInviteRequests() > 0 || playgroups.createRequests() > 0) {
+    <app-playgroup-dialogs />
+  }
+
   <!-- @if (showHeader()) {
     <app-footer></app-footer>
   } -->

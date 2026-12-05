@@ -20,6 +20,13 @@
     border-right: 1px solid var(--hairline);
     background: linear-gradient(180deg, var(--color-ink-950), var(--background-deep));
   }
+
+  /* A lista do seletor de playgroup é mais larga que a coluna e flutua por
+     cima do conteúdo: com ela aberta, a coluna não recorta. */
+  :host:has(.pg-panel) {
+    overflow: visible;
+    z-index: var(--z-overlay, 40);
+  }
 }
 
 .brand {

@@ -9,6 +9,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import {
   lucideChartColumn,
+  lucideChevronDown,
+  lucideUsers,
   lucideCrown,
   lucideLibraryBig,
   lucideHouse,
@@ -28,6 +30,8 @@ import { ThemeService } from '../theme/theme.service';
 import { ProfileService } from '../profile/profile.service';
 import { SessionService } from '../session/session.service';
 import { NAV_ITEMS } from '../nav/nav-items';
+import { PlaygroupSwitcher } from '../playgroup/playgroup-switcher';
+import { PlaygroupService } from '../playgroup/playgroup.service';
 
 @Component({
   selector: 'app-header',
@@ -39,11 +43,14 @@ import { NAV_ITEMS } from '../nav/nav-items';
     RouterLink,
     RouterLinkActive,
     NgIcon,
-    HlmIcon
+    HlmIcon,
+    PlaygroupSwitcher
   ],
   providers: [
     provideIcons({
       lucideChartColumn,
+      lucideChevronDown,
+      lucideUsers,
       lucideCrown,
       lucideLibraryBig,
       lucideSwords,
@@ -83,6 +90,8 @@ export class HeaderComponent {
   // Template chama session.confirmSignOut() direto: o header não decide nada
   // sobre a saída, só oferece o botão.
   protected session = inject(SessionService);
+  // Nome do playgroup ativo na barra do celular (pílula que abre o menu).
+  protected playgroups = inject(PlaygroupService);
   private router = inject(Router);
 
   /**

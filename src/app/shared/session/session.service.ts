@@ -4,12 +4,13 @@ import { Router } from '@angular/router';
 import { LoginResponse, PinSetupResponse } from '../../services/auth-service';
 import { NotificationService } from '../notification/notification.service';
 import { ProfileService } from '../profile/profile.service';
+import { PlaygroupService } from '../playgroup/playgroup.service';
 
 /**
  * O que identifica o usuário neste aparelho. Escrito no login, apagado no
  * logout e na sessão expirada.
  */
-const SESSION_KEYS = ['auth-token', 'user-name', 'user-id', 'user-avatar'] as const;
+const SESSION_KEYS = ['auth-token', 'user-name', 'user-id', 'user-avatar', 'playgroup-id'] as const;
 
 /**
  * O que descreve a mesa aberta neste aparelho. Sai junto com a sessão: a
@@ -43,6 +44,7 @@ export class SessionService {
   private router = inject(Router);
   private notify = inject(NotificationService);
   private profile = inject(ProfileService);
+  private playgroups = inject(PlaygroupService);
 
   /** Há partida aberta guardada aqui? É o que faz o logout pedir confirmação. */
   get hasMatchInProgress(): boolean {
@@ -57,6 +59,7 @@ export class SessionService {
     localStorage.setItem('user-id', String(response.user.id));
     this.clearPinSetup();
     this.profile.load();
+    void this.playgroups.load();
   }
 
   /** Guarda o passe de criar PIN até a pessoa terminar (ou fechar a aba). */
@@ -82,6 +85,7 @@ export class SessionService {
   /** Apaga a sessão sem navegar nem avisar — para quem já tem o próprio aviso. */
   clear(): void {
     this.profile.clear();
+    this.playgroups.clear();
 
     if (!isPlatformBrowser(this.platformId)) return;
 

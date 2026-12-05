@@ -306,3 +306,28 @@
     transform: none;
   }
 }
+
+/* Pílula do playgroup ativo (celular): toque abre a folha com o seletor. */
+.pg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 200px;
+  height: 32px;
+  padding-inline: 11px 9px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--hairline-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pg-chip .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-chip .chev { color: var(--foreground-subtle); flex: none; }
+/* Ao lado do menu, não no meio da barra (o justify-between centralizaria). */
+.pg-chip { margin-right: auto; }
+.pg-chip.subtle .name { font-weight: 500; color: var(--foreground-muted); }
+.pg-chip .ic { color: var(--accent); flex: none; }
+@media (min-width: 1024px) {
+  .pg-chip.mobile-only { display: none; }
+}

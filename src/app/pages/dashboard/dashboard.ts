@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { MatchCardComponent } from '../../shared/match-card/match-card.component';
@@ -16,6 +16,7 @@ import {
 import { ManaSymbolPipe } from '../../shared/pipes/mana-symbol-pipe';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { MatchService } from '../../services/match-service';
+import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { MatchDto, RecentDeck, UserStats } from '../../models/match.models';
 import { colorsToManaSymbols, commanderArtUrl, manaRgbVar } from '../../shared/match-utils';
 
@@ -49,6 +50,18 @@ export class Dashboard implements OnInit {
   private platformId = inject(PLATFORM_ID);
   private matchService = inject(MatchService);
   private notify = inject(NotificationService);
+  private playgroups = inject(PlaygroupService);
+
+  constructor() {
+    // Trocar de playgroup sem sair da Home: a tela fica, os dados são relidos
+    // do ativo novo (a primeira leitura é a do ngOnInit).
+    let seen: string | null | undefined;
+    effect(() => {
+      const id = this.playgroups.activeId();
+      if (seen !== undefined && id !== seen && id) untracked(() => this.loadData());
+      seen = id;
+    });
+  }
 
   protected readonly streakSlots = STREAK_SLOTS;
 

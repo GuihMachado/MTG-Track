@@ -9,6 +9,21 @@
             <ng-icon hlm size="sm" name="lucideMenu" />
         </button>
 
+        <!-- Celular: o playgroup ativo em pílula ao lado do menu; o toque abre
+             a folha, onde mora o seletor. -->
+        @if (playgroups.enforced()) {
+            <button type="button" class="pg-chip mobile-only" [class.subtle]="!playgroups.active()" (click)="menu_sheet.open()"
+                    [attr.aria-label]="'Playgroup: ' + (playgroups.active()?.name ?? 'nenhum') + '. Abrir menu'">
+                @if (playgroups.active(); as active) {
+                    <span class="name">{{ active.name }}</span>
+                    <ng-icon hlm name="lucideChevronDown" class="!size-3.5 chev" />
+                } @else {
+                    <ng-icon hlm name="lucideUsers" class="!size-3.5 ic" />
+                    <span class="name">Sem playgroup</span>
+                }
+            </button>
+        }
+
         <!-- Desktop: busca de carta, tema e a ação principal ficam na barra,
              onde o celular tinha a pílula fixa da home e o item do dropdown. -->
         <form class="top-search" role="search" (submit)="$event.preventDefault(); searchCard(search)">
@@ -82,10 +97,12 @@
 </ng-template>
 
 <hlm-sheet side="left" #menu_sheet>
-    <hlm-sheet-content *brnSheetContent="let ctx">
+    <!-- Com playgroups, a folha alarga para o nome do grupo caber no seletor. -->
+    <hlm-sheet-content *brnSheetContent="let ctx" [style.width]="playgroups.enforced() ? 'min(86%, 340px)' : null">
         <hlm-sheet-header class="pb-0">
             <h3 hlmSheetTitle class="title-section">Menu</h3>
             <p hlmSheetDescription class="text-sm">Selecione para onde quer ir.</p>
+            <app-playgroup-switcher variant="sheet" class="mt-4 block" (navigated)="ctx.close()" />
             <hlm-separator class="my-4" />
         </hlm-sheet-header>
         <!-- Cada link fecha o sheet: sem isso a navegação acontece por baixo do

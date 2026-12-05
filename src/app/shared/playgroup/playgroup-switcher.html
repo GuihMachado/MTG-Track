@@ -1,0 +1,68 @@
+@if (playgroups.enforced()) {
+  @if (playgroups.active(); as active) {
+    <button type="button" class="pg-switch plate-quiet" [class.open]="open()" (click)="toggle()"
+            [attr.aria-expanded]="open()" aria-haspopup="true">
+      <span class="pg-mark">{{ mark() }}</span>
+      <span class="txt">
+        <span class="label-caps">Playgroup</span>
+        <span class="nm">{{ active.name }}</span>
+      </span>
+      <ng-icon hlm [name]="open() && locked() ? 'lucideLock' : 'lucideChevronsUpDown'" class="!size-4 chev" />
+    </button>
+  } @else {
+    <button type="button" class="pg-switch plate-quiet" [class.open]="open()" (click)="toggle()"
+            [attr.aria-expanded]="open()" aria-haspopup="true">
+      <span class="pg-mark none"><ng-icon hlm name="lucideUsers" class="!size-4" /></span>
+      <span class="txt">
+        <span class="label-caps">Playgroup</span>
+        <span class="nm subtle">Nenhum ainda</span>
+      </span>
+      <ng-icon hlm name="lucideChevronsUpDown" class="!size-4 chev" />
+    </button>
+  }
+
+  @if (open()) {
+    <div class="pg-panel glass-panel" role="menu">
+      @if (playgroups.list().length) {
+        <span class="label-caps sec">Seus playgroups</span>
+        @if (locked()) {
+          <div class="note-warn" role="status">
+            <ng-icon hlm name="lucideLock" class="!size-4 flex-none" />
+            <span>Partida em andamento. Encerre a partida para trocar de playgroup.</span>
+          </div>
+        }
+        @for (pg of playgroups.list(); track pg.id) {
+          @let isActive = pg.id === playgroups.activeId();
+          <button type="button" role="menuitemradio" class="pg-opt" [class.active]="isActive"
+                  [class.locked]="locked() && !isActive" [disabled]="locked() && !isActive"
+                  [attr.aria-checked]="isActive" (click)="choose(pg.id)">
+            <span class="pg-mini">{{ markOf(pg.name) }}</span>
+            <span class="nm">{{ pg.name }}</span>
+            @if (pg.role === 'owner') {
+              <span class="role role-owner"><ng-icon hlm name="lucideCrown" class="!size-[11px]" />Dono</span>
+            } @else if (pg.role === 'admin') {
+              <span class="role role-admin"><ng-icon hlm name="lucideShield" class="!size-[11px]" />Admin</span>
+            }
+            @if (locked() && !isActive) {
+              <ng-icon hlm name="lucideLock" class="!size-3.5 subtle" />
+            } @else {
+              <ng-icon hlm name="lucideCheck" class="!size-4 check" />
+            }
+          </button>
+        }
+        <div class="pg-sep"></div>
+        @if (playgroups.active(); as active) {
+          <button type="button" role="menuitem" class="pg-opt action" (click)="manage()">
+            <ng-icon hlm name="lucideSettings" class="!size-4" /><span class="nm">Gerenciar {{ active.name }}</span>
+          </button>
+        }
+      }
+      <button type="button" role="menuitem" class="pg-opt action" [disabled]="locked()" (click)="create()">
+        <ng-icon hlm name="lucidePlus" class="!size-4" /><span class="nm">Criar playgroup</span>
+      </button>
+      <button type="button" role="menuitem" class="pg-opt action" [disabled]="locked()" (click)="pasteInvite()">
+        <ng-icon hlm name="lucideTicket" class="!size-4" /><span class="nm">Tenho um link de convite</span>
+      </button>
+    </div>
+  }
+}

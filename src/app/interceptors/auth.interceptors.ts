@@ -5,6 +5,7 @@ import { catchError, tap, throwError } from 'rxjs';
 import { markSessionExpired } from '../shared/http/session-expired';
 import { NotificationService } from '../shared/notification/notification.service';
 import { SessionService } from '../shared/session/session.service';
+import { PlaygroupService } from '../shared/playgroup/playgroup.service';
 import { environment } from '../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -17,13 +18,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const notify = inject(NotificationService);
   const session = inject(SessionService);
+  const playgroups = inject(PlaygroupService);
   const token = localStorage.getItem('auth-token');
 
   // Requisição que já traz o próprio Bearer (o token curto de criar PIN) segue
-  // com ele: trocar pelo da sessão mandaria a credencial errada.
-  const request = token && !req.headers.has('Authorization')
-    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-    : req;
+  // com ele: trocar pelo da sessão mandaria a credencial errada. O playgroup
+  // ativo vai no mesmo clone, só quando a API está com a chave ligada (ou
+  // ainda não respondeu e há um ativo guardado de antes).
+  const headers: Record<string, string> = {};
+  if (token && !req.headers.has('Authorization')) headers['Authorization'] = `Bearer ${token}`;
+  const playgroupId = token ? playgroups.headerValue() : null;
+  if (playgroupId && !req.headers.has('X-Playgroup-Id')) headers['X-Playgroup-Id'] = playgroupId;
+  const request = Object.keys(headers).length > 0 ? req.clone({ setHeaders: headers }) : req;
 
   return next(request).pipe(
     tap(event => {
@@ -47,6 +53,20 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         // A API diz se o token expirou ou é inválido; a mensagem dela é mais precisa.
         notify.warning(notify.messageFrom(error, 'Sua sessão expirou. Faça login novamente.'));
         router.navigate(['/']);
+      }
+
+      // Playgroup: removido (ou playgroup apagado) e conta sem playgroup. Não
+      // derruba a sessão — recarrega a lista e cai em outro playgroup ou no
+      // vazio. A marca diz ao componente que o aviso já foi dado.
+      if (token && error instanceof HttpErrorResponse) {
+        const code = (error.error as { code?: string } | null)?.code;
+        if (error.status === 403 && code === 'not-a-member') {
+          markSessionExpired(error);
+          void playgroups.lostAccess();
+        } else if (error.status === 409 && code === 'no-playgroup') {
+          markSessionExpired(error);
+          void playgroups.load().then(() => router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' }));
+        }
       }
 
       return throwError(() => error);

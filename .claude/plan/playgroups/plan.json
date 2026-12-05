@@ -294,6 +294,34 @@
       "source": "inferred",
       "why": "A previa e aberta varias vezes no fluxo (convite, login, cadastro, volta ao convite); 60 ainda torna adivinhar tokens de 32 caracteres inviavel.",
       "phase": "fase5"
+    },
+    {
+      "id": "vazio-com-navegacao",
+      "decision": "No estado vazio, as telas de jogo que hoje são tela cheia (/play e os detalhes de /matchs e /estatisticas) ganham header e menu lateral.",
+      "source": "inferred",
+      "why": "Sem isso, no celular, quem não tem playgroup ficaria preso no vazio de /play sem menu para sair.",
+      "phase": "fase6"
+    },
+    {
+      "id": "folha-mais-larga-com-playgroups",
+      "decision": "Com a chave ligada, a folha do menu do celular alarga de 75% para min(86%, 340px); com a chave desligada fica como hoje.",
+      "source": "inferred",
+      "why": "O mockup usa ~322px e, a 281px, o nome do playgroup era cortado no seletor.",
+      "phase": "fase6"
+    },
+    {
+      "id": "um-aviso-por-perda",
+      "decision": "Quando várias chamadas da mesma tela recebem 403 not-a-member juntas, o aviso de perda de acesso aparece uma vez só.",
+      "source": "inferred",
+      "why": "A Home faz três chamadas em paralelo; sem isso o aviso saía duplicado.",
+      "phase": "fase6"
+    },
+    {
+      "id": "rotas-convite-e-gestao-nas-suas-fases",
+      "decision": "As rotas /convite/:token e /playgroup são declaradas nas fases 7 e 8, junto das telas, e não na fase 6; até lá Gerenciar e Ver convite não têm destino (só visíveis com a chave ligada, que está desligada em produção).",
+      "source": "inferred",
+      "why": "Declarar a rota sem o componente exigiria um placeholder descartável; as fases 7 e 8 já listam app.routes.ts nos arquivos alterados.",
+      "phase": "fase6"
     }
   ],
   "phases": [
@@ -681,7 +709,7 @@
       "id": "fase6",
       "title": "Front: playgroup ativo, seletor e estado vazio",
       "file": "fase06-front-playgroup-ativo.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C6.1",
@@ -690,8 +718,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-seletor-lista.png x mockup-<ancora do mapa RF<->ancora>-lista.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Conta em dois playgroups, API local com a chave ligada.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (MTG, tsx src/server.ts, PLAYGROUPS_ENFORCED=true, banco mtg_db local) + ng serve :4200; navegador Edge headless dirigido por CDP (cdp-shot.mjs). Conta QA 'Rafa QA' em 2 playgroups (Mesa de Quinta=dono, 62fddf76; Liga do Bairro=admin, 6fe3b438), cada um com partidas próprias; 'Sem Grupo QA' sem playgroup.\nPares (pr/images): app-seletor-lista-dark-1440.png x mockup-seletor-lista-dark-1440.png (menu lateral); app-seletor-lista-dark-375.png x mockup-seletor-lista-dark-375.png (folha do menu). Lista lida da página ao abrir o seletor: menu \"Seus playgroups\" > \"Mesa de Quinta\" [Dono] (ativo, check) / \"Liga do Bairro\" [Admin] / \"Gerenciar Mesa de Quinta\" / \"Criar playgroup\" / \"Tenho um link de convite\". Ajuste feito na captura: a folha do celular alarga para min(86%,340px) só com a chave ligada (antes cortava o nome). Veredito do juiz de contexto limpo: PASS (1440) e PASS com resíduo menor (375; ver C6.P)."
         },
         {
           "id": "C6.2",
@@ -700,8 +728,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-nav-ativo.png x mockup-<ancora do mapa RF<->ancora>-ativo.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Um par no menu lateral a 1440px e um na folha do celular a 375px.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (MTG, tsx src/server.ts, PLAYGROUPS_ENFORCED=true, banco mtg_db local) + ng serve :4200; navegador Edge headless dirigido por CDP (cdp-shot.mjs). Conta QA 'Rafa QA' em 2 playgroups (Mesa de Quinta=dono, 62fddf76; Liga do Bairro=admin, 6fe3b438), cada um com partidas próprias; 'Sem Grupo QA' sem playgroup.\nPares: app-nav-lateral-dark-1440.png x mockup-nav-lateral-dark-1440.png (pílula PLAYGROUP / Mesa de Quinta no menu lateral); app-nav-folha-dark-375.png x mockup-nav-folha-dark-375.png (seletor no topo da folha); app-nav-chip-dark-375.png x mockup-nav-lateral-dark-375.png (pílula \"Mesa de Quinta\" na barra, ao lado do botão de menu). Rodada 1 do juiz apontou a pílula da barra centralizada; corrigida (margin-right:auto) e recapturada."
         },
         {
           "id": "C6.3",
@@ -710,8 +738,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "No navegador: valor de localStorage[\"playgroup-id\"] antes e depois de recarregar a pagina, e o nome na navegacao igual nos dois momentos.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (MTG, tsx src/server.ts, PLAYGROUPS_ENFORCED=true, banco mtg_db local) + ng serve :4200; navegador Edge headless dirigido por CDP (cdp-shot.mjs). Conta QA 'Rafa QA' em 2 playgroups (Mesa de Quinta=dono, 62fddf76; Liga do Bairro=admin, 6fe3b438), cada um com partidas próprias; 'Sem Grupo QA' sem playgroup.\nlocalStorage[\"playgroup-id\"] e nome na navegação, lidos no navegador (troca pelo seletor e depois location.reload()):\n{\"antes\":\"62fddf76-344d-4625-83ce-b0f8e947334e\",\"nome\":\"Mesa de Quinta\"}\n{\"depoisDaTroca\":\"6fe3b438-727d-46a5-822d-3ec1da7cf4c5\",\"nome\":\"Liga do Bairro\"}\nreload\n{\"depoisDoReload\":\"6fe3b438-727d-46a5-822d-3ec1da7cf4c5\",\"nome\":\"Liga do Bairro\"}\nConclusão: o id guardado (6fe3b438…) e o nome 'Liga do Bairro' são iguais antes e depois de recarregar."
         },
         {
           "id": "C6.4",
@@ -720,8 +748,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Lista de requisicoes de rede apos a troca: cada rota de jogo sai com o X-Playgroup-Id novo, e o texto lido de cada uma das cinco telas mostra dados do playgroup escolhido.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (MTG, tsx src/server.ts, PLAYGROUPS_ENFORCED=true, banco mtg_db local) + ng serve :4200; navegador Edge headless dirigido por CDP (cdp-shot.mjs). Conta QA 'Rafa QA' em 2 playgroups (Mesa de Quinta=dono, 62fddf76; Liga do Bairro=admin, 6fe3b438), cada um com partidas próprias; 'Sem Grupo QA' sem playgroup.\nTroca Mesa de Quinta -> Liga do Bairro pelo seletor; requisições registradas (XHR) após a troca, e texto lido de cada tela:\nDECK DA VEZ Atraxa, Praetors' Voice 2V · 0D · 100% Ver estatísticas WIN RATE 100% SEQUÊNCIA 2 vitórias PARTIDAS 2 2V · 0D Últimas partidas tudo Vitória vs. Leo QA Atraxa · 40 min Há 5min Vitória vs. L\nlogger on\n/dashboard :: DECK DA VEZ Meren of Clan Nel Toth 0V · 1D · 0% Ver estatísticas WIN RATE 0% SEQUÊNCIA 0 vitórias PARTIDAS 1 0V · 1D Últimas partidas tudo Derrota vs. Bruna QA Meren of Clan Nel Toth · 40 min Há 5min Atalhos Ranking Vitórias da mesa Estatísticas Winrate por de\n/matchs :: Partidas Todo o histórico da mesa, do mais recente para o mais antigo. JOGADAS 1 VITÓRIAS 0 DERROTAS 1 Todas Vitórias Derrotas 4Fun Em andamento Derrota vs. Bruna QA Meren of Clan Nel Toth · 40 min Há 5min Escolha uma partida O detalhe abre aqui, ao lado da li\n/ranking :: Ranking Vitórias da mesa. Partidas 4Fun ficam fora da conta. Bruna QA 1 vitórias · 1 jogos · 100% Bruna QA 100% 1 1 jogos 2 Rafa QA (você) 0% 0 1 jogos\n/estatisticas :: Estatísticas Um deck é um comandante — toque para ver o detalhe. PARTIDAS 1 1 deck WINRATE GERAL 0% 0V · 1D Sempre 6 meses Só ranqueadas Meren of Clan Nel Toth 0% 0V 1D 1 partida amostra curta Escolha um deck Winrate, sequência e confrontos abrem aqui, ao lado\n/rules :: Regras da Liga do Bairro Acordos da mesa para as partidas de Commander Última atualização: 05/12/2026 01:37 Editar regras Adicionar à banlist Resetar padrão 1 1. Mulligan Todo mundo compra 7, avalia e pode baixar uma mão de graça uma vez. A partir do segundo m\nGET /match/user/65/stats pg=6fe3b438\nGET /match/user/65/recent-decks?limit=5 pg=6fe3b438\nGET /match/user/65 pg=6fe3b438\nGET /match/user/65 pg=6fe3b438\nGET /match/user/65/stats pg=6fe3b438\nGET /match/ranking?top=50 pg=6fe3b438\nGET /match/user/65 pg=6fe3b438\nGET /house-rules pg=6fe3b438\nAntes da troca a Home mostrava Atraxa 2V·0D (Mesa de Quinta); depois, Meren 0V·1D, Bruna QA no ranking, 'Regras da Liga do Bairro' — dados do playgroup escolhido. Todas as requisições de jogo após a troca saem com X-Playgroup-Id=6fe3b438 (Liga)."
         },
         {
           "id": "C6.5",
@@ -730,8 +758,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-seletor-bloqueado.png x mockup-<ancora do mapa RF<->ancora>-bloqueado.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Com matchId no localStorage, o clique em outro playgroup nao muda o ativo.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (MTG, tsx src/server.ts, PLAYGROUPS_ENFORCED=true, banco mtg_db local) + ng serve :4200; navegador Edge headless dirigido por CDP (cdp-shot.mjs). Conta QA 'Rafa QA' em 2 playgroups (Mesa de Quinta=dono, 62fddf76; Liga do Bairro=admin, 6fe3b438), cada um com partidas próprias; 'Sem Grupo QA' sem playgroup.\nPares: app-seletor-bloqueado-dark-1440.png x mockup-seletor-bloqueado-dark-1440.png; app-seletor-bloqueado-dark-375.png x mockup-seletor-bloqueado-dark-375.png. Com localStorage.matchId='999999': aviso \"Partida em andamento. Encerre a partida para trocar de playgroup.\", cadeado no gatilho, 'Liga do Bairro' disabled=true. Forçando o clique (disabled removido via DOM) o select() recusa por conta própria: {\"depoisDoClique\":\"62fddf76-344d-4625-83ce-b0f8e947334e\",\"nome\":\"Mesa de Quinta\"} — o ativo não muda."
         },
         {
           "id": "C6.6",
@@ -740,8 +768,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-vazio-sem-playgroup.png x mockup-<ancora do mapa RF<->ancora>-sem-playgroup.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Mais o texto lido de /dashboard, /play, /matchs, /ranking, /estatisticas e /rules mostrando o vazio, e de /cards, /proxies, /colecao e um deck abrindo normalmente.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (MTG, tsx src/server.ts, PLAYGROUPS_ENFORCED=true, banco mtg_db local) + ng serve :4200; navegador Edge headless dirigido por CDP (cdp-shot.mjs). Conta QA 'Rafa QA' em 2 playgroups (Mesa de Quinta=dono, 62fddf76; Liga do Bairro=admin, 6fe3b438), cada um com partidas próprias; 'Sem Grupo QA' sem playgroup.\nPares: app-vazio-dark-1440.png x mockup-vazio-dark-1440.png; app-vazio-dark-375.png x mockup-vazio-dark-375.png; app-vazio-colar-link-dark-{1440,375}.png x mockup-vazio-colar-link-dark-{1440,375}.png.\nTexto lido por rota (conta Sem Grupo QA):\n/dashboard :: SEM PLAYGROUP Home Você ainda não está em um playgroup Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você joga. Crie o \n/play :: SEM PLAYGROUP Nova partida Você ainda não está em um playgroup Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você joga.\n/matchs :: SEM PLAYGROUP Partidas Você ainda não está em um playgroup Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você joga. Cri\n/ranking :: SEM PLAYGROUP Ranking Você ainda não está em um playgroup Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você joga. Crie\n/estatisticas :: SEM PLAYGROUP Estatísticas Você ainda não está em um playgroup Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você joga.\n/rules :: SEM PLAYGROUP Regras da Casa Você ainda não está em um playgroup Partidas, ranking, estatísticas e Regras da Casa ficam dentro de um playgroup — o grupo com quem você jog\n/cards :: Buscar carta Escolha a carta na lista; o texto vem em português. Digite três letras para ver as cartas e toque na que você quer.\n/proxies :: Proxies Busque cartas, monte a lista e gere um PDF com cartas em tamanho real para imprimir e recortar. Todas as cores Todos os tipos Digite o nome de uma carta para come\n/colecao :: Filtros TEXTO DA CARTA Em inglês, como a Scryfall publica — acha a carta mesmo que a sua cópia seja a brasileira. CORES Branco Azul Preto Vermelho Verde Incolor TIPO Cria\n/decks/a6b7a732-dcbf-4773-a651-ece91106323d :: Deck do Solo Deck sem lista Ele já vai para a mesa. Com a lista, você vê o que falta na sua coleção. Adicionar lista\nshot D:/Projetos/MTG-track/MTG-ui/.claude/plan/playgroups/pr/images/app-vazio-dark-375.png\nshot D:/Projetos/MTG-track/MTG-ui/.claude/plan/playgroups/pr/images/app-vazio-colar-link-dark-375.png\nIsso não parece um link de convite. Cole o link inteiro que te mandaram.\nurl depois de colar: /dashboard\nObservação: 'Ver convite' valida o link (texto inválido -> mensagem acima); com link válido navega para /convite/:token, rota que nasce na fase 7 — até lá a URL fica onde estava."
         },
         {
           "id": "C6.7",
@@ -750,8 +778,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Com o vinculo apagado no banco durante o uso: texto do aviso exibido na proxima acao e o playgroup ativo resultante (outro da lista, ou o estado vazio quando nao ha), sem derrubar a sessao.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local (MTG, tsx src/server.ts, PLAYGROUPS_ENFORCED=true, banco mtg_db local) + ng serve :4200; navegador Edge headless dirigido por CDP (cdp-shot.mjs). Conta QA 'Rafa QA' em 2 playgroups (Mesa de Quinta=dono, 62fddf76; Liga do Bairro=admin, 6fe3b438), cada um com partidas próprias; 'Sem Grupo QA' sem playgroup.\nRafa QA com Liga do Bairro ativo; vínculo apagado no banco local durante o uso (DELETE em playgroup_members), próxima ação = clicar num item do menu:\n{\"ativo\":\"6fe3b438-727d-46a5-822d-3ec1da7cf4c5\",\"nome\":\"Liga do Bairro\"}\nDELETE 1\nclicou Ranking\n{\"url\":\"/dashboard\",\"ativo\":\"62fddf76-344d-4625-83ce-b0f8e947334e\",\"nome\":\"Mesa de Quinta\",\"aviso\":\"Você não faz mais parte de Liga do Bairro Agora você está em Mesa de Quinta.\",\"token\":true,\"vazio\":false}\nDELETE 1\nclicou Partidas\n{\"url\":\"/dashboard\",\"ativo\":null,\"nome\":\"Nenhum ainda\",\"aviso\":\"Você não faz mais parte de Mesa de Quinta Crie um playgroup ou entre por um convite.\",\"token\":true,\"vazio\":true}\nPrimeira rodada mostrou o aviso duplicado (duas chamadas da tela recusadas juntas) — corrigido: lostAccess() compartilha a mesma promessa; a saída acima é a da rodada corrigida. auth-token preservado nos dois casos (sessão não cai)."
         },
         {
           "id": "C6.8",
@@ -760,8 +788,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "API local com PLAYGROUPS_ENFORCED desligada: leitura da pagina sem seletor, sem nome de playgroup e sem estado vazio, e requisicoes de rede sem o cabecalho X-Playgroup-Id.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ambiente: API local SEM PLAYGROUPS_ENFORCED (chave desligada), mesmo banco e contas; requisições registradas desde o boot (script injetado antes do app) nas 6 telas de jogo.\n== Rafa QA (em 2 playgroups, playgroup-id guardado) ==\n{\"url\":\"/dashboard\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"DECK DA VEZ Meren of Clan Nel Toth 0V · 1D · 0% Ver estatísticas WIN RATE 67% SEQUÊNCIA 0 vitórias PARTIDAS 3 2V · 1D Úl\"}\n{\"url\":\"/matchs\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Partidas Todo o histórico da mesa, do mais recente para o mais antigo. JOGADAS 3 VITÓRIAS 2 DERROTAS 1 Todas Vitórias De\"}\n{\"url\":\"/ranking\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Ranking Vitórias da mesa. Partidas 4Fun ficam fora da conta. Machadao 5 vitórias · 7 jogos · 71% Rafa QA (você) 2 vitóri\"}\n{\"url\":\"/estatisticas\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Estatísticas Um deck é um comandante — toque para ver o detalhe. PARTIDAS 3 2 decks WINRATE GERAL 67% 2V · 1D Sempre 6 m\"}\n{\"url\":\"/rules\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Regras da Casa Acordos da mesa para as partidas de Commander Última atualização: 24/08/2026 01:41 Editar regras Adiciona\"}\n{\"url\":\"/play\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Nova partida 2 de 6 lugares na mesa ASSENTO 1 ? Escolher jogador Escolha o jogador primeiro ASSENTO 2 ? Escolher jogador\"}\nrequisicoes autenticadas nas 6 telas: 22 | com X-Playgroup-Id: 0 | GET /users/65, GET /playgroups, GET /match/user/65/stats, GET /match/user/65/recent-decks, GET /match/user/65, GET /match/ranking, GET /house-rules, GET /users, GET /decks/table\n== Sem Grupo QA (sem playgroup) ==\n{\"url\":\"/dashboard\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"NENHUM DECK AINDA Sua primeira mesa Comece uma partida para o seu deck aparecer aqui. WIN RATE 0% SEQUÊNCIA 0 vitórias P\"}\n{\"url\":\"/matchs\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Partidas Todo o histórico da mesa, do mais recente para o mais antigo. JOGADAS 0 VITÓRIAS 0 DERROTAS 0 Todas Vitórias De\"}\n{\"url\":\"/ranking\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"\"}\n{\"url\":\"/estatisticas\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Estatísticas Um deck é um comandante — toque para ver o detalhe. Sem partidas ainda As estatísticas aparecem depois da p\"}\n{\"url\":\"/rules\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Regras da Casa Acordos da mesa para as partidas de Commander Última atualização: 24/08/2026 01:41 Editar regras Adiciona\"}\n{\"url\":\"/play\",\"seletor\":0,\"chip\":0,\"vazio\":false,\"temPlaygroupNoTexto\":false,\"inicio\":\"Nova partida 2 de 6 lugares na mesa ASSENTO 1 ? Escolher jogador Escolha o jogador primeiro ASSENTO 2 ? Escolher jogador\"}\nrequisicoes autenticadas nas 6 telas: 21 | com X-Playgroup-Id: 0 | GET /users/68, GET /playgroups, GET /match/user/68/stats, GET /match/user/68/recent-decks, GET /match/user/68, GET /house-rules, GET /users, GET /decks/table\nConclusão: 12/12 leituras sem seletor (0), sem pílula (0), sem estado vazio, sem a palavra 'playgroup' na página; 43 requisições autenticadas, 0 com X-Playgroup-Id. A única chamada nova é GET /playgroups (devolve enforced:false), que liga/desliga a feature."
         },
         {
           "id": "C6.9",
@@ -770,8 +798,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `ng build` com o tamanho do bundle inicial antes e depois, sem erro de budget; o crescimento registrado em kB.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng build (produção) — bundle inicial:\nantes (build-fase6-antes.log): main 522.13 kB; Initial total 1.44 MB raw (soma 1435.04 kB) / 335.87 kB transfer.\ndepois: main 534.70 kB; Initial total 1.46 MB raw (soma 1456.87 kB) / 342.83 kB transfer.\ncrescimento: +21.83 kB raw / +6.96 kB transfer. Sem erro de budget (erro em 1.5 MB). Estado vazio, folha de colar convite e host das folhas ficam fora do inicial (loadComponent / @defer).\nAviso pré-existente de anyComponentStyle em header.component.css: 4.34 kB -> 4.91 kB (aviso em 4 kB, erro em 8 kB).\nng test --watch=false (ng serve parado): Test Files 20 passed (20); Tests 227 passed (227)."
         },
         {
           "id": "C6.P",
@@ -780,8 +808,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Sub-agent de contexto limpo (nao o que implementou) recebeu cada par app x mockup desta fase e o texto do criterio, e comparou estrutura e tokens. Veredito por par, com as divergencias que sobraram. Divergencia estrutural/de token real => corrigir e re-comparar, teto de 2 rodadas; esgotado o teto, met:true com a divergencia residual declarada na evidencia e escalada como item nominal do H.2 — a fase nao trava. Sem sub-agent disponivel: auto-veredito declarado como tal e escalado ao H.2.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Dois sub-agents de contexto limpo (não o implementador) receberam os pares app x mockup e o texto dos critérios.\nRodada 1 (11 pares): C6.1 PASS / PASS c/ resíduo; C6.2 nav lateral PASS c/ resíduo, folha PASS c/ resíduo, pílula da barra FAIL (centralizada); C6.5 PASS / PASS c/ resíduo; C6.6 vazio PASS / PASS c/ resíduo, colar link PASS c/ resíduo / PASS.\nCorrigido entre as rodadas: pílula da barra ao lado do menu; altura do gatilho do seletor (padding 10->8); line-height do título e respiro do card do vazio; X duplicado na folha de colar convite; rótulo SEM PLAYGROUP no tamanho do label-caps; folha do celular mais larga com a chave ligada.\nRodada 2 (6 pares re-comparados): pílula da barra PASS; menu lateral PASS c/ resíduo; lista aberta PASS c/ resíduo; vazio 375 PASS c/ resíduo; vazio 1440 PASS c/ resíduo; bloqueado na folha PASS c/ resíduo. Nenhum FAIL.\nResíduo declarado (teto de 2 rodadas esgotado; escalado ao H.2):\n- Deslocamento vertical de 4–9px do seletor e da lista (lista abre ~6px abaixo; na folha, ~10px a mais entre cabeçalho e seletor).\n- Vazio: card ~12px mais abaixo no celular; botões do desktop com larguras iguais (mockup: largura do conteúdo).\n- Folha do menu do celular: canto superior direito quadrado e X de fechar (moldura existente do spartan; mockup arredondado sem X); itens do menu em placa (estilo existente do app).\n- Diálogo de colar convite no desktop centralizado na viewport (mockup: centro da área de conteúdo).\n- Mockup mostra o nome do playgroup ativo como sobretítulo das telas de jogo; a fase 6 só pede o nome na navegação — não implementado, fica para decisão humana."
         }
       ]
     },

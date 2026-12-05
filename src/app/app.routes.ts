@@ -1,4 +1,4 @@
-import { CanActivateFn, CanDeactivateFn, Router, Routes } from '@angular/router';
+import { CanActivateFn, CanDeactivateFn, CanMatchFn, Router, Routes, UrlSegment } from '@angular/router';
 import { Login } from './pages/login/login';
 import { Register } from './pages/register/register';
 import { inject, PLATFORM_ID } from '@angular/core'; // <--- Importe PLATFORM_ID
@@ -13,6 +13,7 @@ import { Collection } from './pages/collection/collection';
 import { DeckDetail } from './pages/decks/deck-detail/deck-detail';
 import { Stats } from './pages/stats/stats';
 import { SessionService } from './shared/session/session.service';
+import { PlaygroupService } from './shared/playgroup/playgroup.service';
 
 const authGuard: CanActivateFn = () => {
     const router = inject(Router);
@@ -67,6 +68,27 @@ const stayAtTable: CanDeactivateFn<unknown> = () => {
     return !localStorage.getItem('matchId');
 };
 
+/** Telas de jogo: sem playgroup (com a chave ligada) mostram o estado vazio. */
+const GAME_SCREENS = ['dashboard', 'play', 'matchs', 'ranking', 'estatisticas', 'rules'];
+
+/**
+ * Casa a rota do estado vazio só quando a API exige playgroup e a conta não
+ * tem nenhum (RF-009). Espera a lista carregar; sem token, deixa a rota real
+ * (e o authGuard dela) decidir.
+ */
+const noPlaygroupGuard: CanMatchFn = async () => {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return false;
+    if (!localStorage.getItem('auth-token')) return false;
+    const playgroups = inject(PlaygroupService);
+    await playgroups.ready();
+    return playgroups.empty();
+};
+
+const gameScreenMatcher = (segments: UrlSegment[]) =>
+    segments.length && GAME_SCREENS.includes(segments[0].path)
+        ? { consumed: segments }
+        : null;
+
 export const routes: Routes = [
     {
         path: '',
@@ -85,6 +107,13 @@ export const routes: Routes = [
         path: 'criar-pin',
         loadComponent: () => import('./pages/set-pin/set-pin').then(m => m.SetPin),
         canActivate: [pinSetupGuard]
+    },
+    // Antes das telas de jogo: com a chave ligada e sem playgroup, qualquer uma
+    // delas (e os filhos) mostra o vazio. Sob demanda: só quem não tem grupo baixa.
+    {
+        matcher: gameScreenMatcher,
+        canMatch: [noPlaygroupGuard],
+        loadComponent: () => import('./shared/playgroup/no-playgroup').then(m => m.NoPlaygroup),
     },
     { 
         path: 'dashboard', 

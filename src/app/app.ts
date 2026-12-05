@@ -6,6 +6,8 @@ import { HeaderComponent } from './shared/header.component/header.component';
 import { Sidebar } from './shared/sidebar/sidebar';
 import { ThemeService } from './shared/theme/theme.service';
 import { ProfileService } from './shared/profile/profile.service';
+import { PlaygroupService } from './shared/playgroup/playgroup.service';
+import { PlaygroupDialogs } from './shared/playgroup/playgroup-dialogs';
 import { filter } from 'rxjs';
 
 @Component({
@@ -15,7 +17,8 @@ import { filter } from 'rxjs';
     HlmButtonImports,
     HlmToasterImports,
     HeaderComponent,
-    Sidebar
+    Sidebar,
+    PlaygroupDialogs
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -29,6 +32,8 @@ export class App {
   protected theme = inject(ThemeService);
   // O header e o assento da nova partida leem o perfil daqui.
   private profile = inject(ProfileService);
+  // Playgroup ativo: carregado junto com o perfil quando o app abre logado.
+  protected playgroups = inject(PlaygroupService);
   
   // Telas que desenham o próprio cabeçalho: login, cadastro, recuperar e criar
   // PIN, mesa e nova partida (botão voltar, título e contador de lugares na
@@ -68,6 +73,7 @@ export class App {
 
   constructor() {
     this.profile.load();
+    void this.playgroups.load();
     // Semeado antes do primeiro NavigationEnd: sem isso a home nasce com o
     // respiro do header e a arte "pula" 56px quando o evento chega.
     this.overArt.set(this.router.url.startsWith('/dashboard'));
@@ -90,9 +96,16 @@ export class App {
         route === '/' ? currentUrl === '/' : currentUrl === route || currentUrl.startsWith(route + '/'),
       );
 
-      this.showHeader.set(!shouldHide);
-      this.showShell.set(!bare);
-      this.overArt.set(currentUrl.startsWith('/dashboard'));
+      // Estado vazio de playgroup: a tela de jogo vira uma página comum, com
+      // header e menu — inclusive /play e os detalhes, que em uso normal são
+      // tela cheia. Sem isso, no celular, o vazio ficaria sem navegação.
+      const emptyGame = this.playgroups.empty()
+        && ['/dashboard', '/play', '/matchs', '/ranking', '/estatisticas', '/rules']
+          .some(route => currentUrl === route || currentUrl.startsWith(route + '/'));
+
+      this.showHeader.set(emptyGame || !shouldHide);
+      this.showShell.set(emptyGame || !bare);
+      this.overArt.set(!emptyGame && currentUrl.startsWith('/dashboard'));
     });
   } 
 }
