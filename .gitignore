@@ -41,3 +41,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Permissões locais do Claude Code: por máquina, não vão para o repo.
+.claude/settings.local.json

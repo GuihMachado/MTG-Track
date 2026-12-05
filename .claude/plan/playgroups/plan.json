@@ -1,0 +1,1118 @@
+{
+  "name": "playgroups",
+  "title": "Playgroups — ambientes separados por grupo de jogadores",
+  "createdAt": "2026-12-04",
+  "status": "in-progress",
+  "architecture": "00-contexto-e-arquitetura.md",
+  "discovery": "00-concepcao.md",
+  "summary": "Cada grupo de jogadores ganha um playgroup isolado (historico, ranking, estatisticas e Regras da Casa proprios), com convite por link e tres papeis; o ambiente atual vira o playgroup Magicria. Tudo sobe na master atras da chave PLAYGROUPS_ENFORCED e passa a valer numa virada feita pelo usuario na ultima fase.",
+  "decisions": [
+    {
+      "id": "multi-participacao",
+      "scope": "feature",
+      "decision": "Uma conta participa de varios playgroups, com papel proprio em cada um.",
+      "rationale": "Quem joga em dois grupos nao deve precisar de dois emails.",
+      "source": "human",
+      "rejected": "Uma comunidade por conta."
+    },
+    {
+      "id": "dado-de-jogo-x-dado-de-cartas",
+      "scope": "project",
+      "decision": "Todo dado de jogo (partida, ranking, estatistica, Regras da Casa) pertence a um playgroup e so e visivel aos membros atuais, valendo no servidor; dado de cartas (decks, colecao) pertence a pessoa. Feature futura que crie dado novo declara de que lado fica.",
+      "rationale": "E o problema que originou a entrega (RN-001, RN-002).",
+      "source": "human",
+      "rejected": "Tudo separado por playgroup (duplica cadastro); decks 100% privados (mata o emprestimo na mesa)."
+    },
+    {
+      "id": "link-unico-renovavel",
+      "scope": "feature",
+      "decision": "Um link de convite por playgroup, sem validade, para qualquer numero de pessoas; renovar invalida o anterior na hora.",
+      "rationale": "O link colado no WhatsApp do grupo precisa continuar valendo.",
+      "source": "human",
+      "rejected": "Link com validade; um link por convidado."
+    },
+    {
+      "id": "entrada-direta",
+      "scope": "feature",
+      "decision": "Entrar pelo link e imediato, sem aprovacao; remover nao bloqueia.",
+      "rationale": "Grupo de amigos: link renovavel e remocao cobrem o engano (RN-005, RN-008).",
+      "source": "human",
+      "rejected": "Entrada com aprovacao; lista de bloqueados."
+    },
+    {
+      "id": "tres-papeis",
+      "scope": "feature",
+      "decision": "Dono, administrador e membro, com a tabela de permissoes da concepcao; exatamente um dono por playgroup, posse transferida de forma explicita.",
+      "rationale": "Permite delegar sem risco de playgroup sem dono (RN-003).",
+      "source": "human",
+      "rejected": "So dono e membros; todos iguais; posse passando sozinha quando o dono sai."
+    },
+    {
+      "id": "historico-preservado",
+      "scope": "feature",
+      "decision": "Quem sai ou e removido continua no historico e some do ranking e da escolha de jogadores; se voltar, volta com os numeros que tinha.",
+      "rationale": "Apagar partidas mexeria nos numeros dos outros (RN-004).",
+      "source": "human",
+      "rejected": ""
+    },
+    {
+      "id": "partida-do-playgroup-de-abertura",
+      "scope": "feature",
+      "decision": "A partida pertence para sempre ao playgroup ativo quando foi aberta.",
+      "rationale": "Ranking por playgroup exige dono inequivoco (RN-006).",
+      "source": "human",
+      "rejected": "Mover partidas entre playgroups (futuro)."
+    },
+    {
+      "id": "numeros-pelo-playgroup-ativo",
+      "scope": "feature",
+      "decision": "Numeros pessoais seguem o playgroup ativo; a unica soma entre playgroups e o total geral do perfil.",
+      "rationale": "Somar exporia adversarios de um grupo dentro de outro (RN-009).",
+      "source": "human",
+      "rejected": "Ranking entre playgroups."
+    },
+    {
+      "id": "conta-sem-playgroup",
+      "scope": "feature",
+      "decision": "Existe conta sem playgroup: cartas, proxies, colecao e decks funcionam; as telas de jogo mostram o vazio com duas acoes.",
+      "rationale": "O jogador avulso e publico previsto do produto.",
+      "source": "human",
+      "rejected": "Obrigar a criar/entrar; playgroup pessoal automatico."
+    },
+    {
+      "id": "apagar-definitivo",
+      "scope": "feature",
+      "decision": "So o dono apaga, digitando o nome; partidas, ranking e regras somem de vez, decks e colecao ficam.",
+      "rationale": "Decisao da concepcao (RF-008).",
+      "source": "human",
+      "rejected": ""
+    },
+    {
+      "id": "direto-na-master",
+      "scope": "feature",
+      "decision": "O trabalho vai direto na master dos dois repos, sem branch nem PR; cada fase fecha com commit + push.",
+      "rationale": "E o fluxo que o projeto ja usa; escolhido pelo usuario em 2026-12-04.",
+      "source": "human",
+      "rejected": "Branch `playgroups` + PR por repo (recomendado pelo planner)."
+    },
+    {
+      "id": "dark-launch-na-master",
+      "scope": "project",
+      "decision": "Como push na master publica em producao, feature de varias fases sobe atras de uma chave desligada e so vale depois de uma virada explicita; reverter e desligar a chave.",
+      "rationale": "Evita meia feature visivel e da rollback sem deploy.",
+      "source": "human",
+      "rejected": "Commit por fase com push so no fim; cada fase no ar ao pousar."
+    },
+    {
+      "id": "cabecalho-x-playgroup-id",
+      "scope": "feature",
+      "decision": "O playgroup ativo vai no cabecalho X-Playgroup-Id, guardado no localStorage do aparelho; o servidor confere a filiacao a cada chamada. Sem cabecalho, vale o playgroup mais antigo da conta.",
+      "rationale": "As URLs nao mudam e o front antigo em cache segue funcionando na janela do deploy.",
+      "source": "human",
+      "rejected": "Id na URL; playgroup ativo guardado no servidor por conta."
+    },
+    {
+      "id": "parada-unica",
+      "scope": "feature",
+      "decision": "O plano para UMA vez no meio (fim da fase 2): aval dos mockups e SQL de preparacao em producao. E a unica excecao a regra de que so a inspecao-humana espera a pessoa.",
+      "rationale": "A convencao do projeto exige aval visual antes do codigo, e o push na master exige o schema em producao antes da fase 3.",
+      "source": "human",
+      "rejected": "Parada depois da API (pedido original; inviavel com push direto na master); mockups antes de fechar o plano; sem mockup."
+    },
+    {
+      "id": "plano-no-mtg-ui",
+      "scope": "feature",
+      "decision": "Plano e ledger (docs/decisions.md) moram no MTG-ui. Fase so de API commita o codigo no MTG e o plan.json no MTG-ui.",
+      "rationale": "A pasta-mae nunca e pushada; o MTG-ui ja versiona .claude/.",
+      "source": "human",
+      "rejected": "Plano no MTG; plano na pasta-mae sem versionar."
+    },
+    {
+      "id": "node-test-na-api",
+      "scope": "feature",
+      "decision": "A API ganha `npm test` com node:test rodando por tsx contra um banco de teste local.",
+      "rationale": "A suite de isolamento fica no repo e pega a rota nova que esquecer o playgroup, sem dependencia nova.",
+      "source": "human",
+      "rejected": "Roteiro de chamadas HTTP por fase."
+    },
+    {
+      "id": "chave-unica-na-api",
+      "scope": "feature",
+      "decision": "A chave e so PLAYGROUPS_ENFORCED na API; o front descobre pelo GET /playgroups ({ enforced }) em vez de ter constante propria.",
+      "rationale": "Virada e rollback viram uma variavel no Render, sem commit no front.",
+      "source": "inferred",
+      "rejected": "Constante em environment.prod.ts (exigiria commit + deploy para virar e para reverter)."
+    },
+    {
+      "id": "playgroup-id-anulavel",
+      "scope": "feature",
+      "decision": "matches.playgroup_id e house_rules.playgroup_id ficam anulaveis no banco e na entidade; quem garante o preenchimento e o servico, com teste.",
+      "rationale": "NOT NULL quebraria a abertura de partida com a chave desligada, que e o rollback; e o synchronize local nao adiciona NOT NULL em tabela com dados.",
+      "source": "inferred",
+      "rejected": "NOT NULL aplicado na virada."
+    },
+    {
+      "id": "vinculo-apagado-ao-sair",
+      "scope": "feature",
+      "decision": "Sair ou ser removido apaga a linha de playgroup_members.",
+      "rationale": "Os numeros derivam das partidas, entao quem volta os recupera sem precisar de vinculo inativo.",
+      "source": "inferred",
+      "rejected": "Vinculo com flag de inativo."
+    },
+    {
+      "id": "playgroup-error-com-status",
+      "scope": "feature",
+      "decision": "Recusa por filiacao sai com status real e codigo: 403 { code: \"not-a-member\" } e 409 { code: \"no-playgroup\" }, nunca 401. Playgroup alheio e inexistente respondem igual.",
+      "rationale": "O front precisa distinguir \"voce saiu deste playgroup\" de erro comum, e 401 derrubaria a sessao; segue o precedente do AuthError.",
+      "source": "inferred",
+      "rejected": "Erro de negocio como 500 { message } (convencao geral, sem como o front reagir)."
+    },
+    {
+      "id": "partida-por-id-confere-o-proprio-playgroup",
+      "scope": "feature",
+      "decision": "Rotas de partida por id (ler, encerrar, salvar mesa) conferem a filiacao no playgroup da propria partida, nao no cabecalho.",
+      "rationale": "A mesa aberta nao pode depender do playgroup ativo do aparelho (EC-002, EC-004).",
+      "source": "inferred",
+      "rejected": ""
+    },
+    {
+      "id": "previa-do-convite-aberta",
+      "scope": "feature",
+      "decision": "GET /invites/:token e rota aberta, com limite por IP, e devolve so o nome do playgroup.",
+      "rationale": "Quem ainda nao tem conta precisa ver para onde foi convidado antes de se cadastrar (FX-003).",
+      "source": "inferred",
+      "rejected": "Previa so com sessao."
+    },
+    {
+      "id": "convite-pendente-no-localstorage",
+      "scope": "feature",
+      "decision": "O convite em andamento fica no localStorage (\"pending-invite\") para atravessar login, cadastro e criar PIN; escolher \"criar conta\" na pagina do convite conta como a confirmacao.",
+      "rationale": "O cadastro passa pelo email e por tres telas; o sessionStorage morreria se o PIN fosse aberto em outra aba (CA-005.4).",
+      "source": "inferred",
+      "rejected": ""
+    },
+    {
+      "id": "troca-leva-a-home",
+      "scope": "feature",
+      "decision": "Trocar de playgroup navega para a Home do playgroup escolhido.",
+      "rationale": "Detalhes abertos (partida, estatistica) pertencem ao playgroup anterior e ficariam invalidos.",
+      "source": "inferred",
+      "rejected": "Recarregar a tela atual no lugar."
+    },
+    {
+      "id": "regras-por-semente-preguicosa",
+      "scope": "feature",
+      "decision": "As Regras da Casa do playgroup novo nascem na primeira leitura, reusando a semente preguicosa que o house-rules-service ja tem.",
+      "rationale": "Reusa o codigo existente e cumpre o CA-001.4 sem transacao extra na criacao.",
+      "source": "inferred",
+      "rejected": "Criar a linha junto com o playgroup."
+    }
+  ],
+  "phases": [
+    {
+      "id": "fase1",
+      "title": "Schema, script de virada e arranjo de testes (API, sem mudanca de runtime)",
+      "file": "fase01-schema-e-virada.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "C1.1",
+          "criterion": "O SQL de preparacao e aditivo e idempotente",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida de `npm run db:sql -- db/2026-12-04-playgroups.sql --local` duas vezes seguidas com \"aplicado\" nas duas, e `npm run db:check -- --local` listando com ✔ as tabelas playgroups e playgroup_members e as colunas matches.playgroup_id e house_rules.playgroup_id.",
+          "met": true,
+          "evidence": "$ npm run db:sql -- db/2026-12-04-playgroups.sql --local   (1ª)\n→ db/2026-12-04-playgroups.sql\n→ banco: localhost:5432/mtg_db_virada (local)\n✔ aplicado.\n$ npm run db:sql -- db/2026-12-04-playgroups.sql --local   (2ª)\n→ db/2026-12-04-playgroups.sql\n→ banco: localhost:5432/mtg_db_virada (local)\n✔ aplicado.\n$ npm run db:check -- --local\n✔ tabela house_rules\n✔ tabela collection_entries\n✔ tabela decks\n✔ tabela deck_cards\n✔ tabela playgroups\n✔ tabela playgroup_members\n✔ coluna matches.isFun\n✔ coluna users.avatar\n✔ coluna match_players.deck_id\n✔ coluna matches.tableState\n✔ coluna matches.tableSavedAt\n✔ coluna users.pinHash\n✔ coluna users.tempPinHash\n✔ coluna users.tempPinExpiresAt\n✔ coluna users.tempPinSentAt\n✔ coluna users.failedAttempts\n✔ coluna users.lockedUntil\n✔ coluna collection_entries.oracleText\n✔ coluna collection_entries.keywords\n✔ coluna collection_entries.imageUrl\n✔ coluna collection_entries.manaCost\n✔ coluna collection_entries.rarity\n✔ coluna matches.playgroup_id\n✔ coluna house_rules.playgroup_id\n✔ extensão uuid-ossp\n✔ match_players.commander varchar(120)\n✔ users.password removida\n\nSchema pronto para o deploy.\nexit=0"
+        },
+        {
+          "id": "C1.2",
+          "criterion": "A virada numa copia do banco local leva tudo para a Magicria (RF-011, CA-011.1, CA-011.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `node scripts/virada-playgroups.mjs --owner-email=<email> --local` com as contagens, mais as consultas: contas sem vinculo = 0; exatamente 1 dono e e a conta do email indicado; partidas com playgroup_id nulo = 0; a linha de house_rules com o id da Magicria.",
+          "met": true,
+          "evidence": "$ node scripts/virada-playgroups.mjs --owner-email=machadao@gmail.com --local\n→ banco: localhost:5432/mtg_db_virada (local)\n✔ playgroup Magicria criado (54307eda-9a45-4b4d-9d99-645087b389ec).\n  dono: conta 2 (Machadao)\n  contas vinculadas: 7 (1 dona, 6 membros)\n  partidas atribuídas: 40\n  regras da casa atribuídas: 1\nexit=0\nSELECT count(*) AS contas_sem_vinculo FROM users u WHERE NOT EXISTS (SELECT 1 FROM playgroup_members pm WHERE pm.user_id=u.id) => [{\"contas_sem_vinculo\":\"0\"}]\nSELECT pm.user_id, u.email FROM playgroup_members pm JOIN users u ON u.id=pm.user_id WHERE pm.role='owner' => [{\"user_id\":2,\"email\":\"machadao@gmail.com\"}]\nSELECT count(*) AS partidas_sem_playgroup FROM matches WHERE playgroup_id IS NULL => [{\"partidas_sem_playgroup\":\"0\"}]\nSELECT h.id, h.playgroup_id = p.id AS da_magicria FROM house_rules h, playgroups p WHERE p.name='Magicria' => [{\"id\":1,\"da_magicria\":true}]\nSELECT name, length(\"inviteToken\") AS token_len FROM playgroups => [{\"name\":\"Magicria\",\"token_len\":32}]"
+        },
+        {
+          "id": "C1.3",
+          "criterion": "A virada nao aplica nada com dono invalido e se recusa a rodar duas vezes",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida com email inexistente: mensagem de erro, exit code 1 e `SELECT count(*) FROM playgroups` = 0. Saida da segunda execucao apos uma virada valida: recusa \"virada ja feita\", exit code 1, contagens inalteradas.",
+          "met": true,
+          "evidence": "$ node scripts/virada-playgroups.mjs --owner-email=ninguem@nada.com --local\n→ banco: localhost:5432/mtg_db_virada (local)\n✖ nada foi aplicado: nenhuma conta com o email ninguem@nada.com.\nexit=1\nSELECT count(*) FROM playgroups => [{\"count\":\"0\"}]\n$ (2ª execução) node scripts/virada-playgroups.mjs --owner-email=machadao@gmail.com --local\n→ banco: localhost:5432/mtg_db_virada (local)\n✖ nada foi aplicado: virada já feita: a tabela playgroups já tem 1 linha(s).\nexit=1\nSELECT (SELECT count(*) FROM playgroups) AS playgroups, (SELECT count(*) FROM playgroup_members) AS membros, (SELECT count(*) FROM matches WHERE playgroup_id IS NOT NULL) AS partidas_atribuidas => [{\"playgroups\":\"1\",\"membros\":\"7\",\"partidas_atribuidas\":\"40\"}]"
+        },
+        {
+          "id": "C1.4",
+          "criterion": "Ranking, historico, estatisticas e Regras da Casa sao identicos antes e depois da virada (CA-011.3, local)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida de `node scripts/snapshot-jogo.mjs --local` antes e depois, e o diff dos dois JSON vazio. O retrato cobre ranking, lista de partidas, estatisticas e decks recentes de cada conta e o documento de regras.",
+          "met": true,
+          "evidence": "$ diff virada-antes.json virada-depois.json\n(diff vazio)\n$ diff snapshot-referencia-fase1.json virada-antes.json\n(diff vazio)\n88797cb266eda271e87fbc63c7058cfe7a8fc3a190343722f6ffc49aa7b01796 *../.playgroups-ref/virada-antes.json\n88797cb266eda271e87fbc63c7058cfe7a8fc3a190343722f6ffc49aa7b01796 *../.playgroups-ref/virada-depois.json\n(retrato: ranking de 7 contas, 40 partidas com jogadores/comandantes/vencedor/duração/4Fun/mesa, stats+partidas+decks recentes por conta, documento de regras; referência da fase 1 = sha256 88797cb2…)"
+        },
+        {
+          "id": "C1.5",
+          "criterion": "A API tem `npm test` rodando contra um banco de teste proprio",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida de `npm test` com o teste de fumaca passando (API sobe, cria conta, loga, le /match) e a linha que mostra o banco de teste usado, diferente do banco de desenvolvimento.",
+          "met": true,
+          "evidence": "> mtg@1.0.0 test\n> tsx --test --test-concurrency=1 \"test/**/*.test.ts\"\n\n[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  override existing env vars with { override: true }\nbanco de teste: mtg_test (desenvolvimento: mtg_db)\n✉️  [sem BREVO_API_KEY] PIN de boas-vindas para fumaca-1796436613014@exemplo.dev: 017908\n✔ fumaça: a API sobe no banco de teste, cria conta, loga e lê /match (7305.6317ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9075.4472"
+        }
+      ]
+    },
+    {
+      "id": "fase2",
+      "title": "Propostas visuais (mockups) e parada unica",
+      "file": "fase02-propostas-visuais.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C2.1",
+          "criterion": "Ha proposta visual para cada superficie nova e cada estado: seletor (lista, bloqueado por partida), nome na navegacao (menu lateral e folha), estado vazio, criar (formulario, erro, sucesso com link), convite (logado, deslogado, invalido), gestao (membro, dono/admin, remover, dono saindo, apagar) e total no perfil",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Listagem de `mockups/` e grep das ancoras `data-od-id` em cada arquivo, uma por superficie/estado; cada pagina abre em tema claro e escuro a 375px e 1440px (prints em .claude/plan/playgroups/pr/images/mockup-*.png).",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.2",
+          "criterion": "O mapa RF <-> ancora do 00-contexto-e-arquitetura.md esta preenchido com ancoras reais",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Para cada linha do mapa, saida do grep da ancora no arquivo de mockup citado, sem nenhuma ancora ausente; RF sem tela marcado como tal.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.G1",
+          "criterion": "PARADA UNICA (excecao declarada, decisao parada-unica): o usuario aprovou as propostas visuais",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Aval do usuario registrado, com os ajustes pedidos ja aplicados nos mockups e no mapa.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.G2",
+          "criterion": "PARADA UNICA: o SQL de preparacao foi aplicado em PRODUCAO pelo usuario",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Saida de `npm run db:check` contra a producao, colada pelo usuario, com \"Schema pronto para o deploy\". Sem isso a fase 3 nao pode ser pushada: as entidades novas quebrariam as leituras de partida.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase3",
+      "title": "API: modelo, chave e rotas de playgroup",
+      "file": "fase03-rotas-de-playgroup.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C3.1",
+          "criterion": "Criar playgroup devolve o playgroup com quem criou como dono e o link de convite (RF-001, CA-001.1, CA-001.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: POST /playgroups responde 201 com id, name, role \"owner\" e inviteToken; GET /playgroups/:id mostra 1 membro, o dono.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.2",
+          "criterion": "Nome fora de 3 a 40 caracteres e recusado com mensagem; nome repetido e aceito (CA-001.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: nome com 2 e com 41 caracteres => erro com { message } e nada criado; dois playgroups com o mesmo nome => dois ids.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.3",
+          "criterion": "A lista traz os playgroups da conta, com o papel em cada um, e nada dos outros (CA-002.1)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: conta em dois playgroups com papeis diferentes recebe os dois com o papel certo; conta de fora recebe lista vazia.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.4",
+          "criterion": "Dono e administrador renomeiam; membro comum e recusado (CA-008.1)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: PATCH /playgroups/:id pelos tres papeis; o nome novo aparece na lista de outro membro.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.5",
+          "criterion": "Com PLAYGROUPS_ENFORCED desligada a API se comporta como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /playgroups responde enforced:false; POST /playgroups e recusado. Saida de `node scripts/snapshot-jogo.mjs --local` antes e depois, e o diff dos dois JSON vazio.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase4",
+      "title": "API: isolamento dos dados de jogo",
+      "file": "fase04-isolamento-dos-dados.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C4.1",
+          "criterion": "Historico, ranking, estatisticas, decks recentes e Regras da Casa de um playgroup nao trazem nada do outro (RF-003, CA-003.1, CA-003.4, RN-009)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: dois playgroups com partidas proprias; cada rota de leitura devolve so os ids do playgroup do cabecalho, e registrar partida em um nao muda nenhum numero do ranking do outro.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.2",
+          "criterion": "Endereco direto a dado de playgroup alheio nao revela nada (CA-003.3, RN-001)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /match/:id, PATCH /match/finish/:id, PUT /match/:id/table e /match/user/:id* de outro playgroup respondem igual a id inexistente; cabecalho com playgroup alheio ou apagado => 403 { code: \"not-a-member\" } identico nos dois casos.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.3",
+          "criterion": "Na nova partida so membros atuais do playgroup ativo e os decks deles (CA-003.2, RN-002)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /users e GET /decks/table so trazem membros do playgroup ativo; POST /match/start com jogador ou deck de fora => 400 com mensagem; POST /decks/player/:userId de quem nao e membro e recusado.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.4",
+          "criterion": "A partida pertence ao playgroup ativo na abertura, para sempre (RN-006)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: partida aberta com cabecalho A tem playgroup A no banco; lida e encerrada depois com cabecalho B continua em A e so aparece no historico de A.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.5",
+          "criterion": "Quem saiu some do ranking e da escolha de jogadores, mas segue no historico (RN-004, EC-007)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: apos remover o vinculo, a conta nao esta em /match/ranking nem em /users; as partidas dela seguem em /match com nome, comandante e retrato e ainda contam para os demais; recriado o vinculo, volta ao ranking com os mesmos numeros.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.6",
+          "criterion": "Partida aberta com jogador removido e encerrada por quem ficou, inclusive com ele como vencedor (EC-004)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: PATCH /match/finish/:id por outro membro com winnerId do removido responde 200; a mesma chamada feita pelo removido e recusada.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.7",
+          "criterion": "Cada playgroup tem as proprias Regras da Casa, nascendo no documento padrao (CA-001.4, RN-010)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /house-rules num playgroup novo devolve o documento padrao; PUT por membro comum em A altera so A; reset em A nao toca B.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.8",
+          "criterion": "O total geral soma so os playgroups atuais, com as regras do ranking, sem expor terceiros (RF-010, CA-010.1, CA-010.2, EC-014, RN-007)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET do total devolve apenas { wins, total, winRate }; 4Fun e partida aberta ficam fora; apos sair de um playgroup as partidas dele saem do total.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.9",
+          "criterion": "Conta sem playgroup e recusada nas rotas de jogo e atendida no resto (CA-009.1)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: /match, /match/ranking, /house-rules, /users => 409 { code: \"no-playgroup\" }; /mtg/search, /collection e /decks respondem 200. Nenhuma recusa usa 401.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.10",
+          "criterion": "Com a chave desligada nada muda",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida de `node scripts/snapshot-jogo.mjs --local` antes e depois, e o diff dos dois JSON vazio. E `npm test` com a suite de regressao da chave desligada passando.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase5",
+      "title": "API: convite, membros e ciclo de vida",
+      "file": "fase05-convite-e-membros.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C5.1",
+          "criterion": "A previa do convite devolve so o nome; link invalido nao revela nada (CA-005.1, FX-005)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /invites/:token sem sessao => { name }; token inexistente, renovado e de playgroup apagado => a mesma resposta 404, sem campo que os distinga.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.2",
+          "criterion": "Aceitar o convite cria o vinculo na hora, sem duplicar (RF-005, CA-005.2, RN-008, EC-001)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: POST /invites/:token/accept => membro com papel \"member\"; segunda chamada => alreadyMember:true e 1 linha so no banco.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.3",
+          "criterion": "Um link vigente por playgroup, sem validade; renovar mata o anterior na hora (RF-004, CA-004.1, CA-004.2, CA-004.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: qualquer membro le o token no detalhe; dono e admin renovam, membro e recusado; o token antigo passa a responder 404 e o novo aceita varias contas.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.4",
+          "criterion": "A tabela de permissoes vale papel por papel (RF-006, CA-006.1, CA-006.2, CA-006.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: matriz dono/admin/membro x listar, promover, rebaixar, remover membro, remover admin, remover dono — cada celula com o resultado da tabela da concepcao.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.5",
+          "criterion": "Remover pode renovar o link na mesma acao, e remover nao bloqueia (CA-006.4, RN-005)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: DELETE do membro com renewInvite:true remove e troca o token numa chamada; o removido entra de novo com o token novo.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.6",
+          "criterion": "Transferir a posse mantem exatamente um dono (CA-007.2, RN-003, EC-013)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: apos transferir, o antigo dono e \"admin\" e o alvo e \"owner\"; remover o novo dono e recusado; consulta ao banco mostra 1 dono; o indice unico parcial recusa um segundo dono inserido direto.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.7",
+          "criterion": "Membro e administrador saem; o dono nao (CA-007.1, CA-007.3, EC-009)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: POST /playgroups/:id/leave por membro e admin remove o vinculo; pelo dono e recusado com a mensagem de transferir antes, inclusive quando e o unico membro.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.8",
+          "criterion": "So o dono apaga, digitando o nome; some o dado de jogo, ficam decks e colecao (RF-008, CA-008.2, CA-008.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: nome errado e admin sao recusados; com o nome certo, partidas, match_players e house_rules do playgroup somem do banco e as contagens de decks e collection_entries dos membros ficam iguais.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.9",
+          "criterion": "Duas remocoes simultaneas do mesmo membro terminam sem erro confuso (EC-008)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: duas chamadas DELETE em paralelo: as duas respondem sucesso com a lista atual, sem 500.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.10",
+          "criterion": "Administrador rebaixado ou removido tem a proxima acao administrativa recusada (EC-011)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: apos o rebaixamento, renomear/remover/renovar pelo ex-admin => recusa com mensagem; o detalhe devolve o papel atual.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase6",
+      "title": "Front: playgroup ativo, seletor e estado vazio",
+      "file": "fase06-front-playgroup-ativo.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C6.1",
+          "criterion": "O seletor mostra os playgroups da pessoa e qual esta ativo (RF-002, CA-002.1)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-seletor-lista.png x mockup-<ancora do mapa RF<->ancora>-lista.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Conta em dois playgroups, API local com a chave ligada.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.2",
+          "criterion": "O nome do playgroup ativo fica visivel na navegacao (CA-002.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-nav-ativo.png x mockup-<ancora do mapa RF<->ancora>-ativo.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Um par no menu lateral a 1440px e um na folha do celular a 375px.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.3",
+          "criterion": "O playgroup ativo e lembrado ao fechar e reabrir (CA-002.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "No navegador: valor de localStorage[\"playgroup-id\"] antes e depois de recarregar a pagina, e o nome na navegacao igual nos dois momentos.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.4",
+          "criterion": "Trocar de playgroup atualiza inicio, historico, ranking, estatisticas e Regras da Casa (CA-002.4, FX-004)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Lista de requisicoes de rede apos a troca: cada rota de jogo sai com o X-Playgroup-Id novo, e o texto lido de cada uma das cinco telas mostra dados do playgroup escolhido.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.5",
+          "criterion": "Com partida em andamento a troca e bloqueada, com aviso (EC-003)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-seletor-bloqueado.png x mockup-<ancora do mapa RF<->ancora>-bloqueado.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Com matchId no localStorage, o clique em outro playgroup nao muda o ativo.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.6",
+          "criterion": "Sem playgroup, as telas de jogo mostram o vazio com \"Criar playgroup\" e \"Tenho um link de convite\"; o resto funciona (RF-009, CA-009.1, CA-009.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-vazio-sem-playgroup.png x mockup-<ancora do mapa RF<->ancora>-sem-playgroup.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Mais o texto lido de /dashboard, /play, /matchs, /ranking, /estatisticas e /rules mostrando o vazio, e de /cards, /proxies, /colecao e um deck abrindo normalmente.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.7",
+          "criterion": "Removido ou com o playgroup apagado, a pessoa e avisada e cai em outro playgroup ou no vazio (FX-006, EC-005, EC-010)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Com o vinculo apagado no banco durante o uso: texto do aviso exibido na proxima acao e o playgroup ativo resultante (outro da lista, ou o estado vazio quando nao ha), sem derrubar a sessao.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.8",
+          "criterion": "Com a chave desligada o app fica como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "API local com PLAYGROUPS_ENFORCED desligada: leitura da pagina sem seletor, sem nome de playgroup e sem estado vazio, e requisicoes de rede sem o cabecalho X-Playgroup-Id.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.9",
+          "criterion": "O bundle inicial nao estoura o orcamento",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `ng build` com o tamanho do bundle inicial antes e depois, sem erro de budget; o crescimento registrado em kB.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.P",
+          "criterion": "Paridade visual da fase verificada por contexto limpo: C6.1, C6.2, C6.5, C6.6",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Sub-agent de contexto limpo (nao o que implementou) recebeu cada par app x mockup desta fase e o texto do criterio, e comparou estrutura e tokens. Veredito por par, com as divergencias que sobraram. Divergencia estrutural/de token real => corrigir e re-comparar, teto de 2 rodadas; esgotado o teto, met:true com a divergencia residual declarada na evidencia e escalada como item nominal do H.2 — a fase nao trava. Sem sub-agent disponivel: auto-veredito declarado como tal e escalado ao H.2.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase7",
+      "title": "Front: criar playgroup e entrar por convite",
+      "file": "fase07-front-criar-e-convite.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C7.1",
+          "criterion": "Criar playgroup pede so o nome, a partir do seletor e do estado vazio (RF-001, FX-001)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-criar-formulario.png x mockup-<ancora do mapa RF<->ancora>-formulario.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Aberto pelas duas entradas.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.2",
+          "criterion": "Nome invalido mostra a mensagem no campo e nada e criado (CA-001.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-criar-erro.png x mockup-<ancora do mapa RF<->ancora>-erro.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Lista de playgroups igual antes e depois.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.3",
+          "criterion": "Ao criar, o playgroup fica ativo e o link aparece com a acao de copiar (CA-001.2, CA-004.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-criar-sucesso.png x mockup-<ancora do mapa RF<->ancora>-sucesso.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Nome do playgroup novo na navegacao e o conteudo da area de transferencia igual ao link exibido.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.4",
+          "criterion": "A pagina do convite mostra o nome do playgroup e pede confirmacao a quem esta logado (CA-005.1, CA-005.2, FX-002)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-convite-logado.png x mockup-<ancora do mapa RF<->ancora>-logado.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Apos confirmar: URL /dashboard e o playgroup novo ativo.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.5",
+          "criterion": "Quem nao esta logado ve o convite com entrar e criar conta (CA-005.3, FX-003)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-convite-deslogado.png x mockup-<ancora do mapa RF<->ancora>-deslogado.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. ",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.6",
+          "criterion": "Link invalido avisa que o convite nao vale mais, sem revelar nada (FX-005)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-convite-invalido.png x mockup-<ancora do mapa RF<->ancora>-invalido.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Token renovado, de playgroup apagado e inventado mostram a mesma tela.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.7",
+          "criterion": "O login a partir do convite devolve a pessoa a confirmacao (CA-005.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Sequencia de URLs no navegador: /convite/:token -> / (login) -> /convite/:token, sem passar por /dashboard.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.8",
+          "criterion": "Cadastro pelo convite termina dentro do playgroup, sem reabrir o link (CA-005.4)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Fluxo completo no navegador com a API local (PIN temporario lido do console da API): cadastro -> login com o PIN do email -> criar PIN -> /dashboard com o playgroup do convite ativo; a linha de playgroup_members da conta nova no banco.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.9",
+          "criterion": "Quem ja e membro so tem o playgroup ativado, com aviso (EC-001)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Texto do aviso exibido, playgroup ativo trocado e a contagem de vinculos da conta inalterada no banco.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.10",
+          "criterion": "Com partida em andamento, o convite entra mas nao troca o ativo nem abandona a mesa (EC-002)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Com matchId no localStorage: vinculo criado no banco, localStorage[\"playgroup-id\"] inalterado e a mesa ainda acessivel em /match.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.11",
+          "criterion": "Convite perdido no caminho leva ao vazio com o aviso (EC-006, EC-012)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Token renovado no meio do cadastro: ao criar o PIN a pessoa cai no estado vazio com o aviso do FX-005; sem convite pendente no navegador (outro aparelho), cai no vazio sem erro.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.P",
+          "criterion": "Paridade visual da fase verificada por contexto limpo: C7.1, C7.2, C7.3, C7.4, C7.5, C7.6",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Sub-agent de contexto limpo (nao o que implementou) recebeu cada par app x mockup desta fase e o texto do criterio, e comparou estrutura e tokens. Veredito por par, com as divergencias que sobraram. Divergencia estrutural/de token real => corrigir e re-comparar, teto de 2 rodadas; esgotado o teto, met:true com a divergencia residual declarada na evidencia e escalada como item nominal do H.2 — a fase nao trava. Sem sub-agent disponivel: auto-veredito declarado como tal e escalado ao H.2.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase8",
+      "title": "Front: gestao do playgroup",
+      "file": "fase08-front-gestao.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C8.1",
+          "criterion": "Todo membro ve a lista com o papel de cada um e o link, sem acoes administrativas (CA-006.1, CA-004.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-membro.png x mockup-<ancora do mapa RF<->ancora>-membro.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. ",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.2",
+          "criterion": "Dono e administrador veem as acoes do seu papel (RF-006, CA-006.2, CA-006.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-dono.png x mockup-<ancora do mapa RF<->ancora>-dono.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Mais a leitura da tela como admin: sem promover, rebaixar, transferir e apagar.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.3",
+          "criterion": "Remover oferece renovar o link na mesma acao (CA-006.4, FX-006)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-remover.png x mockup-<ancora do mapa RF<->ancora>-remover.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Com a opcao marcada: o membro some da lista e o link exibido muda.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.4",
+          "criterion": "O dono que tenta sair e orientado a transferir a posse; sozinho, so pode apagar (CA-007.3, FX-007, EC-009)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-dono-saindo.png x mockup-<ancora do mapa RF<->ancora>-dono-saindo.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Mais a leitura da tela com o dono como unico membro.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.5",
+          "criterion": "Apagar exige digitar o nome do playgroup (CA-008.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-gestao-apagar.png x mockup-<ancora do mapa RF<->ancora>-apagar.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Botao desabilitado ate o nome bater; apos apagar, a pessoa cai em outro playgroup ou no vazio.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.6",
+          "criterion": "Promover, rebaixar, renomear, renovar o link, sair e transferir refletem na tela e no servidor (RF-007, CA-004.3, CA-007.1, CA-007.2, CA-008.1)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Para cada acao: a requisicao de rede com resposta 2xx e o texto da tela depois dela; o nome novo visivel na navegacao de outra conta apos recarregar; quem sai cai em outro playgroup ou no vazio (EC-010).",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.7",
+          "criterion": "Papel alterado com a tela aberta: a acao e recusada com aviso e a tela passa a mostrar o papel atual (EC-011)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Papel rebaixado direto no banco com a tela aberta: texto do aviso na acao seguinte e a tela relida sem as acoes administrativas.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.P",
+          "criterion": "Paridade visual da fase verificada por contexto limpo: C8.1, C8.2, C8.3, C8.4, C8.5",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Sub-agent de contexto limpo (nao o que implementou) recebeu cada par app x mockup desta fase e o texto do criterio, e comparou estrutura e tokens. Veredito por par, com as divergencias que sobraram. Divergencia estrutural/de token real => corrigir e re-comparar, teto de 2 rodadas; esgotado o teto, met:true com a divergencia residual declarada na evidencia e escalada como item nominal do H.2 — a fase nao trava. Sem sub-agent disponivel: auto-veredito declarado como tal e escalado ao H.2.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase9",
+      "title": "Front: total geral no perfil e ensaio da virada",
+      "file": "fase09-front-perfil-e-ensaio.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C9.1",
+          "criterion": "O perfil mostra vitorias, partidas e win rate somando os playgroups atuais, sem adversarios nem nomes de playgroup (RF-010, CA-010.1, CA-010.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Par em .claude/plan/playgroups/pr/images/: app-perfil-total.png x mockup-<ancora do mapa RF<->ancora>-total.png, mesma largura dos dois lados (375px; mais 1440px onde a tela tem layout de desktop) e mesmo estado, com o mockup posto no estado pelo previewer antes da captura. Os tres numeros da tela iguais a resposta da rota do total.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C9.2",
+          "criterion": "A nova partida so oferece membros e decks do playgroup ativo (CA-003.2)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Texto lido da escolha de jogador e da folha de emprestimo em /play com dois playgroups: nenhuma conta ou deck do outro aparece.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C9.3",
+          "criterion": "Ensaio local da virada: a Magicria tem os mesmos numeros de antes (CA-011.1, CA-011.2, CA-011.3)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Em copia do banco local, com a chave ligada apos `virada-playgroups.mjs`: diff vazio entre o retrato de antes (chave desligada) e o de depois lido como membro da Magicria, e a leitura de ranking, historico e regras no navegador.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C9.4",
+          "criterion": "Sessao aberta antes da virada cai na Magicria, nunca no vazio (FX-008)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador com auth-token valido e sem \"playgroup-id\" no localStorage: apos recarregar com a chave ligada, o nome Magicria na navegacao e o dashboard com dados; nenhuma passagem pelo estado vazio.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C9.5",
+          "criterion": "Conta criada depois da virada, sem convite, nao ve nada da Magicria (CA-011.4)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Conta nova no ensaio: estado vazio nas telas de jogo e 409 nas rotas de jogo na lista de requisicoes.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C9.P",
+          "criterion": "Paridade visual da fase verificada por contexto limpo: C9.1",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Sub-agent de contexto limpo (nao o que implementou) recebeu cada par app x mockup desta fase e o texto do criterio, e comparou estrutura e tokens. Veredito por par, com as divergencias que sobraram. Divergencia estrutural/de token real => corrigir e re-comparar, teto de 2 rodadas; esgotado o teto, met:true com a divergencia residual declarada na evidencia e escalada como item nominal do H.2 — a fase nao trava. Sem sub-agent disponivel: auto-veredito declarado como tal e escalado ao H.2.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "doc",
+      "title": "Documentacao",
+      "file": "fase10-doc.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "D.1",
+          "criterion": "O README da API documenta playgroups",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "grep no MTG/README.md por PLAYGROUPS_ENFORCED, X-Playgroup-Id, as rotas /playgroups e /invites, os dois scripts e `npm test`.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "D.2",
+          "criterion": "Existe o roteiro da virada e do rollback, passo a passo",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "A secao no MTG/README.md com a ordem: retrato antes, script com --owner-email, ligar a variavel no Render, retrato depois, e desligar a variavel como rollback.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "D.3",
+          "criterion": "README do front e CONTEXT.md refletem o playgroup",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "grep por \"playgroup\" no MTG-ui/README.md (rotas /convite/:token e /playgroup, chave \"playgroup-id\") e no CONTEXT.md da pasta-mae (publico, entidades, endpoints e a regra dado de jogo x dado de cartas).",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "revisao",
+      "title": "Revisão por contexto novo (loop review→correção)",
+      "file": "fase11-revisao.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "R.1",
+          "criterion": "Loop review→correção fecha sem achado técnico aberto",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Review conduzido por SUB-AGENT de contexto limpo (não o agente que implementou). Invocar `pr-review-guiado --as-phase` sobre o diff da feature nos dois repos (MTG e MTG-ui, do commit anterior à fase 1 até o HEAD); se houver técnico, a vertente A gera fase11.M-correcao-pos-review.md (entre revisao e inspecao-humana), que é corrigida; re-revisar; met quando um re-review não acha mais nada técnico OU o teto de 2 ciclos foi atingido e o resíduo virou needsHuman. Achados de negócio viram needsHuman (H.3).",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "inspecao-humana",
+      "title": "Inspecao humana e virada em producao",
+      "file": "fase12-inspecao-humana.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "H.1",
+          "criterion": "Prints das telas conferidos par a par: C6.1, C6.2, C6.5, C6.6, C7.1, C7.2, C7.3, C7.4, C7.5, C7.6, C8.1, C8.2, C8.3, C8.4, C8.5, C9.1",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Os pares app x mockup em .claude/plan/playgroups/pr/images/ e a confirmacao visual do usuario, item a item, conforme a lista do fase12-inspecao-humana.md. Reprovacao gera fase de correcao; nao reabre fase done.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.2",
+          "criterion": "Residuos escalados resolvidos: divergencias de paridade que sobraram do teto de 2 rodadas e C<n>.P fechados por auto-veredito",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Lista nominal com o ID de origem, preenchida na execucao, e a decisao do usuario para cada item.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.3",
+          "criterion": "Decisoes de negocio levantadas na revisao resolvidas",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Cada achado de negocio do pr-review-guiado com a decisao do usuario.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.4",
+          "criterion": "Virada em producao feita e conferida (ocupa o lugar do \"abrir o PR\": o fluxo e direto na master, decisao direto-na-master)",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Saida do retrato de producao antes; saida do `virada-playgroups.mjs --owner-email=<conta do Guilherme>` em producao; PLAYGROUPS_ENFORCED ligada no Render; retrato depois com diff vazio (CA-011.3); uma conta nova sem convite no vazio (CA-011.4). Contas de teste, se houver, removidas pelo app (pergunta em aberto 1).",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.5",
+          "criterion": "Decisoes de projeto promovidas ao ledger",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "MTG-ui/docs/decisions.md criado com as entradas scope:\"project\" que passam no teste binario (dado-de-jogo-x-dado-de-cartas, dark-launch-na-master), status active, commitado e pushado.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.6",
+          "criterion": "Pasta do plano removida a mao",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Commit \"Chore: encerrar plano playgroups\" removendo MTG-ui/.claude/plan/playgroups, pushado. Nao ha workflow limpar-plano: ele dispara em merge de PR, que este fluxo nao tem.",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    }
+  ],
+  "globalValidation": [
+    "`npm test` na API passa inteiro com a chave ligada e com a chave desligada.",
+    "Com a chave desligada, o retrato de `snapshot-jogo.mjs` e identico ao tirado antes da fase 1.",
+    "`ng build` do front sem erro de budget e `ng test` passando (com o `ng serve` parado).",
+    "Todo RF-001..RF-011 tem ao menos um criterio met:true que o cita; todo CA e EC da concepcao aparece em algum criterio.",
+    "Toda fase com criterio visual:true (fase6, fase7, fase8, fase9) tem seu C<n>.P fechado, com o residuo de paridade que sobrou escalado ao H.2.",
+    "Nenhuma rota de jogo responde dado a nao-membro: a suite de isolamento da fase 4 cobre toda rota de /match, /house-rules, /users e /decks/table.",
+    "Os dois repos estao com a master pushada e o plan.json do MTG-ui reflete o estado final."
+  ]
+}
