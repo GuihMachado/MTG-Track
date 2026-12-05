@@ -238,6 +238,20 @@
       "rationale": "Lista limpa para o membro comum; renovar invalida o link para todos os que ainda nao entraram, entao nao deve acontecer sem escolha explicita (CA-006.4).",
       "source": "inferred",
       "rejected": "Botoes visiveis em cada linha; renovar marcado por padrao."
+    },
+    {
+      "id": "rotas-de-playgroup-desligadas-404",
+      "decision": "Com PLAYGROUPS_ENFORCED desligada, POST /playgroups, GET e PATCH /playgroups/:id respondem 404 { code: \"disabled\" }; so o GET / responde, com { enforced:false, playgroups:[] }.",
+      "source": "inferred",
+      "why": "O plano manda recusar sem dizer o status; 404 nao derruba a sessao (401) e diz ao front que a rota nao existe ainda.",
+      "phase": "fase3"
+    },
+    {
+      "id": "papel-insuficiente-403",
+      "decision": "Membro sem o papel que a acao exige recebe 403 { code: \"forbidden-role\" }; nome invalido recebe 400 { code: \"invalid-name\" }. Os codes completam o not-a-member/no-playgroup do PlaygroupError.",
+      "source": "inferred",
+      "why": "Status real com code estavel, como ja decidido em playgroup-error-com-status, para o front distinguir os casos.",
+      "phase": "fase3"
     }
   ],
   "phases": [
@@ -351,7 +365,7 @@
       "id": "fase3",
       "title": "API: modelo, chave e rotas de playgroup",
       "file": "fase03-rotas-de-playgroup.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C3.1",
@@ -360,8 +374,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: POST /playgroups responde 201 com id, name, role \"owner\" e inviteToken; GET /playgroups/:id mostra 1 membro, o dono.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 12/12 pass, 0 fail) — test/playgroups.test.ts:\n✔ C3.1 criar devolve o playgroup com quem criou como dono e o link de convite (26707.0923ms)\nC3.1 POST /playgroups → 201 {\"id\":\"f1ddc59f-3c02-4475-ae64-0366eee3a92b\",\"name\":\"Quinta do Commander\",\"role\":\"owner\",\"memberCount\":1,\"joinedAt\":\"2026-12-05T04:12:03.293Z\",\"inviteToken\":\"<32 chars>\"}\nC3.1 GET /playgroups/:id membros → [{\"id\":1,\"name\":\"Ana\",\"avatar\":null,\"role\":\"owner\"}]"
         },
         {
           "id": "C3.2",
@@ -370,8 +384,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: nome com 2 e com 41 caracteres => erro com { message } e nada criado; dois playgroups com o mesmo nome => dois ids.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 12/12 pass, 0 fail) — test/playgroups.test.ts:\n✔ C3.2 nome fora de 3 a 40 é recusado com mensagem e nada é criado; nome repetido é aceito (120.7899ms)\nC3.2 nomes de 2 e 41 caracteres → 400, playgroups antes/depois: 1 1 | repetido → dois ids: true"
         },
         {
           "id": "C3.3",
@@ -380,8 +394,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: conta em dois playgroups com papeis diferentes recebe os dois com o papel certo; conta de fora recebe lista vazia.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 12/12 pass, 0 fail) — test/playgroups.test.ts:\n✔ C3.3 a lista traz os playgroups da conta com o papel de cada um, e nada dos outros (231.1656ms)\nC3.3 lista do Caio → [[\"Grupo A\",\"admin\"],[\"Grupo B\",\"member\"]] | conta de fora → {\"enforced\":true,\"playgroups\":[]} | alheio/inexistente → 403 403"
         },
         {
           "id": "C3.4",
@@ -390,8 +404,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: PATCH /playgroups/:id pelos tres papeis; o nome novo aparece na lista de outro membro.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 12/12 pass, 0 fail) — test/playgroups.test.ts:\n✔ C3.4 dono e administrador renomeiam; membro comum é recusado; o nome novo aparece para os outros (238.1954ms)\nC3.4 PATCH dono/admin/membro → 200 200 403 | lista do membro → Pelo admin"
         },
         {
           "id": "C3.5",
@@ -400,8 +414,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saida do `npm test` (node:test, API real contra o banco de teste) com o caso nomeado passando: GET /playgroups responde enforced:false; POST /playgroups e recusado. Saida de `node scripts/snapshot-jogo.mjs --local` antes e depois, e o diff dos dois JSON vazio.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG, node:test via tsx contra mtg_test; 12/12 pass, 0 fail) — test/playgroups.test.ts:\n✔ C3.5 com a chave desligada: GET responde enforced:false e o resto é recusado (87.4132ms)\n✔ anônimo continua recebendo 401 nas rotas de playgroup (1.4644ms)\nC3.5 chave desligada: GET → {\"enforced\":false,\"playgroups\":[]} | POST/GET:id/PATCH → 404 404 404 | sem variável → {\"enforced\":false,\"playgroups\":[]}\n\nRetrato (node scripts/snapshot-jogo.mjs --local, mtg_db: 40 partidas, 7 contas), chave desligada:\n  antes do código da fase 3: sha256 88797cb266eda271…  == referência da fase 1 (diff vazio)\n  depois (código novo + SQL aplicado no mtg_db): sha256 88797cb266eda271…\n  diff snap-fase3-antes.json snap-fase3-depois.json → vazio; diff snapshot-referencia-fase1.json snap-fase3-depois.json → vazio\n\nEntidades x SQL de produção: AppDataSource.driver.createSchemaBuilder().log() no mtg_db preparado pelo SQL → 'queries pendentes do synchronize: 0'.\n\nHTTP com a chave desligada, mtg_db: API do commit f7e1b7f (porta 3101) x API com a fase 3 (porta 3102), 74 GETs (match, ranking, house-rules, users, decks, stats/partidas/recent-decks de cada conta, cada partida por id), todos 200.\n  diff das respostas: só /playgroups (404 'Rota não encontrada.' → 200 {\"enforced\":false,\"playgroups\":[]}); as outras 73 idênticas byte a byte."
         }
       ]
     },
