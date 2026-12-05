@@ -47,38 +47,43 @@ export class PlaygroupService {
   /** Pedido de abrir a folha de colar o link do convite. */
   readonly pasteInviteRequests = signal(0);
 
-  private loading: Promise<void> | null = null;
+  private loading: Promise<boolean> | null = null;
 
   /**
    * Carrega a lista e escolhe o ativo. Chamado quando o app abre logado e no
    * login; as guardas das telas de jogo esperam por ele (`ready`).
+   * Resolve `true` quando a API respondeu (a lista, ou o 404 de API antiga) e
+   * `false` numa falha passageira.
    */
-  load(): Promise<void> {
+  load(): Promise<boolean> {
     if (!isPlatformBrowser(this.platformId) || !localStorage.getItem('auth-token')) {
-      return Promise.resolve();
+      return Promise.resolve(false);
     }
     this.loading = firstValueFrom(this.api.list())
       .then(({ enforced, playgroups }) => {
         const recovered = this.failures > 0;
         this.failures = 0;
+        this.warnedWhileDown = false;
         this.enforced.set(enforced);
         this.list.set(enforced ? playgroups : []);
         this.setActive(enforced ? chooseActive(this.stored(), playgroups) : null);
         // Voltou depois de uma falha e a conta não tem playgroup: as guardas
         // das telas de jogo rodam de novo e mostram o vazio.
         if (recovered && this.empty()) this.router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' });
+        return true;
       })
       .catch((error: unknown) => {
         // API antiga, sem a rota: a feature não existe, segue como hoje.
         if (error instanceof HttpErrorResponse && error.status === 404) {
           this.enforced.set(false);
           this.list.set([]);
-          return;
+          return true;
         }
         // Falha passageira (cold start, 5xx, rede): só uma resposta da lista
         // decide `enforced`. O ativo guardado continua indo no cabeçalho e a
         // lista é pedida de novo, com espera crescente.
         this.scheduleRetry();
+        return false;
       });
     return this.loading;
   }
@@ -97,7 +102,7 @@ export class PlaygroupService {
   }
 
   /** Espera a primeira carga — as guardas das telas de jogo dependem dela. */
-  ready(): Promise<void> {
+  ready(): Promise<boolean> {
     return this.loading ?? this.load();
   }
 
@@ -141,14 +146,33 @@ export class PlaygroupService {
   }
 
   private losing: Promise<void> | null = null;
+  /** Já avisou (e navegou) por uma perda de acesso com a lista fora do ar. */
+  private warnedWhileDown = false;
 
   private async handleLostAccess(): Promise<void> {
+    const refusedId = this.activeId();
     const lostName = this.active()?.name;
-    await this.load();
+    const answered = await this.load();
+    if (!answered) {
+      // Lista fora do ar (RV2.3): o id que a API acabou de recusar sai do
+      // cabeçalho, senão cada tela leva 403 de novo e o aviso vira laço.
+      // Avisa e navega uma vez só até a lista responder.
+      const remaining = this.list().filter(p => p.id !== refusedId);
+      this.list.set(remaining);
+      this.setActive(chooseActive(null, remaining));
+      if (this.warnedWhileDown) return;
+      this.warnedWhileDown = true;
+    }
     const next = this.active();
     this.notify.warning(
       lostName ? `Você não faz mais parte de ${lostName}` : 'Você não faz mais parte deste playgroup',
-      { description: next ? `Agora você está em ${next.name}.` : 'Crie um playgroup ou entre por um convite.' },
+      {
+        description: next
+          ? `Agora você está em ${next.name}.`
+          : answered
+            ? 'Crie um playgroup ou entre por um convite.'
+            : 'Não deu para carregar a sua lista agora; tentamos de novo em instantes.',
+      },
     );
     this.router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' });
   }
@@ -223,6 +247,7 @@ export class PlaygroupService {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     this.failures = 0;
+    this.warnedWhileDown = false;
     this.enforced.set(null);
     this.list.set([]);
     this.activeId.set(null);

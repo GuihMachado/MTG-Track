@@ -406,6 +406,27 @@
       "source": "inferred",
       "why": "RV1.4: cold start desligava a feature e gravava partida no playgroup errado.",
       "phase": "correcao-pos-review-1"
+    },
+    {
+      "id": "apagar-conta-trava-playgroups",
+      "decision": "deleteUser trava as linhas de playgroups dos vínculos da conta (FOR UPDATE OF p, ordenado por id) antes de conferir o papel; transferOwnership aborta com 404 member-not-found quando o UPDATE do alvo afeta 0 linhas.",
+      "source": "inferred",
+      "why": "RV2.1: corrida entre apagar a conta e receber a posse deixava o playgroup sem dono.",
+      "phase": "correcao-pos-review-2"
+    },
+    {
+      "id": "reconciliacao-so-membros",
+      "decision": "A reconciliação só atribui à Magicria partidas sem playgroup cujos jogadores são todos membros dela; as outras ficam NULL e saem listadas como ambíguas (id, data, jogadores) para UPDATE manual. Com --with-accounts as contas são vinculadas antes da conferência.",
+      "source": "inferred",
+      "why": "RV2.2 / RN-006: partida de outro playgroup não pode cair na Magicria; o destino padrão das ambíguas fica no H.3 (B6).",
+      "phase": "correcao-pos-review-2"
+    },
+    {
+      "id": "perda-de-acesso-com-lista-fora",
+      "decision": "Com GET /playgroups falhando, o lostAccess tira da lista o id recusado, escolhe outro (ou nenhum, sem cabeçalho) e avisa/navega uma vez só até a lista responder.",
+      "source": "inferred",
+      "why": "RV2.3: o id revogado continuava no cabeçalho e cada tela gerava aviso e navegação de novo.",
+      "phase": "correcao-pos-review-2"
     }
   ],
   "phases": [
@@ -1306,6 +1327,44 @@
       ]
     },
     {
+      "id": "correcao-pos-review-2",
+      "title": "Correcao pos-review (ciclo 2)",
+      "file": "fase11.2-correcao-pos-review.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "RV2.1",
+          "criterion": "Apagar a conta e transferir a posse ao mesmo tempo nunca deixa o playgroup sem dono: deleteUser trava as linhas de playgroups dos vinculos antes de conferir o papel; transferOwnership aborta se o UPDATE do alvo afetar 0 linhas (user-repository.ts:97, playgroup-service.ts:305)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (MTG) com dois casos nomeados, um para cada ordem (transferencia travada primeiro / remocao travada primeiro, padrao lockPlaygroup+sleep): nas duas ordens, SELECT count(*) dos owner do playgroup = 1 ao final, e a operacao perdedora responde 404 member-not-found ou 409 owner-must-transfer. Os casos falham contra o codigo atual.",
+          "met": true,
+          "evidence": "Fonte: MTG/test/correcao-review.test.ts (npm test do MTG, banco mtg_test: 43/43 pass, 0 fail). Os dois casos novos foram escritos e rodados ANTES da correção: 0 pass / 2 fail; depois da correção: 2/2.\nAntes da correção (código d41cfda):\n  RV2.1 ordem A (transferir, depois apagar) → 204  | donos: 0\n  RV2.1 ordem B (apagar, depois transferir) → 200  | donos: 0   (resposta do transfer: único membro restante com role admin)\nDepois da correção:\n✔ RV2.1 transferência começa primeiro: quem recebe a posse e apaga a conta na mesma hora é recusado\n  RV2.1 ordem A (transferir, depois apagar) → 409 owner-must-transfer | donos: 1 (o alvo, que recebeu a posse)\n✔ RV2.1 remoção começa primeiro: a transferência para a conta que some volta inteira com 404\n  RV2.1 ordem B (apagar, depois transferir) → 404 member-not-found | donos: 1 (o dono original; a transação voltou inteira)\nComo o teste segura a corrida: holdTransaction/lockPlaygroup abrem uma transação à parte (QueryRunner) com os mesmos comandos do lado concorrente, sem commit; a chamada HTTP do outro lado sai, espera 300 ms e só então o commit acontece.\nCorreção: user-repository.deleteUser trava as linhas de playgroups dos vínculos da conta (SELECT p.id ... ORDER BY p.id FOR UPDATE OF p) antes de conferir o papel owner — mesma ordem de lock do withLockedPlaygroup; playgroup-service.transferOwnership confere affected === 1 no UPDATE do alvo e lança memberNotFound() se não.\nChave desligada: compare-http.sh rv2 (API do HEAD d41cfda x working tree, mtg_db) → 106 chamadas, todas 200, DIFF HTTP VAZIO. Retrato snapshot-jogo.mjs --local (mtg_db) → sha 0bacc186d1c5744a…, igual ao da fase 11 (diff vazio)."
+        },
+        {
+          "id": "RV2.2",
+          "criterion": "A reconciliacao so atribui a Magicria partidas sem playgroup cujos jogadores sao todos membros atuais dela; as demais ficam NULL e sao listadas (virada-playgroups.mjs:76, README.md:156)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `npm test` (MTG) com o caso nomeado: com a chave desligada depois da virada, uma partida so de membros da Magicria e uma so de membros de outro playgroup; depois de `--reconcile`, a primeira aparece em GET /match da Magicria, a segunda continua com playgroup_id NULL (SELECT mostrado), aparece na lista de ambiguas impressa pelo script e nao aparece em GET /match nem no ranking da Magicria. Rodar de novo nao muda nada.",
+          "met": true,
+          "evidence": "Fonte: MTG/test/correcao-review.test.ts (npm test do MTG: 43/43). Caso novo rodado ANTES da correção: falhou —\n  \"partidas sem playgroup atribuídas: 2\" (a da Quinta foi para a Magicria).\nDepois da correção:\n✔ RV2.2 reconciliação só leva à Magicria partidas cujos jogadores são todos da Magicria\nRV2.2 reconciliação → → banco: localhost:5432/mtg_test (local) | ✔ reconciliação na Magicria (…). | partidas sem playgroup atribuídas: 1 | contas vinculadas como membro: 0 (sem --with-accounts) | contas ainda sem nenhum playgroup: 0 | 1 partidas ambíguas não atribuídas (jogadores fora da Magicria; ficam sem playgroup): | #3  2026-12-05 04:43  Quinta 1, Quinta 2\n  matches.playgroup_id: partida Magicria → id da Magicria; partida Quinta → NULL.\n  GET /match (Magicria) traz a da Magicria e não a da Quinta; GET /match/ranking (Magicria) não tem o jogador da Quinta.\n  Rodar de novo: \"partidas sem playgroup atribuídas: 0\" e a mesma \"1 partidas ambíguas\" — idempotente.\n  RV1.5 continua passando (partida só com membros da Magicria é atribuída; \"0 partidas ambíguas\").\nCorreção: scripts/virada-playgroups.mjs --reconcile — com --with-accounts vincula as contas antes; UPDATE só onde NOT EXISTS jogador fora da Magicria; lista as ambíguas (id, data, jogadores) com o total. README: passo 5 e rollback explicam as ambíguas e o UPDATE manual; o destino padrão fica no H.3 (B6)."
+        },
+        {
+          "id": "RV2.3",
+          "criterion": "Com GET /playgroups falhando, um 403 not-a-member nao entra em laco: o id revogado sai do ativo, um aviso so e no maximo uma navegacao (playgroup.service.ts:145)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saida do `ng test` (MTG-ui, sem ng serve rodando) com o spec nomeado (HttpTestingController + fake timers): /playgroups responde 503 e /match responde 403 not-a-member para o id guardado; o NotificationService recebe 1 aviso, o Router navega no maximo 1 vez, e a chamada seguinte a /match sai sem o id revogado em X-Playgroup-Id. O caso falha contra o codigo atual.",
+          "met": true,
+          "evidence": "Fonte: MTG-ui/src/app/shared/playgroup/playgroup-load.spec.ts (HttpTestingController + authInterceptor real + fake timers; NotificationService.warning e Router.navigateByUrl espiados). Cada \"tela\" faz GET /match; se o X-Playgroup-Id for o revogado, responde 403 not-a-member; toda GET /playgroups responde 503.\nAntes da correção (código 343e3f5): 2 fail — \"expected \"warning\" to be called 1 times, but got 4 times\" (4 telas → 4 avisos e 4 navegações: o laço).\nDepois da correção (ng test --include do spec: 7/7; ng test completo com o servidor parado: 23 arquivos, 250/250; ng build ok):\n  ✓ com a lista já carregada: um aviso (\"Agora você está em Quinta.\"), no máximo uma navegação, as 3 chamadas seguintes saem com X-Playgroup-Id pg-outro\n  ✓ sem nenhuma lista ainda: um aviso, no máximo uma navegação, as 3 chamadas seguintes saem SEM o cabeçalho; playgroup-id removido do localStorage\n  ✓ quando a lista volta, vale a resposta dela (enforced true, ativo pg-novo)\n  ✓ os 4 casos do RV1.4 continuam (503 mantém o guardado; 404 e enforced:false → sem cabeçalho)\nCorreção: PlaygroupService.load() devolve Promise<boolean> (true = a API respondeu, inclusive 404; false = falha passageira). handleLostAccess: se a recarga falhou, tira da lista o id recusado, setActive(chooseActive(null, restante)), avisa e navega uma vez só (warnedWhileDown, zerado quando a lista responde ou no clear). Chave desligada: o 403 not-a-member não existe, nada muda."
+        }
+      ]
+    },
+    {
       "id": "inspecao-humana",
       "title": "Inspecao humana e virada em producao",
       "file": "fase12-inspecao-humana.md",
@@ -1337,7 +1396,7 @@
           "kind": "structural",
           "needsHuman": true,
           "visual": false,
-          "expectedEvidence": "Cada achado de negocio do pr-review-guiado com a decisao do usuario. Achados de negocio do review ciclo 1 (fase11.1): (B1) dono que transfere a posse pelo 'Sair' nao sai em seguida — decidir se o app conclui a saida apos transferir (FX-007 passo 3); (B2) sessao deslizante de 30d sem revogacao: trocar o PIN nao invalida tokens antigos e token vazado se renova indefinidamente — confirmar o trade-off; (B3) apagar a conta: politica para quem e dono (bloquear x transferir automaticamente) e o que acontece com os vinculos; (B4) contas criadas com a chave desligada apos a virada/rollback: entram ou nao na Magicria na reconciliacao (RV1.5); (B5) criar playgroup sem limite de quantidade/taxa por conta.",
+          "expectedEvidence": "Cada achado de negocio do pr-review-guiado com a decisao do usuario. Achados de negocio do review ciclo 1 (fase11.1): (B1) dono que transfere a posse pelo 'Sair' nao sai em seguida — decidir se o app conclui a saida apos transferir (FX-007 passo 3); (B2) sessao deslizante de 30d sem revogacao: trocar o PIN nao invalida tokens antigos e token vazado se renova indefinidamente — confirmar o trade-off; (B3) apagar a conta: politica para quem e dono (bloquear x transferir automaticamente) e o que acontece com os vinculos; (B4) contas criadas com a chave desligada apos a virada/rollback: entram ou nao na Magicria na reconciliacao (RV1.5); (B5) criar playgroup sem limite de quantidade/taxa por conta. Achados de negocio do review ciclo 2 (fase11.2): (B6) partidas registradas durante um rollback por quem nao e da Magicria (ou com jogadores de playgroups diferentes): destino padrao das que a reconciliacao deixar como ambiguas (ficam fora de qualquer playgroup, vao para o playgroup mais antigo em comum dos jogadores, ou decisao caso a caso) (RV2.2); (B7) com a chave desligada, DELETE /users/:id do dono de um playgroup agora tambem e recusado com 409 owner-must-transfer (antes da virada nao ha dono, entao nada muda; durante um rollback muda) — confirmar que a protecao vale tambem com a chave desligada.",
           "met": false,
           "evidence": ""
         },

@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { authInterceptor } from '../../interceptors/auth.interceptors';
 import { environment } from '../../../environments/environment';
 import { PLAYGROUP_KEY, PlaygroupService } from './playgroup.service';
+import { NotificationService } from '../notification/notification.service';
 
 /**
  * RV1.4: só uma resposta de `GET /playgroups` decide se a feature vale. Uma
@@ -92,5 +93,84 @@ describe('PlaygroupService · carga da lista', () => {
     const req = backend.expectOne(MATCH);
     expect(req.request.headers.has('X-Playgroup-Id')).toBe(false);
     req.flush([]);
+  });
+
+  /**
+   * RV2.3: removido do ativo com a lista fora do ar. Cada tela que abre manda
+   * o id guardado, leva 403 not-a-member e dispara o lostAccess; sem a lista,
+   * o id revogado não pode continuar no cabeçalho, senão vira laço de aviso
+   * e navegação.
+   */
+  describe('perdeu o acesso com a lista falhando', () => {
+    const NOT_A_MEMBER = { code: 'not-a-member', message: 'Você não faz parte deste playgroup.' };
+    let warnings: ReturnType<typeof vi.spyOn>;
+    let navigations: ReturnType<typeof vi.spyOn>;
+    const sent: (string | null)[] = [];
+
+    beforeEach(() => {
+      sent.length = 0;
+      warnings = vi.spyOn(TestBed.inject(NotificationService), 'warning').mockImplementation(() => undefined as never);
+      navigations = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    });
+
+    /** Responde as listas pendentes com 503 e deixa as promessas andarem (sem disparar as novas tentativas). */
+    async function listDown(): Promise<void> {
+      for (let i = 0; i < 5; i++) {
+        for (const r of backend.match(LIST)) r.flush({ message: 'x' }, { status: 503, statusText: 'x' });
+        await vi.advanceTimersByTimeAsync(0);
+      }
+    }
+
+    /** Uma tela abre: GET /match, com 403 se o cabeçalho levar o id revogado. */
+    async function screenOpens(): Promise<void> {
+      http.get(MATCH).subscribe({ error: () => undefined });
+      const req = backend.expectOne(MATCH);
+      const id = req.request.headers.get('X-Playgroup-Id');
+      sent.push(id);
+      if (id === 'pg-guardado') req.flush(NOT_A_MEMBER, { status: 403, statusText: 'Forbidden' });
+      else req.flush([]);
+      await listDown();
+    }
+
+    it('com a lista já carregada: um aviso, cai no outro playgroup e não volta a mandar o revogado', async () => {
+      const done = playgroups.load();
+      backend.expectOne(LIST).flush({ enforced: true, playgroups: [
+        { id: 'pg-guardado', name: 'Mesa', role: 'member' },
+        { id: 'pg-outro', name: 'Quinta', role: 'member' },
+      ] });
+      await done;
+
+      for (let i = 0; i < 4; i++) await screenOpens();
+
+      expect(warnings).toHaveBeenCalledTimes(1);
+      expect(warnings.mock.calls[0][1]).toEqual({ description: 'Agora você está em Quinta.' });
+      expect(navigations.mock.calls.length).toBeLessThanOrEqual(1);
+      expect(sent.slice(1)).toEqual(['pg-outro', 'pg-outro', 'pg-outro']);
+      expect(playgroups.activeId()).toBe('pg-outro');
+    });
+
+    it('sem nenhuma lista ainda: um aviso, no máximo uma navegação, e /match sai sem o id revogado', async () => {
+      await loadAnswering(503);
+
+      for (let i = 0; i < 4; i++) await screenOpens();
+
+      expect(warnings).toHaveBeenCalledTimes(1);
+      expect(navigations.mock.calls.length).toBeLessThanOrEqual(1);
+      expect(sent[0]).toBe('pg-guardado');
+      expect(sent.slice(1)).toEqual([null, null, null]);
+      expect(localStorage.getItem(PLAYGROUP_KEY)).toBeNull();
+    });
+
+    it('quando a lista volta, vale a resposta dela', async () => {
+      await loadAnswering(503);
+      await screenOpens();
+
+      vi.advanceTimersByTime(2000);
+      backend.expectOne(LIST).flush({ enforced: true, playgroups: [{ id: 'pg-novo', name: 'Liga', role: 'member' }] });
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(playgroups.enforced()).toBe(true);
+      expect(playgroups.activeId()).toBe('pg-novo');
+    });
   });
 });
