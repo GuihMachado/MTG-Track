@@ -1462,7 +1462,7 @@
           "visual": false,
           "expectedEvidence": "Os pares app x mockup em .claude/plan/playgroups/pr/images/ e a confirmacao visual do usuario, item a item, conforme a lista do fase12-inspecao-humana.md. Reprovacao gera fase de correcao; nao reabre fase done.",
           "met": false,
-          "evidence": ""
+          "evidence": "A pedido do usuário, a conferência é feita na issue https://github.com/GuihMachado/MTG-Track/issues/1: 19 pares app x mockup (tema escuro, 1440 e 375, imagens fixadas no commit 5c253bf, com o print do dono saindo refeito depois da B1), o ensaio da virada e o checklist das diferenças do H.2. met quando o usuário aprovar ou pedir correções."
         },
         {
           "id": "H.2",
@@ -1492,7 +1492,7 @@
           "visual": false,
           "expectedEvidence": "Saida do retrato de producao antes; saida do `virada-playgroups.mjs --owner-email=<conta do Guilherme>` em producao; PLAYGROUPS_ENFORCED ligada no Render; retrato depois com diff vazio (CA-011.3); uma conta nova sem convite no vazio (CA-011.4). Contas de teste, se houver, removidas pelo app (pergunta em aberto 1).",
           "met": false,
-          "evidence": ""
+          "evidence": "Checklist com comandos entregue ao usuário (D:/Projetos/MTG-track/checklist-virada-producao.md, fora dos repos), seguindo o MTG/README.md com o passo de reconciliação. Execução em produção é do usuário."
         },
         {
           "id": "H.5",
