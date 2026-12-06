@@ -77,13 +77,28 @@
                 [class.lethal]="seat.lethal">{{ seat.value }}</span>
 
           @for (f of floatsFor(seat.player.id); track f.key) {
-            <span class="delta-float" aria-hidden="true"
-                  [class.pos]="f.amount > 0"
-                  [class.neg]="f.amount < 0"
-                  [class.leaving]="f.leaving"
-                  (animationend)="f.leaving && onFloatDone(f.key)">
-              {{ f.amount > 0 ? '+' + f.amount : f.amount }}
-            </span>
+            @if (f.kind === 'life') {
+              <span class="delta-float" aria-hidden="true"
+                    [class.pos]="f.amount > 0"
+                    [class.neg]="f.amount < 0"
+                    [class.leaving]="f.leaving"
+                    (animationend)="f.leaving && onFloatDone(f.key)">
+                {{ f.amount > 0 ? '+' + f.amount : f.amount }}
+              </span>
+            } @else {
+              <!-- Golpe de comandante: espada + número. Vermelho em quem levou,
+                   ouro em quem bateu. Uma correção (−1 na rosca) inverte o sinal. -->
+              <span class="delta-float cmd" aria-hidden="true"
+                    [class.neg]="f.kind === 'cmd-taken'"
+                    [class.dealt]="f.kind === 'cmd-dealt'"
+                    [class.leaving]="f.leaving"
+                    (animationend)="f.leaving && onFloatDone(f.key)">
+                <svg class="delta-icon" [attr.viewBox]="iconViewBox" fill="currentColor">
+                  <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="swordPath" />
+                </svg>
+                {{ f.amount > 0 && f.kind === 'cmd-taken' ? '+' + f.amount : f.amount }}
+              </span>
+            }
           }
         </span>
 

@@ -1,0 +1,117 @@
+/* Avisos passageiros dos assentos (float-deltas.ts). Folha própria, ao lado
+   de life-grid.css, para a mesa caber no orçamento de 8 kB por folha. */
+
+/* Chip de dano/cura: acumula os toques da janela e sai flutuando. */
+.delta-float {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  translate: 0.45rem -50%;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: max(11px, calc(var(--life-fit) * 0.14));
+  line-height: 1;
+  padding: 0.28em 0.7em;
+  border-radius: 999px;
+  animation: delta-in 160ms ease-out;
+}
+
+.delta-float.pos {
+  color: #d6ffea;
+  background: rgba(52, 211, 158, 0.9);
+  box-shadow: 0 6px 16px -4px rgba(52, 211, 158, 0.9);
+}
+
+.delta-float.neg {
+  color: #ffd9d4;
+  background: rgba(214, 59, 47, 0.9);
+  box-shadow: 0 6px 16px -4px rgba(214, 59, 47, 0.9);
+}
+
+.delta-float.leaving {
+  animation: delta-out 1.2s ease-out forwards;
+}
+
+@keyframes delta-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0.95;
+    scale: 1;
+  }
+}
+
+/* Sobe pouco de propósito: fica na folga lateral, sem sobrepor nada.
+   Os primeiros 40% seguram o número parado e legível; só então ele desbota. */
+@keyframes delta-out {
+  0%,
+  40% {
+    opacity: 0.95;
+    translate: 0.45rem -50%;
+  }
+  100% {
+    opacity: 0;
+    translate: 0.45rem calc(-50% - 14px);
+  }
+}
+
+/* Dano de comandante: do lado oposto ao aviso de vida, para os dois poderem
+   estar na tela juntos sem se cobrir. Quem levou vê o golpe em vermelho com a
+   espada; quem bateu vê o mesmo número em ouro (o único acento do sistema). */
+.delta-float.cmd {
+  left: auto;
+  right: 100%;
+  translate: -0.45rem -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.delta-float.cmd.leaving {
+  animation-name: delta-out-left;
+}
+
+.delta-float.dealt {
+  color: #2a2008;
+  background: rgb(var(--accent-rgb) / 0.92);
+  box-shadow: 0 6px 16px -4px rgb(var(--accent-rgb) / 0.9);
+}
+
+.delta-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+@keyframes delta-out-left {
+  0%,
+  40% {
+    opacity: 0.95;
+    translate: -0.45rem -50%;
+  }
+  100% {
+    opacity: 0;
+    translate: -0.45rem calc(-50% - 14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delta-float {
+    animation: none;
+  }
+
+  .delta-float.leaving,
+  .delta-float.cmd.leaving {
+    animation: delta-fade 400ms ease-out forwards;
+  }
+
+  @keyframes delta-fade {
+    to {
+      opacity: 0;
+    }
+  }
+}

@@ -13,6 +13,7 @@
       [pickedId]="pickedSeatId()"
       [turn]="turn()"
       [winnerId]="crownedSeatId()"
+      [commanderHits]="commanderHits()"
       (lifeChange)="onLifeChange($event)"
       (counterChange)="onCounterChange($event)"
       (pick)="onSeatPick($event)"
@@ -59,7 +60,7 @@
 }
 
 @if (arranging()) {
-  <div class="fixed inset-x-3 top-3 z-50 flex items-center justify-between gap-3 rounded-lg plate px-4 py-3 backdrop-blur-[12px]">
+  <div class="fixed inset-x-3 top-[max(0.75rem,var(--safe-top))] z-50 flex items-center justify-between gap-3 rounded-lg plate px-4 py-3 backdrop-blur-[12px]">
     <p class="text-sm text-foreground-muted">
       {{ pickedSeatId() === null
           ? 'Toque em dois jogadores para trocá-los de lugar.'

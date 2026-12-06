@@ -9,7 +9,7 @@ import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { LifeGrid, SeatPlayer } from './life-grid/life-grid';
+import { CommanderHitBatch, LifeGrid, SeatPlayer } from './life-grid/life-grid';
 import { SEAT_COLOR_ORDER, SEAT_COLORS, SeatColorCode } from './seat-colors';
 import { CounterMap, CounterType, emptyCounters, normalizeCounters } from './counters';
 import { DiceRoll, RadialMenu, TableCommand } from './radial-menu/radial-menu';
@@ -114,6 +114,11 @@ export class Match implements OnInit, OnDestroy {
   protected turn = signal(1);
   /** Comandos da mesa, abertos pelo hub central. */
   protected menuOpen = signal(false);
+  /** Golpes de comandante entregues à mesa quando a rosca fecha. */
+  protected commanderHits = signal<CommanderHitBatch | null>(null);
+  /** Somados enquanto a rosca está aberta, por `vítima:fonte`. */
+  private pendingHits = new Map<string, { victimId: number; sourceId: number; amount: number }>();
+  private hitSeq = 0;
   /** Resultado do último sorteio, mostrado na vista de Dado. */
   protected diceResult = signal<DiceRoll | null>(null);
   private diceSeq = 0;
@@ -404,14 +409,27 @@ export class Match implements OnInit, OnDestroy {
    * normal: o que entra no acumulado sai da vida, e o −1 devolve o ponto.
    */
   protected applyCommanderHit(victimId: number, sourceId: number, delta: number): void {
+    const victim = this.players().find(p => p.id === victimId);
+    if (!victim) return;
+    const { damage, applied } = applyCommanderDamage(victim.commanderDamage, sourceId, delta);
+    if (applied === 0) return;
+
     this.players.update(players =>
-      players.map(p => {
-        if (p.id !== victimId) return p;
-        const { damage, applied } = applyCommanderDamage(p.commanderDamage, sourceId, delta);
-        return applied === 0 ? p : { ...p, commanderDamage: damage, life: p.life - applied };
-      }),
+      players.map(p => (p.id === victimId ? { ...p, commanderDamage: damage, life: p.life - applied } : p)),
     );
     this.persistSeats();
+
+    // O aviso no assento sai quando a rosca fechar: soma os toques do par.
+    const key = `${victimId}:${sourceId}`;
+    const pending = this.pendingHits.get(key);
+    this.pendingHits.set(key, { victimId, sourceId, amount: (pending?.amount ?? 0) + applied });
+  }
+
+  /** Entrega à mesa o que foi lançado com a rosca aberta (o saldo de cada par). */
+  private releaseCommanderHits(): void {
+    const hits = [...this.pendingHits.values()].filter(hit => hit.amount !== 0);
+    this.pendingHits.clear();
+    if (hits.length > 0) this.commanderHits.set({ seq: ++this.hitSeq, hits });
   }
 
   /** Toque de ± num assento cujo contador ativo não é a vida. */
@@ -576,6 +594,7 @@ export class Match implements OnInit, OnDestroy {
   protected closeMenu(): void {
     this.menuOpen.set(false);
     this.diceResult.set(null);
+    this.releaseCommanderHits();
   }
 
   private roll(id: string): string {

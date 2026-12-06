@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, OnDestroy, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, OnDestroy, output, signal, untracked } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { SeatColorCode, SeatPaint, paintSeats, seatPaint } from '../seat-colors';
 import { SeatSlot, TapZone, gridRows, lifeFontSize, seatSlots } from './grid-layout';
@@ -7,7 +7,7 @@ import { CounterMap, CounterType } from '../counters';
 import { CommanderDamage, DamageLevel, damageChips, isCommanderLethal } from '../commander-damage';
 import { MTG_ICON_PATHS, MTG_ICON_VIEWBOX } from '../../../shared/icons/mtg-icons';
 import { commanderArtUrl } from '../../../shared/match-utils';
-import { FLOAT_WINDOW_MS, LifeFloat, markLeaving, removeFloat, upsertFloat } from './float-deltas';
+import { FloatKind, FLOAT_WINDOW_MS, LifeFloat, markLeaving, removeFloat, upsertFloat } from './float-deltas';
 import {
   cycleCounter,
   SEAT_COUNTER_DEFS,
@@ -100,7 +100,7 @@ interface SwipeStart {
   standalone: true,
   imports: [NgClass, TableHub],
   templateUrl: './life-grid.html',
-  styleUrl: './life-grid.css',
+  styleUrls: ['./life-grid.css', './float-deltas.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LifeGrid implements OnDestroy {
@@ -113,6 +113,12 @@ export class LifeGrid implements OnDestroy {
   turn = input(1);
   /** Vencedor recém-confirmado: a mesa acende o assento dele antes de sair. */
   winnerId = input<number | null>(null);
+  /**
+   * Golpes de comandante lançados pela rosca, entregues quando ela fecha (com
+   * ela aberta o véu cobre a mesa e o aviso passaria sem ser visto). `seq`
+   * muda a cada entrega, então o mesmo golpe repetido também acende.
+   */
+  commanderHits = input<CommanderHitBatch | null>(null);
 
   lifeChange = output<{ id: number; delta: number }>();
   counterChange = output<{ id: number; kind: 'poison' | CounterType; delta: number }>();
@@ -126,7 +132,8 @@ export class LifeGrid implements OnDestroy {
   /** Deltas flutuantes agregados (§2.1), ancorados ao lado do numeral. */
   protected floats = signal<LifeFloat[]>([]);
   private floatSeq = 0;
-  private floatTimers = new Map<number, ReturnType<typeof setTimeout>>();
+  /** Um timer por assento e tipo de aviso: `${seatId}:${kind}`. */
+  private floatTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /**
    * A escada de entrada só vive enquanto a mesa nasce. Na troca de lugares o
    * Angular move os nós, e mover reinicia a animação de uma classe que ficou
@@ -148,6 +155,20 @@ export class LifeGrid implements OnDestroy {
 
   protected readonly iconViewBox = MTG_ICON_VIEWBOX;
   protected readonly swordPath = MTG_ICON_PATHS.commander;
+
+  constructor() {
+    // Cada entrega vira dois avisos: o golpe em quem levou e em quem bateu.
+    effect(() => {
+      const batch = this.commanderHits();
+      if (!batch) return;
+      untracked(() => {
+        for (const hit of batch.hits) {
+          this.pushFloat(hit.victimId, -hit.amount, 'cmd-taken');
+          this.pushFloat(hit.sourceId, hit.amount, 'cmd-dealt');
+        }
+      });
+    });
+  }
 
   protected rowsTemplate = computed(() => `repeat(${gridRows(this.players().length)}, minmax(0, 1fr))`);
   protected lifeSize = computed(() => lifeFontSize(this.players().length));
@@ -316,23 +337,31 @@ export class LifeGrid implements OnDestroy {
     return badges;
   }
 
-  private pushFloat(seatId: number, delta: number): void {
-    this.floats.update(list => upsertFloat(list, seatId, delta, ++this.floatSeq));
+  private pushFloat(seatId: number, delta: number, kind: FloatKind = 'life'): void {
+    this.floats.update(list => upsertFloat(list, seatId, delta, ++this.floatSeq, kind));
 
-    clearTimeout(this.floatTimers.get(seatId));
+    const timerKey = `${seatId}:${kind}`;
+    clearTimeout(this.floatTimers.get(timerKey));
     this.floatTimers.set(
-      seatId,
+      timerKey,
       setTimeout(() => {
-        this.floats.update(list => markLeaving(list, seatId));
-        this.floatTimers.delete(seatId);
+        this.floats.update(list => markLeaving(list, seatId, kind));
+        this.floatTimers.delete(timerKey);
       }, FLOAT_WINDOW_MS),
     );
   }
 
   /** Fecha o float ativo do assento na hora (troca de contador no meio da janela). */
   private closeFloat(seatId: number): void {
-    clearTimeout(this.floatTimers.get(seatId));
-    this.floatTimers.delete(seatId);
+    const timerKey = `${seatId}:life`;
+    clearTimeout(this.floatTimers.get(timerKey));
+    this.floatTimers.delete(timerKey);
     this.floats.update(list => markLeaving(list, seatId));
   }
+}
+
+/** Golpes de comandante somados enquanto a rosca esteve aberta. */
+export interface CommanderHitBatch {
+  seq: number;
+  hits: { victimId: number; sourceId: number; amount: number }[];
 }

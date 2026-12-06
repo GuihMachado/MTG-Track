@@ -232,62 +232,6 @@
   text-shadow: none;
 }
 
-/* Chip de dano/cura: acumula os toques da janela e sai flutuando. */
-.delta-float {
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  translate: 0.45rem -50%;
-  pointer-events: none;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: max(11px, calc(var(--life-fit) * 0.14));
-  line-height: 1;
-  padding: 0.28em 0.7em;
-  border-radius: 999px;
-  animation: delta-in 160ms ease-out;
-}
-
-.delta-float.pos {
-  color: #d6ffea;
-  background: rgba(52, 211, 158, 0.9);
-  box-shadow: 0 6px 16px -4px rgba(52, 211, 158, 0.9);
-}
-
-.delta-float.neg {
-  color: #ffd9d4;
-  background: rgba(214, 59, 47, 0.9);
-  box-shadow: 0 6px 16px -4px rgba(214, 59, 47, 0.9);
-}
-
-.delta-float.leaving {
-  animation: delta-out 1.2s ease-out forwards;
-}
-
-@keyframes delta-in {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
-  to {
-    opacity: 0.95;
-    scale: 1;
-  }
-}
-
-/* Sobe pouco de propósito: fica na folga lateral, sem sobrepor nada. */
-@keyframes delta-out {
-  0% {
-    opacity: 0.95;
-    translate: 0.45rem -50%;
-  }
-  100% {
-    opacity: 0;
-    translate: 0.45rem calc(-50% - 14px);
-  }
-}
-
 /* Pip de cor + contadores na mesma linha. */
 .chips {
   display: inline-flex;
@@ -589,19 +533,5 @@
 
   .seat:has(.tap:active) {
     transform: none;
-  }
-
-  .delta-float {
-    animation: none;
-  }
-
-  .delta-float.leaving {
-    animation: delta-fade 400ms ease-out forwards;
-  }
-
-  @keyframes delta-fade {
-    to {
-      opacity: 0;
-    }
   }
 }
