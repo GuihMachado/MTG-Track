@@ -202,13 +202,32 @@ export class PlaygroupManage {
     if (result?.kind === 'transfer') this.transfer(result.userId);
   }
 
-  private transfer(userId: number): void {
+  /**
+   * Passa a posse. Vindo do "Sair" (`leaving`), o dono sai logo depois, como
+   * no FX-007 passo 3 (decisão B1 do H.3).
+   */
+  private transfer(userId: number, leaving = false): void {
     const d = this.detail();
     if (!d) return;
     void this.run(() => firstValueFrom(this.api.transfer(d.id, userId)), async detail => {
       this.detail.set(detail);
-      await this.playgroups.load();
       const name = detail.members.find(m => m.id === userId)?.name ?? 'O novo dono';
+      if (leaving) {
+        try {
+          await firstValueFrom(this.api.leave(d.id));
+        } catch {
+          // A posse já passou; ele ficou como administrador e pode sair de novo.
+          await this.playgroups.load();
+          this.notify.warning(`${name} agora é o dono`, {
+            description: 'Mas não deu para sair agora. Toque em Sair de novo.',
+          });
+          return;
+        }
+        this.notify.success(`Você saiu de ${d.name}`, { description: `${name} agora é o dono.` });
+        await this.playgroups.leftActive();
+        return;
+      }
+      await this.playgroups.load();
       this.notify.success(`${name} agora é o dono`, { description: 'Você continua como administrador.' });
     });
   }
@@ -225,7 +244,7 @@ export class PlaygroupManage {
         return;
       }
       const result = await this.ask({ kind: 'transfer', candidates, leaving: true });
-      if (result?.kind === 'transfer') this.transfer(result.userId);
+      if (result?.kind === 'transfer') this.transfer(result.userId, true);
       return;
     }
     this.notify.confirm(`Sair de ${d.name}?`, () => {

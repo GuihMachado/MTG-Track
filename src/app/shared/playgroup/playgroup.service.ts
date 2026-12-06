@@ -63,7 +63,7 @@ export class PlaygroupService {
       .then(({ enforced, playgroups }) => {
         const recovered = this.failures > 0;
         this.failures = 0;
-        this.warnedWhileDown = false;
+        this.resetLostWhileDown();
         this.enforced.set(enforced);
         this.list.set(enforced ? playgroups : []);
         this.setActive(enforced ? chooseActive(this.stored(), playgroups) : null);
@@ -146,8 +146,17 @@ export class PlaygroupService {
   }
 
   private losing: Promise<void> | null = null;
-  /** Já avisou (e navegou) por uma perda de acesso com a lista fora do ar. */
-  private warnedWhileDown = false;
+  /**
+   * Com a lista fora do ar: os ids já avisados (um aviso por playgroup
+   * perdido, decisão B9) e se já navegou (uma vez só, RV2.3).
+   */
+  private warnedWhileDown = new Set<string | null>();
+  private navigatedWhileDown = false;
+
+  private resetLostWhileDown(): void {
+    this.warnedWhileDown.clear();
+    this.navigatedWhileDown = false;
+  }
 
   private async handleLostAccess(refusedId: string | null): Promise<void> {
     const lostName = this.list().find(p => p.id === refusedId)?.name;
@@ -161,8 +170,8 @@ export class PlaygroupService {
       const remaining = this.list().filter(p => p.id !== refusedId);
       this.list.set(remaining);
       if (refusedId === this.activeId()) this.setActive(chooseActive(null, remaining));
-      if (this.warnedWhileDown) return;
-      this.warnedWhileDown = true;
+      if (this.warnedWhileDown.has(refusedId)) return;
+      this.warnedWhileDown.add(refusedId);
     }
     const next = this.active();
     this.notify.warning(
@@ -175,6 +184,10 @@ export class PlaygroupService {
             : 'Não deu para carregar a sua lista agora; tentamos de novo em instantes.',
       },
     );
+    if (!answered) {
+      if (this.navigatedWhileDown) return;
+      this.navigatedWhileDown = true;
+    }
     this.router.navigateByUrl('/dashboard', { onSameUrlNavigation: 'reload' });
   }
 
@@ -248,7 +261,7 @@ export class PlaygroupService {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     this.failures = 0;
-    this.warnedWhileDown = false;
+    this.resetLostWhileDown();
     this.enforced.set(null);
     this.list.set([]);
     this.activeId.set(null);

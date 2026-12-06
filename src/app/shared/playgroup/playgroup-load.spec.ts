@@ -182,6 +182,28 @@ describe('PlaygroupService · carga da lista', () => {
       expect(sent).toEqual(['pg-guardado']);
     });
 
+    it('B9: uma segunda perda real com a lista fora avisa de novo, sem navegar de novo', async () => {
+      const done = playgroups.load();
+      backend.expectOne(LIST).flush({ enforced: true, playgroups: [
+        { id: 'pg-guardado', name: 'Mesa', role: 'member' },
+        { id: 'pg-outro', name: 'Quinta', role: 'member' },
+        { id: 'pg-terceiro', name: 'Liga', role: 'member' },
+      ] });
+      await done;
+
+      await screenOpens();
+      expect(playgroups.activeId()).toBe('pg-outro');
+      http.get(MATCH).subscribe({ error: () => undefined });
+      backend.expectOne(MATCH).flush(NOT_A_MEMBER, { status: 403, statusText: 'Forbidden' });
+      await listDown();
+
+      expect(warnings).toHaveBeenCalledTimes(2);
+      expect(warnings.mock.calls.map((c: unknown[]) => c[0])).toEqual(['Você não faz mais parte de Mesa', 'Você não faz mais parte de Quinta']);
+      expect(warnings.mock.calls[1][1]).toEqual({ description: 'Agora você está em Liga.' });
+      expect(navigations).toHaveBeenCalledTimes(1);
+      expect(playgroups.activeId()).toBe('pg-terceiro');
+    });
+
     it('quando a lista volta, vale a resposta dela', async () => {
       await loadAnswering(503);
       await screenOpens();

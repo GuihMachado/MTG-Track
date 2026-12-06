@@ -24,7 +24,7 @@
         <h2>{{ ctx.leaving ? 'Antes de sair, passe a posse' : 'Transferir a posse' }}</h2>
         <p>
           @if (ctx.leaving) {
-            Todo playgroup precisa de um dono. Escolha quem fica com a posse — você continua como administrador e depois pode sair.
+            Todo playgroup precisa de um dono. Escolha quem fica com a posse; em seguida você sai do playgroup.
           } @else {
             A pessoa escolhida vira a dona do playgroup. Você continua como administrador.
           }
@@ -44,7 +44,7 @@
         <div class="actions">
           <button type="button" hlmBtn variant="ghost" (click)="cancel()">Cancelar</button>
           <button type="button" class="btn-primary pill" data-confirm [disabled]="picked() === null" (click)="confirmTransfer()">
-            <ng-icon hlm name="lucideArrowRightLeft" class="!size-4 text-accent" />Transferir posse
+            <ng-icon hlm name="lucideArrowRightLeft" class="!size-4 text-accent" />{{ ctx.leaving ? 'Transferir e sair' : 'Transferir posse' }}
           </button>
         </div>
       }
