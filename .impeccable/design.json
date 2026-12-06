@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T07:03:57.975Z",
+  "title": "Design System: MTG Track",
+  "extensions": {
+    "colorMeta": {
+      "gold-accent": {
+        "role": "primary",
+        "displayName": "Ouro Pergaminho",
+        "canonical": "#E6C77F",
+        "tonalRamp": [
+          "#3B2C1B",
+          "#5E472A",
+          "#8A6A2E",
+          "#A8814A",
+          "#C9A05B",
+          "#E6C77F",
+          "#EED9A6",
+          "#FBF6E9"
+        ]
+      },
+      "gold-accent-paper": {
+        "role": "primary",
+        "displayName": "Ouro Velho",
+        "canonical": "#8A6A2E",
+        "tonalRamp": [
+          "#3B2C1B",
+          "#5E472A",
+          "#8A6A2E",
+          "#A8814A",
+          "#C9A05B",
+          "#E6C77F",
+          "#EED9A6",
+          "#FBF6E9"
+        ]
+      },
+      "price-trophy": {
+        "role": "primary",
+        "displayName": "Ouro de Troféu",
+        "canonical": "#F2DCA8",
+        "tonalRamp": [
+          "#3B2C1B",
+          "#5E472A",
+          "#8A6A2E",
+          "#C9A05B",
+          "#E6C77F",
+          "#F2DCA8",
+          "#F6EBCE",
+          "#FBF6E9"
+        ]
+      },
+      "arcane-state": {
+        "role": "secondary",
+        "displayName": "Violeta Arcano",
+        "canonical": "#7C5CFF",
+        "tonalRamp": [
+          "#2C1966",
+          "#45299E",
+          "#5B3AD1",
+          "#6E4FF0",
+          "#7C5CFF",
+          "#AC9BFF",
+          "#CBBEFF",
+          "#F3F0FF"
+        ]
+      },
+      "arcane-state-soft": {
+        "role": "secondary",
+        "displayName": "Lavanda Arcana",
+        "canonical": "#CBBEFF",
+        "tonalRamp": [
+          "#2C1966",
+          "#45299E",
+          "#5B3AD1",
+          "#6E4FF0",
+          "#7C5CFF",
+          "#AC9BFF",
+          "#CBBEFF",
+          "#F3F0FF"
+        ]
+      },
+      "arcane-state-paper": {
+        "role": "secondary",
+        "displayName": "Violeta Profundo",
+        "canonical": "#5B3AD1",
+        "tonalRamp": [
+          "#2C1966",
+          "#45299E",
+          "#5B3AD1",
+          "#6E4FF0",
+          "#7C5CFF",
+          "#AC9BFF",
+          "#CBBEFF",
+          "#F3F0FF"
+        ]
+      },
+      "mana-white": {
+        "role": "tertiary",
+        "displayName": "Mana Branca",
+        "canonical": "#F3EAD3",
+        "tonalRamp": [
+          "#2E2A1F",
+          "#4A3F27",
+          "#7A6C4E",
+          "#A89A78",
+          "#CFC3A4",
+          "#F3EAD3",
+          "#F8F2E4",
+          "#FDFAF3"
+        ]
+      },
+      "mana-blue": {
+        "role": "tertiary",
+        "displayName": "Mana Azul",
+        "canonical": "#2E6FD1",
+        "tonalRamp": [
+          "#0C1D38",
+          "#132F5C",
+          "#1D4A8F",
+          "#2E6FD1",
+          "#5A8FE0",
+          "#8BB1EA",
+          "#BCD2F3",
+          "#EAF1FC"
+        ]
+      },
+      "mana-black": {
+        "role": "tertiary",
+        "displayName": "Mana Negra",
+        "canonical": "#1E1C22",
+        "tonalRamp": [
+          "#0E0D11",
+          "#1E1C22",
+          "#3A3542",
+          "#5A5266",
+          "#786E8C",
+          "#A39BB2",
+          "#CDC8D6",
+          "#F2F0F5"
+        ]
+      },
+      "mana-black-light": {
+        "role": "tertiary",
+        "displayName": "Cinza-Violeta de Breu",
+        "canonical": "#786E8C",
+        "tonalRamp": [
+          "#1E1C22",
+          "#3A3542",
+          "#5A5266",
+          "#786E8C",
+          "#938AA5",
+          "#ADA6BC",
+          "#CDC8D6",
+          "#F2F0F5"
+        ]
+      },
+      "mana-red": {
+        "role": "tertiary",
+        "displayName": "Mana Vermelha",
+        "canonical": "#D63B2F",
+        "tonalRamp": [
+          "#3A0F0B",
+          "#621A14",
+          "#9A281F",
+          "#D63B2F",
+          "#E2665C",
+          "#EC958E",
+          "#F5C4C0",
+          "#FCEDEC"
+        ]
+      },
+      "mana-green": {
+        "role": "tertiary",
+        "displayName": "Mana Verde",
+        "canonical": "#2F9E5E",
+        "tonalRamp": [
+          "#0C2A19",
+          "#154A2C",
+          "#21733F",
+          "#2F9E5E",
+          "#58B680",
+          "#88CDA4",
+          "#BBE3CB",
+          "#EAF7EF"
+        ]
+      },
+      "mana-colorless": {
+        "role": "tertiary",
+        "displayName": "Mana Incolor",
+        "canonical": "#9AA3AE",
+        "tonalRamp": [
+          "#1F2226",
+          "#373C43",
+          "#565E68",
+          "#79828D",
+          "#9AA3AE",
+          "#B9C0C8",
+          "#D7DBE0",
+          "#F3F5F7"
+        ]
+      },
+      "void": {
+        "role": "neutral",
+        "displayName": "Vazio",
+        "canonical": "#06050B",
+        "tonalRamp": [
+          "#06050B",
+          "#0A0810",
+          "#0D0B14",
+          "#12101B",
+          "#16131F",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350"
+        ]
+      },
+      "void-deep": {
+        "role": "neutral",
+        "displayName": "Vazio Fundo",
+        "canonical": "#08060E",
+        "tonalRamp": [
+          "#06050B",
+          "#0A0810",
+          "#0D0B14",
+          "#12101B",
+          "#16131F",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350"
+        ]
+      },
+      "plate-top": {
+        "role": "neutral",
+        "displayName": "Placa (topo)",
+        "canonical": "#191527",
+        "tonalRamp": [
+          "#0D0B17",
+          "#100E1B",
+          "#141224",
+          "#191527",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350",
+          "#6B6483"
+        ]
+      },
+      "plate-bottom": {
+        "role": "neutral",
+        "displayName": "Placa (base)",
+        "canonical": "#100E1B",
+        "tonalRamp": [
+          "#0D0B17",
+          "#100E1B",
+          "#141224",
+          "#191527",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350",
+          "#6B6483"
+        ]
+      },
+      "plate-alt-top": {
+        "role": "neutral",
+        "displayName": "Placa Irmã (topo)",
+        "canonical": "#171327",
+        "tonalRamp": [
+          "#0D0B17",
+          "#100E1B",
+          "#141224",
+          "#191527",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350",
+          "#6B6483"
+        ]
+      },
+      "plate-alt-bottom": {
+        "role": "neutral",
+        "displayName": "Placa Irmã (base)",
+        "canonical": "#110F1C",
+        "tonalRamp": [
+          "#0D0B17",
+          "#100E1B",
+          "#141224",
+          "#191527",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350",
+          "#6B6483"
+        ]
+      },
+      "seat-plate-top": {
+        "role": "neutral",
+        "displayName": "Placa de Assento (topo)",
+        "canonical": "#141224",
+        "tonalRamp": [
+          "#0D0B17",
+          "#100E1B",
+          "#141224",
+          "#191527",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350",
+          "#6B6483"
+        ]
+      },
+      "seat-plate-bottom": {
+        "role": "neutral",
+        "displayName": "Placa de Assento (base)",
+        "canonical": "#0D0B17",
+        "tonalRamp": [
+          "#0D0B17",
+          "#100E1B",
+          "#141224",
+          "#191527",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350",
+          "#6B6483"
+        ]
+      },
+      "sidebar-ink": {
+        "role": "neutral",
+        "displayName": "Tinta do Menu",
+        "canonical": "#0A0810",
+        "tonalRamp": [
+          "#06050B",
+          "#0A0810",
+          "#0D0B14",
+          "#12101B",
+          "#16131F",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Fio",
+        "canonical": "rgba(255, 255, 255, 0.07)",
+        "tonalRamp": [
+          "#06050B",
+          "#0A0810",
+          "#0D0B14",
+          "#12101B",
+          "#16131F",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Fio Forte",
+        "canonical": "rgba(255, 255, 255, 0.16)",
+        "tonalRamp": [
+          "#06050B",
+          "#0A0810",
+          "#0D0B14",
+          "#12101B",
+          "#16131F",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350"
+        ]
+      },
+      "glass-panel": {
+        "role": "neutral",
+        "displayName": "Vidro de Painel",
+        "canonical": "rgba(21, 18, 34, 0.78)",
+        "tonalRamp": [
+          "#0D0B17",
+          "#100E1B",
+          "#141224",
+          "#191527",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350",
+          "#6B6483"
+        ]
+      },
+      "glass-field": {
+        "role": "neutral",
+        "displayName": "Vidro de Campo",
+        "canonical": "rgba(255, 255, 255, 0.055)",
+        "tonalRamp": [
+          "#06050B",
+          "#0A0810",
+          "#0D0B14",
+          "#12101B",
+          "#16131F",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Texto",
+        "canonical": "#EDEAF5",
+        "tonalRamp": [
+          "#16131F",
+          "#3A3350",
+          "#6B6483",
+          "#9A93AE",
+          "#C7C1D6",
+          "#E4E0EE",
+          "#F1EEF9",
+          "#FAF8FF"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Texto Apagado",
+        "canonical": "#9A93AE",
+        "tonalRamp": [
+          "#16131F",
+          "#3A3350",
+          "#6B6483",
+          "#9A93AE",
+          "#C7C1D6",
+          "#E4E0EE",
+          "#F1EEF9",
+          "#FAF8FF"
+        ]
+      },
+      "text-subtle": {
+        "role": "neutral",
+        "displayName": "Texto Sutil",
+        "canonical": "#6B6483",
+        "tonalRamp": [
+          "#16131F",
+          "#3A3350",
+          "#6B6483",
+          "#9A93AE",
+          "#C7C1D6",
+          "#E4E0EE",
+          "#F1EEF9",
+          "#FAF8FF"
+        ]
+      },
+      "text-faint": {
+        "role": "neutral",
+        "displayName": "Texto Tênue",
+        "canonical": "#5A5470",
+        "tonalRamp": [
+          "#16131F",
+          "#3A3350",
+          "#6B6483",
+          "#9A93AE",
+          "#C7C1D6",
+          "#E4E0EE",
+          "#F1EEF9",
+          "#FAF8FF"
+        ]
+      },
+      "pill-ink-top": {
+        "role": "neutral",
+        "displayName": "Tinta da Pílula (topo)",
+        "canonical": "#1E1B29",
+        "tonalRamp": [
+          "#06050B",
+          "#0A0810",
+          "#0D0B14",
+          "#12101B",
+          "#16131F",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350"
+        ]
+      },
+      "pill-ink-bottom": {
+        "role": "neutral",
+        "displayName": "Tinta da Pílula (base)",
+        "canonical": "#121019",
+        "tonalRamp": [
+          "#06050B",
+          "#0A0810",
+          "#0D0B14",
+          "#12101B",
+          "#16131F",
+          "#1E1A2A",
+          "#2A2438",
+          "#3A3350"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#FAF8FF",
+        "tonalRamp": [
+          "#16131F",
+          "#3A3350",
+          "#6B6483",
+          "#9A93AE",
+          "#C7C1D6",
+          "#E4E0EE",
+          "#F1EEF9",
+          "#FAF8FF"
+        ]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Papel Fundo",
+        "canonical": "#F1EEF9",
+        "tonalRamp": [
+          "#16131F",
+          "#3A3350",
+          "#6B6483",
+          "#9A93AE",
+          "#C7C1D6",
+          "#E4E0EE",
+          "#F1EEF9",
+          "#FAF8FF"
+        ]
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Tinta do Papel",
+        "canonical": "#16131F",
+        "tonalRamp": [
+          "#16131F",
+          "#3A3350",
+          "#6B6483",
+          "#9A93AE",
+          "#C7C1D6",
+          "#E4E0EE",
+          "#F1EEF9",
+          "#FAF8FF"
+        ]
+      },
+      "success": {
+        "role": "neutral",
+        "displayName": "Sucesso",
+        "canonical": "#34D39E",
+        "tonalRamp": [
+          "#06281D",
+          "#0B4A35",
+          "#0E7454",
+          "#1FA77A",
+          "#34D39E",
+          "#71E0BA",
+          "#AEEDD6",
+          "#E8FAF3"
+        ]
+      },
+      "warning": {
+        "role": "neutral",
+        "displayName": "Alerta",
+        "canonical": "#F5B454",
+        "tonalRamp": [
+          "#3A2507",
+          "#5E3D0E",
+          "#9A6413",
+          "#CC8A2A",
+          "#F5B454",
+          "#F8CB87",
+          "#FBE0B9",
+          "#FEF6EA"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Perigo",
+        "canonical": "#FF6B85",
+        "tonalRamp": [
+          "#3D0612",
+          "#6A0C21",
+          "#C4123B",
+          "#E8405F",
+          "#FF6B85",
+          "#FF9AAC",
+          "#FFC8D2",
+          "#FFF0F3"
+        ]
+      },
+      "info": {
+        "role": "neutral",
+        "displayName": "Informação",
+        "canonical": "#5FC8F5",
+        "tonalRamp": [
+          "#05283A",
+          "#0A445F",
+          "#0E6F98",
+          "#2A9DD0",
+          "#5FC8F5",
+          "#8FD8F8",
+          "#C0E9FB",
+          "#EEF9FE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Número de vida na mesa; corpo calculado pelo assento (--life-fit)."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Numerais grandes de configuração."
+      },
+      "headline": {
+        "displayName": "Título de tela",
+        "purpose": "Um por tela, Inter 24/600."
+      },
+      "title": {
+        "displayName": "Título de seção",
+        "purpose": "Seções dentro da tela."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Lista, botão, texto comum."
+      },
+      "body-lg": {
+        "displayName": "Corpo largo",
+        "purpose": "Texto corrido (Regras da Casa)."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Caixa alta com tracking, sempre mono, sempre text-faint."
+      },
+      "data": {
+        "displayName": "Dado",
+        "purpose": "Números de tabela, estatística e preço, tabulares."
+      }
+    },
+    "shadows": [
+      {
+        "name": "elev-1",
+        "value": "0 10px 20px -12px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.05)",
+        "purpose": "Placa irmã: linha dentro de lista, aba ativa."
+      },
+      {
+        "name": "elev-2",
+        "value": "0 20px 40px -20px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.07)",
+        "purpose": "Placa comum: card, cabeçalho, linha principal."
+      },
+      {
+        "name": "elev-3",
+        "value": "0 26px 50px -22px rgba(0,0,0,0.98), inset 0 1px 0 rgba(255,255,255,0.08)",
+        "purpose": "Placa alta: diálogo, folha, painel de vidro."
+      },
+      {
+        "name": "btn-primary",
+        "value": "0 18px 30px -10px rgba(0, 0, 0, 0.95), 0 6px 14px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+        "purpose": "Pílula escura da ação principal."
+      },
+      {
+        "name": "seat",
+        "value": "0 18px 34px -18px rgb(var(--mana-rgb) / var(--shadow-a)), 0 12px 28px -14px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.09)",
+        "purpose": "Assento da mesa, sombra tingida pela mana."
+      },
+      {
+        "name": "well",
+        "value": "inset 0 1px 2px rgba(0,0,0,0.4)",
+        "purpose": "Poço de campo: o campo afunda."
+      },
+      {
+        "name": "focus-field",
+        "value": "0 0 0 3px rgba(124,92,255,0.18), inset 0 1px 2px rgba(0,0,0,0.4)",
+        "purpose": "Campo em foco: halo violeta de 3px."
+      },
+      {
+        "name": "nav-active",
+        "value": "0 14px 24px -14px rgb(230 199 127 / 0.55), 0 8px 16px -10px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.07)",
+        "purpose": "Item ativo do menu lateral, sombra dourada."
+      }
+    ],
+    "motion": [
+      {
+        "name": "rise-in",
+        "value": "rise-in 200ms ease-out backwards (translateY 8px + opacidade)",
+        "purpose": "Tudo que entra: tela, lista, aba, folha."
+      },
+      {
+        "name": "rise-stagger",
+        "value": "28ms por item, para no 6º (140ms)",
+        "purpose": "Escada de entrada de lista."
+      },
+      {
+        "name": "motion-ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Entrada que chega rápido e assenta devagar."
+      },
+      {
+        "name": "motion-ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Algo já na tela mudando de lugar (troca de assentos, 280ms)."
+      },
+      {
+        "name": "press",
+        "value": "100–150ms ease-out",
+        "purpose": "Resposta de toque e hover."
+      },
+      {
+        "name": "floaty",
+        "value": "floaty 6s ease-in-out infinite (5px)",
+        "purpose": "Só a pílula de rodapé."
+      },
+      {
+        "name": "halo",
+        "value": "halo 3.4s ease-in-out infinite (opacidade 0.5–0.95)",
+        "purpose": "Luz que respira atrás do hub; 5s no login."
+      },
+      {
+        "name": "float-delta",
+        "value": "2500ms de janela",
+        "purpose": "Delta de vida e dano de comandante sobre o assento."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Pílula escura em tamanho de linha; a ação principal de qualquer formulário.",
+      "html": "<button class=\"ds-btn-primary\">Salvar partida</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:8px 16px;border-radius:var(--radius-sm,0.625rem);background-image:linear-gradient(180deg,#1e1b29,#121019);border:1px solid rgba(255,255,255,0.12);color:#edeaf5;font:500 14px/1 'Inter',system-ui,sans-serif;box-shadow:0 18px 30px -10px rgba(0,0,0,0.95),0 6px 14px -4px rgba(0,0,0,0.7),0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.1);cursor:pointer;transition:transform 150ms ease-out}.ds-btn-primary:hover{background-image:linear-gradient(180deg,#262233,#171420);transform:translateY(-1px)}.ds-btn-primary:active{transform:translateY(0)}.ds-btn-primary:focus-visible{outline:2px solid #edeaf5;outline-offset:2px}.ds-btn-primary:disabled{background-image:linear-gradient(180deg,#17151f,#0f0d16);border-color:rgba(255,255,255,0.08);color:rgba(255,255,255,0.8);box-shadow:0 12px 24px -14px rgba(0,0,0,0.95),inset 0 1px 0 rgba(255,255,255,0.05);cursor:not-allowed}"
+    },
+    {
+      "name": "Pílula de rodapé",
+      "kind": "button",
+      "refersTo": "cta-pill",
+      "description": "Ação de tela cheia (\"Nova partida\", \"Começar partida\"); o único elemento que flutua.",
+      "html": "<button class=\"ds-cta-pill\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Nova partida</button>",
+      "css": "@keyframes ds-floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.ds-cta-pill{display:flex;align-items:center;justify-content:center;gap:10px;width:340px;height:56px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background-image:linear-gradient(180deg,#1e1b29,#121019);color:#edeaf5;font:600 16px/1 'Inter',system-ui,sans-serif;box-shadow:0 18px 30px -10px rgba(0,0,0,0.95),0 6px 14px -4px rgba(0,0,0,0.7),0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.1);animation:ds-floaty 6s ease-in-out infinite;cursor:pointer;transition:scale 120ms ease-out}.ds-cta-pill:active{scale:0.99;background-image:linear-gradient(180deg,#262233,#171420)}.ds-cta-pill:focus-visible{outline:2px solid #edeaf5;outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-cta-pill{animation:none}}"
+    },
+    {
+      "name": "Poço de campo",
+      "kind": "input",
+      "refersTo": "field-well",
+      "description": "Campo de login e cadastro: afunda, e acende em violeta no foco.",
+      "html": "<label class=\"ds-field-well\"><svg class=\"ds-field-icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/></svg><input class=\"ds-field-input\" type=\"email\" placeholder=\"seu@email.com\"></label>",
+      "css": ".ds-field-well{display:flex;align-items:center;gap:11px;width:320px;height:50px;padding:0 14px;border-radius:14px;background:rgba(237,234,245,0.03);border:1px solid rgba(255,255,255,0.09);box-shadow:inset 0 1px 2px rgba(0,0,0,0.4);transition:border-color 150ms ease-out,box-shadow 150ms ease-out}.ds-field-well:hover{border-color:rgba(255,255,255,0.16)}.ds-field-well:focus-within{border-color:#7c5cff;box-shadow:0 0 0 3px rgba(124,92,255,0.18),inset 0 1px 2px rgba(0,0,0,0.4)}.ds-field-icon{flex:none;color:#5a5470;transition:color 150ms ease-out}.ds-field-well:focus-within .ds-field-icon{color:#ac9bff}.ds-field-input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:none;color:#edeaf5;font:400 15px 'Inter',system-ui,sans-serif}.ds-field-input::placeholder{color:#5a5470}"
+    },
+    {
+      "name": "Filtros em pílula",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Faixa de filtro (Partidas, banlist): ligado vira vidro branco, nunca ouro.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-on\">Todas</button><button class=\"ds-chip\">4Fun</button><button class=\"ds-chip\">Ranqueadas</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{display:inline-flex;align-items:center;height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(237,234,245,0.04);color:#9a93ae;font:500 13px/1 'Inter',system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out}.ds-chip:hover{color:#edeaf5}.ds-chip.ds-on{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.34);color:#edeaf5}.ds-chip:focus-visible{outline:2px solid #edeaf5;outline-offset:2px}"
+    },
+    {
+      "name": "Placa",
+      "kind": "card",
+      "refersTo": "plate",
+      "description": "A superfície padrão: gradiente claro em cima, fio de 1px, sombra longa e fio de luz.",
+      "html": "<article class=\"ds-plate\"><span class=\"ds-label\">Última partida</span><h3 class=\"ds-title\">Atraxa venceu em 48 min</h3><p class=\"ds-muted\">4 jogadores · ontem</p></article>",
+      "css": ".ds-plate{width:320px;padding:18px;border-radius:1.375rem;background-color:#100e1b;background-image:linear-gradient(180deg,#191527,#100e1b);border:1px solid rgba(255,255,255,0.07);box-shadow:0 20px 40px -20px rgba(0,0,0,0.95),inset 0 1px 0 rgba(255,255,255,0.07);display:grid;gap:6px;transition:transform 150ms ease-out}.ds-plate:hover{transform:translateY(-1px)}.ds-label{font:500 10px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:0.16em;text-transform:uppercase;color:#5a5470}.ds-title{margin:0;font:600 17px/1.3 'Inter',system-ui,sans-serif;letter-spacing:-0.01em;color:#edeaf5}.ds-muted{margin:0;font:400 14px/1.45 'Inter',system-ui,sans-serif;color:#9a93ae}"
+    },
+    {
+      "name": "Item do menu lateral",
+      "kind": "nav",
+      "refersTo": "sidebar-item-active",
+      "description": "Navegação do desktop: sem placa em repouso; a tela atual vira placa com borda e sombra de ouro.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-active\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10.5 12 3l9 7.5V21H3z\"/></svg>Início</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 20V10M12 20V4M20 20v-6\"/></svg>Ranking</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:4px;width:220px;padding:14px;background:linear-gradient(180deg,#0a0810,#08060e)}.ds-nav-item{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:12px;border:1px solid transparent;color:#9a93ae;font:500 14px/1 'Inter',system-ui,sans-serif;text-decoration:none;transition:color 150ms ease-out,background-color 150ms ease-out}.ds-nav-item:hover{color:#edeaf5;background:rgba(237,234,245,0.05)}.ds-nav-item.ds-active{color:#edeaf5;background-image:linear-gradient(180deg,#171327,#110f1c);border-color:rgb(230 199 127 / 0.42);box-shadow:0 14px 24px -14px rgb(230 199 127 / 0.55),0 8px 16px -10px rgba(0,0,0,0.9),inset 0 1px 0 rgba(255,255,255,0.07)}.ds-nav-item.ds-active svg{color:#e6c77f}.ds-nav-item:focus-visible{outline:2px solid #edeaf5;outline-offset:2px}"
+    },
+    {
+      "name": "Segmented",
+      "kind": "custom",
+      "refersTo": "segmented-tab-on",
+      "description": "Abas em trilho rebaixado; a aba ativa sobe como placa.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-tab ds-on\">Cartas</button><button class=\"ds-seg-tab\">Folha</button><button class=\"ds-seg-tab\">Ajustes</button></div>",
+      "css": ".ds-seg{display:flex;gap:4px;width:320px;padding:4px;border-radius:0.875rem;background:rgba(237,234,245,0.04);border:1px solid rgba(255,255,255,0.07)}.ds-seg-tab{flex:1;height:38px;border-radius:0.625rem;border:1px solid transparent;background:transparent;color:#9a93ae;font:500 14px/1 'Inter',system-ui,sans-serif;cursor:pointer;transition:color 150ms ease-out}.ds-seg-tab:hover{color:#edeaf5}.ds-seg-tab.ds-on{background-image:linear-gradient(180deg,#191527,#100e1b);border-color:rgba(255,255,255,0.07);box-shadow:0 10px 20px -12px rgba(0,0,0,0.9),inset 0 1px 0 rgba(255,255,255,0.05);color:#edeaf5}.ds-seg-tab:focus-visible{outline:2px solid #edeaf5;outline-offset:-2px}"
+    },
+    {
+      "name": "Assento da mesa",
+      "kind": "custom",
+      "refersTo": "seat",
+      "description": "A peça-assinatura: placa funda com a mana do jogador como halo, borda, sombra e glow no numeral gótico.",
+      "html": "<div class=\"ds-seat\" style=\"--mana-rgb:46 111 209\"><div class=\"ds-seat-halo\"></div><div class=\"ds-seat-body\"><span class=\"ds-seat-name\">Jogador</span><span class=\"ds-seat-life\">40</span></div></div>",
+      "css": ".ds-seat{position:relative;overflow:hidden;width:200px;height:240px;border-radius:1.375rem;display:flex;align-items:center;justify-content:center;color:#fff;background-color:#0d0b17;background-image:linear-gradient(180deg,#141224,#0d0b17);border:1px solid rgb(var(--mana-rgb) / 0.42);box-shadow:0 18px 34px -18px rgb(var(--mana-rgb) / 0.7),0 12px 28px -14px rgba(0,0,0,0.95),inset 0 1px 0 rgba(255,255,255,0.09);transition:transform 120ms ease-out,filter 120ms ease-out;cursor:pointer}.ds-seat:hover{filter:brightness(1.05)}.ds-seat:active{transform:scale(0.985);filter:brightness(1.12)}.ds-seat:focus-visible{outline:2px solid #edeaf5;outline-offset:2px}.ds-seat-halo{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 80% at 50% 0%,rgb(var(--mana-rgb) / 0.32),rgb(var(--mana-rgb) / 0.05) 60%,transparent)}.ds-seat-body{position:relative;display:grid;justify-items:center;gap:6px}.ds-seat-name{font:600 13px/1 'Inter',system-ui,sans-serif;color:rgba(255,255,255,0.8)}.ds-seat-life{font:700 96px/1 'Grenze Gotisch',Georgia,serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 26px rgb(var(--mana-rgb) / 0.6)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Levitação",
+    "overview": "Toda superfície do MTG Track é uma placa escura suspensa sobre um vazio mais escuro ainda, e a única luz da cena vem das cores de mana dos jogadores. O app foi feito para ficar deitado no meio da mesa, durante horas, sob luz de ambiente qualquer, lido de cabeça para baixo por quem está do outro lado. Por isso a profundidade não é enfeite: é o que separa um assento do outro e um controle do fundo sem precisar de linha cinza nem de bloco de cor.\n\nO sistema é a segunda camada sobre o Grimório, que deu as cores e as três fontes. A Levitação acrescentou profundidade, luz e movimento e se resume em três leis: nada encosta no fundo; cor de mana é luz, não tinta; tipografia sóbria, com o gótico reservado ao numeral. A densidade é de app de uso, não de vitrine. Os controles têm 38 a 56px de altura, as listas são placas empilhadas e a ação principal é sempre uma pílula escura.\n\nO que ficou para trás, por decisão já tomada: o roxo arcano como cor de ação (rodada 2), o vidro branco como botão primário (substituído pela pílula escura) e o ouro como superfície de estado (\"sem o amarelo\"). O roxo sobrevive só como estado: anel de foco do campo e filtro ligado.",
+    "keyCharacteristics": [
+      "Fundo quase preto (void) e placas com gradiente vertical, borda fantasma de 1px, sombra longa e fio de luz no topo.",
+      "Cor de mana só como halo, borda tingida, sombra colorida e glow do numeral, nunca como preenchimento.",
+      "Ouro como o único acento; roxo só como estado.",
+      "Grenze Gotisch só nos numerais; Inter para tudo que se lê; JetBrains Mono para rótulo em caixa alta.",
+      "Movimento curto e de uma família só: entra subindo 8px em 200ms, e só a pílula de rodapé flutua.",
+      "Tema claro existe como inversão completa: papel lavanda, placa que clareia para baixo e sombra de contato no lugar do fio de luz."
+    ],
+    "rules": [
+      {
+        "name": "The One Gold Rule",
+        "body": "O ouro é o único acento. Ele marca o que é seu ou o que venceu (item atual, vencedor, troféu) e nunca vira superfície de estado: linha ativa de select, hover de menu e checkbox usam Fio Forte, não ouro.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mana Is Light Rule",
+        "body": "Mana nunca preenche área. Entra como halo no topo, borda tingida, sombra colorida e glow no numeral. Com a placa escura por baixo, o numeral fica claro em qualquer cor, e isso resolveu o contraste do verde e do branco.",
+        "section": "colors"
+      },
+      {
+        "name": "The Violet Is State Rule",
+        "body": "O violeta arcano diz \"isto está ligado\" ou \"isto tem foco\". Ele não pinta botão de ação.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reserved Gothic Rule",
+        "body": "Grenze Gotisch só aparece em numeral: vida, contadores grandes, números de configuração. Nunca em título, botão ou texto. Quando aparece, é sem tracking, sem caixa alta e com numerais tabulares.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Label Rule",
+        "body": "Rótulo em caixa alta com tracking é sempre JetBrains Mono. Inter em caixa alta não existe neste sistema.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Todo número que muda na tela (vida, delta, contador, preço) usa numerais tabulares, para a largura não pular a cada toque.",
+        "section": "typography"
+      },
+      {
+        "name": "The Nothing Touches the Ground Rule",
+        "body": "Toda superfície é placa suspensa: gradiente claro em cima, borda fantasma, sombra longa e fio de luz. Uma superfície chapada encostada no fundo é defeito.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Sink and Float Rule",
+        "body": "O campo afunda (sombra interna) e o botão levita (sombra longa). É esse par que dá a hierarquia de um formulário, sem precisar de cor.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Floater Rule",
+        "body": "Só a pílula de rodapé flutua de verdade (`floaty`, 5px em 6s). Nenhum outro elemento em repouso se move.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** montar toda superfície nova como placa: gradiente vertical claro em cima, borda Fio de 1px, sombra Placa e fio de luz no topo.",
+      "**Do** passar a cor de mana como canal RGB (`rgb(var(--mana-rgb) / alfa)`) e usá-la em halo, borda, sombra e glow.",
+      "**Do** usar a pílula escura (`.btn-primary`, `.cta-pill`) para a ação principal, nos dois temas.",
+      "**Do** escrever rótulo em caixa alta em JetBrains Mono 10px com tracking 0.16em, na cor text-faint.",
+      "**Do** usar numerais tabulares em todo número que muda.",
+      "**Do** colocar todo `:hover` atrás de `@media (hover: hover) and (pointer: fine)` e dar a cada controle tocável um estado de pressão.",
+      "**Do** usar `--safe-*` em qualquer elemento fixo nas bordas da tela.",
+      "**Do** dar a toda animação uma versão para movimento reduzido.",
+      "**Do** pintar a cor de um `ng-icon` por `--ng-icon__color`, não por `color`."
+    ],
+    "donts": [
+      "**Don't** preencher área com cor de mana: nem fundo de assento, nem botão, nem faixa.",
+      "**Don't** usar o ouro como superfície de estado (linha ativa, hover, seleção); para isso existe o Fio Forte.",
+      "**Don't** pintar botão de ação em violeta arcano nem em vidro branco.",
+      "**Don't** usar Grenze Gotisch fora de numeral, nem com tracking ou caixa alta.",
+      "**Don't** usar borda cinza sólida; borda é sempre luz translúcida de 1px.",
+      "**Don't** deixar superfície chapada encostada no fundo.",
+      "**Don't** fazer mais nada flutuar em repouso além da pílula de rodapé.",
+      "**Don't** escrever `shadow-elev-*` ou `bg-*` do Tailwind por cima de uma classe de componente com estado: o utilitário entra sem camada e desmancha o estado.",
+      "**Don't** usar marca, símbolo ou logo da Wizards of the Coast como identidade visual; o ícone do app é a moeda de ouro com losango."
+    ]
+  }
+}
