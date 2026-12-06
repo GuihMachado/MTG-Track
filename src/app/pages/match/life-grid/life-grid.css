@@ -534,13 +534,36 @@
   color: rgba(255, 255, 255, 0.28);
 }
 
-.seat.picked {
+.seat.picked,
+.seat.winner {
   box-shadow: 0 0 30px -6px rgba(230, 199, 127, 0.7);
+}
+
+/* Vencedor: a mesa para de responder, os outros assentos recuam e o dele
+   acende em ouro uma vez, antes da navegação (CROWN_MS em match.ts). */
+.table.crowning {
+  pointer-events: none;
+}
+
+.table.crowning .seat:not(.winner) {
+  opacity: 0.55;
+  transition: opacity 300ms ease-out;
+}
+
+.seat.winner {
+  animation: crown 600ms var(--motion-ease-out);
+}
+
+@keyframes crown {
+  40% {
+    box-shadow: 0 0 48px -2px rgb(var(--accent-rgb) / 0.75);
+  }
 }
 
 /* O anel de seleção saiu do box-shadow inset para um pseudo acima da arte:
    sombra interna pinta sob os filhos do assento, e a arte comia o dourado. */
-.seat.picked::after {
+.seat.picked::after,
+.seat.winner::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -559,7 +582,8 @@
   /* Sem movimento, a eliminação ainda precisa se anunciar: o estado final já
      é diferente (placa apagada, rótulo FORA), então basta não animar. */
   .seat.out,
-  .seat.out .out-label {
+  .seat.out .out-label,
+  .seat.winner {
     animation: none;
   }
 

@@ -220,7 +220,18 @@
   font-family: var(--font-numeral);
   font-size: 44px;
   font-weight: 700;
-  animation: fade 200ms ease-out reverse backwards;
+  /* Cresce de 90% a partir do próprio centro: é o sinal de que o sorteio
+     aconteceu, inclusive quando o número repete. */
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: value-in 180ms var(--motion-ease-out) backwards;
+}
+
+@keyframes value-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
 }
 
 .value.long {
@@ -232,9 +243,13 @@
   .veil,
   .wheel,
   .slice-group,
-  .center-halo,
-  .value {
+  .center-halo {
     animation: none;
+  }
+
+  /* O sorteio ainda precisa se anunciar: troca a escala por um fade curto. */
+  .value {
+    animation: fade 120ms ease-out reverse backwards;
   }
 
   .veil.closing,

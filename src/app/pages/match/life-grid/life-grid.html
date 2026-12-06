@@ -5,14 +5,19 @@
      [style.--amb-2]="ambient().second"
      aria-hidden="true"></div>
 
-<div class="table" [style.grid-template-rows]="rowsTemplate()" [style.--life]="lifeSize() + 'vmin'">
+<div class="table" [class.crowning]="winnerId() !== null" [style.grid-template-rows]="rowsTemplate()" [style.--life]="lifeSize() + 'vmin'">
   @for (seat of seats(); track seat.player.id) {
-    <div class="seat rise-stagger"
+    <!-- A escada sai depois da entrada (entering, em life-grid.ts): na troca
+         de lugares o nó é movido, e com a classe ainda lá a entrada tocaria
+         de novo no meio da View Transition. -->
+    <div class="seat" [class.rise-stagger]="entering()"
+         [attr.data-seat-id]="seat.player.id"
          [class.wide]="seat.slot.wide"
          [class.turned]="seat.quarterTurn"
          [class.low]="seat.low"
          [class.out]="seat.out"
          [class.picked]="pickedId() === seat.player.id"
+         [class.winner]="winnerId() === seat.player.id"
          [style.--mana-rgb]="seat.paint.rgb"
          [style.--seat-top]="seat.paint.plateTop"
          [style.--seat-ink]="seat.paint.ink"

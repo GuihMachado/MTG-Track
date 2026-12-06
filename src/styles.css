@@ -197,6 +197,14 @@
   --warning-rgb: 245 180 84;
   --danger-rgb: 255 107 133;
 
+  /* Curvas de movimento. Ficam aqui e não no @theme porque o Tailwind já tem
+     um --ease-out próprio (o do utilitário `ease-out`), e redefini-lo mudaria
+     em silêncio toda transição dos componentes helm.
+     ease-out: entrada que chega rápido e assenta devagar.
+     ease-in-out: algo que já está na tela indo de um lugar a outro. */
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
   /* Largura do menu lateral do desktop. Zero enquanto ele não está na tela —
      a regra logo abaixo do :root liga o valor. Quem usa: o próprio menu, o
      respiro do <main>, a barra do header e as pílulas fixas, que centralizam
@@ -1498,6 +1506,21 @@ body [data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-bu
 
   ::view-transition-new(root) {
     animation: rise-in 200ms ease-out both;
+  }
+}
+
+/* Troca de lugares na mesa (match.ts): só os dois assentos se movem. O fade de
+   tela inteira acima fica de fora, e o par desliza com a curva de quem já está
+   na tela indo para outro lugar. */
+@media (prefers-reduced-motion: no-preference) {
+  :root.seat-swap::view-transition-old(root),
+  :root.seat-swap::view-transition-new(root) {
+    animation: none;
+  }
+
+  :root.seat-swap::view-transition-group(*) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--motion-ease-in-out);
   }
 }
 

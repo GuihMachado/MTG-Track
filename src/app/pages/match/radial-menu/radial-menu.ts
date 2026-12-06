@@ -40,6 +40,12 @@ export interface MenuSeat {
 }
 
 /** Estado do salvamento no servidor, para a fatia Salvar dizer a verdade. */
+/** Um sorteio: `seq` sobe a cada rolagem, mesmo que `value` se repita. */
+export interface DiceRoll {
+  value: string;
+  seq: number;
+}
+
 export interface SaveStatus {
   saving: boolean;
   failed: boolean;
@@ -84,6 +90,9 @@ interface Center {
   glyph?: string;
   /** Numeral no lugar do glifo (dano acumulado, resultado do dado). */
   value?: string;
+  /** Muda a cada sorteio: recria o numeral para a entrada tocar de novo
+   *  mesmo quando o resultado repete (moeda "Cara" duas vezes). */
+  valueKey?: number;
   caps?: string;
   mono?: string;
 }
@@ -129,7 +138,7 @@ export class RadialMenu {
   turn = input(1);
   save = input.required<SaveStatus>();
   /** Resultado do último sorteio, mostrado no centro da vista de Dado. */
-  diceResult = input<string | null>(null);
+  diceResult = input<DiceRoll | null>(null);
 
   command = output<TableCommand>();
   closed = output<void>();
@@ -274,7 +283,7 @@ export class RadialMenu {
         }));
         const result = this.diceResult();
         center = result
-          ? { value: result, aria: 'Limpar resultado', caps: 'Toque para limpar', run: () => this.emit({ kind: 'clear-roll' }) }
+          ? { value: result.value, valueKey: result.seq, aria: 'Limpar resultado', caps: 'Toque para limpar', run: () => this.emit({ kind: 'clear-roll' }) }
           : back(root, 'Dado');
         break;
       }

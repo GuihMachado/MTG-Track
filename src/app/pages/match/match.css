@@ -21,6 +21,11 @@
   z-index: var(--z-modal);
   background: rgba(6, 5, 11, 0.7);
   backdrop-filter: blur(4px);
+  transition: opacity 200ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .restore {
@@ -34,6 +39,24 @@
   translate: 0 -50%;
   padding: 20px 18px 16px;
   border-radius: 22px;
+  /* Entra como os diálogos do app (zoom-in-95 em 200ms): sem isso era o único
+     modal que surgia de uma vez. `scale` e não `transform`, para não brigar
+     com o `translate` que centraliza. */
+  transition:
+    opacity 220ms var(--motion-ease-out),
+    scale 220ms var(--motion-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* Sem movimento, só o fade: o scale de partida não tem transição para usar. */
+@media (prefers-reduced-motion: reduce) {
+  .restore {
+    transition: opacity 160ms ease-out;
+  }
 }
 
 .restore-grid {

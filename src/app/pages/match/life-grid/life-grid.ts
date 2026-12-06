@@ -111,6 +111,8 @@ export class LifeGrid implements OnDestroy {
   pickedId = input<number | null>(null);
   /** Turno da mesa, mostrado na moeda do centro. */
   turn = input(1);
+  /** Vencedor recém-confirmado: a mesa acende o assento dele antes de sair. */
+  winnerId = input<number | null>(null);
 
   lifeChange = output<{ id: number; delta: number }>();
   counterChange = output<{ id: number; kind: 'poison' | CounterType; delta: number }>();
@@ -125,6 +127,14 @@ export class LifeGrid implements OnDestroy {
   protected floats = signal<LifeFloat[]>([]);
   private floatSeq = 0;
   private floatTimers = new Map<number, ReturnType<typeof setTimeout>>();
+  /**
+   * A escada de entrada só vive enquanto a mesa nasce. Na troca de lugares o
+   * Angular move os nós, e mover reinicia a animação de uma classe que ficou
+   * (o `animate.enter` também a recoloca): a entrada tocaria de novo no meio
+   * da View Transition. 600ms cobrem a escada inteira (140ms + 200ms).
+   */
+  protected entering = signal(true);
+  private enterTimer = setTimeout(() => this.entering.set(false), 600);
 
   /**
    * Assentos cuja art_crop não carregou — nome que a Scryfall não achou pelo
@@ -198,6 +208,7 @@ export class LifeGrid implements OnDestroy {
   });
 
   ngOnDestroy(): void {
+    clearTimeout(this.enterTimer);
     for (const timer of this.floatTimers.values()) clearTimeout(timer);
     this.floatTimers.clear();
   }

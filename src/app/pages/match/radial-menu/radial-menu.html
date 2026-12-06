@@ -62,8 +62,12 @@
          (keydown.space)="$event.preventDefault(); center.run()">
         <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="centerR" />
         @if (center.value !== undefined) {
-          <text class="value" [class.long]="center.value.length > 3" [attr.x]="cx" [attr.y]="cy + 2"
-                text-anchor="middle" dominant-baseline="central">{{ center.value }}</text>
+          <!-- @for de um item só: a chave nova recria o <text>, e a entrada
+               toca de novo a cada sorteio, mesmo com resultado repetido. -->
+          @for (key of [center.valueKey ?? 0]; track key) {
+            <text class="value" [class.long]="center.value.length > 3" [attr.x]="cx" [attr.y]="cy + 2"
+                  text-anchor="middle" dominant-baseline="central">{{ center.value }}</text>
+          }
         } @else {
           <text class="glyph" [attr.x]="cx" [attr.y]="cy + 1"
                 text-anchor="middle" dominant-baseline="central">{{ center.glyph }}</text>

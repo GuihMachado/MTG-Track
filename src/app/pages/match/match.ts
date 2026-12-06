@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit, computed, inject, PLATFORM_ID, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { ApplicationRef, Component, OnDestroy, OnInit, computed, inject, PLATFORM_ID, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { BrnSheetImports } from '@spartan-ng/brain/sheet';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
@@ -12,7 +12,7 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LifeGrid, SeatPlayer } from './life-grid/life-grid';
 import { SEAT_COLOR_ORDER, SEAT_COLORS, SeatColorCode } from './seat-colors';
 import { CounterMap, CounterType, emptyCounters, normalizeCounters } from './counters';
-import { RadialMenu, TableCommand } from './radial-menu/radial-menu';
+import { DiceRoll, RadialMenu, TableCommand } from './radial-menu/radial-menu';
 import { applyCommanderDamage, CommanderDamage, normalizeCommanderDamage } from './commander-damage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIcon } from '@spartan-ng/helm/icon';
@@ -28,6 +28,10 @@ const STARTING_LIFE_KEY = 'match-starting-life';
 const STARTING_LIFE = 40;
 
 /** Turno salvo, ou 1 quando ausente (mesa de antes da contagem) ou inválido. */
+/** Tempo da batida do vencedor na mesa antes de voltar para a home. Casado
+ *  com o brilho de 600ms em life-grid.css, mais uma pausa para ser lido. */
+const CROWN_MS = 900;
+
 function validTurn(raw: unknown): number {
   const value = Math.trunc(Number(raw));
   return Number.isFinite(value) && value >= 1 ? value : 1;
@@ -94,11 +98,15 @@ export class Match implements OnInit, OnDestroy {
   private router = inject(Router);
   private notify = inject(NotificationService);
   private matchService = inject(MatchService);
+  private appRef = inject(ApplicationRef);
+  private document = inject(DOCUMENT);
 
   protected players = signal<MatchSeat[]>([]);
   protected loading = signal(true);
   protected finishing = signal(false);
   protected selectedWinnerId = signal<number | null>(null);
+  /** Assento do vencedor durante a batida final, antes de sair da mesa. */
+  protected crownedSeatId = signal<number | null>(null);
   /** Modo de trocar assentos de lugar. */
   protected arranging = signal(false);
   protected pickedSeatId = signal<number | null>(null);
@@ -107,7 +115,8 @@ export class Match implements OnInit, OnDestroy {
   /** Comandos da mesa, abertos pelo hub central. */
   protected menuOpen = signal(false);
   /** Resultado do último sorteio, mostrado na vista de Dado. */
-  protected diceResult = signal<string | null>(null);
+  protected diceResult = signal<DiceRoll | null>(null);
+  private diceSeq = 0;
   /** Salvamento no servidor, para o cartão Salvar dizer a verdade. */
   protected saveStatus = signal<{ saving: boolean; failed: boolean; savedAt: Date | null }>({
     saving: false,
@@ -457,21 +466,58 @@ export class Match implements OnInit, OnDestroy {
       return;
     }
 
-    this.players.update(list => {
-      const from = list.findIndex(p => p.id === picked);
-      const to = list.findIndex(p => p.id === id);
-      const first = list[from];
-      const second = list[to];
-      if (!first || !second) return list;
+    this.withSeatSwapTransition(picked, id, () => {
+      this.players.update(list => {
+        const from = list.findIndex(p => p.id === picked);
+        const to = list.findIndex(p => p.id === id);
+        const first = list[from];
+        const second = list[to];
+        if (!first || !second) return list;
 
-      const next = [...list];
-      next[from] = second;
-      next[to] = first;
-      return next;
+        const next = [...list];
+        next[from] = second;
+        next[to] = first;
+        return next;
+      });
+      this.pickedSeatId.set(null);
     });
-
-    this.pickedSeatId.set(null);
     this.persistSeats();
+  }
+
+  /**
+   * Troca de lugar com View Transition: cada assento desliza até o lugar do
+   * outro, em vez de os dois se teletransportarem. Só os dois assentos ganham
+   * nome de transição; a classe `seat-swap` no <html> desliga o fade de tela
+   * inteira que a navegação usa (styles.css). Sem suporte ou com movimento
+   * reduzido, a troca é instantânea como antes.
+   */
+  private withSeatSwapTransition(first: number, second: number, apply: () => void): void {
+    const doc = this.document;
+    const canAnimate =
+      typeof doc.startViewTransition === 'function' &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!canAnimate) {
+      apply();
+      return;
+    }
+
+    // O @for usa track pelo id do jogador: o nó é movido, não recriado, então
+    // o nome vai junto com o assento para o lugar novo.
+    const seats = [first, second].map(id =>
+      doc.querySelector<HTMLElement>(`[data-seat-id="${id}"]`),
+    );
+    seats.forEach((el, i) => el?.style.setProperty('view-transition-name', `seat-swap-${i}`));
+    doc.documentElement.classList.add('seat-swap');
+
+    const transition = doc.startViewTransition(() => {
+      apply();
+      // Zoneless: a vista nova precisa estar no DOM antes da captura do estado novo.
+      this.appRef.tick();
+    });
+    transition.finished.finally(() => {
+      seats.forEach(el => el?.style.removeProperty('view-transition-name'));
+      doc.documentElement.classList.remove('seat-swap');
+    });
   }
 
   /** Reinicia a mesa na vida inicial: zera veneno, contadores, dano de comandante e turno. */
@@ -498,7 +544,7 @@ export class Match implements OnInit, OnDestroy {
         this.cycleSeatColor(command.seatId);
         return;
       case 'roll':
-        this.diceResult.set(this.roll(command.die));
+        this.diceResult.set({ value: this.roll(command.die), seq: ++this.diceSeq });
         return;
       case 'clear-roll':
         this.diceResult.set(null);
@@ -579,7 +625,10 @@ export class Match implements OnInit, OnDestroy {
         });
         this.clearMatchKeys();
         dialog.close(null);
-        this.router.navigate(['/dashboard']);
+        // A batida do vencedor: a mesa acende o assento dele e só depois sai.
+        // O dialog fecha em 200ms; o brilho toca por baixo do fim do fade.
+        this.crownedSeatId.set(winner?.id ?? null);
+        setTimeout(() => this.router.navigate(['/dashboard']), winner ? CROWN_MS : 0);
       },
       error: (error) => {
         this.notify.apiError(error, { fallback: 'Não foi possível encerrar a partida.' });
