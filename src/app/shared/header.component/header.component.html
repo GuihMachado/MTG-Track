@@ -28,7 +28,7 @@
              onde o celular tinha a pílula fixa da home e o item do dropdown. -->
         <form class="top-search" role="search" (submit)="$event.preventDefault(); searchCard(search)">
             <ng-icon hlm name="lucideSearch" class="!size-4 flex-none" />
-            <input #search type="search" placeholder="Buscar carta" autocomplete="off"
+            <input #search type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Buscar carta" autocomplete="off"
                    aria-label="Buscar carta" />
             <kbd class="kbd">Ctrl K</kbd>
         </form>

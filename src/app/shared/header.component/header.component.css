@@ -7,7 +7,11 @@
   left: 0;
   right: 0;
   z-index: var(--z-header);
-  height: 3.5rem;
+  /* A barra desce o tanto do furo da câmera (Android em tela cheia): o fundo
+     corre por baixo dele, os botões ficam fora. app.css soma o mesmo valor ao
+     respiro do conteúdo. */
+  height: calc(3.5rem + var(--safe-top));
+  padding-top: var(--safe-top);
   color: var(--foreground);
 }
 
@@ -256,11 +260,13 @@
   animation-delay: 150ms;
 }
 
-.nav-item:hover {
-  color: var(--foreground);
-  border-color: var(--hairline-strong);
-  box-shadow: var(--elev-2);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover {
+    color: var(--foreground);
+    border-color: var(--hairline-strong);
+    box-shadow: var(--elev-2);
+    transform: translateY(-1px);
+  }
 }
 
 .nav-item:active {

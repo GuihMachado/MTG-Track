@@ -38,7 +38,7 @@
   box-shadow: 0 12px 22px -14px rgb(var(--accent-rgb) / 0.5);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .row:hover {
     border-color: var(--hairline-strong);
   }

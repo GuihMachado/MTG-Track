@@ -67,6 +67,8 @@ export class App {
   private bareRoutes = ['/', '/register', '/recuperar-pin', '/criar-pin', '/convite', '/match', '/play'];
 
   showHeader = signal(true);
+  /** Telas sem header que não são a mesa: o <main> desce o tanto do furo da câmera. */
+  safeTop = signal(false);
   /** Menu lateral + barra do desktop (a largura quem decide é o CSS). */
   showShell = signal(false);
   /** Só na home o header fica sobre a arte do commander, sem barra. */
@@ -105,6 +107,7 @@ export class App {
           .some(route => currentUrl === route || currentUrl.startsWith(route + '/'));
 
       this.showHeader.set(emptyGame || !shouldHide);
+      this.safeTop.set(!(emptyGame || !shouldHide) && !(currentUrl === '/match' || currentUrl.startsWith('/match/')));
       this.showShell.set(emptyGame || !bare);
       this.overArt.set(!emptyGame && currentUrl.startsWith('/dashboard'));
     });

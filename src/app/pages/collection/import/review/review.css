@@ -168,14 +168,14 @@
    estar, porque ela explica o que o botão vai deixar de fora. A regra pega
    porque o botão está no template deste componente. */
 .cta-pill {
-  bottom: 2.5rem;
+  bottom: calc(2.5rem + var(--safe-bottom));
 }
 
 .legend {
   position: fixed;
   left: 1rem;
   right: 1rem;
-  bottom: 1rem;
+  bottom: calc(1rem + var(--safe-bottom));
   z-index: var(--z-fab);
   text-align: center;
   font-size: 10.5px;

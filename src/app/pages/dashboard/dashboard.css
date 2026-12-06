@@ -120,8 +120,10 @@
   transition: background-color 150ms ease-out;
 }
 
-.hero-link:hover {
-  background: rgba(255, 255, 255, 0.11);
+@media (hover: hover) and (pointer: fine) {
+  .hero-link:hover {
+    background: rgba(255, 255, 255, 0.11);
+  }
 }
 
 /* Atalho: placa alternativa com lift no hover, como os itens do menu. */
@@ -136,9 +138,11 @@
   transition: border-color 150ms ease-out, transform 150ms ease-out;
 }
 
-.shortcut:hover {
-  border-color: var(--hairline-strong);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .shortcut:hover {
+    border-color: var(--hairline-strong);
+    transform: translateY(-1px);
+  }
 }
 
 .hero-link:focus-visible,

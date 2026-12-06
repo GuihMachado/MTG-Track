@@ -97,20 +97,36 @@
   filter: drop-shadow(0 10px 16px rgb(var(--slice-rgb) / 0.55));
 }
 
-.glowing .slice:hover,
 .glowing .slice:focus-visible {
   filter: drop-shadow(0 12px 22px rgb(var(--slice-rgb) / 0.85));
 }
 
-.slice:hover,
+@media (hover: hover) and (pointer: fine) {
+  .glowing .slice:hover {
+    filter: drop-shadow(0 12px 22px rgb(var(--slice-rgb) / 0.85));
+  }
+}
+
 .slice:focus-visible {
   fill: color-mix(in oklab, var(--surface-plate-top), white 10%);
   outline: none;
 }
 
-.slice.danger:hover,
+@media (hover: hover) and (pointer: fine) {
+  .slice:hover {
+    fill: color-mix(in oklab, var(--surface-plate-top), white 10%);
+    outline: none;
+  }
+}
+
 .slice.danger:focus-visible {
   fill: color-mix(in oklab, var(--danger) 35%, var(--surface-plate-top));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slice.danger:hover {
+    fill: color-mix(in oklab, var(--danger) 35%, var(--surface-plate-top));
+  }
 }
 
 /* Fatia de assento: a cor é luz sobre a placa, nunca tinta chapada. */
@@ -118,9 +134,14 @@
   fill: color-mix(in oklab, rgb(var(--slice-rgb)) 24%, var(--surface-plate-top));
 }
 
-.slice.tinted:hover,
 .slice.tinted:focus-visible {
   fill: color-mix(in oklab, rgb(var(--slice-rgb)) 38%, var(--surface-plate-top));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slice.tinted:hover {
+    fill: color-mix(in oklab, rgb(var(--slice-rgb)) 38%, var(--surface-plate-top));
+  }
 }
 
 /* Teclado ganha anel; o toque (Android segurando o dedo) não. */
@@ -194,8 +215,10 @@
   transition: fill 120ms ease;
 }
 
-.center:hover circle {
-  fill: rgb(255 255 255 / 0.16);
+@media (hover: hover) and (pointer: fine) {
+  .center:hover circle {
+    fill: rgb(255 255 255 / 0.16);
+  }
 }
 
 .center-halo {

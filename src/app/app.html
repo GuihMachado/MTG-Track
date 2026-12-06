@@ -31,7 +31,7 @@
   <!-- O respiro de rodapé só existe nas telas com header: em tela cheia
        (partida) ele somaria 20px a uma altura de 100dvh e criaria scroll.
        `shell` empurra o conteúdo para a direita do menu lateral. -->
-  <main [class.pb-5]="showHeader()" [class.shell]="showShell()">
+  <main [class.pb-5]="showHeader()" [class.shell]="showShell()" [class.safe-top]="safeTop()">
     <router-outlet></router-outlet>
   </main>
 

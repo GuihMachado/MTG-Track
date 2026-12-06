@@ -13,7 +13,7 @@
     <div class="search-hold">
       <label class="well">
         <ng-icon hlm name="lucideSearch" class="field-icon !size-4" />
-        <input #searchField class="well-input" type="search" autocomplete="off"
+        <input #searchField class="well-input" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"
                placeholder="Buscar carta na Scryfall" [value]="query()"
                (input)="onSearch($any($event.target).value)" aria-label="Buscar carta" />
         @if (searching()) {

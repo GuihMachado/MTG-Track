@@ -4,7 +4,7 @@
 
   <label class="well mt-2 !h-[46px] !rounded-[14px]">
     <ng-icon hlm name="lucideLink" class="field-icon !size-4" />
-    <input class="well-input" type="url" inputmode="url" autocomplete="off"
+    <input class="well-input" type="url" inputmode="url" autocapitalize="none" autocorrect="off" enterkeyhint="go" autocomplete="off"
            placeholder="archidekt.com/decks/123456" [value]="url()"
            (input)="url.set($any($event.target).value)"
            (keydown.enter)="fetchFromUrl()" aria-label="Link do deck" />

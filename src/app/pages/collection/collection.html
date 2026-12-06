@@ -129,7 +129,7 @@
              input e empurra o botão de grade para fora da tela. -->
         <label class="well min-w-0 flex-1">
           <ng-icon hlm name="lucideSearch" class="field-icon !size-4" />
-          <input class="well-input" type="search" autocomplete="off"
+          <input class="well-input" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"
                  placeholder="Buscar na coleção" [value]="query()"
                  (input)="onQueryInput($any($event.target).value)"
                  [attr.aria-label]="effectiveMode() === 'text'

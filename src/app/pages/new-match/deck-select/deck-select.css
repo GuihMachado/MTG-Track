@@ -22,8 +22,10 @@
   transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
 
-.trigger:hover:not(:disabled) {
-  background: var(--glass-field-hover);
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover:not(:disabled) {
+    background: var(--glass-field-hover);
+  }
 }
 
 .trigger.open {
@@ -178,9 +180,14 @@
   cursor: pointer;
 }
 
-.option:hover:not(:disabled),
 .option.active {
   background: var(--hairline-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover:not(:disabled) {
+    background: var(--hairline-strong);
+  }
 }
 
 .option.taken {

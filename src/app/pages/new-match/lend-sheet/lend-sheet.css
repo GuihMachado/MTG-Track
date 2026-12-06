@@ -43,8 +43,10 @@
   cursor: pointer;
 }
 
-.option:hover:not(:disabled) {
-  background: var(--hairline-strong);
+@media (hover: hover) and (pointer: fine) {
+  .option:hover:not(:disabled) {
+    background: var(--hairline-strong);
+  }
 }
 
 .option.taken {

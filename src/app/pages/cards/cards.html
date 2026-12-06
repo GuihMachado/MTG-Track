@@ -192,7 +192,7 @@
     <div class="relative mt-5">
       <ng-icon hlm size="sm" name="lucideSearch"
                class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-foreground-subtle" />
-      <input hlmInput class="w-full pl-9" type="search" [formControl]="query"
+      <input hlmInput class="w-full pl-9" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" [formControl]="query"
              placeholder="Digite o nome da carta..." autocomplete="off" />
     </div>
 

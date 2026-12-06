@@ -14,7 +14,7 @@
 
   <label class="well mt-3">
     <ng-icon hlm name="lucideSearch" class="field-icon !size-4" />
-    <input class="well-input" type="search" autocomplete="off" placeholder="Buscar coleção"
+    <input class="well-input" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Buscar coleção"
            [value]="query()" (input)="query.set($any($event.target).value)"
            aria-label="Buscar coleção" />
     @if (query()) {

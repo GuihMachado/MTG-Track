@@ -35,9 +35,11 @@
 }
 
 /* O gancho de hover do spartan é sublinhado; aqui quem responde é a cor. */
-.rule-trigger:hover {
-  text-decoration: none;
-  color: var(--foreground);
+@media (hover: hover) and (pointer: fine) {
+  .rule-trigger:hover {
+    text-decoration: none;
+    color: var(--foreground);
+  }
 }
 
 .rule-index {

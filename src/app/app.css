@@ -1,7 +1,14 @@
 /* Respiro do header fixo: 3.5rem no celular, 4rem no desktop. Nas telas em
    que o header só existe no desktop, o respiro também só existe lá. */
 .header-room {
-  padding-top: 3.5rem;
+  padding-top: calc(3.5rem + var(--safe-top));
+}
+
+/* Telas sem header (entrada, nova partida, detalhes) desenham o próprio topo:
+   o respiro do furo da câmera vai no <main>. A mesa fica de fora — ela pinta
+   de borda a borda e cuida das próprias margens (match.css). */
+main.safe-top {
+  padding-top: var(--safe-top);
 }
 
 .header-room.desktop-only {

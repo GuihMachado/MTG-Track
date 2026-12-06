@@ -205,6 +205,15 @@
   --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
+  /* Áreas seguras: entalhe, furo da câmera e barra de gestos. Só valem porque
+     o viewport tem `viewport-fit=cover` (index.html); sem ele são todas 0.
+     No Android em tela cheia o furo da câmera entra aqui; no iPhone
+     instalado, a barra de gestos (bottom). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
   /* Largura do menu lateral do desktop. Zero enquanto ele não está na tela —
      a regra logo abaixo do :root liga o valor. Quem usa: o próprio menu, o
      respiro do <main>, a barra do header e as pílulas fixas, que centralizam
@@ -496,9 +505,10 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   SEM ZOOM — o app instalado se comporta como app
-   São três zooms diferentes e cada um tem a sua trava:
-   1. pinça e duplo toque → meta viewport em index.html + `touch-action`;
+   ZOOM — o app instalado se comporta como app, sem tirar a pinça de quem
+   precisa dela. São três zooms diferentes:
+   1. duplo toque → `touch-action: manipulation` abaixo (nunca aproxima);
+      pinça → liberada no app, travada só na mesa (regra logo abaixo);
    2. foco em campo de texto → o iOS aproxima a tela sempre que a fonte do
       campo é menor que 16px, e ignora `user-scalable=no` para isso; a única
       cura é o campo nascer com 16px no toque;
@@ -510,6 +520,43 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* O véu cinza/azul que o navegador pinta em cima de todo toque é o sinal
+     mais alto de "isto é um site". Cada controle já tem o próprio :active. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Controle não é texto: segurar o dedo num botão não pode selecionar o rótulo
+   nem abrir o balão de copiar/compartilhar. Texto de conteúdo (nomes de carta,
+   regras, oráculo) continua selecionável — por isso a regra não vai no body.
+   Links da navegação também perdem o balão de pré-visualização do iOS. */
+button,
+[role='button'],
+[role='tab'],
+[role='menuitem'],
+[role='menuitemradio'],
+[role='option'],
+[role='radio'],
+[role='switch'],
+[role='checkbox'],
+nav a {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Campo continua campo mesmo dentro de um controle: no iOS um ancestral com
+   `-webkit-user-select: none` impede posicionar o cursor e até digitar. */
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+/* Listas de select, menus e popovers: rolar até o fim não arrasta a tela de
+   trás. O próprio painel ainda quica, que é o que um app nativo faz. */
+.cdk-overlay-pane {
+  overscroll-behavior: contain;
 }
 
 html,
@@ -518,6 +565,15 @@ body {
   touch-action: manipulation;
   /* Sem puxar-para-recarregar nem elástico de borda: o app não é uma página. */
   overscroll-behavior: none;
+}
+
+/* Na mesa a pinça não aproxima: dois dedos nas zonas de vida são toques, não
+   zoom. O :host da mesa já é `touch-action: none`, mas diálogos e folhas abrem
+   no overlay do CDK, fora dele — por isso a trava sobe para o body enquanto a
+   mesa existe. `pan-x pan-y` (e não `none`) mantém a rolagem dentro do
+   diálogo de encerrar. */
+body:has(app-match) {
+  touch-action: pan-x pan-y;
 }
 
 @media (pointer: coarse) {
@@ -584,13 +640,13 @@ body {
    para vencer o estilo que o próprio componente injeta. */
 @media (max-width: 600px) {
   body:has(app-header:not(.desktop-only)) [data-sonner-toaster][data-y-position='top'] {
-    top: 4.5rem;
+    top: calc(4.5rem + var(--safe-top));
   }
 
   /* Login, cadastro, mesa e nova partida não têm header: o toast sobe para a
      borda da tela em vez de flutuar num vão de 72px. */
   body:not(:has(app-header:not(.desktop-only))) [data-sonner-toaster][data-y-position='top'] {
-    top: 1.125rem;
+    top: calc(1.125rem + var(--safe-top));
   }
 
   /* O gutter do toast é o gutter da tela de entrada (20px), não os 16px do
@@ -997,7 +1053,8 @@ body [data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-bu
     position: fixed;
     left: 1rem;
     right: 1rem;
-    bottom: 1.125rem;
+    /* Acima da barra de gestos do iPhone instalado. */
+    bottom: calc(1.125rem + var(--safe-bottom));
     z-index: var(--z-fab);
     height: 56px;
     display: flex;

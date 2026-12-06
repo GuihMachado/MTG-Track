@@ -4,7 +4,7 @@
     <div class="relative flex-1">
       <ng-icon hlm size="sm" name="lucideSearch"
                class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-foreground-subtle" />
-      <input hlmInput class="w-full pl-9" type="search"
+      <input hlmInput class="w-full pl-9" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false"
              placeholder="Buscar por nome ou motivo..."
              [value]="search()" (input)="onSearch($any($event.target).value)" />
     </div>

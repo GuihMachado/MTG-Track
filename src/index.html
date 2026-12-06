@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <title>MTG Track</title>
   <base href="/">
-  <!-- `maximum-scale=1` + `user-scalable=no` matam o zoom por pinça e por duplo
-       toque; `viewport-fit=cover` deixa o app pintar por baixo do entalhe e da
-       barra de gestos quando o Android abre em fullscreen. O zoom ao focar um
-       input NÃO se resolve aqui (o iOS ignora estes dois no Safari): quem
-       resolve é a regra de 16px em styles.css.
+  <!-- O zoom por pinça fica LIBERADO (acessibilidade): quem trava é só a mesa,
+       por `touch-action` (match.css e styles.css), onde um zoom acidental no
+       meio da partida atrapalha. O duplo toque não aproxima em lugar nenhum
+       (`touch-action: manipulation` no html/body), e o zoom ao focar um campo
+       se resolve com a regra de 16px em styles.css.
+       `viewport-fit=cover` deixa o app pintar por baixo do entalhe e da barra
+       de gestos; as margens vêm de `--safe-*` em styles.css.
        `interactive-widget=resizes-content`: o teclado passa a ENCOLHER o
        viewport de layout em vez de cobri-lo — sem isso, folha inferior fixa
        (adicionar carta) fica atrás do teclado e o campo de busca some. Os
        `dvh` do app acompanham o encolhimento. O iOS ignora e segue com o
        comportamento próprio de rolar o focado para a vista. -->
   <meta name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+        content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#06050B">
 
   <!-- App instalado: sem barra de endereço no Android (o `display: fullscreen`
@@ -34,14 +36,5 @@
 <body>
   <app-root></app-root>
   <noscript>Please enable JavaScript to continue using this application.</noscript>
-
-  <!-- O iOS ignora `user-scalable=no`, mas ainda dispara os eventos de gesto do
-       WebKit: barrá-los é o que sobra para travar a pinça lá. Fica no index e
-       não no Angular para valer desde o primeiro quadro. -->
-  <script>
-    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evt) {
-      document.addEventListener(evt, function (e) { e.preventDefault(); }, { passive: false });
-    });
-  </script>
 </body>
 </html>

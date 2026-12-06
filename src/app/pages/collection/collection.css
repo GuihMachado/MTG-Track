@@ -11,7 +11,7 @@
   /* A tela agora vive sob o header do app: 3.5rem do header + 1.25rem do
      respiro que o <main> ganha em tela com header. Sem o desconto, a rolagem
      interna perderia 76px por baixo da borda. */
-  height: calc(100dvh - 4.75rem);
+  height: calc(100dvh - 4.75rem - var(--safe-top));
   overflow: hidden;
   background: var(--background);
 }

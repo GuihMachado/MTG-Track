@@ -269,8 +269,10 @@
   transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
 
-.add-list:hover {
-  border-color: var(--foreground-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .add-list:hover {
+    border-color: var(--foreground-subtle);
+  }
 }
 
 .add-list:focus-visible {

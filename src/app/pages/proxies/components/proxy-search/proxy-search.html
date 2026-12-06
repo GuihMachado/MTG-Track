@@ -4,7 +4,7 @@
     <div class="relative">
       <ng-icon hlm size="sm" name="lucideSearch"
                class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-foreground-subtle" />
-      <input hlmInput class="w-full pl-9 pr-9" type="text"
+      <input hlmInput class="w-full pl-9 pr-9" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false"
              placeholder="Buscar carta na Scryfall..."
              [formControl]="queryControl" />
       @if (queryControl.value) {
@@ -108,7 +108,7 @@
         </div>
         <div class="grid gap-1.5">
           <label hlmLabel for="manual-url">URL da imagem</label>
-          <input hlmInput id="manual-url" type="url" placeholder="https://..."
+          <input hlmInput id="manual-url" type="url" inputmode="url" autocapitalize="none" autocorrect="off" placeholder="https://..."
                  [value]="manualUrl()" (input)="manualUrl.set($any($event.target).value)" />
         </div>
         <button hlmBtn type="button" class="self-end" (click)="submitManual()">Adicionar</button>

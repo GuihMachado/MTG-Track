@@ -24,7 +24,7 @@
       <span class="label-caps">Texto da carta</span>
       <label class="well">
         <ng-icon hlm name="lucideScrollText" class="field-icon !size-4" />
-        <input class="well-input" type="search" autocomplete="off"
+        <input class="well-input" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"
                placeholder="connive, draw a card, gain life…"
                [value]="text()" (input)="textChanged.emit($any($event.target).value)"
                aria-label="Buscar no texto da carta" />
@@ -54,7 +54,7 @@
         @if (searchableKeywords()) {
           <label class="well well-sm">
             <ng-icon hlm name="lucideSparkles" class="field-icon !size-[15px]" />
-            <input class="well-input" type="search" autocomplete="off"
+            <input class="well-input" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"
                    placeholder="Buscar habilidade" [value]="keywordQuery()"
                    (input)="keywordQuery.set($any($event.target).value)"
                    aria-label="Buscar habilidade" />

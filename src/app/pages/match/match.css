@@ -11,6 +11,10 @@
 .table-shell {
   overscroll-behavior: none;
   touch-action: none;
+  /* O fundo vai de borda a borda; as placas ficam fora do furo da câmera e da
+     barra de gestos (em pé ou deitado). 10px é o p-2.5 de sempre. */
+  padding: max(10px, var(--safe-top)) max(10px, var(--safe-right)) max(10px, var(--safe-bottom))
+    max(10px, var(--safe-left));
 }
 
 /* Pergunta de qual mesa usar: por cima de tudo, sem fechar tocando fora —

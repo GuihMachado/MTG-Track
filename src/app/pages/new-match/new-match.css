@@ -77,9 +77,11 @@
   transition: color 150ms ease-out, background-color 150ms ease-out;
 }
 
-.remove:hover {
-  color: var(--danger);
-  background: var(--danger-bg);
+@media (hover: hover) and (pointer: fine) {
+  .remove:hover {
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
 }
 
 .remove:focus-visible {
@@ -133,9 +135,11 @@
   transition: color 150ms ease-out, border-color 150ms ease-out;
 }
 
-.add-seat:hover {
-  color: var(--foreground);
-  border-color: var(--foreground-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .add-seat:hover {
+    color: var(--foreground);
+    border-color: var(--foreground-subtle);
+  }
 }
 
 .add-seat:focus-visible {
@@ -212,8 +216,10 @@
   transition: border-color 150ms ease-out;
 }
 
-.quick:hover {
-  border-color: var(--hairline-strong);
+@media (hover: hover) and (pointer: fine) {
+  .quick:hover {
+    border-color: var(--hairline-strong);
+  }
 }
 
 .quick:focus-visible {

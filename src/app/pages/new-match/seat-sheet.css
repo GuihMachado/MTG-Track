@@ -79,9 +79,11 @@
   cursor: pointer;
 }
 
-.close:hover {
-  background: var(--hairline);
-  color: var(--foreground);
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--hairline);
+    color: var(--foreground);
+  }
 }
 
 .close:focus-visible {

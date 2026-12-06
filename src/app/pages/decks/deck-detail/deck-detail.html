@@ -91,7 +91,7 @@
       @if (counted().length > 0) {
         <label class="well mt-4">
           <ng-icon hlm name="lucideSearch" class="field-icon !size-4" />
-          <input class="well-input" type="search" autocomplete="off"
+          <input class="well-input" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"
                  placeholder="Buscar por nome ou efeito" [value]="query()"
                  (input)="query.set($any($event.target).value)"
                  aria-label="Buscar carta do deck por nome ou efeito" />

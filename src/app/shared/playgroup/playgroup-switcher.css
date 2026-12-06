@@ -15,9 +15,9 @@
 .pg-panel > * { min-width: 0; }
 .sec { padding: 8px 10px 6px; }
 .pg-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 10px; font-size: 14px; text-align: left; width: 100%; cursor: pointer; }
-.pg-opt:hover:not(:disabled) { background: var(--glass); }
+@media (hover: hover) and (pointer: fine) { .pg-opt:hover:not(:disabled) { background: var(--glass); } }
 .pg-opt .nm { flex: 1; font-weight: 500; }
-.pg-opt.active, .pg-opt.active:hover { background: var(--hairline-strong); }
+.pg-opt.active { background: var(--hairline-strong); }
 .pg-opt .check { color: transparent; }
 .pg-opt.active .check { color: var(--foreground); }
 .pg-opt.locked, .pg-opt.action:disabled { opacity: .5; cursor: not-allowed; }
