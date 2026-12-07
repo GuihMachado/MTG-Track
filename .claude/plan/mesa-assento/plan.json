@@ -114,8 +114,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "psql local: \\d matches mostra closed_at timestamptz; SELECT count(*) FROM matches WHERE winner_id IS NOT NULL AND closed_at IS NULL retorna 0 depois do SQL; npm run db:check passa",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "MTG/db/2026-12-07-partida-encerrada.sql rodado no banco local (npm run db:sql -- … --local → ✔ aplicado). information_schema: matches.closed_at = timestamp with time zone, is_nullable YES. SELECT count(*) WHERE winner_id IS NOT NULL AND closed_at IS NULL → 0 (41 com vencedor, 41 com closed_at, 46 partidas). npm run db:check -- --local → \"Schema pronto para o deploy\" com closed_at na lista. Teste C2.1 em test/mesa-fechada.test.ts verde."
         },
         {
           "id": "C2.2",
@@ -124,8 +124,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Teste em MTG/test/ (npm test) e curl local: resposta 200 nos dois casos e SELECT winner_id, closed_at mostrando os valores esperados",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (58/58 verdes) com os testes C2.2 de test/mesa-fechada.test.ts. API local :3000: PATCH /match/finish/88 {winnerId:91} → 200; PATCH /match/finish/89 {winnerId:null} → 200; SELECT: 88 winner_id=91 closed_at=2026-12-07T08:09:31.192Z; 89 winner_id=null closed_at=2026-12-07T08:09:31.509Z. Vencedor de fora da partida → 400 e a partida segue aberta."
         },
         {
           "id": "C2.3",
@@ -134,8 +134,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Teste em MTG/test/: segundo PATCH idêntico → 200 sem alterar o banco; PATCH com outro vencedor (ou sem vencedor após vencedor) → 400 com { message, winnerId, closedAt }",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Teste C2.3: segundo PATCH idêntico → 200 e a linha (winner_id, closed_at, matchTime) igual; PATCH com outro vencedor, ou sem vencedor após vencedor, ou vencedor após sem vencedor → 400 {message:\"Esta partida já foi encerrada.\", winnerId gravado, closedAt gravado}, banco inalterado. API local: repetir PATCH /finish/89 {winnerId:null} → 200; PATCH /finish/89 {winnerId:93} → 400 {\"message\":\"Esta partida já foi encerrada.\",\"winnerId\":null,\"closedAt\":\"2026-12-07T08:09:31.509Z\"}."
         },
         {
           "id": "C2.4",
@@ -144,8 +144,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Teste em MTG/test/: getRanking e getUserStats não contam a partida; GET /matchs/user/:id a devolve com closedAt preenchido e winner nulo",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Teste C2.4 verde: partida de Dani/Eva fechada sem vencedor → /match/ranking sem linha com totalMatches>0 para Dani; /match/user/:id/stats {wins:0,losses:0,total:0,winRate:0}; /match/total zerado; GET /match/user/:id devolve a partida com winner null e closedAt preenchido; GET /match/:id idem."
         },
         {
           "id": "C2.5",
@@ -154,11 +154,14 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Teste em MTG/test/: saveTable após fechar sem vencedor → erro \"Esta partida já foi encerrada.\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Teste C2.5 verde: PUT /match/:id/table depois de fechar sem vencedor → 400 \"Esta partida já foi encerrada.\"; o mesmo depois de fechar com vencedor."
         }
       ],
-      "status": "pending"
+      "status": "done",
+      "apiCommits": [
+        "edc5d14 (MTG, local, sem push até o H.4)"
+      ]
     },
     {
       "id": "fase3",
