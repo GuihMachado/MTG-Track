@@ -223,6 +223,15 @@
       "decision": "As correções da inspeção vão num branch próprio com PR, para Guilherme conferir os prints lado a lado com os rascunhos; exceção pontual ao fluxo direto na master.",
       "rationale": "Pedido de Guilherme na inspeção: \"Abra um pr para que eu verifique os prints\".",
       "rejected": "Commit direto na master (sem lugar para ver os prints juntos)."
+    },
+    {
+      "id": "assento-padrao-card",
+      "scope": "feature",
+      "source": "human",
+      "decision": "O assento da mesa nova segue o padrão do card antigo: uma coluna no meio (nome, número, contadores) e − e + aparentes nas laterais. Em vida, o nome do comandante no lugar do nome do jogador, maior e mais nítido, sem a cor embaixo. Em contador, só o nome do contador (com o ícone), maior, sem jogador, cor nem vida embaixo. A arte preenche a placa inteira, nítida (opacidade 0.92, sem máscara no centro), e a sombra é uma vinheta nas bordas.",
+      "rationale": "Pedido de Guilherme com prints do card antigo (2026-12-07): \"a sombra deve ser nas bordas, da maneira que está, está apagando o rosto dos personagens\".",
+      "rejected": "Cabeçalho na borda do assento com o nome do jogador embaixo (fase 4); máscara radial que apagava o centro da arte.",
+      "supersedes": "cabecalho-desvia-da-ficha"
     }
   ],
   "phases": [
@@ -920,6 +929,16 @@
           "expectedEvidence": "Navegador: fila com item, sair → texto da confirmação; finish-pendente segue no localStorage; login da mesma conta → enviado",
           "met": true,
           "evidence": "Navegador com a API parada: finish-pendente da 103 (vitória de Bruno QA), confirmSignOut → 'O resultado da partida ainda não foi enviado. Ele fica guardado neste celular e é enviado quando você entrar de novo com esta conta.'; Sair → auth-token nulo e finish-pendente mantido. API de volta, mesma conta (90) entra → banco: 103 winner_id 91 e closed_at; fila vazia. ng test 387/387 (31 arquivos); npm test (API) 60/60."
+        },
+        {
+          "id": "CI.6",
+          "criterion": "Assento no padrão do card: comandante no alto (vida), só o contador (contador), − e + aparentes, sem cor nem vida embaixo; arte preenchendo a placa, nítida, com sombra nas bordas",
+          "kind": "visual",
+          "needsHuman": true,
+          "visual": true,
+          "expectedEvidence": "Prints pr/images/app-card-vida-4.png, app-card-vida-5.png e app-card-contador-comandante.png conferidos por Guilherme no PR #9",
+          "met": true,
+          "evidence": "Navegador (?mesa=nova, partidas 104–106 com decks): vida mostra o comandante centrado acima do número ('ATRAXA, PRAETORS' VOICE'; na mesa de 5 'ATRAXA', 'KRENKO'…), − e + nas laterais; contador mostra só '☠ VENENO' e o número; dano de comandante mostra o comandante de origem e 'de Ana QA'. Arte cobre a placa inteira, sem faixa, opacidade 0.92 e vinheta nas bordas (rostos de Kenrith e Edgar visíveis). Toques a 80 ms somam (+3 veneno, +4 dano, −5 vida). Prints app-card-vida-4.png, app-card-vida-5.png, app-card-contador-comandante.png. ng test 387/387. Veredito visual fica com Guilherme no PR (sem sub-agente: é pedido direto dele)."
         }
       ]
     },

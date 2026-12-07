@@ -47,7 +47,6 @@
                alt="" decoding="async" fetchpriority="low" />
         }
         <span class="halo" aria-hidden="true"></span>
-        <span class="nv-shade" aria-hidden="true"></span>
 
         <!-- Leitor de tela: o valor, os ajustes e as ações que trocam o modo. -->
         <div class="sr-only" role="group" [attr.aria-label]="'Assento de ' + seat.player.name">
@@ -83,6 +82,9 @@
               </div>
             }
             @default {
+              <!-- Padrão do card (pedido de Guilherme na inspeção): nome no alto,
+                   número no meio, − e + nas laterais. Vida mostra o comandante;
+                   contador, só o nome dele. Sem cor nem vida embaixo. -->
               <div class="nv-head" aria-hidden="true">
                 @switch (nv.display) {
                   @case ('counter') {
@@ -90,7 +92,6 @@
                       <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="nv.iconPath" />
                     </svg>
                     <span class="nv-title">{{ nv.title }}</span>
-                    <span class="nv-player">{{ seat.player.name }}</span>
                   }
                   @case ('commander') {
                     <span class="nv-lines">
@@ -99,21 +100,15 @@
                     </span>
                   }
                   @default {
-                    <span class="nv-lines">
-                      <span class="nv-cmd nv-clamp">{{ nv.heading }}</span>
-                      @if (!nv.dense) {
-                        <span class="nv-sub">{{ seat.player.name }}</span>
-                      }
-                    </span>
+                    <span class="nv-cmd nv-clamp">{{ nv.heading }}</span>
                   }
                 }
               </div>
 
+              <span class="nv-pm nv-minus" aria-hidden="true">−</span>
+              <span class="nv-pm nv-plus" aria-hidden="true">+</span>
+
               <div class="nv-center">
-                @if (nv.display === 'commander') {
-                  <span class="nv-pm nv-minus" aria-hidden="true">−</span>
-                  <span class="nv-pm nv-plus" aria-hidden="true">+</span>
-                }
                 <span class="nv-num" [class.low]="nv.display === 'life' && seat.low" aria-hidden="true">{{ nv.value }}</span>
                 @for (f of novaFloats(seat.player.id, nv.modeKey); track f.key) {
                   <button type="button" class="nv-delta"
@@ -173,8 +168,7 @@
       } @else {
 
       <!-- Arte do comandante forrando a placa. Gira junto com o assento, então
-           quem senta ali vê a ilustração em pé; a máscara radial apaga o centro,
-           exatamente onde o numeral vive. -->
+           quem senta ali vê a ilustração em pé; a sombra fica nas bordas (halo). -->
       @if (seat.artUrl) {
         <img class="art"
              [class.quarter]="seat.quarterTurn"

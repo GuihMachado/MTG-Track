@@ -83,13 +83,11 @@
 /*
  * Arte do comandante (art_crop da Scryfall) atrás do numeral.
  *
- * Três decisões, na ordem em que importam:
- *   - a máscara radial apaga o centro (transparente até 22%, meia força em 52%,
- *     cheia em 92%): protege a área do número e nada além dela;
- *   - opacidade 0.5 e saturação 0.9 sob o halo de mana — dá para reconhecer a
- *     carta de relance, e a cor continua mandando na leitura;
- *   - a rotação acompanha o assento, então a ilustração fica em pé para quem
- *     está sentado ali, não deitada.
+ * Pedido de Guilherme na inspeção (2026-12-07): a arte preenche a placa
+ * inteira, sem faixa escura em volta, nítida, e a sombra fica nas bordas (a
+ * vinheta do .halo) em vez de apagar o centro, onde costuma estar o rosto do
+ * personagem. O numeral se segura com a própria sombra escura.
+ * A rotação acompanha o assento: a ilustração fica em pé para quem senta ali.
  */
 .art {
   position: absolute;
@@ -102,19 +100,11 @@
      (100cqh), e o teto a cortava num quadrado no meio do assento. */
   max-width: none;
   object-fit: cover;
-  /* Enquadramento: a ilustração desce 20px dentro do quadro, no referencial de
-     quem está sentado (o quadro gira com o assento). Sem mudar o tamanho: usa
-     a sobra que o cover já corta, então não abre faixa vazia. */
-  object-position: 50% calc(50% + 20px);
-  opacity: 0.5;
-  filter: saturate(0.9);
+  /* Centro exato: o deslocamento de 20px que havia aqui abria uma faixa vazia
+     quando a sobra do cover caía no outro eixo. */
+  object-position: 50% 50%;
+  opacity: 0.92;
   pointer-events: none;
-  mask-image: radial-gradient(
-    118% 88% at 50% 50%,
-    transparent 0 22%,
-    rgba(0, 0, 0, 0.5) 52%,
-    #000 92%
-  );
   transition: opacity 240ms ease-out, filter 240ms ease-out;
 }
 
@@ -132,7 +122,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(
+  /* Vinheta nas bordas por cima da luz de mana: escurece o contorno da placa
+     e deixa o miolo da arte limpo. */
+  background: radial-gradient(ellipse 72% 68% at 50% 50%, transparent 45%, rgba(6, 5, 12, 0.5) 78%, rgba(6, 5, 12, 0.85) 100%),
+    radial-gradient(
     130% 80% at 50% 0%,
     rgb(var(--mana-rgb) / var(--halo-a)),
     rgb(var(--mana-rgb) / 0.05) 60%,
@@ -216,7 +209,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--seat-ink);
-  text-shadow: 0 0 26px rgb(var(--mana-rgb) / var(--glow-a));
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6), 0 0 26px rgb(var(--mana-rgb) / var(--glow-a));
   transition: color 240ms ease-out, text-shadow 240ms ease-out;
 }
 
@@ -409,13 +402,14 @@
 }
 
 .seat.low .halo {
-  background: radial-gradient(130% 80% at 50% 0%, rgba(245, 180, 84, 0.2), transparent 60%);
+  background: radial-gradient(ellipse 72% 68% at 50% 50%, transparent 45%, rgba(6, 5, 12, 0.5) 78%, rgba(6, 5, 12, 0.85) 100%),
+    radial-gradient(130% 80% at 50% 0%, rgba(245, 180, 84, 0.2), transparent 60%);
 }
 
 /* A arte recua um passo sob o âmbar: o alerta tem que ganhar da ilustração. */
 .seat.low .art {
-  opacity: 0.4;
-  filter: saturate(0.75);
+  opacity: 0.7;
+  filter: saturate(0.8);
 }
 
 /* Fora: a placa perde a cor e a sombra colorida. Continua placa — nada encosta
