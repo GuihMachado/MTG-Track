@@ -118,6 +118,18 @@
   height: 100cqw;
 }
 
+/* Mesa de 2, 4 e 6 (pedido de Guilherme): a ilustração desce 25px para quem
+   senta. O quadro cresce 50px no eixo de quem senta (25px sobram de cada lado,
+   cortados pela placa) e o conteúdo desce 25px dentro dele: o vão que o
+   deslocamento abre no alto fica fora da placa, nunca à mostra. */
+.table:is([data-seats='2'], [data-seats='4'], [data-seats='6']) .art {
+  height: calc(100cqh + 50px);
+  object-position: 50% calc(50% + 25px);
+}
+.table:is([data-seats='2'], [data-seats='4'], [data-seats='6']) .art.quarter {
+  height: calc(100cqw + 50px);
+}
+
 /* Halo de mana: mesma luz de antes, agora como camada acima da arte. Nasce no
    topo da célula, não do conteúdo girado — a luz vem da mesma direção para
    todos os assentos, o que os lê como objeto físico. */

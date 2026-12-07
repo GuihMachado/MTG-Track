@@ -5,7 +5,7 @@
      [style.--amb-2]="ambient().second"
      aria-hidden="true"></div>
 
-<div class="table" [class.crowning]="winnerId() !== null" [style.grid-template-rows]="rowsTemplate()" [style.--life]="lifeSize() + 'vmin'">
+<div class="table" [attr.data-seats]="players().length" [class.crowning]="winnerId() !== null" [style.grid-template-rows]="rowsTemplate()" [style.--life]="lifeSize() + 'vmin'">
   @for (seat of seats(); track seat.player.id) {
     <!-- A escada sai depois da entrada (entering, em life-grid.ts): na troca
          de lugares o nó é movido, e com a classe ainda lá a entrada tocaria
