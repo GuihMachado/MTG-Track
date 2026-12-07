@@ -13,6 +13,7 @@ import {
   tickGesture,
 } from './seat-gesture';
 import { swipeTowardPlayer } from './seat-counters';
+import { nextMode } from './seat-mode';
 
 const ORIENTATIONS: SeatOrientation[] = ['down', 'up', 'left', 'right'];
 
@@ -155,6 +156,26 @@ describe('C4.10 segurar × deslizar', () => {
         expect(tickGesture(s, 1650).output).toBeNull();
         expect(endGesture(s, x + RIGHT[o][0] * 50, y + RIGHT[o][1] * 50)).toBeNull();
       });
+    });
+  }
+});
+
+describe('C5.5 modo de comandante: − e + dentro da área do deslize de lado', () => {
+  // Assento 1 vendo o dano de Krenko (assento 3); origens na ordem da mesa: 3, 4, 2.
+  const sources = [3, 4, 2];
+  const krenko = { source: 3 };
+  for (const o of ORIENTATIONS) {
+    it(`${o}: toque em − cura 1, em + soma 1; deslize de 40 px começando em − ou + troca de comandante sem ajuste`, () => {
+      expect(run(o, -1, 0, 0, 0)).toEqual({ kind: 'tap', side: -1 });
+      expect(run(o, 1, 0, 0, 0)).toEqual({ kind: 'tap', side: 1 });
+
+      const fromPlus = run(o, 1, 40, 0);
+      expect(fromPlus).toEqual({ kind: 'mode', axis: 'side', step: 1 });
+      expect(nextMode(krenko, 'side', 1, sources)).toEqual({ source: 4 });
+
+      const fromMinus = run(o, -1, -40, 0);
+      expect(fromMinus).toEqual({ kind: 'mode', axis: 'side', step: -1 });
+      expect(nextMode(krenko, 'side', -1, sources)).toBe('life');
     });
   }
 });

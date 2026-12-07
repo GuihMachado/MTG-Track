@@ -93,6 +93,14 @@
       "decision": "Na mesa de 5 e 6 o cabeçalho mostra o nome inteiro do comandante em até duas linhas, não o nome curto de 12 caracteres.",
       "rationale": "Content Model: nome curto é para motivo de fora e \"Vitória de\"; no assento vale o nome impresso com duas linhas.",
       "rejected": "Nome curto com reticências (\"The Ur-Drago…\")."
+    },
+    {
+      "id": "variacao-comandante-cor",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "No modo de dano de comandante, a variação +N (dano levado) sai em vermelho e −N (cura) em verde; a variação mostra só o sinal e o número, como no rascunho.",
+      "rationale": "+N de dano é perda para quem senta; o Content Model pede \"+N Nome curto · −N vida\", mas o rascunho aprovado mostra só +6 e o leitor de tela já lê comandante e vida.",
+      "rejected": "Verde para +N (lê como ganho); texto longo na pílula (não cabe ao lado do número)."
     }
   ],
   "phases": [
@@ -363,8 +371,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Spec de commander-damage/aplicação: valores de dano e vida antes/depois de +, −, segurar e desfazer; dano não fica negativo",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng test (359/359): commander-damage.spec 'C5.1' 4/4 — +1 → dano {7:1} e vida 39; −1 → dano {} e vida 40; segurar +5 → 35/{7:7}; curar 5 com 2 de dano aplica −2 e não fica negativo; +6 e desfazer −6 voltam exatamente a 30/{7:4}. Navegador: tocar sobre o glifo + → 'Dano de The Ur-Drago…, de Carla QA, em Bruno QA: 1 de 21. Bruno QA tem 39 de vida', 2º + → 2/38, − → 1/39."
         },
         {
           "id": "C5.2",
@@ -373,8 +381,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador: print pr/images/app-assento-comandante.png comparado à tela \"Assento em dano de comandante\"; veredito escrito",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Print pr/images/app-assento-comandante.png (Bruno vendo dano de Krenko 6, variação +6) comparado a rascunho-comandante.png; veredito de sub-agente limpo: aprovado com ressalva (− e + fracos → corrigido na rodada 1: 32 px, 0.85 de opacidade; variação ao lado do número → H.2)."
         },
         {
           "id": "C5.3",
@@ -383,8 +391,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Spec dos três gatilhos e do retorno; assento fora some do ciclo de comandantes de origem dos outros",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng test: seat-out.spec 'C5.3' 5/5 — vida 0, veneno 10 e 21 de um comandante põem fora (20+20 de dois não); motivos 'Vida 0'/'10 de veneno'/'21 de Krenko'; revived devolve 1 de vida, veneno 9, comandante 20 e outCause volta null; commanderSources pula o assento fora. Navegador: Carla em Vida 0 → 'Carla QA está fora. Vida 0'; ações de Bruno só listam Edgar Markov e Krenko; 'Voltar ao jogo' → 'The Ur-Drago…, de Carla QA: 1 de vida'."
         },
         {
           "id": "C5.4",
@@ -393,8 +401,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador: print pr/images/app-assento-fora.png comparado à tela \"Assento fora\"; veredito escrito",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Prints pr/images/app-assento-fora.png (Vida 0) e app-assento-fora-comandante.png ('21 de Krenko · 19 de vida') comparados a rascunho-fora.png; veredito: aprovado com ressalva (FORA ornamentado e cinza, motivo apagado → corrigidos na rodada 1: fonte sans 800 a 0.92, motivo 13 px a 0.75). Toques PointerEvent touch nas duas metades do assento fora não mudaram nada."
         },
         {
           "id": "C5.5",
@@ -403,11 +411,11 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Spec da máquina de gesto com início sobre os botões; no navegador, PointerEvent touch sobre o botão + seguido de arraste lateral de 40 px → próximo comandante, dano e vida inalterados; toque parado no + → +1 de dano e −1 de vida",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng test: seat-gesture.spec 'C5.5' nas 4 orientações (toque em −/+ → tap ±1; deslize de 40 px começando em + ou − → mode side ±1; nextMode leva Krenko → próximo comandante ou vida). Navegador (PointerEvent touch nas coordenadas dos glifos .nv-plus/.nv-minus): toque no + → dano 1, vida 39; deslize lateral de 40 px a partir do + → 'Dano de Edgar Markov…: 0 de 21. Bruno QA tem 39 de vida' (dano e vida intactos); deslize a partir do − → volta para The Ur-Dragon com 1 de 21 e 39 de vida."
         }
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "fase6",
@@ -717,6 +725,12 @@
       "origem": "C4.5/C4.6",
       "item": "Mesa de 6: nos dois assentos do meio o nome do comandante quebra em duas linhas (\"The Ur- / Dragon\", \"Edgar / Markov\") por causa do espaço reservado à ficha do centro; nome do jogador longo cortado com reticências (regra de 14 caracteres).",
       "motivo": "Legível e sem sobreposição; veredito aprovado com ressalva, sem bloqueio.",
+      "vai_para": "H.2"
+    },
+    {
+      "origem": "C5.2",
+      "item": "Variação ao lado do número em pílula (rascunho: embaixo); formato curto \"+6\" em vez do \"+N Nome curto · −N vida\" do Content Model.",
+      "motivo": "Veredito aprovado com ressalva, sem bloqueio; mesmo padrão aprovado no C4.5.",
       "vai_para": "H.2"
     }
   ]

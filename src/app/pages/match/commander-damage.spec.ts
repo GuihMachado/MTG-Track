@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyCommanderDamage,
+  CommanderDamage,
   COMMANDER_LETHAL,
   damageChips,
   damageLevel,
@@ -64,5 +65,38 @@ describe('commander-damage', () => {
     expect(shortCommander("Atraxa, Praetors' Voice")).toBe('Atraxa');
     expect(shortCommander('Krenko')).toBe('Krenko');
     expect(shortCommander('')).toBe('');
+  });
+});
+
+describe('C5.1 dano de comandante no assento: dano e vida no mesmo gesto', () => {
+  // O que match.onSeatCommander faz com o resultado: vida = vida − aplicado.
+  const hit = (seat: { life: number; damage: CommanderDamage }, delta: number) => {
+    const { damage, applied } = applyCommanderDamage(seat.damage, 7, delta);
+    return { seat: { life: seat.life - applied, damage }, applied };
+  };
+
+  it('+ soma 1 de dano e tira 1 de vida; − cura 1 e devolve 1', () => {
+    const a = hit({ life: 40, damage: {} }, 1).seat;
+    expect(a).toEqual({ life: 39, damage: { 7: 1 } });
+    expect(hit(a, -1).seat).toEqual({ life: 40, damage: {} });
+  });
+
+  it('segurar aplica 5 de uma vez', () => {
+    expect(hit({ life: 40, damage: { 7: 2 } }, 5).seat).toEqual({ life: 35, damage: { 7: 7 } });
+  });
+
+  it('o dano não fica negativo: curar além do zero devolve só o que havia', () => {
+    const r = hit({ life: 38, damage: { 7: 2 } }, -5);
+    expect(r.applied).toBe(-2);
+    expect(r.seat).toEqual({ life: 40, damage: {} });
+    expect(hit({ life: 40, damage: {} }, -1).applied).toBe(0);
+  });
+
+  it('desfazer a variação (+6) devolve dano e vida juntos', () => {
+    const before: { life: number; damage: CommanderDamage } = { life: 30, damage: { 7: 4 } };
+    let s = before;
+    for (let i = 0; i < 6; i++) s = hit(s, 1).seat;
+    expect(s).toEqual({ life: 24, damage: { 7: 10 } });
+    expect(hit(s, -6).seat).toEqual(before);
   });
 });

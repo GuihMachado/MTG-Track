@@ -115,8 +115,10 @@
   position: absolute;
   top: 50%;
   translate: 0 -50%;
-  font-size: 22px;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 32px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
 
 .nv-minus { left: 0; }
@@ -207,16 +209,16 @@
 }
 
 .nv-fora {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: min(48px, 22cqmin);
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: min(52px, 22cqmin);
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .nv-reason {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .nv-revive {
@@ -262,3 +264,7 @@
    os tons claros do ouro e do perigo, não os escurecidos do tema. */
 :host-context(.light) .seat.nova[data-display='counter'] { border-color: var(--color-gold-300); }
 :host-context(.light) .seat.nova[data-display='commander'] { border-color: #ff6b85; }
+
+/* Dano de comandante: +N é dano levado (vermelho), −N é cura (verde). */
+.seat.nova[data-display='commander'] .nv-delta.pos { color: #ff9aac; }
+.seat.nova[data-display='commander'] .nv-delta.neg { color: #9ee6b4; }

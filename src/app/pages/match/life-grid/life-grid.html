@@ -73,7 +73,7 @@
             @case ('out') {
               <div class="nv-out">
                 <span class="nv-fora" aria-hidden="true">FORA</span>
-                <span class="nv-reason" aria-hidden="true">{{ nv.outReason }} · {{ seat.player.life }} de vida</span>
+                <span class="nv-reason" aria-hidden="true">{{ nv.outReason }}@if (nv.outReason !== 'Vida 0') { · {{ seat.player.life }} de vida }</span>
                 @if (!arranging()) {
                   <button type="button" class="nv-revive"
                           [attr.aria-label]="'Voltar ' + seat.player.name + ' ao jogo com 1 de vida'"
