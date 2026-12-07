@@ -192,6 +192,7 @@
 }
 .seat.nova[data-display='commander'] .nv-art {
   opacity: 0.75;
+  filter: brightness(0.5);
 }
 
 .nv-out {

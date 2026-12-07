@@ -104,6 +104,9 @@
      quando a sobra do cover caía no outro eixo. */
   object-position: 50% 50%;
   opacity: 0.92;
+  /* Um passo mais escura (pedido de Guilherme): a vida tem que ganhar da
+     ilustração. Escurece por brilho, não por opacidade, para não lavar a arte. */
+  filter: brightness(0.6);
   pointer-events: none;
   transition: opacity 240ms ease-out, filter 240ms ease-out;
 }
@@ -409,7 +412,7 @@
 /* A arte recua um passo sob o âmbar: o alerta tem que ganhar da ilustração. */
 .seat.low .art {
   opacity: 0.7;
-  filter: saturate(0.8);
+  filter: brightness(0.5) saturate(0.8);
 }
 
 /* Fora: a placa perde a cor e a sombra colorida. Continua placa — nada encosta

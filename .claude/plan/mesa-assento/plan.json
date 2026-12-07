@@ -228,7 +228,7 @@
       "id": "assento-padrao-card",
       "scope": "feature",
       "source": "human",
-      "decision": "O assento da mesa nova segue o padrão do card antigo: uma coluna no meio (nome, número, contadores) e − e + aparentes nas laterais. Em vida, o nome do comandante no lugar do nome do jogador, maior e mais nítido, sem a cor embaixo. Em contador, só o nome do contador (com o ícone), maior, sem jogador, cor nem vida embaixo. A arte preenche a placa inteira, nítida (opacidade 0.92, sem máscara no centro), e a sombra é uma vinheta nas bordas.",
+      "decision": "O assento da mesa nova segue o padrão do card antigo: uma coluna no meio (nome, número, contadores) e − e + aparentes nas laterais. Em vida, o nome do comandante no lugar do nome do jogador, maior e mais nítido, sem a cor embaixo. Em contador, só o nome do contador (com o ícone), maior, sem jogador, cor nem vida embaixo. A arte preenche a placa inteira, nítida (opacidade 0.92, sem máscara no centro), e a sombra é uma vinheta nas bordas. Ajuste seguinte de Guilherme: a arte um pouco mais escura (filter brightness 0.6; vida baixa 0.5; modo de dano 0.5) para a vida se sobressair.",
       "rationale": "Pedido de Guilherme com prints do card antigo (2026-12-07): \"a sombra deve ser nas bordas, da maneira que está, está apagando o rosto dos personagens\".",
       "rejected": "Cabeçalho na borda do assento com o nome do jogador embaixo (fase 4); máscara radial que apagava o centro da arte.",
       "supersedes": "cabecalho-desvia-da-ficha"
@@ -938,7 +938,7 @@
           "visual": true,
           "expectedEvidence": "Prints pr/images/app-card-vida-4.png, app-card-vida-5.png e app-card-contador-comandante.png conferidos por Guilherme no PR #9",
           "met": true,
-          "evidence": "Navegador (?mesa=nova, partidas 104–106 com decks): vida mostra o comandante centrado acima do número ('ATRAXA, PRAETORS' VOICE'; na mesa de 5 'ATRAXA', 'KRENKO'…), − e + nas laterais; contador mostra só '☠ VENENO' e o número; dano de comandante mostra o comandante de origem e 'de Ana QA'. Arte cobre a placa inteira, sem faixa, opacidade 0.92 e vinheta nas bordas (rostos de Kenrith e Edgar visíveis). Toques a 80 ms somam (+3 veneno, +4 dano, −5 vida). Prints app-card-vida-4.png, app-card-vida-5.png, app-card-contador-comandante.png. ng test 387/387. Veredito visual fica com Guilherme no PR (sem sub-agente: é pedido direto dele)."
+          "evidence": "Navegador (?mesa=nova, partidas 104–106 com decks): vida mostra o comandante centrado acima do número ('ATRAXA, PRAETORS' VOICE'; na mesa de 5 'ATRAXA', 'KRENKO'…), − e + nas laterais; contador mostra só '☠ VENENO' e o número; dano de comandante mostra o comandante de origem e 'de Ana QA'. Arte cobre a placa inteira, sem faixa, opacidade 0.92 e vinheta nas bordas (rostos de Kenrith e Edgar visíveis). Toques a 80 ms somam (+3 veneno, +4 dano, −5 vida). Prints app-card-vida-4.png, app-card-vida-5.png, app-card-contador-comandante.png. ng test 387/387. Veredito visual fica com Guilherme no PR (sem sub-agente: é pedido direto dele). Ajuste 'arte mais escura': .art com brightness(0.6) conferido no computed style dos quatro assentos em vida e em contador (partida 107); prints refeitos."
         }
       ]
     },
