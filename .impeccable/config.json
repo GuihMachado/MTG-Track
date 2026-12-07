@@ -65,6 +65,102 @@
         ],
         "createdAt": "2026-12-07T07:02:01.571Z",
         "reason": "wireframe skill: kit e viewer embutidos verbatim pelo /wireframe (rascunho cinza de documentação, não tela do produto)"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T21:48:44.103Z"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T21:48:44.406Z"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T21:48:44.606Z"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T21:48:44.837Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T21:48:45.034Z"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T21:48:45.233Z"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T22:03:49.716Z"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T22:03:49.911Z"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T22:03:50.104Z"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T22:03:50.300Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T22:03:50.501Z"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-montar-mesa.html"
+        ],
+        "createdAt": "2026-12-07T22:03:50.697Z"
       }
     ]
   }

@@ -251,3 +251,29 @@
 - Rejected: commit por fase com push só no fim; cada fase no ar ao pousar.
 - Rests on: plano playgroups; MTG/README.md, seção "Virada para playgroups"
 - Status: active
+
+## 2026-12-07 · Uma mesa aberta não impede começar outra partida; o painel só avisa e oferece a volta
+- Decided by: Guilherme
+- Why: a mesa aberta precisa ficar à vista sem travar quem quer começar outra. Um cartão "Mesa aberta" no topo do painel, com Voltar à mesa, substitui o "Voltar" âmbar da lista.
+- Rejected: trocar a ação principal por "Voltar à mesa" e perguntar antes de começar outra (uma mesa aberta por vez).
+- Rests on: docs/ux/journey-montar-mesa.md
+- Status: active
+
+## 2026-12-07 · A Nova partida começa com o dono no assento 1 e oferece repetir a última mesa num toque
+- Decided by: Guilherme
+- Why: o grupo joga quase sempre com as mesmas pessoas. Repetir a última mesa (jogadores, decks e vida) leva a mesa de 4 de uns 12 toques para 3.
+- Rejected: só pôr o dono no assento 1; deixar a montagem como está.
+- Rests on: docs/ux/journey-montar-mesa.md
+- Status: active
+
+## 2026-12-07 · Os rascunhos de montar a mesa e voltar a ela estão aprovados para virar código
+- Decided by: Guilherme
+- Why: o portão da Fase 3 exige o aval dos rascunhos clicáveis antes do código.
+- Rejected: —
+- Rests on: docs/ux/wireframes-montar-mesa.html; docs/ux/journey-montar-mesa.md; docs/ux/states-montar-mesa.md; docs/ux/copy-montar-mesa.md
+
+## 2026-12-07 · O assento 1 da Nova partida mostra o nome do dono, e a Nova partida não tem faixa de mesa aberta
+- Decided by: Guilherme
+- Why: o nome é o mesmo que a mesa mostra; o cartão do painel já avisa da mesa aberta.
+- Rejected: "Você" no assento 1; faixa "Você tem uma mesa aberta" no topo da Nova partida.
+- Rests on: docs/ux/copy-montar-mesa.md

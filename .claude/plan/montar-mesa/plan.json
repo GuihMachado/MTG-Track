@@ -1,0 +1,586 @@
+{
+  "name": "montar-mesa",
+  "title": "Montar a mesa e voltar a ela (Onda 4)",
+  "createdAt": "2026-12-07",
+  "status": "pending",
+  "architecture": "00-contexto-e-arquitetura.md",
+  "summary": "Levar ao código o painel com o cartão da mesa aberta e a Nova partida que repete a última mesa, aponta o que falta no assento e convida a mesa, atrás da chave montarMesa; a API ganha ?limit no histórico, e salvar a mesa aberta antes de começar outra entra para todos.",
+  "decisions": [
+    {
+      "id": "mesa-aberta-so-avisa",
+      "scope": "project",
+      "source": "human",
+      "decision": "Uma mesa aberta não impede começar outra partida; o painel mostra o cartão \"Mesa aberta\" com Voltar à mesa.",
+      "rationale": "A mesa aberta fica à vista sem travar quem quer jogar.",
+      "rejected": "Trocar a ação principal por Voltar à mesa e perguntar antes de começar outra."
+    },
+    {
+      "id": "repetir-ultima-mesa",
+      "scope": "feature",
+      "source": "human",
+      "decision": "A Nova partida traz o dono no assento 1, com o nome, e o cartão \"Mesma mesa da última vez\" repõe jogadores, decks, ordem e vida inicial.",
+      "rationale": "O grupo joga quase sempre com as mesmas pessoas.",
+      "rejected": "Só o dono no assento 1; deixar como está; \"Você\" no lugar do nome."
+    },
+    {
+      "id": "sem-faixa-na-nova-partida",
+      "scope": "feature",
+      "source": "human",
+      "decision": "A Nova partida não tem faixa de mesa aberta.",
+      "rationale": "O cartão do painel basta.",
+      "rejected": "Faixa \"Você tem uma mesa aberta\" no topo."
+    },
+    {
+      "id": "limit-no-historico",
+      "scope": "feature",
+      "source": "human",
+      "decision": "GET /match/user/:userId aceita ?limit=N (inteiro 1–50); sem o parâmetro, responde como hoje. A Nova partida pede limit=1.",
+      "rationale": "O histórico vem inteiro; a última mesa precisa só da primeira partida.",
+      "rejected": "Baixar o histórico inteiro no front."
+    },
+    {
+      "id": "salvar-aberta-fora-da-chave",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Salvar no servidor a mesa aberta do celular antes de criar uma partida nova vale para todos, fora da chave, desde a fase 2.",
+      "rationale": "É perda de dado: hoje a mesa nova sobrescreve até 10 minutos de jogo não salvo.",
+      "rejected": "Só depois da virada."
+    },
+    {
+      "id": "chave-montar-mesa",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Chave no front como a da mesa: environment.montarMesa (true em desenvolvimento, false em produção) e ?montar=nova|antiga guardado em localStorage[\"montar-mesa\"].",
+      "rationale": "Segue a decisão de projeto de feature faseada atrás de chave e o precedente mesa-assento.flag.ts.",
+      "rejected": "Chave na API (liga para todos de uma vez)."
+    },
+    {
+      "id": "ultima-mesa-qualquer-estado",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "A \"última mesa\" é a partida mais recente da pessoa no playgroup ativo, aberta ou encerrada (com vencedor ou 4Fun); a ordem vem de tableState.seats e, sem ele, da ordem dos jogadores; a vida, de tableState.startingLife ou 40.",
+      "rationale": "A API já devolve só partidas visíveis e tira as fechadas sem vencedor; a ordem dos lugares só existe no tableState.",
+      "rejected": "Só partidas com vencedor (pularia a mesa esquecida que a pessoa quer repetir)."
+    }
+  ],
+  "phases": [
+    {
+      "id": "fase1",
+      "title": "Chave da montagem nova",
+      "file": "fase01-chave.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C1.1",
+          "criterion": "Com a chave desligada, o painel e a Nova partida ficam exatamente como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Build de produção servido localmente com a API local: painel e /play iguais aos de hoje (2 assentos vazios, ciclo de vida, \"Voltar\" âmbar na linha); prints pr/images/app-painel-chave-desligada.png e app-nova-chave-desligada.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C1.2",
+          "criterion": "?montar=nova liga só no aparelho e sobrevive à recarga; ?montar=antiga desliga",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "No navegador: /dashboard?montar=nova, recarregar sem parâmetro, localStorage[\"montar-mesa\"] = \"nova\" e a chave lida como ligada; ?montar=antiga grava \"antiga\" e desliga",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C1.3",
+          "criterion": "Spec do leitor da chave cobre parâmetro, localStorage e environment",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "ng test com o preview parado: spec do serviço da chave verde, com os três caminhos de leitura e a persistência",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase2",
+      "title": "Salvar a mesa aberta antes de começar outra (fora da chave)",
+      "file": "fase02-salvar-mesa-aberta.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C2.1",
+          "criterion": "Começar partida com uma mesa aberta neste celular envia a mesa aberta ao servidor antes de criar a nova",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador com API local: partida QA aberta com vidas mudadas e não salvas (tableSavedAt antigo); Nova partida → Começar: rede mostra PUT /match/<aberta>/table 200 antes de POST /match 201; psql: tableState da aberta com as vidas mudadas",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.2",
+          "criterion": "Se o envio da mesa aberta falhar, a partida nova não é criada e a linha acima do botão explica",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "API parada só para o PUT (ou PUT forçado a falhar): nenhum POST /match na rede; texto \"Não foi possível salvar a mesa aberta. Tente de novo.\" acima do botão; localStorage com o matchId da aberta intacto",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.3",
+          "criterion": "Sem mesa aberta no celular, ou com a mesa já salva, a Nova partida não faz envio extra",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Rede: sem PUT antes do POST quando não há match-seats do matchId, ou quando syncedAt ≥ updatedAt",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.4",
+          "criterion": "A correção vale com a chave desligada",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Mesmo roteiro de C2.1 com ?montar=antiga: PUT antes do POST",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.5",
+          "criterion": "A montagem do corpo da mesa a partir do localStorage é função pura com spec",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec verde cobrindo match-seats de outro matchId (ignora), sem starting life (usa match-starting-life ou 40) e mesa já sincronizada (não envia)",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase3",
+      "title": "API: ?limit no histórico da pessoa",
+      "file": "fase03-api-limit.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C3.1",
+          "criterion": "GET /match/user/:userId?limit=1 devolve só a partida mais recente; sem limit, a resposta é a de hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "npm test com teste novo: limit=1 → 1 partida (a de maior id); sem limit → todas; curl local com JWT QA mostrando os dois",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.2",
+          "criterion": "limit inválido (0, 51, texto) não quebra: responde como sem limit ou com o teto",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Teste: limit=0, limit=abc → lista completa; limit=999 → no máximo 50",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.3",
+          "criterion": "API pushada e publicada no Render",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git push do MTG; curl de produção em /match/user/<id>?limit=1 sem login → 401 (rota viva); Render no commit novo",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase4",
+      "title": "Painel: cartão da mesa aberta",
+      "file": "fase04-painel-mesa-aberta.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C4.1",
+          "criterion": "Com a chave ligada e uma mesa aberta, o cartão \"Mesa aberta\" aparece no topo com jogadores, tempo, comandantes e Voltar à mesa",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador, partida QA aberta: cartão acima do deck da vez com \"4 jogadores · há N min\", comandantes curtos e o botão; Voltar à mesa abre /match daquela partida",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.2",
+          "criterion": "Com a mesa guardada neste celular, o cartão aparece antes da resposta da API e sem empurrar o painel",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "GET /match/user atrasado (throttle ou stub): cartão visível antes da resposta; layout-shift (PerformanceObserver) sem entrada do cartão",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.3",
+          "criterion": "Com mais de uma mesa aberta, o cartão mostra a mais recente e \"Mais N mesas abertas\" leva a Partidas",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Duas partidas QA abertas: cartão da de maior id, linha \"Mais 1 mesa aberta\" → /matchs",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.4",
+          "criterion": "Mesa do celular encerrada em outro celular: o cartão some, o aviso aparece e a mesa do celular é apagada",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Partida do matchId encerrada pela API (PATCH /finish por curl): ao abrir o painel, toast \"A mesa de 4 jogadores foi encerrada em outro celular.\" e localStorage sem matchId/match-seats",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.5",
+          "criterion": "Partida com encerramento na fila não ganha o cartão; sem rede, o cartão da mesa do celular continua e Voltar à mesa abre a mesa",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "finish-pendente com a partida → sem cartão, linha \"Enviando\"; API parada → cartão do celular visível e Voltar à mesa abre a mesa sem rede",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.6",
+          "criterion": "Leitor de tela e textos seguem o copy deck; \"Voltar para a mesa\" do detalhe passa a \"Voltar à mesa\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "read_page: nome acessível \"Voltar à mesa de 4 jogadores: …\" com os nomes inteiros; detalhe /matchs/:id com \"Voltar à mesa\"",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase5",
+      "title": "Nova partida: dono no assento 1 e a última mesa",
+      "file": "fase05-ultima-mesa.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C5.1",
+          "criterion": "Com a chave ligada, a Nova partida abre com o dono no assento 1 (nome e último deck) e um assento vazio",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador como qa0: assento 1 com o nome dele e o deck pré-selecionado, assento 2 vazio, subtítulo \"2 de 6 lugares na mesa\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.2",
+          "criterion": "\"Mesma mesa da última vez\" repõe jogadores, decks, ordem e vida da última partida e rola até Começar partida",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Última partida QA de 4 com vida 30: toque no cartão → 4 assentos na ordem do tableState, decks iguais (inclusive emprestado), vida 30 marcada, cartão some; anúncio \"Mesa repetida. 4 assentos prontos.\"; GET /match/user/<id>?limit=1 na rede",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.3",
+          "criterion": "Do painel à mesa repetida em 3 toques",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Gravação dos toques no navegador: Nova partida → cartão → Começar partida → /match com os 4 assentos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.4",
+          "criterion": "Jogador que saiu do playgroup e deck que não existe mais chegam marcados com o motivo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Dados QA: um jogador removido do playgroup e um deck apagado na última partida → assento vazio \"Bruno não está mais no Magicria\" e assento com \"O deck Krenko não existe mais. Escolha outro.\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.5",
+          "criterion": "Repetir depois de mexer nos assentos oferece Desfazer por 6 s, que volta exatamente como estava",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Mudar o assento 2, tocar no cartão, Desfazer → assentos como antes",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.6",
+          "criterion": "Sem partida anterior no playgroup, o cartão não aparece; os assentos e o cartão chegam no mesmo quadro",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Usuário QA sem partidas: sem cartão; com partidas: esqueleto até tudo chegar, sem layout-shift do cartão",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.7",
+          "criterion": "A montagem da última mesa é função pura com spec",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec verde: ordem por tableState e sem ele, vida padrão 40, jogador fora do playgroup, deck ausente, 4Fun não repetido",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase6",
+      "title": "Nova partida: vida à vista, rótulos e avisos no assento",
+      "file": "fase06-assentos-e-avisos.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C6.1",
+          "criterion": "Vida inicial com 20, 30, 40 e 50 à vista, como grupo de rádio",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador: um toque escolhe; read_page mostra radiogroup \"Vida inicial\" com \"40, selecionado\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.2",
+          "criterion": "Começar com assento incompleto rola, foca e marca o primeiro; todos os incompletos ficam marcados; o anúncio diz o assento",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Dois assentos incompletos: foco no primeiro, linhas \"Falta escolher o deck\"/\"…o jogador\" nos dois, região viva \"Faltam 2 assentos. Assento 3: falta escolher o deck.\"; nenhum toast genérico",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.3",
+          "criterion": "Jogador repetido marca os dois assentos com \"Ana já está no assento 1\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: mesmo jogador em 1 e 3 → os dois marcados, linha no último escolhido",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.4",
+          "criterion": "Cada controle do assento diz a qual assento pertence",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "read_page: grupo \"Assento 2\", \"Jogador do assento 2: Ana\", \"Deck do assento 2: Krenko, de Ana\", \"Remover Ana do assento 2\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.5",
+          "criterion": "Com 6 assentos, Adicionar jogador some e a linha \"6 de 6 lugares na mesa\" explica",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador com 6 assentos: botão ausente, subtítulo \"6 de 6 lugares na mesa\", sem toast",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase7",
+      "title": "Playgroup só com você, sem rede e erros",
+      "file": "fase07-convite-rede-erros.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C7.1",
+          "criterion": "Playgroup só com o dono: o assento 2 vira o convite, Convidar a mesa abre o convite do playgroup e Começar fica desabilitado com o motivo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Usuário QA sozinho num playgroup: \"Só você no <grupo> por enquanto\", Convidar a mesa → gestão do playgroup no convite; botão desabilitado com nome acessível \"…convide alguém para jogar\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.2",
+          "criterion": "Sem rede ao abrir: \"Sem conexão\" com Tentar de novo, e Voltar à mesa quando há mesa no celular",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "API parada: tela do rascunho; Tentar de novo com a API de volta abre a montagem",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.3",
+          "criterion": "Rede cai ou servidor falha ao começar: a linha acima do botão explica e nada da montagem se perde",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "POST /match falhando (API parada e 500 forçado): textos do copy deck acima do botão; assentos intactos; novo toque com a API de volta cria a partida",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.4",
+          "criterion": "Começar não cria duas partidas com toque duplo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Dois toques rápidos: um único POST /match na rede; botão \"Iniciando…\"",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "doc",
+      "title": "Documentação",
+      "file": "fase08-doc.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "CD.1",
+          "criterion": "Fluxo, estados e textos da Onda 4 refletem o construído (divergências corrigidas ou registradas)",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff de docs/ux/*-montar-mesa.md com cada divergência resolvida ou listada em residuos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "CD.2",
+          "criterion": "README da API documenta ?limit",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff do MTG/README.md",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "CD.3",
+          "criterion": "Andamento do roteiro atualizado",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff de .claude/plan/ux-e-redesign/00-roteiro.md",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "revisao",
+      "title": "Revisão por contexto novo (loop review→correção)",
+      "file": "fase09-revisao.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "R.1",
+          "criterion": "Diff da feature revisado por sub-agent de contexto limpo, sem achado técnico aberto",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase9.M) ou escalados ao H.2 após 2 ciclos",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "inspecao-humana",
+      "title": "Inspeção humana e virada",
+      "file": "fase10-inspecao-humana.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "H.1",
+          "criterion": "Prints conferidos contra os rascunhos: C4.1, C4.3, C5.1, C5.2, C5.4, C6.1, C6.2, C7.1, C7.2",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-montar-mesa.html",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.2",
+          "criterion": "Resíduos escalados resolvidos",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme a cada item de residuos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.3",
+          "criterion": "Decisões de negócio levantadas na revisão resolvidas",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme registrada em decisions",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.4",
+          "criterion": "Virada: montarMesa ligada em produção e conferida",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "environment.prod.ts com montarMesa: true, commit e push; bundle da Vercel com a chave ligada; uma mesa repetida em produção por Guilherme",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.5",
+          "criterion": "Decisões de projeto promovidas ao ledger",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "docs/decisions.md com mesa-aberta-so-avisa (já registrada em 2026-12-07) conferida",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.6",
+          "criterion": "Pasta do plano removida à mão depois da virada",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Commit Chore: removendo .claude/plan/montar-mesa/",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    }
+  ],
+  "globalValidation": [
+    "Com a chave desligada, painel e Nova partida iguais aos de hoje; a correção de salvar a mesa aberta vale mesmo assim",
+    "ng test e npm test verdes; npm run build sem erro de orçamento novo",
+    "Nenhum toast genérico de montagem sobrou com a chave ligada",
+    "Nenhum layout-shift novo no painel e na Nova partida (cartões chegam sem empurrar a tela)",
+    "Todo critério visual tem print em pr/images/ e veredito escrito contra os rascunhos"
+  ],
+  "residuos": []
+}

@@ -89,6 +89,20 @@ Gravidade:
 | 41 | Sem puxar-para-atualizar no app instalado; formulários sem dica de Enter; corretor na confirmação de apagar playgroup | cosmético | sensação nativa | `/mobile-native` | [dados] nativo 7–9 |
 | 42 | No encerramento, "Encerrar Partida" tem o mesmo peso de "Cancelar" e caixa diferente do título; "email" e "E-mail" no cadastro | cosmético | consistência | `/impeccable polish` | [aval]; [crítica] F15 |
 
+### Resíduos da mesa centrada no assento (guardados em 2026-12-07)
+
+A mesa nova está em produção e aprovada. Estes pontos ficaram da inspeção. Guilherme vai resolvê-los depois, e nenhum bloqueia o uso.
+
+| # | Problema | Gravidade | Origem |
+|---|---|---|---|
+| 44 | No encerrar, o painel "Quem venceu?" cobre parte do nome do comandante e do jogador nos assentos vizinhos ao centro (os "Venceu?" ficam livres) | menor | C7.1 / C7.3 |
+| 45 | `seat-nova.css` passou do aviso de orçamento de 4 kB (5,03 kB; o erro só dispara em 8 kB) | cosmético | C7.1 / C7.3 |
+| 46 | A tela "Sem conexão" não tem o ícone (i) do rascunho ao lado do título, e os botões ficam dentro do cartão em vez de abaixo dele | cosmético | C8.2 |
+| 47 | Quando a rede volta sem recarregar a página, a mesa é enviada direto, sem comparar com uma salva mais nova feita por outro celular durante a queda. A comparação só acontece ao reabrir | menor | C8.3 |
+| 48 | O estado "Último assento de pé" (o centro pulsa com "Encerrar?") não foi construído | menor | CD.1 |
+| 49 | Com todos os assentos fora, nenhum mostra "Venceu?", então a mesa só fecha sem vencedor ou depois de alguém voltar ao jogo. O states previa poder tocar num assento fora. **Decisão de produto pendente** | menor | CD.1 |
+| 50 | O leitor de tela diz, no centro da mesa, "Turno N. Toque para os comandos da mesa, toque duplo para passar o turno", em vez do "Menu da mesa. Toque duplo passa o turno" do copy deck | cosmético | CD.1 |
+
 ## O que proteger
 - O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.
 - O cadastro pede só nome e e-mail e explica o PIN antes de pedir.

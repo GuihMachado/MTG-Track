@@ -236,10 +236,31 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
 
 ### Fase 4 — mesa centrada no assento (2026-12-07)
 
-- **Construído atrás da chave** (`environment.mesaAssento`, `?mesa=nova`), plano `.claude/plan/mesa-assento/`, fases 1 a 8 e documentação feitas:
-  - API: `closed_at`, fechar sem vencedor e o 400 de conflito no encerramento (commit local no MTG, **não pushado** até o SQL de produção);
-  - histórico e detalhe com "Sem vencedor · fora do ranking";
-  - assento com toque/segurar, contadores e dano de comandante por deslize, fora e "Voltar ao jogo";
-  - menu da mesa só com o que é de todos; encerrar no assento, com ou sem vencedor;
-  - sem rede: mesa abre do celular, fila de encerramento, sessão expirada mantém a mesa.
-- **Falta:** a revisão de código (fase `revisao`), a inspeção humana com o teste no celular real (`H.T`), o SQL de `closed_at` em produção e a virada da chave (`H.4`). Resíduos visuais e de texto registrados em `plan.json` → `residuos` (vão para `H.2`).
+- **Em produção desde 2026-12-07 e aprovada por Guilherme.**
+  - **Virada:** SQL de `closed_at` no Neon, API até `8b67fce` no Render e chave `mesaAssento` ligada em `49731a2`.
+  - **Para voltar à mesa antiga:** `mesaAssento: false` em `environment.prod.ts`.
+- **O que entrou:**
+  - fechar sem vencedor;
+  - encerrar no assento sem nada marcado;
+  - toque, segurar ±5 e variação desfazível;
+  - contadores e dano de comandante por deslize no próprio assento;
+  - fora e "Voltar ao jogo";
+  - menu da mesa só com o que é de todos;
+  - mesa que não se perde sem rede.
+- **Inspeção:**
+  - feita pelo PR GuihMachado/MTG-Track#9 (`4fb2473`);
+  - teste no celular real (toque × deslize) aprovado por Guilherme;
+  - plano encerrado em `9390d58`.
+- **Resíduos guardados** para depois: `docs/ux/backlog.md`, itens 44 a 50.
+- **Backlog:** a mesa atacou a Onda 1 inteira (#1–5, #20) e partes das Ondas 2, 3 e 6 (#8, #12, #14, #32, #35, #43, #42). A confirmação item a item fica para o `/evaluate` da validação da fase.
+- **Próxima:** Onda 4, montar e sair da mesa (#16–19): Nova partida e painel com mesa aberta. Começa pelo fluxo (`/journey`).
+
+### Fase 3 — Onda 4, montar a mesa e voltar a ela (2026-12-07)
+
+- **Desenho pronto:** fluxo (`docs/ux/journey-montar-mesa.md` e `.html`), estados (`states-montar-mesa.md`), textos (`copy-montar-mesa.md`) e rascunhos clicáveis (`wireframes-montar-mesa.html`).
+- **Decisões de Guilherme:**
+  - mesa aberta só gera aviso no painel, sem impedir partida nova;
+  - a Nova partida repete a última mesa num toque e traz o dono no assento 1, com o nome;
+  - sem faixa de mesa aberta na Nova partida.
+- **Risco crítico achado:** começar partida nova sobrescreve a mesa aberta do celular sem salvá-la. O desenho salva a mesa aberta antes de criar a nova.
+- **Rascunhos aprovados por Guilherme em 2026-12-07.** Plano de implementação atrás da chave `montarMesa` em `.claude/plan/montar-mesa/` (10 fases, prompt de execução em `PROMPT-execucao.md`).
