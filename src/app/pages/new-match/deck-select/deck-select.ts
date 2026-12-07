@@ -48,6 +48,8 @@ export class DeckSelect {
   loading = input(false);
   /** Seletor do id do gatilho, para o rótulo apontar para ele. */
   triggerId = input('deck-select');
+  /** Nome acessível do gatilho ("Deck do assento 2: Krenko, de Ana"); null = o texto visível. */
+  ariaLabel = input<string | null>(null);
 
   picked = output<string>();
   borrow = output<void>();

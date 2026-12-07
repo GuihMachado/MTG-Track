@@ -22,6 +22,7 @@ import { QuickDeckSheet } from './quick-deck-sheet/quick-deck-sheet';
 import { MontarMesaFlag } from './montar-mesa.flag';
 import { isClosedTableError, OPEN_TABLE_KEYS, pendingOpenTable } from './pending-open-table';
 import { LastTable, gapAnnouncement, gapText, lastTable, lastTableLabel } from './last-table';
+import { issuesAnnouncement, seatIssues } from './seat-issues';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 
 /** Id fixo: um novo aviso substitui o anterior em vez de empilhar. */
@@ -147,6 +148,17 @@ export class NewMatch implements OnInit, OnDestroy {
   /** A pessoa já mexeu na montagem: repetir a última mesa oferece Desfazer. */
   private touched = false;
   protected readonly ownerId = Number(globalThis.localStorage?.getItem('user-id')) || 0;
+  protected readonly lifePresets = LIFE_PRESETS;
+  /** Tocou em Começar com falta: daí em diante as faltas ficam à vista. */
+  private attempted = signal(false);
+  /** O que falta em cada assento (jogador, deck, repetido). */
+  private issues = computed(() => seatIssues(this.seats(), this.users()));
+  /** Começar desabilitado (menos de 2 assentos) diz por quê. */
+  protected startLabel = computed(() =>
+    this.montar.ligada() && this.seats().length < MIN_PLAYERS
+      ? `Começar partida: a mesa precisa de pelo menos ${MIN_PLAYERS} jogadores`
+      : null,
+  );
 
   private nextKey = 0;
 
@@ -341,6 +353,66 @@ export class NewMatch implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * A falta à vista no assento: a marca da última mesa (quem saiu, deck que
+   * não existe mais) tem prioridade; jogador repetido aparece na hora; jogador
+   * ou deck vazio só depois de tocar em Começar.
+   */
+  protected issueOf(index: number): SeatMark | null {
+    const mark = this.markOf(index);
+    if (mark) return mark;
+    if (!this.montar.ligada()) return null;
+    const issue = this.issues()[index];
+    if (!issue) return null;
+    return issue.kind === 'repetido' || this.attempted() ? issue : null;
+  }
+
+  /** A falta do assento, à vista ou não: é o que Começar confere. */
+  private pendingOf(index: number): SeatMark | null {
+    return this.markOf(index) ?? this.issues()[index] ?? null;
+  }
+
+  /** Rola até o assento e põe o foco no seletor que falta. */
+  private focusSeat(index: number, field: 'player' | 'deck'): void {
+    const key = this.seats()[index]?.key;
+    if (key === undefined) return;
+    setTimeout(() => {
+      const card = document.getElementById(`seat-${key}`);
+      const target =
+        field === 'player'
+          ? card?.querySelector<HTMLElement>('hlm-select-trigger button')
+          : document.getElementById(`seat-deck-${key}`);
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      target?.focus({ preventScroll: true });
+    });
+  }
+
+  /* ─── Rótulos do assento (chave montarMesa) ────────────────── */
+
+  protected playerLabel(index: number): string {
+    return `Jogador do assento ${index + 1}: ${this.userAt(index)?.name ?? 'escolher'}`;
+  }
+
+  protected deckLabel(index: number): string | null {
+    if (!this.montar.ligada()) return null;
+    const number = index + 1;
+    const seat = this.seats()[index];
+    const player = this.userAt(index);
+    if (!seat || !player) return `Deck do assento ${number}: escolha o jogador primeiro`;
+    const deck = this.deckAt(index);
+    if (!deck) return `Deck do assento ${number}: escolher`;
+    return deck.owner.id !== seat.userId
+      ? `Deck do assento ${number}: ${deck.name}, emprestado de ${deck.owner.name}`
+      : `Deck do assento ${number}: ${deck.name}, de ${player.name}`;
+  }
+
+  protected removeLabel(index: number): string {
+    if (!this.montar.ligada()) return 'Remover jogador';
+    const player = this.userAt(index);
+    return player ? `Remover ${player.name} do assento ${index + 1}` : `Remover o assento ${index + 1}`;
+  }
+
   protected markOf(index: number): SeatMark | null {
     const seat = this.seats()[index];
     return seat ? this.marks()[seat.key] ?? null : null;
@@ -370,7 +442,10 @@ export class NewMatch implements OnInit, OnDestroy {
 
   protected addPlayer(): void {
     if (this.seats().length >= MAX_PLAYERS) {
-      this.notify.warning(`Uma partida aceita no máximo ${MAX_PLAYERS} jogadores.`, { id: FORM_WARNING });
+      // Com a chave ligada o botão some com a mesa cheia; o subtítulo explica.
+      if (!this.montar.ligada()) {
+        this.notify.warning(`Uma partida aceita no máximo ${MAX_PLAYERS} jogadores.`, { id: FORM_WARNING });
+      }
       return;
     }
 
@@ -517,6 +592,21 @@ export class NewMatch implements OnInit, OnDestroy {
 
   protected onSubmit(): void {
     const seats = this.seats();
+
+    // Chave ligada: o que falta aparece no próprio assento, sem toast.
+    if (this.montar.ligada()) {
+      if (seats.length < MIN_PLAYERS) return;
+      const pending = seats
+        .map((_, index) => ({ index, issue: this.pendingOf(index) }))
+        .filter((entry): entry is { index: number; issue: SeatMark } => entry.issue !== null);
+      if (pending.length > 0) {
+        const first = pending[0]!;
+        this.attempted.set(true);
+        this.announce(issuesAnnouncement(pending.length, first.issue.announce));
+        this.focusSeat(first.index, first.issue.field);
+        return;
+      }
+    }
 
     if (seats.length < MIN_PLAYERS) {
       this.notify.warning(`Uma partida precisa de pelo menos ${MIN_PLAYERS} jogadores.`, { id: FORM_WARNING });

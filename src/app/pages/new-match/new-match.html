@@ -50,7 +50,10 @@
         @for (seat of seats(); track seat.key; let i = $index) {
           <!-- Cartão de assento: a cor do deck tinge a placa como luz. -->
           <div class="seat-card"
-               [class.marked]="markOf(i) !== null"
+               [id]="'seat-' + seat.key"
+               [attr.role]="montar.ligada() ? 'group' : null"
+               [attr.aria-label]="montar.ligada() ? 'Assento ' + (i + 1) : null"
+               [class.marked]="issueOf(i) !== null"
                [class.tinted]="seatRgb(i) !== null"
                [style.--mana-rgb]="seatRgb(i)">
             <div class="blob" aria-hidden="true"></div>
@@ -59,7 +62,7 @@
               <span class="label-caps">Assento {{ i + 1 }}</span>
               @if (seats().length > 1) {
                 <button type="button" class="remove" (click)="removePlayer(i)"
-                        aria-label="Remover jogador">
+                        [attr.aria-label]="removeLabel(i)">
                   <ng-icon hlm size="xs" name="lucideX" />
                 </button>
               }
@@ -75,11 +78,16 @@
               </span>
 
               <div class="flex min-w-0 flex-1 flex-col gap-2">
-                <brn-select class="block" placeholder="Escolher jogador"
+                <!-- O placeholder do brn-select vira o rótulo (oculto) do gatilho:
+                     "Jogador do assento 2: Ana"; o texto visível vem do template. -->
+                <brn-select class="block"
+                            [placeholder]="montar.ligada() ? playerLabel(i) : 'Escolher jogador'"
                             [value]="seat.userId ?? undefined"
                             (valueChange)="setPlayer(i, $event)">
                   <hlm-select-trigger class="w-full">
-                    <hlm-select-value />
+                    <hlm-select-value>
+                      <ng-template brnSelectPlaceholder>Escolher jogador</ng-template>
+                    </hlm-select-value>
                   </hlm-select-trigger>
                   <hlm-select-content>
                     @for (user of users(); track user.id) {
@@ -96,14 +104,17 @@
                                  [takenBy]="takenBy()"
                                  [canBorrow]="canBorrow(i)"
                                  [loading]="loadingDecks()"
+                                 [ariaLabel]="deckLabel(i)"
                                  (picked)="pickDeck(i, $event)"
                                  (borrow)="openSheet('lend', i)"
                                  (create)="openSheet('new', i)" />
-                @if (markOf(i); as mark) {
-                  <p class="seat-mark">
-                    <ng-icon hlm size="xs" name="lucideTriangleAlert" aria-hidden="true" />
-                    {{ mark.text }}
-                  </p>
+                @if (issueOf(i); as mark) {
+                  @if (mark.text) {
+                    <p class="seat-mark">
+                      <ng-icon hlm size="xs" name="lucideTriangleAlert" aria-hidden="true" />
+                      {{ mark.text }}
+                    </p>
+                  }
                 }
               </div>
             </div>
@@ -111,10 +122,12 @@
         }
       </div>
 
-      <button type="button" class="add-seat" (click)="addPlayer()">
-        <ng-icon hlm size="sm" name="lucideCirclePlus" />
-        Adicionar jogador
-      </button>
+      @if (!(montar.ligada() && seats().length >= maxPlayers)) {
+        <button type="button" class="add-seat" (click)="addPlayer()">
+          <ng-icon hlm size="sm" name="lucideCirclePlus" />
+          Adicionar jogador
+        </button>
+      }
 
       <!-- 4Fun: placa própria com switch, não caixa de marcar. -->
       <div class="fun-plate">
@@ -133,14 +146,33 @@
         </button>
       </div>
 
+      @if (montar.ligada()) {
+        <!-- Vida inicial à vista: um toque escolhe (rádio nativo, setas trocam). -->
+        <div class="life-plate" role="radiogroup" aria-label="Vida inicial">
+          <span class="label-caps" aria-hidden="true">Vida inicial</span>
+          <div class="life-options">
+            @for (life of lifePresets; track life) {
+              <label class="life-option" [class.on]="startingLife() === life">
+                <input type="radio" name="starting-life" class="sr-only"
+                       [value]="life" [checked]="startingLife() === life"
+                       (change)="setStartingLife(life)" />
+                <span>{{ life }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+
       <!-- Ajustes rápidos: dois mini-cartões rebaixados. -->
       <div class="mt-3 flex gap-2.5">
-        <button type="button" class="quick" (click)="cycleStartingLife()">
-          <span class="label-caps">Vida inicial</span>
-          <span class="mt-1.5 block font-numeral text-[26px] leading-none font-bold tabular-nums">
-            {{ startingLife() }}
-          </span>
-        </button>
+        @if (!montar.ligada()) {
+          <button type="button" class="quick" (click)="cycleStartingLife()">
+            <span class="label-caps">Vida inicial</span>
+            <span class="mt-1.5 block font-numeral text-[26px] leading-none font-bold tabular-nums">
+              {{ startingLife() }}
+            </span>
+          </button>
+        }
         <button type="button" class="quick" (click)="toggleFirstTurn()">
           <span class="label-caps">Primeiro turno</span>
           <span class="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold">
@@ -156,7 +188,8 @@
       }
 
       <!-- A mesma pílula da home: uma ação por tela, sempre no mesmo lugar. -->
-      <button type="submit" class="cta-pill" [disabled]="loading() || seats().length < minPlayers">
+      <button type="submit" class="cta-pill" [disabled]="loading() || seats().length < minPlayers"
+              [attr.aria-label]="startLabel()">
         <ng-icon hlm size="sm" name="lucidePlay" />
         <span>{{ loading() ? 'Iniciando…' : 'Começar partida' }}</span>
       </button>

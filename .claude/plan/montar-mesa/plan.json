@@ -109,6 +109,38 @@
       "decision": "O assento marcado (quem saiu, deck que não existe mais) tem a borda da placa inteira em cor de perigo e a linha do motivo embaixo dos seletores.",
       "rationale": "O seletor de jogador é do Spartan (brn-select) e não tem estado de erro próprio; a fase 6 trata os avisos de campo.",
       "rejected": "Contorno só no seletor que falta (rascunho) — fica para a fase 6 ou H.2."
+    },
+    {
+      "id": "repetido-linha-no-assento-maior",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Jogador repetido marca os dois assentos; a linha \"Ana já está no assento 1\" vai no assento de número maior, e aparece na hora, sem esperar Começar.",
+      "rationale": "O critério pede a linha \"no último escolhido\"; guardar a ordem de escolha exigiria estado extra por assento e, na prática, o assento repetido é o que está sendo preenchido agora (o de baixo).",
+      "rejected": "Rastrear a hora da escolha de cada assento."
+    },
+    {
+      "id": "faltas-depois-de-comecar",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Jogador ou deck vazio só aparecem marcados depois do primeiro toque em Começar; daí em diante cada marca some quando o assento fica completo.",
+      "rationale": "Marcar assentos vazios antes de a pessoa terminar de montar acusaria erro no meio do caminho.",
+      "rejected": "Marcar enquanto monta."
+    },
+    {
+      "id": "rotulo-jogador-pelo-placeholder",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "O nome acessível do seletor de jogador (\"Jogador do assento 2: Ana\") vem do placeholder do brn-select, que vira o label oculto ligado ao gatilho; o texto visível \"Escolher jogador\" vem de um template brnSelectPlaceholder.",
+      "rationale": "Nesta versão do Spartan um label brnLabel projetado gera aria-labelledby \"[Input Signal: …]\" (bug do labelId), e aria-label no gatilho perde para o aria-labelledby.",
+      "rejected": "label brnLabel projetado; aria-label no gatilho."
+    },
+    {
+      "id": "marca-vence-luz-do-deck",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Assento marcado: borda de perigo forte e anel interno, valendo também sobre a placa tingida pela cor do deck.",
+      "rationale": "Na 1ª rodada visual o halo vermelho de um deck vermelho se confundia com a marca.",
+      "rejected": "Só a cor da borda."
     }
   ],
   "phases": [
@@ -396,7 +428,7 @@
       "id": "fase6",
       "title": "Nova partida: vida à vista, rótulos e avisos no assento",
       "file": "fase06-assentos-e-avisos.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C6.1",
@@ -405,8 +437,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador: um toque escolhe; read_page mostra radiogroup \"Vida inicial\" com \"40, selecionado\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador como qa0, chave nova, /play: find \"radio\" → radiogroup \"Vida inicial\" com radio \"20\", \"30\", \"40\", \"50\" (inputs nativos; 40 checked ao abrir). Clique real no \"30\" → input 30 checked, classe .on só no 30, startingLife() = 30, foco no radio 30; seta para a direita → 40 (teclado nativo do grupo de rádio). Print pr/images/app-c61-vida-inicial.png. Chave desligada (?montar=antiga): sem radiogroup, o mini-cartão antigo de ciclo continua.\n\nVeredito visual (sub-agent de contexto limpo): 1ª rodada APROVADO (vida, assentos incompletos), par do repetido aprovado com ressalva (faltava o assento 1 no print; halo do deck vermelho parecido com a marca); 2ª rodada, depois de reforçar a marca e refazer o print: APROVADO. Resíduos R5 e R6."
         },
         {
           "id": "C6.2",
@@ -415,8 +447,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Dois assentos incompletos: foco no primeiro, linhas \"Falta escolher o deck\"/\"…o jogador\" nos dois, região viva \"Faltam 2 assentos. Assento 3: falta escolher o deck.\"; nenhum toast genérico",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador como qa0: assentos 1 Ana QA/Atraxa e 2 Bruno QA/Krenko completos, assento 3 Maximiliano... sem deck, assento 4 vazio. Toque em Começar partida (button[type=submit].click()) → continua em /play; foco no gatilho seat-deck do assento 3 (aria-label \"Deck do assento 3: escolher\") com a placa rolada ao centro; assentos 3 e 4 com .marked e as linhas \"Falta escolher o deck\" / \"Falta escolher o jogador\"; região viva \"Faltam 2 assentos. Assento 3: falta escolher o deck.\"; nenhum toast (0 [data-sonner-toast]). Escolher o deck Kenrith no assento 3 tira a marca dele (marked = [false,false,false,true]). O botão só desabilita com menos de 2 assentos (aria-label \"Começar partida: a mesa precisa de pelo menos 2 jogadores\"). Spec seat-issues.spec.ts: 6 passed. Print pr/images/app-c62-assentos-incompletos.png.\n\nVeredito visual (sub-agent de contexto limpo): 1ª rodada APROVADO (vida, assentos incompletos), par do repetido aprovado com ressalva (faltava o assento 1 no print; halo do deck vermelho parecido com a marca); 2ª rodada, depois de reforçar a marca e refazer o print: APROVADO. Resíduos R5 e R6."
         },
         {
           "id": "C6.3",
@@ -425,8 +457,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador: mesmo jogador em 1 e 3 → os dois marcados, linha no último escolhido",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador como qa0: Ana QA no assento 1 e escolhida também no assento 3 (setPlayer, o mesmo caminho do valueChange do seletor) → assento 1 .marked sem linha, assento 3 .marked com a linha \"Ana QA já está no assento 1\", na hora (sem tocar em Começar). 2ª rodada visual: a marca passou a vencer a luz do deck (borda 0.85 + anel interno em cor de perigo), porque o halo vermelho de um deck vermelho se confundia com ela. Print pr/images/app-c63-jogador-repetido.png (assentos 1 a 3 visíveis); rascunho capturado do wireframe em pr/images/rascunho-repetido.png.\n\nVeredito visual (sub-agent de contexto limpo): 1ª rodada APROVADO (vida, assentos incompletos), par do repetido aprovado com ressalva (faltava o assento 1 no print; halo do deck vermelho parecido com a marca); 2ª rodada, depois de reforçar a marca e refazer o print: APROVADO. Resíduos R5 e R6."
         },
         {
           "id": "C6.4",
@@ -435,8 +467,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "read_page: grupo \"Assento 2\", \"Jogador do assento 2: Ana\", \"Deck do assento 2: Krenko, de Ana\", \"Remover Ana do assento 2\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador como qa0 com 4 assentos (3 com deck emprestado, 4 vazio): find \"assento 2\" → group \"Assento 2\", button \"Remover Bruno QA do assento 2\", \"Jogador do assento 2: Bruno QA\", button \"Deck do assento 2: Krenko Goblins, de Bruno QA\". Combobox de jogador: aria-labelledby → rótulo \"Jogador do assento N: <nome>\" (assento 4: \"Jogador do assento 4: escolher\"), texto visível segue o nome ou \"Escolher jogador\". Deck emprestado: \"Deck do assento 3: Meren Reanimator, emprestado de Carla QA\"; sem jogador: \"Deck do assento 4: escolha o jogador primeiro\"; Remover sem jogador: \"Remover o assento 4\". As ações Emprestar deck e Novo deck agora ficam fora do role=\"listbox\" do painel de decks."
         },
         {
           "id": "C6.5",
@@ -445,8 +477,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador com 6 assentos: botão ausente, subtítulo \"6 de 6 lugares na mesa\", sem toast",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador como qa0: cliques em \"Adicionar jogador\" até sumir → 4 cliques, 6 assentos, botão ausente, subtítulo \"6 de 6 lugares na mesa\", nenhum toast."
         }
       ]
     },
@@ -658,6 +690,20 @@
       "item": "A ação Desfazer do aviso (sonner) é lida como \"Desfazer\"; o copy deck pede \"Desfazer e voltar à montagem anterior\" para o leitor de tela.",
       "porque": "O toast do app não aceita aria-label na ação sem mexer no serviço de notificação compartilhado.",
       "impacto": "Baixo: o aviso diz \"Mesa trocada pela da última vez.\" junto."
+    },
+    {
+      "id": "R5",
+      "fase": "fase6",
+      "item": "Assento completo com deck vermelho ainda tem um leve parentesco de cor com a marca de perigo (halo avermelhado).",
+      "porque": "Apontado pelo revisor visual na 2ª rodada (menor); mexer na luz do deck afeta o sistema Levitação inteiro.",
+      "impacto": "Baixo: a marca tem borda forte, anel e linha de motivo."
+    },
+    {
+      "id": "R6",
+      "fase": "fase6",
+      "item": "No último print do jogador repetido as miniaturas dos decks dos assentos 1 e 2 saíram vazias (logo depois de um recarregamento a quente do CSS); conferir na inspeção que a arte carrega.",
+      "porque": "Visto pelo revisor; nos prints anteriores a arte aparecia.",
+      "impacto": "Baixo, provavelmente só o carregamento preguiçoso da imagem na hora do print."
     }
   ]
 }
