@@ -156,3 +156,17 @@
 - Why: o celular é compartilhado, e quem montou a mesa pode estar longe dele.
 - Rejected: só a conta que iniciou a partida.
 - Rests on: docs/ux/context-mtg-track.md, Users
+
+## 2026-12-04 · Dado de jogo pertence ao playgroup; dado de cartas pertence à pessoa
+- Decided by: Guilherme
+- Why: é o problema que originou os playgroups (RN-001, RN-002). Partida, ranking, estatística e Regras da Casa só são visíveis aos membros atuais, e isso vale no servidor; decks e coleção são da pessoa. Feature nova que crie dado declara de que lado fica.
+- Rejected: tudo separado por playgroup (duplica cadastro); decks 100% privados (mata o empréstimo na mesa).
+- Rests on: plano playgroups, removido e recuperável por `git log --diff-filter=D -- .claude/plan/playgroups`
+- Status: active
+
+## 2026-12-04 · Feature de várias fases sobe na master atrás de uma chave desligada
+- Decided by: Guilherme
+- Why: push na master publica em produção. A chave evita meia feature visível, a feature só vale depois de uma virada explícita, e reverter é desligar a chave, sem deploy.
+- Rejected: commit por fase com push só no fim; cada fase no ar ao pousar.
+- Rests on: plano playgroups; MTG/README.md, seção "Virada para playgroups"
+- Status: active

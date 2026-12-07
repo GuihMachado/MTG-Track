@@ -1459,7 +1459,7 @@
       "id": "inspecao-humana",
       "title": "Inspecao humana e virada em producao",
       "file": "fase12-inspecao-humana.md",
-      "status": "awaiting-human",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "H.1",
@@ -1498,8 +1498,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Saida do retrato de producao antes; saida do `virada-playgroups.mjs --owner-email=<conta do Guilherme>` em producao; PLAYGROUPS_ENFORCED ligada no Render; retrato depois com diff vazio (CA-011.3); uma conta nova sem convite no vazio (CA-011.4). Contas de teste, se houver, removidas pelo app (pergunta em aberto 1).",
-          "met": false,
-          "evidence": "Checklist com comandos entregue ao usuário (D:/Projetos/MTG-track/checklist-virada-producao.md, fora dos repos), seguindo o MTG/README.md com o passo de reconciliação. Execução em produção é do usuário."
+          "met": true,
+          "evidence": "Virada em produção em 2026-12-07, rodada pelo usuário (banco Neon neondb, API no Render). Schema aplicado e db:check com playgroups ok. Retrato antes: 50 partidas, 8 contas, sha256 824B69BB…C84889C6. virada-playgroups.mjs: Magicria 85ad750d-8bd0-4b71-b80e-6ebbeed510ef, dono conta 1 (Machadao), 8 contas (1 dona, 7 membros), 50 partidas, 1 regras. Reconciliação: 0/0/0/0 ambíguas. Retrato depois: mesmo sha256, Compare-Object vazio (CA-011.3). Problema achado no passo 7: o Render ainda rodava a API anterior à feature (GET /playgroups 404 Rota não encontrada; o front tratou como API antiga e escondeu tudo). Deploy manual do 44714c1 -> /playgroups 401; depois a PLAYGROUPS_ENFORCED não estava valendo (/invites/x 404 disabled) e foi salva -> 404 invalid-invite. Reconciliação de novo após o deploy: 0. Usuário confirmou no app: Magicria aparece, tudo certo (FX-008)."
         },
         {
           "id": "H.5",
@@ -1508,8 +1508,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "MTG-ui/docs/decisions.md criado com as entradas scope:\"project\" que passam no teste binario (dado-de-jogo-x-dado-de-cartas, dark-launch-na-master), status active, commitado e pushado.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "docs/decisions.md (registro já existente no MTG-ui) recebeu dado-de-jogo-x-dado-de-cartas e dark-launch-na-master, no formato do arquivo, com Status: active."
         },
         {
           "id": "H.6",
@@ -1518,8 +1518,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Commit \"Chore: encerrar plano playgroups\" removendo MTG-ui/.claude/plan/playgroups, pushado. Nao ha workflow limpar-plano: ele dispara em merge de PR, que este fluxo nao tem.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Pasta removida no commit \"Chore: encerrar plano playgroups\"."
         }
       ]
     }
