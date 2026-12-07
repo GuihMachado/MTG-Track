@@ -10,7 +10,7 @@ Com a chave ligada, o menu da mesa fica só com o que é da mesa inteira.
    - saem Vidas e Comandante.
 2. **Recomeçar:** confirmação com o texto do copy deck. Volta todos à vida inicial e zera contadores, dano e turno, reusando o comando de reset atual.
 3. **Turno:** a opção "Recomeçar" vira "Turno 1".
-4. **Holograma:** não tocar na alteração local de `radial-menu.css`/`.html`. Se a fase precisar mudar esses arquivos, separar o trecho com `git add -p` e conferir o `git diff --cached` antes de cada commit.
+4. **Holograma:** a rosca em holograma já está commitada (`ead7b0f`). As fatias novas entram nela sem mudar o disco, os feixes nem a varredura; conferir com a chave desligada e ligada.
 
 ## Arquivos
 - `src/app/pages/match/radial-menu/radial-menu.ts` + spec da geometria, se mudar

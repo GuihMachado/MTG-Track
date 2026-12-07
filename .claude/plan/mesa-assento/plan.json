@@ -401,11 +401,11 @@
         },
         {
           "id": "C6.3",
-          "criterion": "O visual de holograma do menu (alteração local não commitada de Guilherme) não entra em nenhum commit",
+          "criterion": "A rosca em holograma (commitada em ead7b0f) continua igual com a chave desligada e aparece com as fatias novas com a chave ligada",
           "kind": "structural",
           "needsHuman": false,
           "visual": false,
-          "expectedEvidence": "git diff --cached antes de cada commit da fase sem radial-menu.css/.html, ou só com as linhas desta fase quando inevitável e acordado",
+          "expectedEvidence": "Print da rosca abrindo com a chave desligada e ligada: o disco, os feixes e a varredura do holograma presentes nos dois; git diff da fase em radial-menu.css/.html só com o que as fatias novas exigem",
           "met": false,
           "evidence": ""
         }
@@ -669,6 +669,6 @@
     "Toque nas laterais e deslize de lado funcionam sem um disparar o outro, nos specs (C4.9, C4.10, C5.5), no toque emulado (C4.11) e no celular real (H.T)",
     "Partida QA jogada de ponta a ponta com ?mesa=nova: vida, contadores, dano de comandante, fora, encerrar com vencedor e sem vencedor, com a API parada no meio",
     "Todo critério visual:true tem print em pr/images/ e veredito escrito contra docs/ux/wireframes-mesa-assento.html",
-    "Nenhum commit contém a alteração local de holograma em radial-menu.css/.html"
+    "A rosca em holograma (ead7b0f) não regrediu"
   ]
 }

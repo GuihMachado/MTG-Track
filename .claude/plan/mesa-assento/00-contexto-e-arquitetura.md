@@ -153,8 +153,8 @@ O modo de cada assento continua em `modes`. Um temporizador por assento devolve 
   - API em `:3000`;
   - front em `:4300` (preview `mtg-ui-ds`).
 - **Não commitar:**
-  - `MTG/qa-fase1.ts`;
-  - a alteração local de holograma em `radial-menu.css`/`.html`.
+  - `MTG/qa-fase1.ts` (já está no `.git/info/exclude` da API).
+- **Rosca em holograma:** já está commitada (`ead7b0f`); a fase 6 a preserva.
 
 ## Riscos
 - **Deslize de lado perto da borda da tela** pode virar o voltar do navegador. O deslize só conta se começar dentro do assento, e o `touch-action` do assento precisa barrar o gesto do sistema.
