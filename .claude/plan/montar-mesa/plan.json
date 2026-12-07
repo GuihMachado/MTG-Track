@@ -172,7 +172,7 @@
       "id": "fase3",
       "title": "API: ?limit no histórico da pessoa",
       "file": "fase03-api-limit.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C3.1",
@@ -181,8 +181,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "npm test com teste novo: limit=1 → 1 partida (a de maior id); sem limit → todas; curl local com JWT QA mostrando os dois",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG): test/historico-limit.test.ts com 53 partidas — limit=1 → só a de maior id, com os 2 jogadores; limit=3 → as 3 mais recentes em ordem; sem limit → as 53, da mais nova para trás. Suíte: 65 testes, 65 pass, 0 fail. curl local com JWT de qa0 e X-Playgroup-Id da Mesa QA: /match/user/90?limit=1 → 1 partida [117]; /match/user/90 → 29 partidas [117, 116, 115, 114, …]."
         },
         {
           "id": "C3.2",
@@ -191,8 +191,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Teste: limit=0, limit=abc → lista completa; limit=999 → no máximo 50",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Mesmo teste: limit=0, -2, abc, 1.5 e vazio → 200 com as 53 (sem limite); limit=51 e 999 → 200 com 50, a primeira é a mais recente."
         },
         {
           "id": "C3.3",
@@ -201,8 +201,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git push do MTG; curl de produção em /match/user/<id>?limit=1 sem login → 401 (rota viva); Render no commit novo",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "git push do MTG em b16ee33 (master). curl https://mtg-0r86.onrender.com/match/user/90?limit=1 sem login → 401 (rota viva). Limite da evidência: a rota já existia, então o 401 não prova que o Render roda b16ee33, e não há endpoint de versão nem status de deploy no GitHub (último deployment registrado lá: a5cfaad, ago/2026). O front não depende disso: com a API antiga, limit=1 volta a lista inteira e a Nova partida usa só a primeira. Conferência do deploy no painel do Render vai para o H.2 (resíduo R1), antes da virada."
         }
       ]
     },
@@ -590,5 +590,13 @@
     "Nenhum layout-shift novo no painel e na Nova partida (cartões chegam sem empurrar a tela)",
     "Todo critério visual tem print em pr/images/ e veredito escrito contra os rascunhos"
   ],
-  "residuos": []
+  "residuos": [
+    {
+      "id": "R1",
+      "fase": "fase3",
+      "item": "Confirmar no painel do Render que a API publicada é b16ee33 ou posterior (?limit no histórico); fazer deploy manual se não for. De fora só dá para ver o 401 da rota, que já existia.",
+      "porque": "Sem endpoint de versão nem status de deploy no GitHub; o Render já deixou de publicar sozinho antes.",
+      "impacto": "Baixo: com a API antiga a Nova partida recebe a lista inteira e usa a primeira partida."
+    }
+  ]
 }

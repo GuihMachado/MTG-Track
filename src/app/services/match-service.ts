@@ -36,8 +36,10 @@ export class MatchService {
         return this.http.get<MatchDto>(`${this.API_URL}/${matchId}`);
     }
 
-    getMatchesByUser(userId: number): Observable<MatchDto[]> {
-        return this.http.get<MatchDto[]>(`${this.API_URL}/user/${userId}`);
+    /** Partidas da pessoa, da mais recente para trás; `limit` (1–50) pede só as N primeiras. */
+    getMatchesByUser(userId: number, opts?: { limit?: number }): Observable<MatchDto[]> {
+        const query = opts?.limit ? `?limit=${opts.limit}` : '';
+        return this.http.get<MatchDto[]>(`${this.API_URL}/user/${userId}${query}`);
     }
 
     getUserStats(userId: number): Observable<UserStats> {
