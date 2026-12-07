@@ -399,3 +399,59 @@
     transition: none;
   }
 }
+
+/* Playgroup só com você e sem rede ao abrir (chave montarMesa). */
+.invite-plate,
+.load-error {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--radius-xl, 1.25rem);
+  border: 1px dashed var(--hairline-strong, var(--hairline));
+  background: color-mix(in oklab, var(--surface-plate-bottom) 70%, transparent);
+}
+
+.load-error {
+  margin-top: 20px;
+  border-style: solid;
+}
+
+.invite-plate .btn-primary,
+.load-error .btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.back-table {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invite-plate .btn-primary:focus-visible,
+.load-error .btn-primary:focus-visible,
+.back-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Começar bloqueado por falta de jogador (chave montarMesa): texto e ícone
+   apagados, para não parecer um botão que só não respondeu. "Iniciando…"
+   mantém o estado desligado de sempre. */
+.cta-pill.blocked:disabled {
+  color: color-mix(in oklab, var(--btn-primary-fg-off) 38%, transparent);
+  box-shadow: none;
+}

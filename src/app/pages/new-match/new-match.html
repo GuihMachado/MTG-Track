@@ -7,9 +7,11 @@
       <app-back-button fallbackRoute="/dashboard" />
       <div>
         <h1 class="title-screen">Nova partida</h1>
-        <p class="mt-0.5 text-[13px] text-foreground-subtle">
-          {{ seats().length }} de {{ maxPlayers }} lugares na mesa
-        </p>
+        @if (!loadError()) {
+          <p class="mt-0.5 text-[13px] text-foreground-subtle">
+            {{ seats().length }} de {{ maxPlayers }} lugares na mesa
+          </p>
+        }
       </div>
     </div>
 
@@ -23,6 +25,21 @@
         <div class="skeleton-plate h-[132px]"></div>
         <div class="skeleton-plate h-[132px]"></div>
       </div>
+    } @else if (loadError(); as error) {
+      <!-- Sem rede ao abrir: nada para montar até a rede voltar. -->
+      <section class="load-error plate-high" role="alert">
+        @if (error === 'rede') {
+          <h2 class="text-[17px] font-semibold">Sem conexão</h2>
+          <p class="mt-1.5 text-sm text-foreground-muted text-pretty">Para começar uma partida, a rede precisa estar de volta.</p>
+        } @else {
+          <h2 class="text-[17px] font-semibold">Não foi possível abrir a montagem</h2>
+          <p class="mt-1.5 text-sm text-foreground-muted text-pretty">O servidor não respondeu. Tente de novo em instantes.</p>
+        }
+        <button type="button" class="btn-primary mt-4 w-full" (click)="retryLoad()">Tentar de novo</button>
+        @if (hasOpenTable) {
+          <button type="button" class="back-table" aria-label="Voltar à mesa aberta" (click)="backToTable()">Voltar à mesa</button>
+        }
+      </section>
     } @else {
     <form (submit)="$event.preventDefault(); onSubmit()" class="mt-5">
       @if (showLast()) {
@@ -122,7 +139,17 @@
         }
       </div>
 
-      @if (!(montar.ligada() && seats().length >= maxPlayers)) {
+      @if (alone()) {
+        <!-- Playgroup só com você: o lugar do assento 2 vira o convite. -->
+        <section class="invite-plate">
+          <h2 class="text-[15px] font-semibold">Só você no {{ groupName() }} por enquanto</h2>
+          <p class="mt-1 text-[13px] leading-snug text-foreground-muted text-pretty">
+            Convide quem joga com você. Quem entrar pelo link já aparece aqui.
+          </p>
+          <a class="btn-primary mt-3.5 w-full" routerLink="/playgroup" fragment="convite"
+             [attr.aria-label]="'Convidar a mesa para o ' + groupName()">Convidar a mesa</a>
+        </section>
+      } @else if (!(montar.ligada() && seats().length >= maxPlayers)) {
         <button type="button" class="add-seat" (click)="addPlayer()">
           <ng-icon hlm size="sm" name="lucideCirclePlus" />
           Adicionar jogador
@@ -189,6 +216,7 @@
 
       <!-- A mesma pílula da home: uma ação por tela, sempre no mesmo lugar. -->
       <button type="submit" class="cta-pill" [disabled]="loading() || seats().length < minPlayers"
+              [class.blocked]="montar.ligada() && !loading() && seats().length < minPlayers"
               [attr.aria-label]="startLabel()">
         <ng-icon hlm size="sm" name="lucidePlay" />
         <span>{{ loading() ? 'Iniciando…' : 'Começar partida' }}</span>

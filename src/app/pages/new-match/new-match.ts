@@ -8,7 +8,7 @@ import { lucideCirclePlus, lucideDice5, lucidePlay, lucideTriangleAlert, lucideX
 import { MatchService } from '../../services/match-service';
 import { DeckService } from '../../services/deck-service';
 import { Subject, catchError, forkJoin, of, takeUntil } from 'rxjs';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { BackButton } from '../../shared/back-button/back-button';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
@@ -89,6 +89,7 @@ type SeatSheet = { kind: 'lend' | 'new'; seat: number } | null;
     DeckSelect,
     LendSheet,
     QuickDeckSheet,
+    RouterLink,
   ],
   providers: [provideIcons({ lucideCirclePlus, lucideDice5, lucidePlay, lucideTriangleAlert, lucideX })],
   templateUrl: './new-match.html',
@@ -130,8 +131,10 @@ export class NewMatch implements OnInit, OnDestroy {
   private playgroups = inject(PlaygroupService);
   /** Jogadores, decks e a última mesa chegam juntos: até lá, esqueleto. */
   protected loadingAll = signal(false);
-  /** A carga conjunta falhou (sem rede, servidor fora). */
-  protected loadFailed = signal(false);
+  /** A carga conjunta falhou: sem rede (status 0) ou o servidor recusou. */
+  protected loadError = signal<'rede' | 'servidor' | null>(null);
+  /** Há mesa aberta neste celular: a tela sem rede oferece Voltar à mesa. */
+  protected readonly hasOpenTable = !!globalThis.localStorage?.getItem('matchId');
   /** A última partida da pessoa no playgroup, pronta para repor. */
   protected last = signal<LastTable | null>(null);
   /** O cartão some depois de usado. */
@@ -149,16 +152,20 @@ export class NewMatch implements OnInit, OnDestroy {
   private touched = false;
   protected readonly ownerId = Number(globalThis.localStorage?.getItem('user-id')) || 0;
   protected readonly lifePresets = LIFE_PRESETS;
+  /** Playgroup só com o dono (chave ligada): no lugar do assento 2, o convite. */
+  protected alone = computed(() => this.montar.ligada() && this.isAlone(this.users()));
+  protected groupName = computed(() => this.playgroupName());
   /** Tocou em Começar com falta: daí em diante as faltas ficam à vista. */
   private attempted = signal(false);
   /** O que falta em cada assento (jogador, deck, repetido). */
   private issues = computed(() => seatIssues(this.seats(), this.users()));
   /** Começar desabilitado (menos de 2 assentos) diz por quê. */
-  protected startLabel = computed(() =>
-    this.montar.ligada() && this.seats().length < MIN_PLAYERS
-      ? `Começar partida: a mesa precisa de pelo menos ${MIN_PLAYERS} jogadores`
-      : null,
-  );
+  protected startLabel = computed(() => {
+    if (!this.montar.ligada() || this.seats().length >= MIN_PLAYERS) return null;
+    return this.alone()
+      ? 'Começar partida: convide alguém para jogar'
+      : `Começar partida: a mesa precisa de pelo menos ${MIN_PLAYERS} jogadores`;
+  });
 
   private nextKey = 0;
 
@@ -235,7 +242,7 @@ export class NewMatch implements OnInit, OnDestroy {
    */
   protected loadMontagem(): void {
     this.loadingAll.set(true);
-    this.loadFailed.set(false);
+    this.loadError.set(null);
     forkJoin({
       users: this.userService.getUsers(),
       table: this.deckService.table(),
@@ -252,19 +259,33 @@ export class NewMatch implements OnInit, OnDestroy {
           this.loadingDecks.set(false);
           this.last.set(lastTable(last[0], members, table.decks));
           const ownerSeated = members.some(user => user.id === this.ownerId);
-          this.seats.set([
-            { key: this.nextKey++, userId: ownerSeated ? this.ownerId : null, deckId: null },
-            { key: this.nextKey++, userId: null, deckId: null },
-          ]);
+          const owner: Seat = { key: this.nextKey++, userId: ownerSeated ? this.ownerId : null, deckId: null };
+          // Só o dono no playgroup: o assento 2 vira o convite.
+          this.seats.set(
+            this.isAlone(members) ? [owner] : [owner, { key: this.nextKey++, userId: null, deckId: null }],
+          );
           if (ownerSeated) this.preselect(0);
           this.loadingAll.set(false);
         },
-        error: () => {
+        error: (error: unknown) => {
           this.loadingAll.set(false);
           this.loadingDecks.set(false);
-          this.loadFailed.set(true);
+          this.loadError.set((error as { status?: number })?.status === 0 ? 'rede' : 'servidor');
         },
       });
+  }
+
+  private isAlone(members: readonly PlayerOption[]): boolean {
+    return members.length > 0 && members.every(member => member.id === this.ownerId);
+  }
+
+  /** Sem rede ao abrir: Tentar de novo refaz a carga conjunta. */
+  protected retryLoad(): void {
+    this.loadMontagem();
+  }
+
+  protected backToTable(): void {
+    this.router.navigate(['/match']);
   }
 
   /* ─── Mesma mesa da última vez ─────────────────────────────── */
@@ -694,6 +715,15 @@ export class NewMatch implements OnInit, OnDestroy {
         },
         error: error => {
           this.loading.set(false);
+          if (this.montar.ligada()) {
+            // A montagem fica como está: a linha acima do botão explica.
+            this.failStart(
+              error?.status === 0
+                ? 'Sem conexão. Nada foi perdido: toque de novo quando a rede voltar.'
+                : 'Não foi possível começar a partida. Tente de novo.',
+            );
+            return;
+          }
           this.notify.apiError(error, { fallback: 'Não foi possível iniciar a partida.' });
         }
       });

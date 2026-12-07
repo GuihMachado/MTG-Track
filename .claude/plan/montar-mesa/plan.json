@@ -141,6 +141,30 @@
       "decision": "Assento marcado: borda de perigo forte e anel interno, valendo também sobre a placa tingida pela cor do deck.",
       "rationale": "Na 1ª rodada visual o halo vermelho de um deck vermelho se confundia com a marca.",
       "rejected": "Só a cor da borda."
+    },
+    {
+      "id": "carga-recusada-pelo-servidor",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Se a carga da montagem falha com resposta do servidor (status diferente de 0), a mesma placa mostra \"Não foi possível abrir a montagem\" / \"O servidor não respondeu. Tente de novo em instantes.\" com Tentar de novo.",
+      "rationale": "O copy deck só cobre a falta de rede; dizer \"Sem conexão\" com a rede de pé seria falso, e a tela não pode ficar vazia.",
+      "rejected": "Usar \"Sem conexão\" para qualquer falha; toast."
+    },
+    {
+      "id": "so-voce-sem-adicionar",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "No playgroup só com o dono, a montagem abre com um assento só, sem Adicionar jogador; o convite ocupa o lugar do assento 2 e o Começar bloqueado fica com texto e ícone apagados.",
+      "rationale": "Rascunho \"Playgroup só com você\" (1 de 6 lugares, sem Adicionar); o revisor visual reprovou a 1ª versão porque o Começar desabilitado parecia habilitado.",
+      "rejected": "Assento 2 vazio sem jogador para escolher."
+    },
+    {
+      "id": "convite-por-fragmento",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Convidar a mesa leva a /playgroup#convite; a gestão do playgroup rola até a seção Link de convite quando chega com esse fragmento.",
+      "rationale": "O app não liga anchorScrolling no router; rolar só nessa tela evita mexer na configuração global.",
+      "rejected": "withInMemoryScrolling({ anchorScrolling: 'enabled' }) no app inteiro."
     }
   ],
   "phases": [
@@ -486,7 +510,7 @@
       "id": "fase7",
       "title": "Playgroup só com você, sem rede e erros",
       "file": "fase07-convite-rede-erros.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C7.1",
@@ -495,8 +519,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Usuário QA sozinho num playgroup: \"Só você no <grupo> por enquanto\", Convidar a mesa → gestão do playgroup no convite; botão desabilitado com nome acessível \"…convide alguém para jogar\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "API local com PLAYGROUPS_ENFORCED=true (porta 3002, só QA; front de dev apontado para ela durante o teste e revertido antes do commit). Eva QA (id 89, JWT assinado) criou o playgroup \"Mesa da Eva\" (só ela) e ficou com ele ativo. /play: subtítulo \"1 de 6 lugares na mesa\", Assento 1 Eva QA, no lugar do assento 2 a placa \"Só você no Mesa da Eva por enquanto\" / \"Convide quem joga com você. Quem entrar pelo link já aparece aqui.\" / \"Convidar a mesa\" (aria-label \"Convidar a mesa para o Mesa da Eva\", href /playgroup#convite); sem Adicionar jogador; Começar partida disabled com aria-label \"Começar partida: convide alguém para jogar\". Toque em Convidar a mesa → /playgroup#convite com a seção \"Link de convite\" rolada para a tela (top 269 px de 812). Print pr/images/app-c71-so-voce.png.\n\nVeredito visual (sub-agent de contexto limpo): 1ª rodada — sem rede APROVADO; só você REPROVADO porque o Começar desabilitado parecia habilitado; corrigido (texto e ícone apagados) e 2ª rodada APROVADO. Pontos cosméticos aceitos; resíduos R7 e R8."
         },
         {
           "id": "C7.2",
@@ -505,8 +529,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "API parada: tela do rascunho; Tentar de novo com a API de volta abre a montagem",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "API 3002 parada (preview_stop), Eva QA com matchId no celular, navegação para /play → esqueleto e depois a placa role=\"alert\": \"Sem conexão\" / \"Para começar uma partida, a rede precisa estar de volta.\" / \"Tentar de novo\" / \"Voltar à mesa\" (aria-label \"Voltar à mesa aberta\"); sem subtítulo de lugares. API de volta (preview_start) → toque em Tentar de novo → a montagem abre (sem a placa de erro, \"1 de 6 lugares na mesa\", assento 1 e o convite). Print pr/images/app-c72-sem-conexao.png.\n\nVeredito visual (sub-agent de contexto limpo): 1ª rodada — sem rede APROVADO; só você REPROVADO porque o Começar desabilitado parecia habilitado; corrigido (texto e ícone apagados) e 2ª rodada APROVADO. Pontos cosméticos aceitos; resíduos R7 e R8."
         },
         {
           "id": "C7.3",
@@ -515,8 +539,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "POST /match falhando (API parada e 500 forçado): textos do copy deck acima do botão; assentos intactos; novo toque com a API de volta cria a partida",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "qa0 em /play (API 3002 com playgroups exigidos), assentos Ana QA/Atraxa e Bruno QA/Krenko, vida 30. (1) API parada → toque em Começar partida: POST /match/start net::ERR_CONNECTION_REFUSED; linha role=\"alert\" acima do botão \"Sem conexão. Nada foi perdido: toque de novo quando a rede voltar.\"; assentos idênticos ao antes (comparação = true), vida 30 mantida, nenhum toast. Print pr/images/app-c73-sem-conexao-comecar.png. (2) API de volta e 500 forçado no POST (XHR na página) → linha \"Não foi possível começar a partida. Tente de novo.\"; assentos intactos; nenhum toast. (3) Sem o 500 → novo toque cria a partida 122 (POST 201) e abre /match (encerrada sem vencedor depois do teste)."
         },
         {
           "id": "C7.4",
@@ -525,8 +549,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Dois toques rápidos: um único POST /match na rede; botão \"Iniciando…\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "qa0 em /play com resposta do POST atrasada 1,5 s: primeiro toque → no quadro seguinte o botão está disabled e diz \"Iniciando…\"; o atributo disabled foi forçado a false e o botão recebeu mais dois cliques (o guard de loading() é que segura). Rede: um único POST http://localhost:3002/match/start → 201 nessa rodada (partida 123); banco: só as partidas 122 e 123 das duas rodadas de teste, uma por rodada. Ambas encerradas sem vencedor depois.\n\nSuíte inteira: 36 arquivos, 430 testes verdes."
         }
       ]
     },
@@ -704,6 +728,34 @@
       "item": "No último print do jogador repetido as miniaturas dos decks dos assentos 1 e 2 saíram vazias (logo depois de um recarregamento a quente do CSS); conferir na inspeção que a arte carrega.",
       "porque": "Visto pelo revisor; nos prints anteriores a arte aparecia.",
       "impacto": "Baixo, provavelmente só o carregamento preguiçoso da imagem na hora do print."
+    },
+    {
+      "id": "R7",
+      "fase": "fase7",
+      "item": "A linha de erro de Começar (fixa acima da pílula) cobre o conteúdo que está embaixo dela na rolagem, como a etiqueta Primeiro turno.",
+      "porque": "Apontado pelo revisor visual (menor); dar espaço próprio exige reservar altura no fim da página.",
+      "impacto": "Baixo: a linha some no próximo toque bem-sucedido e o fundo desfocado mantém a leitura."
+    },
+    {
+      "id": "R8",
+      "fase": "fase7",
+      "item": "\"Só você no <grupo>\" usa \"no\" fixo (copy deck): com nome feminino fica \"no Mesa da Eva\".",
+      "porque": "Visto no QA; o texto vem do copy deck aprovado.",
+      "impacto": "Cosmético; decidir se o texto vira \"Só você em <grupo> por enquanto\"."
+    },
+    {
+      "id": "R9",
+      "fase": "fase7",
+      "item": "Sessão expirada ao começar: o aviso global (interceptor) leva ao login, mas não volta a /play depois de entrar (passo 5 da fase 7, fora dos critérios).",
+      "porque": "O fluxo de 401 é global e compartilhado com a mesa; mudar o retorno pede decisão.",
+      "impacto": "Baixo: a pessoa entra e toca em Nova partida de novo."
+    },
+    {
+      "id": "R10",
+      "fase": "fase7",
+      "item": "A API local de QA roda sem PLAYGROUPS_ENFORCED; os testes de playgroup usaram uma segunda API local (porta 3002) com a chave ligada e o front de dev apontado para ela só durante o teste.",
+      "porque": "Registro de método, para a inspeção repetir.",
+      "impacto": "Nenhum no produto."
     }
   ]
 }

@@ -109,12 +109,22 @@ export class PlaygroupManage {
     if (!id) return;
     try {
       this.detail.set(await firstValueFrom(this.api.detail(id)));
+      this.scrollToInvite();
     } catch (error) {
       // not-a-member: o interceptor já avisou e trocou de playgroup.
       if (!(error instanceof HttpErrorResponse && error.status === 403 && error.error?.code === 'not-a-member')) {
         this.notify.apiError(error, { fallback: 'Não deu para abrir o playgroup.' });
       }
     }
+  }
+
+  /** Chegou por "Convidar a mesa" (/playgroup#convite): rola até o link de convite. */
+  private scrollToInvite(): void {
+    if (!isPlatformBrowser(this.platformId) || this.router.parseUrl(this.router.url).fragment !== 'convite') return;
+    setTimeout(() => {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('convite')?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    });
   }
 
   /** Roda uma ação; recusa por papel desatualizado avisa e relê a tela (EC-011). */
