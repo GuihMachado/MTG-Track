@@ -232,4 +232,4 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
   - brief em `docs/ux/brief-mesa-assento.md`;
   - partida fechada sem vencedor fica no histórico, fora do ranking;
   - qualquer pessoa à mesa encerra.
-- **Próxima:** Fase 3, começando pelo fluxo da mesa (`/journey`).
+- **Fase 3 em andamento:** fluxo da mesa (docs/ux/journey-mesa-assento.md e .html), estados (docs/ux/states-mesa-assento.md), textos (docs/ux/copy-mesa-assento.md) e rascunhos clicáveis (docs/ux/wireframes-mesa-assento.html) prontos. **Rascunhos aprovados por Guilherme em 2026-12-07.** **Próxima:** plano de implementação da mesa (Fase 4) atrás de chave, em `.claude/plan/mesa-assento/`.

@@ -157,6 +157,66 @@
 - Rejected: só a conta que iniciou a partida.
 - Rests on: docs/ux/context-mtg-track.md, Users
 
+## 2026-12-07 · No assento, o deslize de lado passa pelos comandantes da mesa e o deslize na direção do jogador passa pelos contadores
+- Decided by: Guilherme
+- Why: o dano de comandante vira um modo do assento atingido. Cada toque soma o dano daquele comandante e tira a mesma quantidade da vida, no mesmo gesto. Os contadores ficam no eixo que já usam.
+- Rejected: dano de comandante na rosca; um passo separado para descontar a vida.
+- Rests on: docs/ux/journey-mesa-assento.md; docs/ux/pesquisa-r1.md
+
+## 2026-12-07 · Modo de contador ou de comandante volta para vida após 8 s sem toque; a variação fica 6 s e se desfaz com um toque
+- Decided by: Claude (default)
+- Why: no teste, a variação sumia antes de ser lida e um modo esquecido aberto levou ao veneno no contador errado.
+- Rejected: modo que só fecha por gesto; manter a variação em 2,5 s.
+- Rests on: docs/ux/pesquisa-r1.md
+
+## 2026-12-07 · Encerrar não traz vencedor marcado: a mesa escurece e o vencedor é o assento tocado, com confirmação dentro dele
+- Decided by: Claude (default), a partir do brief
+- Why: no teste, o grupo confirmou o vencedor pré-marcado sem conferir.
+- Rejected: lista de jogadores com o de maior vida já marcado.
+- Rests on: docs/ux/journey-mesa-assento.md; docs/ux/pesquisa-r1.md
+
+## 2026-12-07 · A mesa nunca apaga o que está no celular por falta de rede, e o encerramento sem rede fica guardado e sai quando ela volta
+- Decided by: Claude (default)
+- Why: hoje, abrir a mesa sem rede apaga a mesa do celular e manda para Nova partida, e encerrar sem rede só mostra um erro; a mesa é jogada em lugares com sinal ruim.
+- Rejected: exigir rede para abrir e encerrar; mostrar um aviso permanente de sem rede sobre os assentos.
+- Rests on: docs/ux/states-mesa-assento.md; src/app/pages/match/match.ts (ngOnInit, confirmFinish)
+
+## 2026-12-07 · O botão do meio da mesa se chama "centro da mesa", e "Recomeçar" passa a ser recomeçar a partida
+- Decided by: Claude (default)
+- Why: "Moeda" já é uma opção do Dado, e "Recomeçar" hoje volta só o turno, o que colidiria com a fatia nova que volta todos à vida inicial; a opção do Turno passa a "Turno 1".
+- Rejected: chamar o botão de moeda; manter "Vidas" para recomeçar.
+- Rests on: docs/ux/copy-mesa-assento.md; src/app/pages/match/radial-menu/radial-menu.ts
+
+## 2026-12-07 · A mesa é desenhada para o celular na horizontal, com os assentos deitados
+- Decided by: Guilherme
+- Why: a mesa usa o celular sempre deitado. Assim cada assento fica mais largo que alto, e as setas dos comandantes cabem nas laterais, no mesmo sentido do deslize de lado.
+- Rejected: rascunhos com o celular em pé.
+- Rests on: docs/ux/wireframes-mesa-assento.html; docs/ux/journey-mesa-assento.md
+
+## 2026-12-07 · O assento não mostra setas nem nomes de outros comandantes ou contadores
+- Decided by: Guilherme
+- Why: o assento mostra só o próprio comandante, o jogador e a vida; os modos de contador e de dano de comandante se abrem pelo deslize.
+- Rejected: setas laterais com o comandante vizinho e borda com o nome do contador seguinte.
+- Rests on: docs/ux/wireframes-mesa-assento.html; docs/ux/journey-mesa-assento.md
+
+## 2026-12-07 · A arte do comandante é o fundo do assento
+- Decided by: Guilherme
+- Why: a arte identifica o lugar de longe sem ocupar espaço ao lado do nome, e continua presente na mesa de 6.
+- Rejected: arte em miniatura ao lado do nome do comandante.
+- Rests on: docs/ux/wireframes-mesa-assento.html; docs/ux/journey-mesa-assento.md
+
+## 2026-12-07 · O modo de dano de comandante mostra a arte do comandante de origem no fundo, o nome dele e de quem o joga, o dano total e os botões − e +
+- Decided by: Guilherme
+- Why: o nome e o dono do comandante dizem de onde vem o dano; o número grande se lê de longe, e − e + deixam corrigir o dano. A variação mostra quanto foi causado ou curado.
+- Rejected: "6 / 21" e a vida dentro do modo.
+- Rests on: docs/ux/wireframes-mesa-assento.html; docs/ux/journey-mesa-assento.md
+
+## 2026-12-07 · Os rascunhos da mesa centrada no assento estão aprovados para virar código
+- Decided by: Guilherme
+- Why: o portão da Fase 3 exige o aval dos rascunhos clicáveis antes do código.
+- Rejected: —
+- Rests on: docs/ux/wireframes-mesa-assento.html; docs/ux/journey-mesa-assento.md; docs/ux/states-mesa-assento.md; docs/ux/copy-mesa-assento.md
+
 ## 2026-12-04 · Dado de jogo pertence ao playgroup; dado de cartas pertence à pessoa
 - Decided by: Guilherme
 - Why: é o problema que originou os playgroups (RN-001, RN-002). Partida, ranking, estatística e Regras da Casa só são visíveis aos membros atuais, e isso vale no servidor; decks e coleção são da pessoa. Feature nova que crie dado declara de que lado fica.

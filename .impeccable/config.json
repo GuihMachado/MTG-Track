@@ -1,0 +1,71 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-mesa-assento.html"
+        ],
+        "createdAt": "2026-12-07T06:12:57.449Z",
+        "reason": "journey skill: style block exigido verbatim pelo /journey (diagrama de documentação, não tela do produto)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-mesa-assento.html"
+        ],
+        "createdAt": "2026-12-07T06:12:57.868Z",
+        "reason": "journey skill: style block exigido verbatim pelo /journey (diagrama de documentação, não tela do produto)"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/ux/journey-mesa-assento.html"
+        ],
+        "createdAt": "2026-12-07T06:13:30.886Z",
+        "reason": "journey skill: style block exigido verbatim pelo /journey (diagrama de documentação, não tela do produto)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-assento.html"
+        ],
+        "createdAt": "2026-12-07T07:02:01.289Z",
+        "reason": "wireframe skill: kit e viewer embutidos verbatim pelo /wireframe (rascunho cinza de documentação, não tela do produto)"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-assento.html"
+        ],
+        "createdAt": "2026-12-07T07:02:01.382Z",
+        "reason": "wireframe skill: kit e viewer embutidos verbatim pelo /wireframe (rascunho cinza de documentação, não tela do produto)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-assento.html"
+        ],
+        "createdAt": "2026-12-07T07:02:01.474Z",
+        "reason": "wireframe skill: kit e viewer embutidos verbatim pelo /wireframe (rascunho cinza de documentação, não tela do produto)"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-assento.html"
+        ],
+        "createdAt": "2026-12-07T07:02:01.571Z",
+        "reason": "wireframe skill: kit e viewer embutidos verbatim pelo /wireframe (rascunho cinza de documentação, não tela do produto)"
+      }
+    ]
+  }
+}

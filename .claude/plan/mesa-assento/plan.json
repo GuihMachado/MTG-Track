@@ -1,0 +1,674 @@
+{
+  "name": "mesa-assento",
+  "title": "Mesa centrada no assento",
+  "createdAt": "2026-12-07",
+  "status": "pending",
+  "architecture": "00-contexto-e-arquitetura.md",
+  "summary": "Levar ao código a mesa centrada no assento aprovada nos rascunhos (gestos por eixo, dano de comandante e encerrar no assento, menu reduzido, sem rede), atrás de uma chave desligada em produção, com a API ganhando fechar sem vencedor e encerramento repetível.",
+  "decisions": [
+    {
+      "id": "chave-no-front",
+      "scope": "feature",
+      "source": "human",
+      "decision": "A chave fica no front: desligada em produção, ligada em desenvolvimento; ?mesa=nova liga e ?mesa=antiga desliga só no aparelho, guardado no localStorage. A virada troca o padrão no código.",
+      "rationale": "Permite testar na Vercel no próprio celular sem ligar para todo mundo.",
+      "rejected": "Chave na API como PLAYGROUPS_ENFORCED (liga para todos de uma vez); só no build (não testa em produção)."
+    },
+    {
+      "id": "toque-esquerda-direita",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Toque continua esquerda −1 e direita +1 de quem está sentado, em vida, contador e dano de comandante.",
+      "rationale": "É o que o grupo já usa (grid-layout.ts minusZone/plusZone).",
+      "rejected": "Metade longe soma, perto subtrai (como o fluxo dizia por engano)."
+    },
+    {
+      "id": "closed-at",
+      "scope": "project",
+      "source": "inferred",
+      "decision": "Partida encerrada é a que tem closed_at; partida aberta é closed_at nulo. Vencedor nulo com closed_at = fechada sem vencedor, fora do ranking e das estatísticas.",
+      "rationale": "Hoje \"aberta\" é winner nulo em API, painel e estatísticas; fechar sem vencedor precisa de marca própria.",
+      "rejected": "Reaproveitar isFun (partida 4Fun sem vencedor continuaria aberta); coluna status enum (mais migração sem ganho agora)."
+    },
+    {
+      "id": "finish-idempotente",
+      "scope": "project",
+      "source": "inferred",
+      "decision": "PATCH /finish repetido com o mesmo resultado responde 200; resultado diferente do gravado responde 400 com o resultado gravado.",
+      "rationale": "O encerramento sem rede reenvia o mesmo payload até chegar, e dois celulares podem encerrar a mesma partida.",
+      "rejected": "Erro em toda repetição (o reenvio pareceria falha)."
+    },
+    {
+      "id": "abrir-sem-rede-fora-da-chave",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "A correção de abrir a mesa sem rede vale também com a chave desligada.",
+      "rationale": "Hoje o app apaga a mesa guardada no celular quando abre sem rede: é perda de dados.",
+      "rejected": "Esperar a virada."
+    },
+    {
+      "id": "mesa-ja-deitada",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "A geometria atual (2 colunas giradas ±90°, grid-layout.ts) já é a mesa deitada dos rascunhos; não há layout novo.",
+      "rationale": "Os rascunhos em 812×375 equivalem à grade atual vista por quem está sentado.",
+      "rejected": ""
+    },
+    {
+      "id": "toque-ao-soltar",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Ajuste por toque sai ao soltar e só se o dedo não passou da folga de toque (10 px); segurar só arma dentro da folga; deslize exige o limiar de 36 px no eixo dominante; entre a folga e o limiar, nada acontece. Vale para vida, contador e os botões − e + do dano de comandante, que ficam na área do deslize de lado.",
+      "rationale": "Guilherme pediu cuidado redobrado: − e + ficam onde o deslize lateral começa, e as duas funções precisam funcionar sem uma disparar a outra.",
+      "rejected": "Ajustar ao encostar (pointerdown), que aplicaria −1/+1 no começo de todo deslize de lado."
+    }
+  ],
+  "phases": [
+    {
+      "id": "fase1",
+      "title": "Chave da mesa nova",
+      "file": "fase01-chave-da-mesa.md",
+      "acceptanceCriteria": [
+        {
+          "id": "C1.1",
+          "criterion": "Com a chave desligada (padrão em produção), a mesa abre exatamente como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Build de produção servido localmente (ng build + servidor estático, ou ng serve --configuration production) com a partida QA aberta: a mesa mostra a grade, a rosca com Vidas/Comandante e o diálogo de encerrar atuais; print em pr/images/app-mesa-chave-desligada.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C1.2",
+          "criterion": "?mesa=nova liga a mesa nova só neste aparelho e sobrevive à recarga; ?mesa=antiga desliga",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "No navegador: abrir /match?mesa=nova, recarregar sem o parâmetro e ler localStorage mostrando a chave ligada e o componente novo renderizado; depois ?mesa=antiga volta à mesa de hoje. Console sem erro.",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C1.3",
+          "criterion": "Testes existentes da mesa continuam passando",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Saída de `ng test` (com o ng serve parado) com todos os specs de src/app/pages/match verdes e o total de testes igual ou maior que antes",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "fase2",
+      "title": "API: fechar sem vencedor e encerramento repetível",
+      "file": "fase02-api-fechar-sem-vencedor.md",
+      "acceptanceCriteria": [
+        {
+          "id": "C2.1",
+          "criterion": "Coluna closed_at existe, com SQL em MTG/db/ que a cria e preenche as partidas já encerradas",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "psql local: \\d matches mostra closed_at timestamptz; SELECT count(*) FROM matches WHERE winner_id IS NOT NULL AND closed_at IS NULL retorna 0 depois do SQL; npm run db:check passa",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.2",
+          "criterion": "PATCH /finish com vencedor grava winner_id e closed_at; sem vencedor grava só closed_at",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Teste em MTG/test/ (npm test) e curl local: resposta 200 nos dois casos e SELECT winner_id, closed_at mostrando os valores esperados",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.3",
+          "criterion": "Repetir o mesmo encerramento responde 200; encerramento diferente do gravado responde 400 com o resultado gravado",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Teste em MTG/test/: segundo PATCH idêntico → 200 sem alterar o banco; PATCH com outro vencedor (ou sem vencedor após vencedor) → 400 com { message, winnerId, closedAt }",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.4",
+          "criterion": "Partida fechada sem vencedor fica fora do ranking e das estatísticas e aparece no histórico",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Teste em MTG/test/: getRanking e getUserStats não contam a partida; GET /matchs/user/:id a devolve com closedAt preenchido e winner nulo",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.5",
+          "criterion": "Salvar a mesa de partida já fechada (com ou sem vencedor) é recusado como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Teste em MTG/test/: saveTable após fechar sem vencedor → erro \"Esta partida já foi encerrada.\"",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "fase3",
+      "title": "Front: partida fechada sem vencedor no histórico",
+      "file": "fase03-front-historico-sem-vencedor.md",
+      "acceptanceCriteria": [
+        {
+          "id": "C3.1",
+          "criterion": "Painel, lista de partidas, detalhe e estatísticas tratam como aberta só a partida sem closedAt",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Specs de dashboard/deck-stats/stats com uma partida fechada sem vencedor: não conta vitória, derrota nem sequência, e não aparece como \"em andamento\"; saída do ng test",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.2",
+          "criterion": "A partida fechada sem vencedor mostra \"Sem vencedor · fora do ranking\" no cartão e no detalhe",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador com a partida QA fechada sem vencedor (via curl da fase 2): print pr/images/app-historico-sem-vencedor.png com a marca no cartão e no detalhe",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.3",
+          "criterion": "Abrir a mesa de uma partida fechada sem vencedor leva ao painel, como já acontece com a encerrada com vencedor",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: localStorage matchId apontando para a partida fechada → navegação para /dashboard registrada e chaves da mesa limpas",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "fase4",
+      "title": "Assento: gestos, vida e contadores",
+      "file": "fase04-assento-gestos-e-contadores.md",
+      "acceptanceCriteria": [
+        {
+          "id": "C4.1",
+          "criterion": "Deslize na direção do jogador passa pelos contadores; deslize de lado passa pelos comandantes de origem, nas quatro orientações",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec de seat-counters/novo helper de gesto cobrindo left/right/up/down: eixo do jogador → contador seguinte/anterior com vida no ciclo; eixo lateral → próximo/anterior comandante de origem na ordem da mesa, pulando assentos fora; diagonal decide pelo eixo maior; ng test verde",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.2",
+          "criterion": "Sem toque por 8 s, o modo de contador ou de comandante volta para vida",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec com relógio falso: 7.9 s mantém o modo, 8 s volta para vida; um toque reinicia a contagem",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.3",
+          "criterion": "Toque: lado direito de quem senta soma 1, esquerdo tira 1; segurar aplica 5 aos 450 ms e a cada 600 ms, com vibração onde houver",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec com relógio falso dos passos de segurar (0, 450, 1050, 1650 ms) e chamada a navigator.vibrate espiada; vida não desce abaixo de 0 e contador não desce abaixo de 0",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.4",
+          "criterion": "A variação acumula, fica 6 s e um toque nela desfaz o total inteiro",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec de float-deltas: janela de 6000 ms; desfazer devolve o valor anterior ao total e anuncia \"desfeito\" por 2 s",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.5",
+          "criterion": "Assento em vida: arte do comandante no fundo, nome do comandante e do jogador, vida, variação e contadores acima de zero abaixo da vida, sem setas nem nomes de outros comandantes ou contadores",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador com ?mesa=nova na mesa de 4 QA: print pr/images/app-assento-vida-4.png comparado à tela \"Assento em vida\" de docs/ux/wireframes-mesa-assento.html; veredito escrito por sub-agent de contexto limpo",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.6",
+          "criterion": "Mesa de 6: nome do jogador sai do modo vida, arte continua no fundo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador com mesa QA de 6: print pr/images/app-assento-vida-6.png comparado à tela \"Mesa de 6 em vida\" dos rascunhos; veredito escrito",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.7",
+          "criterion": "Modo de contador inconfundível com a vida: título grande do contador, ícone e borda; sem o nome do contador seguinte",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador: print pr/images/app-assento-contador.png comparado à tela \"Assento em contador\"; veredito escrito",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.8",
+          "criterion": "Leitor de tela troca de modo por ações do assento e ouve os anúncios do copy deck",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Árvore de acessibilidade (read_page) do assento mostra as ações \"Mostrar veneno de <jogador>\" e \"Dano de <comandante> em <jogador>\" e a região viva com o texto de docs/ux/copy-mesa-assento.md após um ajuste",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.9",
+          "criterion": "Toque nas laterais e deslize de lado não se confundem: o ajuste de ±1 só sai ao soltar sem ter passado da folga de toque (10 px); deslize de lado que começa na zona − ou + troca o modo e não muda nenhum número; movimento entre a folga e o limiar de deslize não faz nada",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec da máquina de gesto (função pura) com as sequências: toque parado na esquerda → −1; na direita → +1; arraste lateral de 40 px começando na zona − → próximo comandante e vida inalterada; o mesmo começando na zona +; arraste de 20 px → nenhuma mudança; arraste diagonal com eixo maior lateral → troca de modo; ng test verde",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.10",
+          "criterion": "Segurar e deslizar não se confundem: segurar só arma se o dedo fica dentro da folga; mover além da folga antes de 450 ms cancela o segurar; depois que segurar começou, mover não troca o modo e soltar para os passos",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec com relógio falso: dedo parado 450 ms → 1º passo de ±5; dedo que move 12 px aos 300 ms → nenhum passo; dedo segurando que move 50 px aos 1200 ms → passos param, modo não muda",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.11",
+          "criterion": "No navegador com toque emulado, as duas coisas funcionam no mesmo assento e em dois assentos ao mesmo tempo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador com ?mesa=nova e eventos PointerEvent pointerType \"touch\" disparados no assento (javascript_tool): sequência toque − / toque + / deslize de lado / deslize na direção do jogador / segurar produz exatamente os valores e modos esperados; dois ponteiros simultâneos em assentos diferentes não se afetam; o navegador não faz voltar nem rolar (touch-action), conferido por location e scrollY inalterados",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "fase5",
+      "title": "Assento: dano de comandante e fora",
+      "file": "fase05-dano-de-comandante-e-fora.md",
+      "acceptanceCriteria": [
+        {
+          "id": "C5.1",
+          "criterion": "No modo de comandante, + soma 1 de dano daquele comandante e tira 1 da vida; − cura 1 e devolve 1; segurar aplica 5; desfazer volta os dois",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec de commander-damage/aplicação: valores de dano e vida antes/depois de +, −, segurar e desfazer; dano não fica negativo",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.2",
+          "criterion": "O modo mostra a arte do comandante de origem no fundo, o nome dele, de quem é, o dano total, − e + e a variação (+N/−N)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador: print pr/images/app-assento-comandante.png comparado à tela \"Assento em dano de comandante\"; veredito escrito",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.3",
+          "criterion": "Vida 0, veneno 10 ou 21 de um comandante põem o assento fora; \"Voltar ao jogo\" devolve 1 de vida",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec dos três gatilhos e do retorno; assento fora some do ciclo de comandantes de origem dos outros",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.4",
+          "criterion": "Assento fora: \"FORA\" como maior elemento, sem arte, motivo e vida pequenos, toques de ajuste desligados",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador: print pr/images/app-assento-fora.png comparado à tela \"Assento fora\"; veredito escrito",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.5",
+          "criterion": "No modo de comandante, os botões − e + ficam na área do deslize de lado e mesmo assim: toque em − cura 1, toque em + soma 1, e um deslize de lado iniciado em cima de − ou + troca de comandante sem mexer no dano nem na vida",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec da máquina de gesto com início sobre os botões; no navegador, PointerEvent touch sobre o botão + seguido de arraste lateral de 40 px → próximo comandante, dano e vida inalterados; toque parado no + → +1 de dano e −1 de vida",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "fase6",
+      "title": "Menu da mesa reduzido",
+      "file": "fase06-menu-da-mesa.md",
+      "acceptanceCriteria": [
+        {
+          "id": "C6.1",
+          "criterion": "Com a chave ligada, o menu tem Turno, Dado, Salvar, Assentos (lugar e cor), Recomeçar e Encerrar, com Recomeçar e Encerrar em lados opostos",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador com ?mesa=nova: print pr/images/app-menu-da-mesa.png comparado à tela \"Menu da mesa\"; veredito escrito. Com a chave desligada, as fatias de hoje continuam",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.2",
+          "criterion": "Recomeçar pede confirmação e volta todos à vida inicial, zerando contadores, dano e turno; a opção do Turno vira \"Turno 1\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec/teste do comando reset com os valores antes/depois e o texto da confirmação igual ao copy deck",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.3",
+          "criterion": "O visual de holograma do menu (alteração local não commitada de Guilherme) não entra em nenhum commit",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff --cached antes de cada commit da fase sem radial-menu.css/.html, ou só com as linhas desta fase quando inevitável e acordado",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "fase7",
+      "title": "Encerrar no assento",
+      "file": "fase07-encerrar-no-assento.md",
+      "acceptanceCriteria": [
+        {
+          "id": "C7.1",
+          "criterion": "Encerrar escurece a mesa, nenhum vencedor vem marcado e cada assento no jogo mostra \"Venceu?\" virado para o seu jogador",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador: print pr/images/app-escolher-vencedor.png comparado à tela \"Escolher o vencedor\"; veredito escrito",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.2",
+          "criterion": "Tocar num assento mostra a confirmação dentro dele; confirmar grava a vitória, coroa o assento e vai ao painel com \"Vitória de <jogador> registrada.\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador com a partida QA: rede mostra PATCH /finish 200 com winnerId; psql mostra winner_id e closed_at; print pr/images/app-confirmar-vitoria.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.3",
+          "criterion": "\"Fechar sem vencedor\" confirma e grava a partida sem vencedor, levando ao painel com o aviso do copy deck",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Rede: PATCH /finish 200 sem winnerId; psql: winner_id nulo e closed_at preenchido; print pr/images/app-fechar-sem-vencedor.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.4",
+          "criterion": "Eventos de medição registram encerramento com e sem vencedor",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Rede mostra POST /events com partida_encerrada { resultado: \"vencedor\" | \"sem_vencedor\" }; linha em ux_events no banco local",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "fase8",
+      "title": "Sem rede e outros celulares",
+      "file": "fase08-sem-rede.md",
+      "acceptanceCriteria": [
+        {
+          "id": "C8.1",
+          "criterion": "Abrir a mesa sem rede com a mesa guardada no celular abre a mesa, em vez de apagar e mandar para Nova partida (vale também com a chave desligada)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador com a rede desligada (DevTools offline ou API parada): recarregar /match mantém os números; localStorage seats intacto; print pr/images/app-abrir-sem-rede.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.2",
+          "criterion": "Sem rede e sem mesa no celular: tela \"Sem conexão\" com \"Tentar de novo\" e \"Ir ao painel\"; a partida continua aberta",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Navegador: print pr/images/app-sem-conexao.png; com a API de volta, \"Tentar de novo\" abre a mesa",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.3",
+          "criterion": "Salvamento que falha deixa o ponto de \"não salvo\" no centro da mesa; Salvar sem rede mostra o aviso do copy deck; ao voltar a rede o envio sai sozinho",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: API parada → ponto visível e aviso; API de volta → PUT da mesa 200 nos logs da rede sem ação da pessoa e o ponto some",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.4",
+          "criterion": "Encerrar sem rede coroa na mesa, guarda o encerramento no celular, mostra \"Enviando\" no painel e reenvia ao voltar a rede",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: API parada ao confirmar → aviso do copy deck e item pendente no localStorage; API de volta → PATCH /finish 200 com o mesmo payload, item removido, psql com winner_id",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.5",
+          "criterion": "Sessão expirada no meio da partida mantém a mesa e volta a ela depois do PIN, com o envio pendente saindo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador com JWT vencido: aviso \"Sua sessão expirou\"; após login, /match com os mesmos números e o PUT/PATCH pendente 200",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.6",
+          "criterion": "Partida encerrada em outro celular, ao abrir ou ao encerrar, explica o resultado de lá",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: partida encerrada via curl; abrir a mesa mostra \"Partida encerrada em outro celular\" com o vencedor; encerrar recebe o 400 da fase 2 e mostra \"Outro celular já encerrou esta partida\"",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "doc",
+      "title": "Documentação",
+      "file": "fase09-doc.md",
+      "acceptanceCriteria": [
+        {
+          "id": "CD.1",
+          "criterion": "Fluxo, estados e textos da mesa refletem o que foi construído (divergências corrigidas ou registradas)",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "diff de docs/ux/journey-, states- e copy-mesa-assento.md; nenhuma frase descreve comportamento que não existe",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "CD.2",
+          "criterion": "PRODUCT.md e o CONTEXT/README do MTG-ui descrevem a mesa centrada no assento e a partida fechada sem vencedor",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "diff mostrando as seções atualizadas",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "CD.3",
+          "criterion": "Roteiro ux-e-redesign marca a mesa na Fase 4 com o estado real",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "diff de .claude/plan/ux-e-redesign/00-roteiro.md, seção Andamento",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "revisao",
+      "title": "Revisão por contexto novo (loop review→correção)",
+      "file": "fase10-revisao.md",
+      "acceptanceCriteria": [
+        {
+          "id": "R.1",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "met": false,
+          "evidence": "",
+          "criterion": "Loop review→correção fecha sem achado técnico aberto",
+          "expectedEvidence": "Review conduzido por SUB-AGENT de contexto limpo (não o agente que implementou). Invocar `pr-review-guiado --as-phase` sobre o diff da feature nos dois repos; se houver técnico, a vertente A gera fase10.M-correcao-pos-review.md, que é corrigida; re-revisar; met quando um re-review não acha mais nada técnico OU o teto de 2 ciclos foi atingido e o resíduo virou needsHuman. Achados de negócio viram needsHuman (H.3)."
+        }
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "inspecao-humana",
+      "title": "Inspeção humana e virada",
+      "file": "fase11-inspecao-humana.md",
+      "acceptanceCriteria": [
+        {
+          "id": "H.1",
+          "criterion": "Prints das telas conferidos contra os rascunhos: C3.2, C4.5, C4.6, C4.7, C5.2, C5.4, C6.1, C7.1, C7.2, C7.3, C8.1, C8.2",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Guilherme confere cada print em pr/images/ ao lado da tela correspondente de docs/ux/wireframes-mesa-assento.html e do veredito escrito do agente; reprovação gera fase de correção",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.T",
+          "criterion": "No celular real, toque nas laterais (vida, contador, − e + do dano) e deslize de lado funcionam sem um disparar o outro",
+          "kind": "behavioral",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Guilherme joga alguns minutos com ?mesa=nova no próprio celular, em mesa de 4 e de 6, tocando rápido nas laterais e deslizando de lado nos mesmos lugares; anota qualquer toque perdido, ajuste indevido ou troca de modo indevida. Problema vira fase de correção antes da virada (H.4)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.2",
+          "criterion": "Resíduos escalados resolvidos: divergências visuais que sobraram do teto de 2 rodadas e vereditos dados sem sub-agent",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Lista item a item com o ID de origem e a decisão de Guilherme",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.3",
+          "criterion": "Decisões de negócio levantadas na revisão resolvidas",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Cada achado de negócio com a resposta de Guilherme",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.4",
+          "criterion": "Virada em produção feita e conferida (ocupa o lugar do \"abrir o PR\": o fluxo é direto na master)",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Guilherme roda o SQL de closed_at em produção e npm run db:check; push da API; Render no ar; a chave passa a ligada por padrão no front e o push vai à Vercel; uma partida real encerrada com e sem vencedor em produção",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.5",
+          "criterion": "Decisões de projeto promovidas ao ledger",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Entradas em docs/decisions.md para as decisões scope:\"project\" do plan.json, commitadas",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.6",
+          "criterion": "Pasta do plano removida à mão depois da virada",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Commit \"Chore: encerrar plano mesa-assento\" removendo .claude/plan/mesa-assento/ (sem Action de limpeza no repo)",
+          "met": false,
+          "evidence": ""
+        }
+      ],
+      "status": "pending"
+    }
+  ],
+  "globalValidation": [
+    "Com a chave desligada, a mesa de produção se comporta como antes, exceto a correção de abrir sem rede (C8.1)",
+    "ng test (com ng serve parado) e npm test da API verdes",
+    "Toque nas laterais e deslize de lado funcionam sem um disparar o outro, nos specs (C4.9, C4.10, C5.5), no toque emulado (C4.11) e no celular real (H.T)",
+    "Partida QA jogada de ponta a ponta com ?mesa=nova: vida, contadores, dano de comandante, fora, encerrar com vencedor e sem vencedor, com a API parada no meio",
+    "Todo critério visual:true tem print em pr/images/ e veredito escrito contra docs/ux/wireframes-mesa-assento.html",
+    "Nenhum commit contém a alteração local de holograma em radial-menu.css/.html"
+  ]
+}
