@@ -58,7 +58,7 @@ export class Dashboard implements OnInit {
 
   /** Encerramento guardado sem rede: aparece como "Enviando" até sair. */
   protected pendingFinish = computed(() => {
-    const item = this.finishQueue.pending();
+    const item = this.finishQueue.pendingOf(this.currentUserId());
     return item ? { matchId: item.matchId, title: item.winnerName ? `Vitória de ${item.winnerName}` : 'Fechada sem vencedor' } : null;
   });
 

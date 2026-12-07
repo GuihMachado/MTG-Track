@@ -25,14 +25,21 @@ export interface PendingFinish {
   queuedAt: number;
 }
 
-/** O que fazer com uma falha de encerramento. */
-export type FinishFailure = 'offline' | 'conflict' | 'expired' | 'other';
+/**
+ * O que fazer com uma falha de encerramento. `retry`: o servidor não aceitou
+ * agora (5xx, 403 de playgroup, 409, 429) — guarda e tenta de novo. `other`:
+ * recusa definitiva (400 sem `closedAt`, 404) — a mesa destrava e avisa.
+ */
+export type FinishFailure = 'offline' | 'conflict' | 'expired' | 'retry' | 'other';
+/** Novas tentativas da fila com o aparelho "online" (o Render acordando). */
+export const FINISH_RETRY_MS = [5_000, 15_000, 30_000, 60_000];
 
 /** Resultado de um envio da fila, para a mesa que ficou esperando. */
 export interface FinishSettled {
   matchId: number;
-  kind: 'sent' | 'conflict';
-  /** "Vitória de Ana." / "Fechada sem vencedor." — o resultado gravado. */
+  /** `rejected`: o servidor recusou de vez; a mesa destrava e pode tentar de novo. */
+  kind: 'sent' | 'conflict' | 'rejected';
+  /** "Vitória de Ana." / "Fechada sem vencedor." — o resultado gravado; na recusa, o motivo. */
   result: string;
 }
 
@@ -66,12 +73,23 @@ export function finishFailure(error: unknown): FinishFailure {
   if (error.status === 401) return 'expired';
   const body = error.error as { closedAt?: unknown } | null;
   if (error.status === 400 && body && typeof body === 'object' && 'closedAt' in body) return 'conflict';
+  if (error.status >= 500 || error.status === 403 || error.status === 409 || error.status === 429) return 'retry';
   return 'other';
 }
 
 /** Falha de rede em qualquer chamada da mesa (abrir, salvar). */
 export function isOffline(error: unknown): boolean {
   return finishFailure(error) === 'offline';
+}
+
+/** Encerramento que fica guardado no celular em vez de falhar na hora. */
+export function keepsInQueue(failure: FinishFailure): boolean {
+  return failure === 'offline' || failure === 'expired' || failure === 'retry';
+}
+
+/** Espera antes da tentativa `attempt` (0, 1, 2…): sobe até 60 s e fica. */
+export function retryDelay(attempt: number): number {
+  return FINISH_RETRY_MS[Math.min(attempt, FINISH_RETRY_MS.length - 1)]!;
 }
 
 /** Resultado gravado, como o copy deck escreve: "Vitória de Ana." ou "Fechada sem vencedor.". */
@@ -107,7 +125,11 @@ export class FinishQueue {
   readonly pending = signal<PendingFinish | null>(null);
   /** A mesa travada escuta aqui para sair depois do envio. */
   readonly settled = new Subject<FinishSettled>();
+  /** Partida cuja mesa está aberta esperando: ela mostra o próprio aviso. */
+  private waitingTable: number | null = null;
   private sending = false;
+  private attempt = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -124,11 +146,43 @@ export class FinishQueue {
     if (!isPlatformBrowser(this.platformId)) return;
     localStorage.setItem(FINISH_QUEUE_KEY, JSON.stringify(item));
     this.pending.set(item);
+    this.attempt = 0;
+    this.scheduleRetry();
   }
 
   clear(): void {
     if (isPlatformBrowser(this.platformId)) localStorage.removeItem(FINISH_QUEUE_KEY);
     this.pending.set(null);
+    this.attempt = 0;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+  }
+
+  /** A mesa desta partida está aberta e mostra o resultado por conta própria. */
+  watch(matchId: number | null): void {
+    this.waitingTable = matchId;
+  }
+
+  /** Conta que entrou não vê nem herda o encerramento de outra. */
+  dropIfNotOwner(userId: number): void {
+    const item = this.pending();
+    if (item && item.userId !== userId) this.clear();
+  }
+
+  /** Item da fila desta conta, para o painel. */
+  pendingOf(userId: number): PendingFinish | null {
+    const item = this.pending();
+    return item && item.userId === userId ? item : null;
+  }
+
+  /** Próxima tentativa sozinha, mesmo sem o evento `online` (a rede pode nunca ter caído). */
+  private scheduleRetry(): void {
+    if (this.retryTimer || !this.pending()) return;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      this.attempt++;
+      this.flush();
+    }, retryDelay(this.attempt));
   }
 
   /** Partida resolvida no servidor: a mesa guardada dela não abre mais. */
@@ -156,20 +210,28 @@ export class FinishQueue {
       error: (error: unknown) => {
         this.sending = false;
         const failure = finishFailure(error);
-        // Sem rede ou sem sessão: fica guardado para a próxima tentativa.
-        if (failure === 'offline' || failure === 'expired') return;
+        // Sem rede, sem sessão ou servidor indisponível: fica guardado. A
+        // sessão volta pelo login; o resto tenta de novo sozinho.
+        if (keepsInQueue(failure)) {
+          if (failure !== 'expired') this.scheduleRetry();
+          return;
+        }
         this.clear();
-        this.releaseTable(item.matchId);
+        // A mesa aberta mostra o próprio diálogo; fora dela, vai como aviso.
+        const tableWaiting = this.waitingTable === item.matchId;
         if (failure === 'conflict') {
+          this.releaseTable(item.matchId);
           const result = closedResult(conflictWinner(error, item.names));
-          // A mesa aberta mostra o próprio diálogo; fora dela, vai como aviso.
-          const tableWaiting = this.settled.observed;
           this.settled.next({ matchId: item.matchId, kind: 'conflict', result });
           if (!tableWaiting) this.notify.error('Outro celular já encerrou esta partida', {
             description: `${result} Nada deste celular foi enviado.`,
           });
           return;
         }
+        // Recusa definitiva: a partida segue aberta e a mesa guardada fica
+        // (o resultado volta a ser escolhido na mesa).
+        const reason = this.notify.messageFrom(error, 'Não foi possível encerrar a partida.');
+        this.settled.next({ matchId: item.matchId, kind: 'rejected', result: reason });
         this.notify.apiError(error, { fallback: 'Não foi possível encerrar a partida.' });
       },
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLOAT_WINDOW_MS, FLOAT_WINDOW_SEAT_MS, markLeaving, removeFloat, undoFloat, UNDONE_MS, upsertFloat, type LifeFloat } from './float-deltas';
+import { FLOAT_WINDOW_MS, FLOAT_WINDOW_SEAT_MS, markLeaving, removeFloat, undoFloat, undoStillValid, UNDONE_MS, upsertFloat, type LifeFloat } from './float-deltas';
 
 describe('float-deltas', () => {
   it('cria um float novo quando o assento não tem nenhum ativo', () => {
@@ -108,5 +108,17 @@ describe('C4.4 variação da mesa centrada no assento', () => {
 
   it('variação da mesa de hoje (sem modo) não se desfaz', () => {
     expect(undoFloat(upsertFloat([], 1, 1, 10), 10).undo).toBeNull();
+  });
+});
+
+describe('CR1.9 desfazer depois de mudança por fora', () => {
+  it('vale enquanto o assento está no valor que a variação deixou', () => {
+    expect(undoStillValid({ before: 40, amount: -7 }, 33)).toBe(true);
+  });
+  it('Recomeçar (vida de volta a 40) invalida o desfazer de −7 a partir de 40', () => {
+    expect(undoStillValid({ before: 40, amount: -7 }, 40)).toBe(false);
+  });
+  it('variação sem "antes" (mesa antiga) segue como era', () => {
+    expect(undoStillValid({ before: undefined, amount: 3 }, 12)).toBe(true);
   });
 });

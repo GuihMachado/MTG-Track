@@ -88,6 +88,15 @@ export function removeFloat(list: LifeFloat[], key: number): LifeFloat[] {
  * de antes do total) e marca o aviso como "desfeito". Variação já saindo ou já
  * desfeita não se desfaz de novo.
  */
+/**
+ * O desfazer ainda vale? A variação promete voltar a `before` a partir de
+ * `before + amount`; se o valor mudou por fora (Recomeçar, Voltar ao jogo,
+ * a mesa do servidor), desfazer gravaria um número de antes disso.
+ */
+export function undoStillValid(f: Pick<LifeFloat, 'before' | 'amount'>, current: number): boolean {
+  return f.before === undefined || f.before + f.amount === current;
+}
+
 export function undoFloat(
   list: LifeFloat[],
   key: number,

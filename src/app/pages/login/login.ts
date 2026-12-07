@@ -128,6 +128,7 @@ export class Login {
         const invite = this.playgroups.pendingInvite();
         // Sessão que expirou no meio da partida: volta para a mesa guardada,
         // e o encerramento que ficou na fila sai agora.
+        this.finishQueue.dropIfNotOwner(data.user.id);
         this.finishQueue.flush();
         if (this.session.hasMatchInProgress) {
           this.router.navigate(['/match']);

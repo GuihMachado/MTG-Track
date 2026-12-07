@@ -697,7 +697,105 @@
           "expectedEvidence": "Review conduzido por SUB-AGENT de contexto limpo (não o agente que implementou). Invocar `pr-review-guiado --as-phase` sobre o diff da feature nos dois repos; se houver técnico, a vertente A gera fase10.M-correcao-pos-review.md, que é corrigida; re-revisar; met quando um re-review não acha mais nada técnico OU o teto de 2 ciclos foi atingido e o resíduo virou needsHuman. Achados de negócio viram needsHuman (H.3)."
         }
       ],
-      "status": "pending"
+      "status": "in-progress"
+    },
+    {
+      "id": "correcao-pos-review-1",
+      "title": "Correção pós-review (ciclo 1)",
+      "file": "fase10.1-correcao-pos-review.md",
+      "acceptanceCriteria": [
+        {
+          "id": "CR1.1",
+          "criterion": "Encerramento na fila é reenviado sozinho mesmo sem o evento online (tempo esgotado ou servidor lento com o aparelho online), sem dois envios simultâneos",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: API atrasando a resposta >10 s (ou parada e religada SEM disparar online): encerrar → fila + mesa travada; com a API respondendo, PATCH /match/finish/:id 200 sai sozinho nos logs de rede em até ~60 s, fila removida, mesa vai ao painel; nunca dois PATCH em voo",
+          "met": true,
+          "evidence": "Navegador (partida 99): API parada, Confirmar vitória de Carla → fila + mesa travada (09:27:36). API religada SEM disparar 'online': PATCH /match/finish/99 falhou 2× (ERR_CONNECTION_REFUSED) e a 3ª tentativa saiu sozinha → 200 (closed_at 09:27:54, ~20 s depois), fila e matchId limpos, mesa foi a /dashboard; banco winner_id 92. Spec: 'CR1.1 5xx guarda e tenta de novo sozinho' (503 → 5 s → 200) e retryDelay 5/15/30/60 s."
+        },
+        {
+          "id": "CR1.2",
+          "criterion": "5xx, 403 not-a-member e 409 no-playgroup no reenvio mantêm o encerramento e a mesa guardados; só 400 definitivo descarta",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: API devolvendo 503 no PATCH de reenvio → localStorage finish-pendente e match-seats intactos; API normal → PATCH 200 com o mesmo payload e banco com winner_id/closed_at; spec finish-queue cobre 5xx/403/409 = guarda",
+          "met": true,
+          "evidence": "Spec finish-queue: 500/502/503/403/409/429 → keepsInQueue true; 400 sem closedAt e 404 → false. Recusa definitiva não apaga a mesa guardada (matchId '95' segue). Navegador (partida 100): fila com winnerId 999 → PATCH 400 'O vencedor deve ser um dos jogadores da partida.' → fila limpa, matchId 100 e match-seats mantidos."
+        },
+        {
+          "id": "CR1.3",
+          "criterion": "Quando a fila desiste de um envio, a mesa travada destrava ou mostra saída (Ir ao painel) em vez de ficar presa sob .queued-lock",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: forçar recusa definitiva (400 sem closedAt) com a mesa travada → aviso com Ir ao painel visível e clicável (elementFromPoint não é .queued-lock), navegação ao painel funciona",
+          "met": true,
+          "evidence": "Navegador (partida 100, mesma recusa): .queued-lock sumiu, os 3 assentos à mão, toast com a mensagem da API; settled kind 'rejected' (spec CR1.2/CR1.3). Envio aceito (CR1.1) também destrava e leva ao painel."
+        },
+        {
+          "id": "CR1.4",
+          "criterion": "Conflito do reenvio com o painel aberto mostra o aviso 'Outro celular já encerrou esta partida'",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador em /dashboard com item na fila; partida encerrada com outro vencedor via API; rede volta → toast 'Outro celular já encerrou esta partida' com o resultado de lá, item 'Enviando' some, lista relida",
+          "met": true,
+          "evidence": "Navegador: /dashboard aberto, item da fila para a partida 100 já encerrada por outro (winner 92) → toast 'Outro celular já encerrou esta partida / Vitória de Carla QA. Nada deste celular foi enviado.'; fila e matchId limpos. Spec CR1.4: com watch(95) (mesa aberta) não há toast; com watch(null) há. A mesa chama watch(matchId) no ngOnInit e watch(null) no destroy."
+        },
+        {
+          "id": "CR1.5",
+          "criterion": "Com a pergunta 'qual mesa usar' aberta, recarregar (ou tocar na mesa) não faz a próxima abertura pular a pergunta",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: mesa salva mais nova por outro celular → abrir mostra a pergunta; tocar em vida e recarregar sem responder → a pergunta aparece de novo; match-seats.syncedAt não é a hora da mesa do servidor enquanto não houve escolha nem PUT 200; nenhum PUT sobrescreve a mesa do outro celular",
+          "met": true,
+          "evidence": "Navegador (partida 99): Salvar → syncedAt 09:27:03.135; outro celular (PUT via API como Bruno) salva às 09:27:11.591 com 22/18/40; recarregar → 'Esta mesa foi salva em outro celular'; recarregar de novo sem responder → a pergunta volta e syncedAt segue 09:27:03.135. 'Usar a mesa salva' → 22/18/40 e syncedAt 09:27:11.591."
+        },
+        {
+          "id": "CR1.6",
+          "criterion": "Encerramento na fila de uma conta não aparece nem é herdado por outra conta que entra no mesmo celular (sinal e localStorage coerentes)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: conta A com item na fila; sair e entrar como conta B (QA local) → /dashboard sem 'Enviando' e com a partida de A fora de questão; FinishQueue.pending nulo ou não exibido para B; nenhum PATCH em nome de A",
+          "met": true,
+          "evidence": "Spec CR1.6: pendingOf(91) null, dropIfNotOwner(91) limpa sinal e localStorage; login chama dropIfNotOwner(data.user.id) antes do flush. Navegador: item com userId 91 logado como 90 → painel sem 'Enviando' nem 'Vitória de Bruno QA'."
+        },
+        {
+          "id": "CR1.7",
+          "criterion": "API: dois PATCH /match/finish simultâneos com resultados diferentes → um 200 e um 400 com o resultado gravado; com o mesmo resultado → dois 200",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "npm test da API com caso novo em test/mesa-fechada.test.ts disparando dois finishMatch em paralelo (Promise.all): exatamente um sucesso e um MatchClosedConflict quando divergem; banco com um só winner_id/closed_at",
+          "met": true,
+          "evidence": "API: test/mesa-fechada.test.ts 'CR1.7 dois encerramentos diferentes ao mesmo tempo' (5 rodadas: um 200, outro 400 com o winnerId gravado) e 'o mesmo encerramento ao mesmo tempo responde 200 aos dois'. No código antigo (stash só do serviço) o primeiro falha: 'rodada 0: [200 sucesso, 200 sucesso]'. npm test: 60/60. Commit local MTG 5f4f961 (não pushado)."
+        },
+        {
+          "id": "CR1.8",
+          "criterion": "Com encerramento na fila e sem match-snapshot, abrir /match não fica no esqueleto para sempre",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: finish-pendente presente, match-snapshot removido, API parada → tela com saída (Sem conexão/Enviando com Ir ao painel), não o skeleton; API de volta → envio sai e vai ao painel",
+          "met": true,
+          "evidence": "Navegador: fila da partida 100, match-snapshot removido, API parada, recarregar /match → sem esqueleto: diálogo 'Enviando / Vitória de Bruno QA guardada neste celular. Ela vai para o histórico quando a rede voltar. / Ir ao painel' → /dashboard com 'Enviando'."
+        },
+        {
+          "id": "CR1.9",
+          "criterion": "Desfazer uma variação depois de Recomeçar não devolve a vida de antes do recomeço",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador (?mesa=nova): tocar −3 num assento, Recomeçar e confirmar em <6 s → a variação some ou não desfaz; vida fica na inicial em todos os assentos",
+          "met": true,
+          "evidence": "Navegador (partida 99, Bruno): 40 → −3 (37), variação some; −7 → 30 com '−7'; Recomeçar → 40 com o '−7' ainda na tela; tocar no '−7' → segue 40 (código antigo voltaria a 37); match-seats life 40. Spec float-deltas 'CR1.9' (undoStillValid)."
+        }
+      ],
+      "status": "done"
     },
     {
       "id": "inspecao-humana",
@@ -742,7 +840,24 @@
           "visual": false,
           "expectedEvidence": "Cada achado de negócio com a resposta de Guilherme",
           "met": false,
-          "evidence": ""
+          "evidence": "",
+          "candidates": [
+            {
+              "origem": "revisao/ciclo1",
+              "item": "Sair da conta com um encerramento na fila: o resultado guardado deve sobreviver ao logout e sair quando a mesma conta voltar, ou ser descartado? A confirmação de saída fala só de 'vidas e assentos', não do resultado pendente.",
+              "vai_para": "H.3"
+            },
+            {
+              "origem": "revisao/ciclo1",
+              "item": "Na mesa nova o toque não deixa a vida passar de 0 (flooredDelta), enquanto a mesa antiga e o dano de comandante permitem vida negativa; o assento fora mostra 'Vida 0' mesmo com vida negativa. Confirmar se a vida deve parar no 0.",
+              "vai_para": "H.3"
+            },
+            {
+              "origem": "revisao/ciclo1",
+              "item": "Recomeçar zera vida, contadores, dano e turno, mas não o relógio da partida (startedAt/match-start): o tempo gravado no encerramento conta desde o início original. Confirmar se o relógio também recomeça.",
+              "vai_para": "H.3"
+            }
+          ]
         },
         {
           "id": "H.4",

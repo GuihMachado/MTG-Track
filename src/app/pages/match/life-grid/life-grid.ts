@@ -16,6 +16,7 @@ import {
   markLeaving,
   removeFloat,
   undoFloat,
+  undoStillValid,
   UNDONE_MS,
   upsertFloat,
 } from './float-deltas';
@@ -585,6 +586,14 @@ export class LifeGrid implements OnDestroy {
   /** Toque na variação: desfaz o total inteiro e mostra "desfeito" por 2 s. */
   protected undoVariation(event: Event, f: LifeFloat): void {
     event.stopPropagation();
+    const seat = this.players().find(p => p.id === f.seatId);
+    if (seat && f.mode !== undefined && !f.mode.startsWith('cmd:')) {
+      const current = f.mode === 'life' ? seat.life : this.counterValue(seat, f.mode as Exclude<SeatCounterKind, 'life'>);
+      if (!undoStillValid(f, current)) {
+        this.floats.update(list => removeFloat(list, f.key));
+        return;
+      }
+    }
     const { list, undo } = undoFloat(this.floats(), f.key);
     if (!undo) return;
     this.floats.set(list);

@@ -36,6 +36,7 @@ import {
   FinishSettled,
   finishFailure,
   isOffline,
+  keepsInQueue,
   queuedNotice,
 } from './finish-queue';
 import { FinishMatchPayload } from '../../models/match.models';
@@ -176,6 +177,8 @@ export class Match implements OnInit, OnDestroy {
   protected leaveNotice = signal<{ title: string; body: string } | null>(null);
   /** A mesa abriu pelo celular, sem o servidor: ao voltar a rede, compara. */
   private openedOffline = false;
+  /** Hora (ms) da mesa do servidor que este celular conhece; vai em match-seats. */
+  private syncedAt: number | undefined;
   private settledSub: Subscription | null = null;
   private readonly onOnline = () => this.backOnline();
   /** Início da partida (ms), para o cronômetro dos comandos. */
@@ -221,13 +224,17 @@ export class Match implements OnInit, OnDestroy {
 
     this.matchId = matchId;
     this.settledSub = this.finishQueue.settled.subscribe(done => this.onQueueSettled(done));
+    this.finishQueue.watch(matchId);
     window.addEventListener('online', this.onOnline);
 
     // Encerramento na fila desta partida: a mesa abre travada e o envio sai.
-    if (this.finishQueue.pendingFor(matchId)) {
-      if (this.openFromPhone(matchId)) {
-        this.queuedFinish.set(true);
-        this.loading.set(false);
+    const queued = this.finishQueue.pendingFor(matchId);
+    if (queued) {
+      this.queuedFinish.set(true);
+      this.loading.set(false);
+      // Sem a mesa no celular, a tela diz o que espera e deixa ir ao painel.
+      if (!this.openFromPhone(matchId)) {
+        this.leaveNotice.set({ title: 'Enviando', body: queuedNotice(queued.winnerName) });
       }
       this.finishQueue.flush();
       return;
@@ -314,6 +321,7 @@ export class Match implements OnInit, OnDestroy {
     if (!local || !snapshot) return false;
 
     this.openedOffline = true;
+    this.syncedAt = local.syncedAt;
     this.players.set(this.buildSeats(snapshot, local));
     this.turn.set(validTurn(local.turn));
     this.startingLifeValue.set(this.startingLife());
@@ -355,10 +363,17 @@ export class Match implements OnInit, OnDestroy {
     if (done.matchId !== this.matchId) return;
     this.queuedFinish.set(false);
     if (done.kind === 'sent') {
+      this.leaveNotice.set(null);
       this.router.navigate(['/dashboard']);
       return;
     }
     this.crownedSeatId.set(null);
+    // Recusa definitiva: a mesa destrava e o vencedor pode ser escolhido de novo.
+    if (done.kind === 'rejected') {
+      if (this.players().length === 0) this.leaveNotice.set({ title: 'Não foi possível encerrar a partida', body: done.result });
+      else this.leaveNotice.set(null);
+      return;
+    }
     this.leaveNotice.set({ title: 'Outro celular já encerrou esta partida', body: `${done.result} Nada deste celular foi enviado.` });
   }
 
@@ -438,6 +453,10 @@ export class Match implements OnInit, OnDestroy {
     const start = Number(localStorage.getItem('match-start'));
     this.startedAt.set(start > 0 ? start : new Date(match.matchDate).getTime() || Date.now());
     this.saveStatus.set({ saving: false, failed: false, savedAt: serverAt });
+    // A hora conhecida só avança quando não há pergunta: com ela aberta, quem
+    // recarregar antes de responder precisa ver a pergunta de novo.
+    if (!this.restoreChoice()) this.syncedAt = serverAt?.getTime();
+    else this.syncedAt = local?.syncedAt;
     // Servidor e tela iguais: nada a salvar. Sem mesa no servidor, ou com a
     // pergunta aberta, o próximo automático tem o que gravar.
     this.dirty = this.restoreChoice() !== null || !server
@@ -473,6 +492,7 @@ export class Match implements OnInit, OnDestroy {
     if (useServer) {
       this.matchService.getMatchById(this.matchId).subscribe({
         next: match => {
+          this.syncedAt = choice.serverAt.getTime();
           this.applyServerTable(match, choice.server);
           this.startingLifeValue.set(choice.server.startingLife);
           this.dirty = false;
@@ -507,6 +527,7 @@ export class Match implements OnInit, OnDestroy {
       next: ({ savedAt }) => {
         this.analytics.track('mesa_salva', { resultado: 'ok', origem: manual ? 'botao' : 'auto' });
         this.saveStatus.set({ saving: false, failed: false, savedAt: new Date(savedAt) });
+        this.syncedAt = new Date(savedAt).getTime();
         this.persistSeats(false);
         if (manual) this.notify.success('Mesa salva.', { description: 'Outro celular já continua daqui.' });
       },
@@ -530,6 +551,7 @@ export class Match implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.autosave) clearInterval(this.autosave);
     this.settledSub?.unsubscribe();
+    this.finishQueue.watch(null);
     if (isPlatformBrowser(this.platformId)) window.removeEventListener('online', this.onOnline);
   }
 
@@ -561,7 +583,7 @@ export class Match implements OnInit, OnDestroy {
       matchId: this.matchId,
       // Só marcar o salvamento não muda a hora em que a mesa mudou.
       updatedAt: changed ? Date.now() : this.getStoredSeats(this.matchId)?.updatedAt ?? Date.now(),
-      syncedAt: this.saveStatus().savedAt?.getTime(),
+      syncedAt: this.syncedAt,
       turn: this.turn(),
       seats: this.players().map(p => ({
         userId: p.userId,
@@ -944,7 +966,7 @@ export class Match implements OnInit, OnDestroy {
     if (this.matchId === null) return false;
     const names = Object.fromEntries(this.players().map(p => [String(p.userId), p.name]));
 
-    if (failure === 'offline' || failure === 'expired') {
+    if (keepsInQueue(failure)) {
       this.finishQueue.enqueue({
         matchId: this.matchId,
         userId,
