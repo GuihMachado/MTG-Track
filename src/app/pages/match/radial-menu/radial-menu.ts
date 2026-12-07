@@ -21,6 +21,8 @@ import { MesaAssentoFlag } from '../mesa-assento.flag';
 /** O que a rosca pede para a mesa fazer. */
 export type TableCommand =
   | { kind: 'reset-life' }
+  /** Mesa nova: pede a confirmação de recomeçar (o diálogo é da partida). */
+  | { kind: 'restart' }
   | { kind: 'arrange' }
   | { kind: 'cycle-color'; seatId: number }
   | { kind: 'roll'; die: 'd20' | 'd6' | 'coin' | 'first' }
@@ -54,7 +56,7 @@ export interface SaveStatus {
 }
 
 type View =
-  | { name: 'root' | 'reset' | 'colors' | 'dice' | 'turn' | 'victim' }
+  | { name: 'root' | 'reset' | 'colors' | 'dice' | 'turn' | 'victim' | 'seats' }
   | { name: 'source'; victim: number }
   | { name: 'step'; victim: number; source: number };
 
@@ -222,7 +224,40 @@ export class RadialMenu {
     return status.savedAt ? `às ${clockTime(status.savedAt)}` : 'não salva';
   }
 
+  /** Salvar no texto do copy deck da mesa nova: "salva às 21:40" ou "não salvo". */
+  private saveSubNova(): string {
+    const status = this.save();
+    if (status.saving) return 'salvando…';
+    if (status.failed) return 'falhou';
+    return status.savedAt ? `salva às ${clockTime(status.savedAt)}` : 'não salvo';
+  }
+
+  /**
+   * Mesa nova: só o que é da mesa inteira. Ordem do rascunho, no sentido do
+   * relógio a partir do topo; Recomeçar e Encerrar longe um do outro.
+   */
+  private novaRootSlices(): Slice[] {
+    const sub = this.saveSubNova();
+    const saved = this.save().savedAt;
+    return [
+      { key: 'turn', icon: 'turn', label: `Turno ${this.turn()}`, aria: `Corrigir o turno, agora no ${this.turn()}`, run: () => this.go({ name: 'turn' }) },
+      { key: 'dice', icon: 'dice', label: 'Dado', aria: 'Dado e quem começa', run: () => this.go({ name: 'dice' }) },
+      {
+        key: 'save', icon: 'save', label: 'Salvar', sub,
+        aria: saved ? `Salvar a mesa. Última vez às ${clockTime(saved)}` : 'Salvar a mesa. Ainda não salva',
+        run: () => { if (!this.save().saving) this.emit({ kind: 'save' }); },
+      },
+      {
+        key: 'finish', icon: 'finish', label: 'Encerrar', aria: 'Encerrar a partida', danger: true,
+        rgb: 'var(--danger-rgb)', run: () => this.emit({ kind: 'finish' }),
+      },
+      { key: 'seats', icon: 'swap', label: 'Assentos', sub: 'lugar e cor', aria: 'Trocar lugar e cor dos assentos', run: () => this.go({ name: 'seats' }) },
+      { key: 'restart', icon: 'refresh', label: 'Recomeçar', aria: 'Recomeçar a partida', run: () => this.emit({ kind: 'restart' }) },
+    ];
+  }
+
   private rootSlices(): Slice[] {
+    if (this.mesa.ligada()) return this.novaRootSlices();
     return [
       { key: 'life', icon: 'life', label: 'Vidas', aria: 'Vidas', run: () => this.go({ name: 'reset' }) },
       { key: 'seats', icon: 'swap', label: 'Assentos', aria: 'Trocar assentos', run: () => this.emit({ kind: 'arrange' }) },
@@ -270,13 +305,22 @@ export class RadialMenu {
         center = back(root, 'Voltar todos?');
         break;
       }
+      case 'seats':
+        // Mesa nova: Assentos junta o lugar (trocar) e a cor.
+        slices = [
+          { key: 'arrange', icon: 'swap', label: 'Lugar', aria: 'Trocar o lugar dos assentos', run: () => this.emit({ kind: 'arrange' }) },
+          { key: 'colors', icon: 'colors', label: 'Cor', aria: 'Trocar a cor dos assentos', run: () => this.go({ name: 'colors' }) },
+        ];
+        offset = -90;
+        center = back(root, 'Assentos');
+        break;
       case 'colors':
         slices = this.seats().map(seat => ({
           key: `color-${seat.id}`, label: seat.name, sub: seat.seatColor, tint: true,
           rgb: this.rgbOf(seat.seatColor), aria: `Trocar a cor de ${seat.name}`,
           run: () => this.emit({ kind: 'cycle-color', seatId: seat.id }),
         }));
-        center = back(root, 'Cores');
+        center = back(this.mesa.ligada() ? { name: 'seats' } : root, 'Cores');
         break;
       case 'dice': {
         slices = DICE.map(item => ({
@@ -295,7 +339,10 @@ export class RadialMenu {
         slices = [
           { key: 'minus', big: '−1', aria: 'Voltar um turno', run: () => this.emit({ kind: 'turn', delta: -1 }) },
           { key: 'plus', big: '+1', aria: 'Passar o turno', run: () => this.emit({ kind: 'turn', delta: 1 }) },
-          { key: 'restart', icon: 'refresh', label: 'Recomeçar', aria: 'Voltar ao turno 1', run: () => this.emit({ kind: 'turn-reset' }) },
+          {
+            key: 'restart', icon: 'refresh', label: this.mesa.ligada() ? 'Turno 1' : 'Recomeçar', aria: 'Voltar ao turno 1',
+            run: () => this.emit({ kind: 'turn-reset' }),
+          },
         ];
         center = back(root, `Turno ${this.turn()}`);
         break;
@@ -395,6 +442,7 @@ export class RadialMenu {
     if (view.name === 'root') this.closed.emit();
     else if (view.name === 'step') this.wheel().center.run();
     else if (view.name === 'source') this.go({ name: 'victim' });
+    else if (view.name === 'colors' && this.mesa.ligada()) this.go({ name: 'seats' });
     else this.go({ name: 'root' });
   }
 

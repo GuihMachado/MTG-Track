@@ -11,7 +11,7 @@ import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { CommanderHitBatch, LifeGrid, SeatPlayer } from './life-grid/life-grid';
 import { SEAT_COLOR_ORDER, SEAT_COLORS, SeatColorCode } from './seat-colors';
-import { CounterMap, CounterType, emptyCounters, normalizeCounters } from './counters';
+import { CounterMap, CounterType, normalizeCounters } from './counters';
 import { DiceRoll, RadialMenu, TableCommand } from './radial-menu/radial-menu';
 import { applyCommanderDamage, CommanderDamage, normalizeCommanderDamage } from './commander-damage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -25,6 +25,7 @@ import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { MesaAssentoFlag } from './mesa-assento.flag';
 import { isOpen } from '../../shared/match-status';
 import { revived } from './life-grid/seat-out';
+import { restartCopy, RestartCopy, restartSeats } from './restart';
 
 const SEATS_KEY = 'match-seats';
 /** Vida escolhida na tela de nova partida; ausente cai no padrão de Commander. */
@@ -137,6 +138,8 @@ export class Match implements OnInit, OnDestroy {
   });
   /** Pergunta de qual mesa usar quando a salva e a local divergem. */
   protected restoreChoice = signal<RestoreChoice | null>(null);
+  /** Mesa nova: confirmação de "Recomeçar" aberta (texto do copy deck). */
+  protected restartAsk = signal<RestartCopy | null>(null);
   /** Início da partida (ms), para o cronômetro dos comandos. */
   protected startedAt = signal(Date.now());
   private matchId: number | null = null;
@@ -604,10 +607,9 @@ export class Match implements OnInit, OnDestroy {
 
   /** Reinicia a mesa na vida inicial: zera veneno, contadores, dano de comandante e turno. */
   protected setAllLife(value: number): void {
-    this.players.update(players =>
-      players.map(p => ({ ...p, life: value, poison: 0, counters: emptyCounters(), commanderDamage: {} })),
-    );
-    this.turn.set(1);
+    const reset = restartSeats(this.players(), value);
+    this.players.set(reset.seats);
+    this.turn.set(reset.turn);
     this.persistSeats();
     this.notify.info(`Vidas reiniciadas em ${value}.`, {
       description: 'Veneno, contadores e dano de comandante zerados; turno 1.',
@@ -620,6 +622,10 @@ export class Match implements OnInit, OnDestroy {
       case 'reset-life':
         this.setAllLife(this.startingLife());
         this.closeMenu();
+        return;
+      case 'restart':
+        this.closeMenu();
+        this.restartAsk.set(restartCopy(this.startingLife()));
         return;
       case 'cycle-color':
         // Fica na vista de Cores: dá para trocar vários assentos em sequência.
@@ -653,6 +659,12 @@ export class Match implements OnInit, OnDestroy {
         this.saveTable(true);
         return;
     }
+  }
+
+  /** Resposta da confirmação de recomeçar. */
+  protected resolveRestart(confirm: boolean): void {
+    this.restartAsk.set(null);
+    if (confirm) this.setAllLife(this.startingLife());
   }
 
   protected closeMenu(): void {
