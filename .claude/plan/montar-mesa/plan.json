@@ -2,7 +2,7 @@
   "name": "montar-mesa",
   "title": "Montar a mesa e voltar a ela (Onda 4)",
   "createdAt": "2026-12-07",
-  "status": "pending",
+  "status": "in-progress",
   "architecture": "00-contexto-e-arquitetura.md",
   "summary": "Levar ao código o painel com o cartão da mesa aberta e a Nova partida que repete a última mesa, aponta o que falta no assento e convida a mesa, atrás da chave montarMesa; a API ganha ?limit no histórico, e salvar a mesa aberta antes de começar outra entra para todos.",
   "decisions": [
@@ -68,7 +68,7 @@
       "id": "fase1",
       "title": "Chave da montagem nova",
       "file": "fase01-chave.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C1.1",
@@ -77,8 +77,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Build de produção servido localmente com a API local: painel e /play iguais aos de hoje (2 assentos vazios, ciclo de vida, \"Voltar\" âmbar na linha); prints pr/images/app-painel-chave-desligada.png e app-nova-chave-desligada.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Build de produção (ng build, environment.prod com montarMesa: false) servido em :4500 com a API local (:3000), como qa0 em 375x812: painel igual ao de hoje (deck da vez, métricas, Últimas partidas com as linhas \"Mesa aberta · N jogadores\" e o \"Voltar\" âmbar, sem cartão novo) e /play com 2 assentos vazios, \"2 de 6 lugares na mesa\", Vida inicial em ciclo (40) e \"Começar partida\". Prints pr/images/app-painel-chave-desligada.png e app-nova-chave-desligada.png. Orçamento: só os avisos que já existiam (initial 1.49 MB, CSS de cards/add-card/life-grid etc.), nenhum novo."
         },
         {
           "id": "C1.2",
@@ -87,8 +87,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "No navegador: /dashboard?montar=nova, recarregar sem parâmetro, localStorage[\"montar-mesa\"] = \"nova\" e a chave lida como ligada; ?montar=antiga grava \"antiga\" e desliga",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng serve (environment dev: montarMesa true), qa0: /dashboard?montar=antiga → localStorage[\"montar-mesa\"]=\"antiga\", MontarMesaFlag.ligada()=false (lido por ng.getComponent no Dashboard); recarga em /dashboard sem parâmetro → \"antiga\", false; /dashboard?montar=nova → recarga sem parâmetro → \"nova\", true."
         },
         {
           "id": "C1.3",
@@ -97,8 +97,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "ng test com o preview parado: spec do serviço da chave verde, com os três caminhos de leitura e a persistência",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng test --watch=false com o preview parado: montar-mesa.flag.spec.ts 6 testes verdes (?montar=nova liga e grava; ?montar=antiga desliga e grava; sem parâmetro vale o guardado; sem nada vale o environment; valor desconhecido não grava; ?mesa= não mexe na chave). Suíte: 32 arquivos, 392 testes verdes, EXIT 0."
         }
       ]
     },

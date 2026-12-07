@@ -19,6 +19,7 @@ import { colorsRgb, preselectDeck } from '../../shared/deck-choice';
 import { DeckSelect } from './deck-select/deck-select';
 import { LendSheet } from './lend-sheet/lend-sheet';
 import { QuickDeckSheet } from './quick-deck-sheet/quick-deck-sheet';
+import { MontarMesaFlag } from './montar-mesa.flag';
 
 /** Id fixo: um novo aviso substitui o anterior em vez de empilhar. */
 const FORM_WARNING = 'form-validation';
@@ -78,6 +79,8 @@ export class NewMatch implements OnInit, OnDestroy {
   private deckService = inject(DeckService);
   private notify = inject(NotificationService);
   private analytics = inject(AnalyticsService);
+  /** Chave da Onda 4: dono no assento 1, última mesa, avisos no assento. */
+  protected montar = inject(MontarMesaFlag);
 
   protected readonly minPlayers = MIN_PLAYERS;
   protected readonly maxPlayers = MAX_PLAYERS;

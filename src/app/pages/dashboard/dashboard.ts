@@ -22,6 +22,7 @@ import { colorsToManaSymbols, commanderArtUrl, manaRgbVar } from '../../shared/m
 import { commanderRecord, winStreak } from '../../shared/match-status';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FinishQueue } from '../match/finish-queue';
+import { MontarMesaFlag } from '../new-match/montar-mesa.flag';
 
 /** Segmentos do medidor de sequência — 4 vitórias enchem a barra. */
 const STREAK_SLOTS = [0, 1, 2, 3];
@@ -55,6 +56,8 @@ export class Dashboard implements OnInit {
   private notify = inject(NotificationService);
   private playgroups = inject(PlaygroupService);
   private finishQueue = inject(FinishQueue);
+  /** Chave da Onda 4: cartão da mesa aberta no topo. */
+  protected montar = inject(MontarMesaFlag);
 
   /** Encerramento guardado sem rede: aparece como "Enviando" até sair. */
   protected pendingFinish = computed(() => {
