@@ -36,6 +36,9 @@
     } @else {
       <button type="button" class="ghost-action" (click)="$event.stopPropagation(); resume()">Voltar</button>
     }
+  } @else if (result === 'S') {
+    <!-- Quebra só depois do ponto: "fora do ranking" não se parte. -->
+    <span class="badge-none">Sem vencedor · <span class="whitespace-nowrap">fora do ranking</span></span>
   } @else if (match.isFun) {
     <span class="badge-fun">4Fun</span>
   } @else {

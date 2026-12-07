@@ -71,6 +71,8 @@ export interface MatchDto {
   /** Mesa salva no servidor (botão Salvar, automático ou encerramento). */
   tableState?: TableState | null;
   tableSavedAt?: string | null;
+  /** Quando foi encerrada, com ou sem vencedor; null = aberta. Ausente na API de antes do H.4. */
+  closedAt?: string | null;
 }
 
 /** Total geral do perfil (GET /matchs/total): só os três números, sem adversários nem playgroups. */

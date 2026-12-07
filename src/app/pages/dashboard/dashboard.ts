@@ -19,6 +19,7 @@ import { MatchService } from '../../services/match-service';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { MatchDto, RecentDeck, UserStats } from '../../models/match.models';
 import { colorsToManaSymbols, commanderArtUrl, manaRgbVar } from '../../shared/match-utils';
+import { commanderRecord, winStreak } from '../../shared/match-status';
 
 /** Segmentos do medidor de sequência — 4 vitórias enchem a barra. */
 const STREAK_SLOTS = [0, 1, 2, 3];
@@ -113,34 +114,11 @@ export class Dashboard implements OnInit {
     const commander = this.hero()?.commander;
     if (!commander) return null;
 
-    const userId = this.currentUserId();
-    let wins = 0;
-    let losses = 0;
-
-    for (const match of this.allMatches()) {
-      if (!match.winner) continue; // em andamento não conta placar
-      const mine = match.playersConnection.find(p => p.user.id === userId);
-      if (mine?.commander !== commander) continue;
-      if (match.winner.id === userId) wins++;
-      else losses++;
-    }
-
-    const total = wins + losses;
-    return { wins, losses, rate: total > 0 ? Math.round((wins / total) * 100) : 0 };
+    return commanderRecord(this.allMatches(), this.currentUserId(), commander);
   });
 
   /** Vitórias seguidas, da mais recente para trás. */
-  protected streak = computed(() => {
-    const userId = this.currentUserId();
-    let count = 0;
-
-    for (const match of this.allMatches()) {
-      if (!match.winner) continue; // partida aberta não interrompe nem soma
-      if (match.winner.id !== userId) break;
-      count++;
-    }
-    return count;
-  });
+  protected streak = computed(() => winStreak(this.allMatches(), this.currentUserId()));
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;

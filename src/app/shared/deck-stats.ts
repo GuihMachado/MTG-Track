@@ -58,7 +58,8 @@ interface DeckMatch {
 }
 
 /**
- * Partidas que contam: as encerradas (winner null é mesa aberta, não derrota),
+ * Partidas que contam: as com vencedor (winner null é mesa aberta ou fechada
+ * sem vencedor — nenhuma das duas é vitória nem derrota),
  * dentro do período, em que eu joguei. Ordenadas da mais antiga para a mais
  * recente — é a ordem de que sequência e fita de resultados precisam.
  */

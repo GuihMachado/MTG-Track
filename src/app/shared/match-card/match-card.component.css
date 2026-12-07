@@ -92,6 +92,20 @@
   outline-offset: 1px;
 }
 
+/* Fechada sem vencedor: carimbo apagado, no lugar da data (rascunho "Painel após fechar sem vencedor"). */
+.badge-none {
+  flex: none;
+  max-width: 7.5rem;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  color: var(--foreground-subtle);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
 .badge-fun {
   flex: none;
   padding: 3px 6px;

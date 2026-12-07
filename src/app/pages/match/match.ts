@@ -23,6 +23,7 @@ import { MatchDto, TableState } from '../../models/match.models';
 import { AUTOSAVE_MS, clockTime, describeDiff, lifeLine, sameTable, toTableState } from './table-state';
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { MesaAssentoFlag } from './mesa-assento.flag';
+import { isOpen } from '../../shared/match-status';
 
 const SEATS_KEY = 'match-seats';
 /** Vida escolhida na tela de nova partida; ausente cai no padrão de Commander. */
@@ -179,8 +180,8 @@ export class Match implements OnInit, OnDestroy {
     this.matchId = matchId;
     this.matchService.getMatchById(matchId).subscribe({
       next: (match) => {
-        // Partida antiga que já foi encerrada: limpa e volta para a home.
-        if (match.winner) {
+        // Partida que já foi encerrada (com ou sem vencedor): limpa e volta para a home.
+        if (!isOpen(match)) {
           this.clearMatchKeys();
           this.router.navigate(['/dashboard']);
           return;

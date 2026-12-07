@@ -10,8 +10,15 @@ import { NotificationService } from '../../../shared/notification/notification.s
 import { MatchService } from '../../../services/match-service';
 import { MatchDto } from '../../../models/match.models';
 import { buildDetail, formatMatchDate } from './match-detail-view';
+import { NO_WINNER_MARK } from '../../../shared/match-status';
 
-const RESULT_WORD = { win: 'Vitória', loss: 'Derrota', open: 'Em andamento', watched: 'Encerrada' } as const;
+const RESULT_WORD = {
+  win: 'Vitória',
+  loss: 'Derrota',
+  open: 'Em andamento',
+  watched: 'Encerrada',
+  'no-winner': 'Encerrada',
+} as const;
 
 /**
  * Uma partida por inteiro: quanto durou, quem venceu, quem sentou e com qual
@@ -50,6 +57,8 @@ export class MatchDetail implements OnInit {
     const match = this.match();
     return match ? formatMatchDate(match.matchDate) : '';
   });
+
+  protected readonly noWinnerMark = NO_WINNER_MARK;
 
   protected resultWord = computed(() => {
     const view = this.view();

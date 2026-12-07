@@ -30,6 +30,15 @@ describe('detalhe da partida', () => {
     expect(buildDetail(match(), 99).result).toBe('watched');
   });
 
+  it('fechada sem vencedor não é "em andamento": usa o tempo gravado', () => {
+    const closed = match({ winner: null, closedAt: '2026-09-27T22:00:00.000Z', matchTime: 56 });
+    expect(buildDetail(closed, GUI.id).result).toBe('no-winner');
+    expect(buildDetail(closed, 99).result).toBe('no-winner');
+    expect(buildDetail(closed, GUI.id, Date.parse('2026-12-01T00:00:00Z')).minutes).toBe(56);
+    // API de antes da virada, sem closedAt: winner nulo segue em andamento.
+    expect(buildDetail(match({ winner: null }), GUI.id).result).toBe('open');
+  });
+
   it('adversários com "e" antes do último', () => {
     expect(buildDetail(match(), GUI.id).opponents).toBe('Ana e Bruno');
     expect(joinNames(['Ana', 'Bruno', 'Rafa'])).toBe('Ana, Bruno e Rafa');

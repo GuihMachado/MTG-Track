@@ -1,3 +1,4 @@
+import { isOpen } from '../../shared/match-status';
 import { Component, OnInit, computed, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -107,7 +108,7 @@ export class Matches implements OnInit {
       case 'fun':
         return matches.filter(m => m.isFun);
       case 'open':
-        return matches.filter(m => m.winner === null);
+        return matches.filter(isOpen);
       default:
         return matches;
     }

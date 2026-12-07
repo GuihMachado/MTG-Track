@@ -64,6 +64,17 @@ describe('aggregateByDeck', () => {
     expect(decks[0].winRate).toBe(100);
   });
 
+  it('partida fechada sem vencedor não conta vitória, derrota nem sequência', () => {
+    const closed = { ...match({ daysAgo: 0, won: null }), closedAt: new Date(NOW).toISOString() };
+    const decks = aggregateByDeck([match({ daysAgo: 2, won: true }), closed], ME.id, 'all', NOW);
+    expect(decks).toHaveLength(1);
+    expect(decks[0].total).toBe(1);
+    expect(decks[0].wins).toBe(1);
+    expect(decks[0].winRate).toBe(100);
+    const detail = detailFor(decks[0].key, [match({ daysAgo: 2, won: true }), closed], ME.id, 'all', NOW);
+    expect(detail?.currentStreak).toEqual({ type: 'win', count: 1 });
+  });
+
   it('comandante com grafia diferente cai no mesmo deck, exibindo a mais recente', () => {
     const decks = aggregateByDeck(
       [

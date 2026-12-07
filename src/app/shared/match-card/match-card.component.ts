@@ -1,3 +1,4 @@
+import { isOpen, NO_WINNER_MARK } from '../match-status';
 import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog';
@@ -43,11 +44,14 @@ export class MatchCardComponent {
   private matchService = inject(MatchService);
   private notify = inject(NotificationService);
 
+  protected readonly noWinnerMark = NO_WINNER_MARK;
   protected finishing = signal(false);
   protected selectedWinnerId = signal<number | null>(null);
 
-  get result(): 'V' | 'D' | 'E' {
-    if (!this.match.winner) return 'E';
+  /** V vitória, D derrota, E em andamento, S fechada sem vencedor. */
+  get result(): 'V' | 'D' | 'E' | 'S' {
+    if (isOpen(this.match)) return 'E';
+    if (!this.match.winner) return 'S';
     return this.match.winner.id === this.currentUserId ? 'V' : 'D';
   }
 
@@ -55,6 +59,7 @@ export class MatchCardComponent {
     switch (this.result) {
       case 'V': return 'rail win';
       case 'D': return 'rail loss';
+      case 'S': return 'rail';
       default: return 'rail open';
     }
   }
@@ -66,7 +71,7 @@ export class MatchCardComponent {
       return `Mesa aberta · ${seats} ${seats === 1 ? 'jogador' : 'jogadores'}`;
     }
 
-    const word = this.result === 'V' ? 'Vitória' : 'Derrota';
+    const word = this.result === 'V' ? 'Vitória' : this.result === 'S' ? 'Encerrada' : 'Derrota';
     const opponents = this.opponentNames;
     return opponents ? `${word} vs. ${opponents}` : `${word} em mesa solo`;
   }

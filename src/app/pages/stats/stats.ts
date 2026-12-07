@@ -1,3 +1,4 @@
+import { isOpen } from '../../shared/match-status';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -118,10 +119,12 @@ export class Stats implements OnInit {
     };
   });
 
-  /** Só mesas abertas: o placar existe, mas nada conta ainda. */
+  /** Nenhuma partida com vencedor: o placar existe, mas nada conta ainda. */
   protected onlyOpen = computed(
     () => this.matches().length > 0 && this.matches().every(m => m.winner === null),
   );
+  /** Entre elas, alguma ainda em andamento (e não só fechadas sem vencedor). */
+  protected anyOpen = computed(() => this.matches().some(isOpen));
 
   protected sortLabel = computed(
     () => this.sorts.find(s => s.id === this.sort())!.label,

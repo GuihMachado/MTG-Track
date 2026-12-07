@@ -1,8 +1,10 @@
+import { isOpen } from '../../../shared/match-status';
 import { MatchDto, TableSeat } from '../../../models/match.models';
 import { commanderArtUrl } from '../../../shared/match-utils';
 import { isCommanderLethal } from '../../match/commander-damage';
 
-export type MatchResult = 'win' | 'loss' | 'open' | 'watched';
+/** `no-winner`: encerrada sem vencedor, fora do ranking. */
+export type MatchResult = 'win' | 'loss' | 'open' | 'watched' | 'no-winner';
 
 /** Por que o jogador saiu: vida zerada, 10 de veneno ou 21 de um comandante. */
 export type OutReason = 'life' | 'poison' | 'commander';
@@ -97,11 +99,19 @@ export function buildDetail(match: MatchDto, currentUserId: number, now = Date.n
   });
 
   const me = rows.find(row => row.isMe);
-  const result: MatchResult = !match.winner ? 'open' : !me ? 'watched' : me.isWinner ? 'win' : 'loss';
+  const result: MatchResult = isOpen(match)
+    ? 'open'
+    : !match.winner
+      ? 'no-winner'
+      : !me
+        ? 'watched'
+        : me.isWinner
+          ? 'win'
+          : 'loss';
 
   const started = new Date(match.matchDate).getTime();
   const minutes =
-    match.winner || match.matchTime > 0
+    !isOpen(match) || match.matchTime > 0
       ? match.matchTime
       : Number.isFinite(started)
         ? Math.max(0, Math.round((now - started) / 60000))

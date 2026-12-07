@@ -53,9 +53,11 @@
         <ng-icon hlm name="lucideChartColumn" class="!size-7 text-[#3F3A52]" />
         <p class="text-[16px] font-semibold">Sem partidas ainda</p>
         <p class="text-[13.5px] text-foreground-muted" style="text-wrap: pretty">
-          {{ onlyOpen()
-            ? 'Encerre a partida em andamento para ela contar.'
-            : 'As estatísticas aparecem depois da primeira partida encerrada.' }}
+          {{ !onlyOpen()
+            ? 'As estatísticas aparecem depois da primeira partida encerrada.'
+            : anyOpen()
+              ? 'Encerre a partida em andamento para ela contar.'
+              : 'Partidas sem vencedor ficam fora das estatísticas.' }}
         </p>
         <a routerLink="/play" class="btn-primary new-match">Nova partida</a>
       </div>

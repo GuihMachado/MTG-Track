@@ -61,6 +61,14 @@
       "decision": "Ajuste por toque sai ao soltar e só se o dedo não passou da folga de toque (10 px); segurar só arma dentro da folga; deslize exige o limiar de 36 px no eixo dominante; entre a folga e o limiar, nada acontece. Vale para vida, contador e os botões − e + do dano de comandante, que ficam na área do deslize de lado.",
       "rationale": "Guilherme pediu cuidado redobrado: − e + ficam onde o deslize lateral começa, e as duas funções precisam funcionar sem uma disparar a outra.",
       "rejected": "Ajustar ao encostar (pointerdown), que aplicaria −1/+1 no começo de todo deslize de lado."
+    },
+    {
+      "id": "tipo-nao-contou",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "No detalhe da partida fechada sem vencedor, o fato Tipo mostra \"Não contou\" em vez de \"Ranqueada\"/\"4Fun\".",
+      "rationale": "O veredito visual do C3.2 apontou \"Ranqueada\" ao lado de \"fora do ranking\" como contraditório; o copy deck não tinha texto para esse fato.",
+      "rejected": "Manter \"Ranqueada\" (contradiz a marca); esconder o fato (quebra a grade de três fatos)."
     }
   ],
   "phases": [
@@ -175,8 +183,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Specs de dashboard/deck-stats/stats com uma partida fechada sem vencedor: não conta vitória, derrota nem sequência, e não aparece como \"em andamento\"; saída do ng test",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng test --watch=false com o preview parado: 26 arquivos/273 testes verdes. Novos: shared/match-status.spec.ts (isOpen só sem closedAt e sem vencedor, tolera API antiga sem o campo; commanderRecord 2V/1D com uma fechada sem vencedor no meio; winStreak não soma nem interrompe; filtro de abertas não a inclui), deck-stats.spec (fechada sem vencedor fora do total e da sequência), match-detail-view.spec (result no-winner, duração gravada). Painel (dashboard) usa commanderRecord/winStreak, lista usa isOpen no filtro Em andamento, Estatísticas distingue nenhuma com vencedor de alguma em andamento."
         },
         {
           "id": "C3.2",
@@ -185,8 +193,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador com a partida QA fechada sem vencedor (via curl da fase 2): print pr/images/app-historico-sem-vencedor.png com a marca no cartão e no detalhe",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng serve :4300 + API local, partida 89 fechada sem vencedor via PATCH da fase 2, capturada em Edge headless a 375×812: cartão da lista com o carimbo \"Sem vencedor · fora do ranking\" à direita e detalhe com \"Encerrada\" + a marca (DOM: .badge-none e .no-winner-mark com o texto exato). Print pr/images/app-historico-sem-vencedor.png contra pr/images/rascunho-painel-sem.png (tela \"Painel após fechar sem vencedor\"). Veredito de sub-agent de contexto limpo: aprovado com ressalva, sem divergência real. Rodada 1: carimbo quebra só depois do ponto e Tipo mostra \"Não contou\" no lugar de \"Ranqueada\". Resíduo no H.2: título do cartão truncado e fundo tingido pela cor do deck (comportamento anterior do cartão)."
         },
         {
           "id": "C3.3",
@@ -195,11 +203,11 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador: localStorage matchId apontando para a partida fechada → navegação para /dashboard registrada e chaves da mesa limpas",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador: localStorage matchId=89 (fechada sem vencedor) e match-seats/match-start presentes → /match fez GET /match/89 200, navegou para /dashboard e as chaves matchId, match-start e match-seats sumiram do localStorage (restaram auth-token, user-id, user-name, theme, mesa-assento)."
         }
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "fase4",
@@ -673,5 +681,13 @@
     "Partida QA jogada de ponta a ponta com ?mesa=nova: vida, contadores, dano de comandante, fora, encerrar com vencedor e sem vencedor, com a API parada no meio",
     "Todo critério visual:true tem print em pr/images/ e veredito escrito contra docs/ux/wireframes-mesa-assento.html",
     "A rosca em holograma (ead7b0f) não regrediu"
+  ],
+  "residuos": [
+    {
+      "origem": "C3.2",
+      "item": "Cartão da partida fechada sem vencedor: título truncado (\"Encerrada vs. Eduardo Q…\") e fundo tingido pela cor do deck, que lembra o tom da derrota.",
+      "motivo": "Comportamento anterior do cartão, comum a todas as partidas; fora do escopo da fase.",
+      "vai_para": "H.2"
+    }
   ]
 }

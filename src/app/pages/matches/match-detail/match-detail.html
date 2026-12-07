@@ -19,6 +19,9 @@
           <span class="vs">vs. {{ view.opponents }}</span>
         }
       </div>
+      @if (view.result === 'no-winner') {
+        <p class="no-winner-mark rise-in">{{ noWinnerMark }}</p>
+      }
 
       <div class="facts" [class.four]="view.turns !== null">
         <div class="fact">
@@ -37,7 +40,7 @@
         </div>
         <div class="fact">
           <span class="label-caps">Tipo</span>
-          <span class="fact-value text" [class.fun]="view.typeLabel === '4Fun'">{{ view.typeLabel }}</span>
+          <span class="fact-value text" [class.fun]="view.typeLabel === '4Fun'">{{ view.result === 'no-winner' ? 'Não contou' : view.typeLabel }}</span>
         </div>
       </div>
 
