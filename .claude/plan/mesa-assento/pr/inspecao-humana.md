@@ -32,6 +32,7 @@ Também há prints extras: `app-recomecar.png` × `rascunho-recomecar.png`, `app
 | H.3 vida | Vida negativa; dano de comandante não | Vida passa de 0 (passo de 5, dano de comandante); fora mostra "Vida −2" | — |
 | H.3 Recomeçar | Fecha a atual e abre nova com os mesmos jogadores e decks | Nova partida, mesma ordem e cores, relógio do zero | — |
 | H.3 logout | Sobreviver | Confirmação de saída avisa que o resultado fica guardado | — |
+| Borda de modo | Mais fina e colorida por contador | 2px; veneno verde, energia azul, experiência violeta, tesouro ouro, radiação laranja; comandante segue vermelho | `app-card-contadores.png`, `app-card-contador-radiacao.png`, `app-card-contador-comandante.png` |
 
 ## H.T — toque e deslize no celular real
 

@@ -241,6 +241,15 @@
       "rationale": "Pedido de Guilherme depois de ver o card com o primeiro nome: \"para 5 e 6 jogadores o nome do comandante deve aparecer inteiro, mas menor\".",
       "rejected": "Só o primeiro nome (seis-usa-primeiro-nome).",
       "supersedes": "seis-usa-primeiro-nome"
+    },
+    {
+      "id": "borda-de-modo-fina-por-contador",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Fora da vida, a borda do assento fica fina (2px) e cada contador tem sua cor: veneno verde #6fdc8c, energia azul #5cc8ff, experiência violeta #b98cff, tesouro ouro #f2c94c, radiação laranja #ff8a4c. O ícone do contador leva a mesma cor. Dano de comandante segue vermelho, também em 2px.",
+      "rationale": "Pedido de Guilherme (2026-12-07), ao perguntar por que a borda amarela: mais fina e colorida para cada tipo de contador. A borda continua sendo o terceiro sinal de modo (pesquisa-r1), agora dizendo também qual contador está ativo.",
+      "rejected": "Borda dourada de 3px igual para todos os contadores (journey-mesa-assento §2).",
+      "supersedes": null
     }
   ],
   "phases": [

@@ -214,12 +214,22 @@
 }
 .nv.dense .nv-head { max-width: 80%; }
 
-/* Modo fora da vida: a borda engrossa e diz que a placa está em outro modo. */
+/* Modo fora da vida: uma borda fina, com a cor de cada contador, diz que a
+   placa está em outro modo e em qual (pedido de Guilherme: fina e colorida
+   por tipo). O ícone do contador leva a mesma cor. */
+.seat.nova[data-counter='poison']     { --mode-color: #6fdc8c; }
+.seat.nova[data-counter='energy']     { --mode-color: #5cc8ff; }
+.seat.nova[data-counter='experience'] { --mode-color: #b98cff; }
+.seat.nova[data-counter='treasure']   { --mode-color: #f2c94c; }
+.seat.nova[data-counter='rad']        { --mode-color: #ff8a4c; }
 .seat.nova[data-display='counter'] {
-  border: 3px solid var(--accent);
+  border: 2px solid var(--mode-color, var(--accent));
+}
+.seat.nova[data-display='counter'] .nv-icon {
+  color: var(--mode-color, var(--accent));
 }
 .seat.nova[data-display='commander'] {
-  border: 3px solid var(--danger);
+  border: 2px solid var(--danger);
 }
 .seat.nova[data-display='commander'] .nv-art {
   opacity: 0.75;
@@ -285,7 +295,6 @@
 
 /* Tema claro: a placa do assento continua escura, então a borda de modo usa
    os tons claros do ouro e do perigo, não os escurecidos do tema. */
-:host-context(.light) .seat.nova[data-display='counter'] { border-color: var(--color-gold-300); }
 :host-context(.light) .seat.nova[data-display='commander'] { border-color: #ff6b85; }
 
 /* Dano de comandante: +N é dano levado (vermelho), −N é cura (verde). */

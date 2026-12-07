@@ -27,6 +27,7 @@
          [style.--glow-a]="seat.paint.glow"
          [class.nova]="seat.nova !== null"
          [attr.data-display]="seat.nova?.display"
+         [attr.data-counter]="seat.nova?.display === 'counter' ? seat.nova?.modeKey : null"
          [class.bump]="bumped() === seat.player.id"
          (pointerdown)="seat.nova ? onSeatPointerDown($event, seat) : onPointerDown($event, seat)"
          (pointermove)="seat.nova && onSeatPointerMove($event)"
