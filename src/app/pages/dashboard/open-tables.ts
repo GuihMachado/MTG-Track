@@ -1,3 +1,4 @@
+import { isClosedTableError } from '../new-match/pending-open-table';
 import { MatchDto } from '../../models/match.models';
 import { isOpen } from '../../shared/match-status';
 
@@ -34,7 +35,6 @@ export interface OpenTablesView {
   card: OpenTableCard | null;
   /** Outras mesas abertas além da do cartão. */
   others: number;
-  /** A mesa deste celular que o servidor diz que já fechou: aviso e limpeza. */
   /**
    * A mesa deste celular não está entre as abertas da lista (que só traz as
    * partidas em que a pessoa joga, no playgroup ativo). Não quer dizer que
@@ -196,6 +196,21 @@ export function openTables(
     ? { ...fromServer, seats: mine.seats }
     : fromServer;
   return { card, others: open.length - 1, unlistedLocal: null };
+}
+
+/**
+ * O que fazer com a mesa do celular que ficou fora da lista, pela resposta de
+ * `GET /match/:id`: aberta → manter; fechada → apagar e avisar; 404 (não
+ * existe mais ou a pessoa não a vê) ou 400 de partida encerrada → apagar
+ * calado; sem rede, 401 ou 5xx → manter (nada prova que fechou).
+ */
+export type UnlistedOutcome = 'manter' | 'apagar' | 'apagar-e-avisar';
+
+export function unlistedOutcome(result: { match: MatchDto } | { error: unknown }): UnlistedOutcome {
+  if ('match' in result) return isOpen(result.match) ? 'manter' : 'apagar-e-avisar';
+  const status = (result.error as { status?: number } | null)?.status;
+  if (status === 404 || isClosedTableError(result.error)) return 'apagar';
+  return 'manter';
 }
 
 /** Apaga a mesa deste celular, como a mesa faz ao saber que a partida fechou. */

@@ -1,5 +1,6 @@
 import { MatchDto } from '../../models/match.models';
 import {
+  unlistedOutcome,
   clearLocalTable,
   commanderLine,
   localOpenTable,
@@ -177,5 +178,28 @@ describe('clearLocalTable', () => {
     const removed: string[] = [];
     clearLocalTable({ removeItem: key => void removed.push(key) });
     expect(removed).toEqual(expect.arrayContaining(['matchId', 'match-start', 'match-seats', 'match-starting-life', 'match-snapshot']));
+  });
+});
+
+describe('unlistedOutcome', () => {
+  it('partida aberta no servidor: a mesa do celular fica', () => {
+    expect(unlistedOutcome({ match: match(7, [1, 2]) })).toBe('manter');
+  });
+
+  it('partida fechada: apaga e avisa', () => {
+    expect(unlistedOutcome({ match: match(7, [1, 2], { winner: { id: 1, name: 'Ana' }, closedAt: 'x' }) })).toBe('apagar-e-avisar');
+  });
+
+  it('404 (não existe mais ou a pessoa não a vê) e 400 de encerrada: apaga calado', () => {
+    expect(unlistedOutcome({ error: { status: 404, error: { message: 'Match not found' } } })).toBe('apagar');
+    expect(unlistedOutcome({ error: { status: 400, error: { message: 'Partida já encerrada.' } } })).toBe('apagar');
+  });
+
+  it('sem rede, 401, 5xx ou outro 400: não mexe', () => {
+    for (const status of [0, 401, 500, 503]) {
+      expect(unlistedOutcome({ error: { status } })).toBe('manter');
+    }
+    expect(unlistedOutcome({ error: { status: 400, error: { message: 'Partida inválida.' } } })).toBe('manter');
+    expect(unlistedOutcome({ error: null })).toBe('manter');
   });
 });

@@ -19,8 +19,7 @@ import { MatchService } from '../../services/match-service';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { MatchDto, RecentDeck, UserStats } from '../../models/match.models';
 import { colorsToManaSymbols, commanderArtUrl, manaRgbVar } from '../../shared/match-utils';
-import { commanderRecord, isOpen, winStreak } from '../../shared/match-status';
-import { isClosedTableError } from '../new-match/pending-open-table';
+import { commanderRecord, winStreak } from '../../shared/match-status';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FinishQueue } from '../match/finish-queue';
 import { MontarMesaFlag } from '../new-match/montar-mesa.flag';
@@ -37,6 +36,8 @@ import {
   resumeLabel,
   shortCommander,
   supportLine,
+  unlistedOutcome,
+  type UnlistedOutcome,
 } from './open-tables';
 
 /** Segmentos do medidor de sequência — 4 vitórias enchem a barra. */
@@ -209,29 +210,26 @@ export class Dashboard implements OnInit {
   }
 
   /**
-   * A mesa deste celular já fechou no servidor (outro celular encerrou): o
-   * cartão some, um aviso conta o resultado e a mesa do celular é apagada.
-   */
-  /**
    * A mesa deste celular ficou fora da lista: pergunta pela partida antes de
-   * apagar. Fechada (vencedor ou fechada sem vencedor) → apaga e avisa; não
-   * existe mais → apaga sem o aviso; aberta ou sem rede → não mexe em nada.
+   * apagar; a regra está em `unlistedOutcome`.
    */
   private settleLocalTable(): void {
     const unlisted = this.openView().unlistedLocal;
     if (!unlisted || !this.montar.ligada()) return;
     this.matchService.getMatchById(unlisted.matchId).subscribe({
-      next: match => {
-        if (isOpen(match)) return;
-        this.dropLocalTable();
-        this.notify.info(`A mesa de ${playersLabel(unlisted.seats.length)} foi encerrada em outro celular.`, {
-          id: 'mesa-encerrada-fora',
-        });
-      },
-      error: (error: unknown) => {
-        if (isClosedTableError(error)) this.dropLocalTable();
-      },
+      next: match => this.applyOutcome(unlistedOutcome({ match }), unlisted),
+      error: (error: unknown) => this.applyOutcome(unlistedOutcome({ error }), unlisted),
     });
+  }
+
+  private applyOutcome(outcome: UnlistedOutcome, table: OpenTableCard): void {
+    if (outcome === 'manter') return;
+    this.dropLocalTable();
+    if (outcome === 'apagar-e-avisar') {
+      this.notify.info(`A mesa de ${playersLabel(table.seats.length)} foi encerrada em outro celular.`, {
+        id: 'mesa-encerrada-fora',
+      });
+    }
   }
 
   private dropLocalTable(): void {

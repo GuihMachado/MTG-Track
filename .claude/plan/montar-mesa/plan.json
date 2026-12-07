@@ -620,7 +620,7 @@
       "id": "revisao",
       "title": "Revisão por contexto novo (loop review→correção)",
       "file": "fase09-revisao.md",
-      "status": "in-progress",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "R.1",
@@ -629,8 +629,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase9.M) ou escalados ao H.2 após 2 ciclos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ciclo 1 (sub-agent de contexto limpo, pr-review-guiado --as-phase, diff MTG-ui 3e7e392^..53d70c7+ e MTG b16ee33/821eec8): 3 achados técnicos → fase9.1 (2475b51) — painel apagava mesa viva fora da lista, Enter do Voltar à mesa borbulhava para o cartão role=link, mesa marcada como salva não ia ao servidor antes de começar. 1 achado de negócio → H.3.1.\nCiclo 2 (novo sub-agent de contexto limpo, diff 3e7e392^..2475b51 + API): F9.1.2 e F9.1.3 resolvidos, API sem achado; 1 achado médio (404 de GET /match/:id não limpava a mesa) e 1 baixo (comentários desatualizados) → fase9.2, corrigidos e provados em runtime. Nenhum achado técnico aberto; nada técnico escalado ao H.2 pela revisão."
         }
       ]
     },
@@ -673,10 +673,38 @@
       ]
     },
     {
+      "id": "fase9.2",
+      "title": "Correção pós-review (ciclo 2)",
+      "file": "fase09.2-correcao-pos-review.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "F9.2.1",
+          "criterion": "O painel apaga calado (sem o aviso de \"outro celular\") a mesa do celular cuja partida o servidor responde 404 em GET /match/:id; erro de rede, 401 ou 5xx continuam sem apagar nada",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Chave ligada, rodando o app: mesa aberta neste celular de uma partida que GET /match/:id responde 404 (qa0 removido do playgroup da partida, ou matchId de partida inexistente com match-seats/match-snapshot coerentes) → ao abrir o painel, matchId/match-seats/match-snapshot somem do localStorage, o cartão Mesa aberta não aparece e nenhum aviso é mostrado; com a API fora do ar (status 0) a mesma mesa continua no cartão e no localStorage; spec cobrindo 404, 0/500, 200 fechada e 200 aberta verde",
+          "met": true,
+          "evidence": "Regra em open-tables.ts unlistedOutcome (o painel só aplica): aberta → manter; fechada → apagar e avisar; 404 ou 400 \"encerrada|não encontrada\" → apagar calado; sem rede, 401, 5xx e outro 400 → manter.\nApp (mtg-ui-ds 4301, qa0, API local 3000), 2026-12-07:\n- 404: mesa do celular com matchId 99999 (GET /match/99999 → 404 {\"message\":\"Match not found\"}). Painel: matchId, match-seats e match-snapshot apagados, sem cartão, nenhum aviso.\n- Sem rede: mesa 124 (aberta, qa0 não senta) com GET /match/124 desviado para host inexistente (status 0). Painel: cartão \"Mesa aberta 2 jogadores · Atraxa · Edgar\", matchId 124 e match-seats ficam, nenhum aviso.\n- 401 (mesmo desvio sem o cabeçalho de autenticação): matchId 124 e match-seats ficam; só o aviso de sessão do interceptor, que já existia.\n- 5xx: coberto no spec.\nSpec open-tables.spec \"unlistedOutcome\": 4 casos (200 aberta, 200 fechada, 404/400 encerrada, 0/401/500/503/400 outro/null). ng test: 36 arquivos / 435 testes verdes."
+        },
+        {
+          "id": "F9.2.2",
+          "criterion": "Os comentários de settleLocalTable, OpenTablesView.unlistedLocal e pendingOpenTable descrevem o comportamento atual (sem docblock antigo empilhado, sem citar updatedAt > syncedAt) e o tipo de pendingOpenTable não lê campos que não usa",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Diff de dashboard.ts, open-tables.ts e pending-open-table.ts sem o docblock de closedLocal/\"já fechou no servidor\" e sem updatedAt/syncedAt; ng test e npm run build verdes",
+          "met": true,
+          "evidence": "Docblocks antigos tirados: dashboard.ts settleLocalTable (agora aponta para unlistedOutcome), open-tables.ts unlistedLocal (sem o doc de closedLocal), pending-open-table.ts pendingOpenTable (\"sempre que os assentos guardados são da partida do matchId, mesmo marcados como salvos\"). Campos mortos updatedAt/syncedAt tirados do tipo lido em pendingOpenTable. dashboard.ts sem import de isOpen/isClosedTableError. tsc -p tsconfig.app.json sem erros; ng test verde."
+        }
+      ]
+    },
+    {
       "id": "inspecao-humana",
       "title": "Inspeção humana e virada",
       "file": "fase10-inspecao-humana.md",
-      "status": "pending",
+      "status": "awaiting-human",
       "acceptanceCriteria": [
         {
           "id": "H.1",

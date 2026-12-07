@@ -18,9 +18,9 @@ export interface PendingOpenTable {
 
 /**
  * A mesa aberta deste celular precisa ir ao servidor antes de outra partida
- * nascer? Só quando os assentos guardados são da partida do `matchId` e
- * mudaram depois do último salvamento (`updatedAt > syncedAt`). Sem isto a
- * partida nova sobrescreve até 10 minutos de jogo não salvo.
+ * nascer? Sempre que os assentos guardados são da partida do `matchId`, mesmo
+ * marcados como salvos (os relógios do celular e do servidor não se comparam).
+ * Sem isto a partida nova sobrescreve até 10 minutos de jogo não salvo.
  */
 export function pendingOpenTable(storage: Pick<Storage, 'getItem'>): PendingOpenTable | null {
   const matchId = Number(storage.getItem(OPEN_TABLE_KEYS.matchId));
@@ -29,8 +29,6 @@ export function pendingOpenTable(storage: Pick<Storage, 'getItem'>): PendingOpen
   let stored: {
     matchId?: unknown;
     turn?: unknown;
-    updatedAt?: unknown;
-    syncedAt?: unknown;
     seats?: unknown;
   } | null;
   try {
