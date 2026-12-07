@@ -121,6 +121,10 @@
   line-height: 1;
   color: var(--seat-ink);
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6), 0 0 26px rgb(var(--mana-rgb) / var(--glow-a));
+  /* Centro ótico: na fonte do numeral os algarismos ficam abaixo do centro da
+     caixa. Subir 0.07em põe o meio do número na mesma linha do meio do − e do
+     + (medido nos pixels do print: diferença de 0 a 1px). */
+  translate: 0 -0.07em;
 }
 
 .nv-num.low {
