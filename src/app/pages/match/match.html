@@ -16,6 +16,8 @@
       [commanderHits]="commanderHits()"
       (lifeChange)="onLifeChange($event)"
       (counterChange)="onCounterChange($event)"
+      (commanderChange)="onSeatCommander($event)"
+      (revive)="onRevive($event)"
       (pick)="onSeatPick($event)"
       (menu)="menuOpen.set(true)"
       (turnPass)="changeTurn(1)" />

@@ -25,9 +25,126 @@
          [style.--border-a]="seat.paint.border"
          [style.--shadow-a]="seat.paint.shadow"
          [style.--glow-a]="seat.paint.glow"
-         (pointerdown)="onPointerDown($event, seat)"
-         (pointerup)="onPointerUp($event, seat)"
-         (pointercancel)="onPointerCancel()">
+         [class.nova]="seat.nova !== null"
+         [attr.data-display]="seat.nova?.display"
+         [class.bump]="bumped() === seat.player.id"
+         (pointerdown)="seat.nova ? onSeatPointerDown($event, seat) : onPointerDown($event, seat)"
+         (pointermove)="seat.nova && onSeatPointerMove($event)"
+         (pointerup)="seat.nova ? onSeatPointerUp($event) : onPointerUp($event, seat)"
+         (pointercancel)="seat.nova ? onSeatPointerCancel($event) : onPointerCancel()"
+         (lostpointercapture)="seat.nova && onSeatPointerCancel($event)">
+      @if (seat.nova; as nv) {
+        <!-- Mesa centrada no assento. Toque e deslize passam pela máquina de
+             gesto (seat-gesture.ts): nada aqui dentro captura o ponteiro, a
+             não ser a variação (desfazer) e o "Voltar ao jogo". -->
+        @let art = nv.display === 'commander' ? nv.source?.artUrl : nv.display === 'out' ? null : seat.artUrl;
+        @if (art) {
+          <img class="art nv-art"
+               [class.quarter]="seat.quarterTurn"
+               [src]="art"
+               [style.transform]="seat.artTransform"
+               (error)="nv.display === 'life' && onArtError(seat.player.id)"
+               alt="" decoding="async" fetchpriority="low" />
+        }
+        <span class="halo" aria-hidden="true"></span>
+        <span class="nv-shade" aria-hidden="true"></span>
+
+        <!-- Leitor de tela: o valor, os ajustes e as ações que trocam o modo. -->
+        <div class="sr-only" role="group" [attr.aria-label]="'Assento de ' + seat.player.name">
+          <span>{{ nv.display === 'out' ? seat.player.name + ' está fora. ' + nv.outReason : nv.valueLabel }}</span>
+          @if (nv.display !== 'out' && !arranging()) {
+            <button type="button" tabindex="-1" (click)="keyAdjust($event, seat, -1)">{{ nv.minusLabel }}</button>
+            <button type="button" tabindex="-1" (click)="keyAdjust($event, seat, 1)">{{ nv.plusLabel }}</button>
+            @for (a of nv.actions; track a.label) {
+              <button type="button" tabindex="-1" (click)="chooseMode(seat.player.id, a.mode)">{{ a.label }}</button>
+            }
+          }
+        </div>
+
+        @if (arranging()) {
+          <button type="button" class="tap zone-full"
+                  [attr.aria-label]="'Trocar o assento de ' + seat.player.name"
+                  (click)="pick.emit(seat.player.id)"></button>
+        }
+
+        <div class="nv" [class.quarter]="seat.quarterTurn" [class.dense]="nv.dense" [attr.data-hub]="seat.hub"
+             [style.transform]="seat.artTransform">
+          @switch (nv.display) {
+            @case ('out') {
+              <div class="nv-out">
+                <span class="nv-fora" aria-hidden="true">FORA</span>
+                <span class="nv-reason" aria-hidden="true">{{ nv.outReason }} · {{ seat.player.life }} de vida</span>
+                @if (!arranging()) {
+                  <button type="button" class="nv-revive"
+                          [attr.aria-label]="'Voltar ' + seat.player.name + ' ao jogo com 1 de vida'"
+                          (pointerdown)="stopPointer($event)"
+                          (click)="onRevive($event, seat.player.id)">Voltar ao jogo</button>
+                }
+              </div>
+            }
+            @default {
+              <div class="nv-head" aria-hidden="true">
+                @switch (nv.display) {
+                  @case ('counter') {
+                    <svg class="nv-icon" [attr.viewBox]="iconViewBox" fill="currentColor">
+                      <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="nv.iconPath" />
+                    </svg>
+                    <span class="nv-title">{{ nv.title }}</span>
+                    <span class="nv-player">{{ seat.player.name }}</span>
+                  }
+                  @case ('commander') {
+                    <span class="nv-lines">
+                      <span class="nv-title nv-clamp">{{ nv.source?.commander }}</span>
+                      <span class="nv-sub">de {{ nv.source?.owner }}</span>
+                    </span>
+                  }
+                  @default {
+                    <span class="nv-lines">
+                      <span class="nv-cmd nv-clamp">{{ seat.player.commander || seat.player.name }}</span>
+                      @if (!nv.dense) {
+                        <span class="nv-sub">{{ seat.player.name }}</span>
+                      }
+                    </span>
+                  }
+                }
+              </div>
+
+              <div class="nv-center">
+                @if (nv.display === 'commander') {
+                  <span class="nv-pm nv-minus" aria-hidden="true">−</span>
+                  <span class="nv-pm nv-plus" aria-hidden="true">+</span>
+                }
+                <span class="nv-num" [class.low]="nv.display === 'life' && seat.low" aria-hidden="true">{{ nv.value }}</span>
+                @for (f of novaFloats(seat.player.id, nv.modeKey); track f.key) {
+                  <button type="button" class="nv-delta"
+                          [class.pos]="f.amount > 0" [class.neg]="f.amount < 0"
+                          [class.undone]="f.undone" [class.leaving]="f.leaving"
+                          [disabled]="f.undone || f.leaving"
+                          [attr.aria-label]="f.undone ? 'Desfeito' : 'Desfazer ' + (f.amount > 0 ? 'mais ' : 'menos ') + (f.amount < 0 ? -f.amount : f.amount) + (nv.display === 'commander' ? ' de dano de ' + nv.source?.short : ' de ' + seat.player.name)"
+                          (pointerdown)="stopPointer($event)"
+                          (click)="undoVariation($event, f)"
+                          (animationend)="f.leaving && onFloatDone(f.key)">
+                    {{ f.undone ? 'desfeito' : f.amount > 0 ? '+' + f.amount : '−' + (-f.amount) }}
+                  </button>
+                }
+              </div>
+
+              @if (nv.display === 'life' && nv.badges.length > 0) {
+                <div class="nv-badges" aria-hidden="true">
+                  @for (b of nv.badges; track b.kind) {
+                    <span class="nv-badge" [class.lethal]="b.lethal">
+                      <svg class="nv-badge-icon" [attr.viewBox]="iconViewBox" fill="currentColor">
+                        <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="b.iconPath" />
+                      </svg>
+                      {{ b.value }}
+                    </span>
+                  }
+                </div>
+              }
+            }
+          }
+        </div>
+      } @else {
 
       <!-- Arte do comandante forrando a placa. Gira junto com o assento, então
            quem senta ali vê a ilustração em pé; a máscara radial apaga o centro,
@@ -146,8 +263,13 @@
           </span>
         }
       </div>
+      }
     </div>
   }
 </div>
+
+@if (mesa.ligada()) {
+  <div class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+}
 
 <app-table-hub [turn]="turn()" (open)="menu.emit()" (turnPass)="turnPass.emit()" />

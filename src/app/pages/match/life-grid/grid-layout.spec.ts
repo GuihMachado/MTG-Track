@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gridRows, lifeFontSize, MAX_SEATS, seatSlots } from './grid-layout';
+import { gridRows, hubSide, lifeFontSize, MAX_SEATS, seatSlots } from './grid-layout';
 import { paintSeats } from '../seat-colors';
 
 describe('grid-layout', () => {
@@ -107,5 +107,23 @@ describe('grid-layout', () => {
     expect(paints[0]!.rgb).toBe('var(--mana-u-rgb)');
     expect(paints[0]!.halo).toBeGreaterThan(0);
     expect(paints[0]!.halo).toBeLessThan(1);
+  });
+});
+
+describe('hubSide: a ficha do centro e o cabeçalho do assento', () => {
+  const sides = (n: number) => seatSlots(n).map(slot => hubSide(slot, n));
+
+  it('mesa de 4: a ficha fica no canto de dentro, no começo ou no fim da linha de quem senta', () => {
+    expect(sides(4)).toEqual(['end', 'start', 'start', 'end']);
+  });
+
+  it('mesa de 6: só a fileira do meio encosta, no meio da borda', () => {
+    expect(sides(6)).toEqual([null, null, 'middle', 'middle', null, null]);
+  });
+
+  it('mesas ímpares e de 2', () => {
+    expect(sides(2)).toEqual(['middle', 'middle']);
+    expect(sides(3)).toEqual(['end', 'start', 'middle']);
+    expect(sides(5)).toEqual([null, null, 'middle', 'middle', null]);
   });
 });

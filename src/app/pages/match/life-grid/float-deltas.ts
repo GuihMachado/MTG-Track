@@ -19,6 +19,14 @@ export interface LifeFloat {
   amount: number;
   /** true = tocando a animação de saída; não recebe mais toques. */
   leaving: boolean;
+  /**
+   * Mesa centrada no assento: o modo a que a variação se refere ('life',
+   * 'poison', 'cmd:3'…) e o valor de antes do total, para desfazer com um toque.
+   */
+  mode?: string;
+  before?: number;
+  /** Desfeita: mostra "desfeito" até sair. */
+  undone?: boolean;
 }
 
 /**
@@ -27,6 +35,14 @@ export interface LifeFloat {
  * golpe tirou (era 800ms e sumia antes de quem estava do outro lado olhar).
  */
 export const FLOAT_WINDOW_MS = 2500;
+
+/**
+ * Mesa centrada no assento: a variação fica 6 s depois da última mudança,
+ * tempo para a mesa ler e para quem errou tocar nela e desfazer.
+ */
+export const FLOAT_WINDOW_SEAT_MS = 6000;
+/** Quanto o "desfeito" fica no lugar da variação. */
+export const UNDONE_MS = 2000;
 
 /**
  * Soma o delta no float ativo (não-leaving) do assento, ou cria um novo com
@@ -38,11 +54,16 @@ export function upsertFloat(
   delta: number,
   nextKey: number,
   kind: FloatKind = 'life',
+  seat?: { mode: string; before: number },
 ): LifeFloat[] {
-  const active = list.find(f => f.seatId === seatId && f.kind === kind && !f.leaving);
+  const active = list.find(
+    f => f.seatId === seatId && f.kind === kind && !f.leaving && !f.undone && f.mode === seat?.mode,
+  );
 
   if (!active) {
-    return [...list, { key: nextKey, seatId, kind, amount: delta, leaving: false }];
+    const created: LifeFloat = { key: nextKey, seatId, kind, amount: delta, leaving: false };
+    if (seat) Object.assign(created, { mode: seat.mode, before: seat.before });
+    return [...list, created];
   }
 
   const amount = active.amount + delta;
@@ -60,4 +81,23 @@ export function markLeaving(list: LifeFloat[], seatId: number, kind: FloatKind =
 /** Remove um float (chamado no animationend da saída). */
 export function removeFloat(list: LifeFloat[], key: number): LifeFloat[] {
   return list.filter(f => f.key !== key);
+}
+
+/**
+ * Desfaz a variação: devolve o que reaplicar (o total ao contrário, e o valor
+ * de antes do total) e marca o aviso como "desfeito". Variação já saindo ou já
+ * desfeita não se desfaz de novo.
+ */
+export function undoFloat(
+  list: LifeFloat[],
+  key: number,
+): { list: LifeFloat[]; undo: { seatId: number; mode: string; amount: number; before: number } | null } {
+  const target = list.find(f => f.key === key);
+  if (!target || target.leaving || target.undone || target.mode === undefined || target.before === undefined) {
+    return { list, undo: null };
+  }
+  return {
+    list: list.map(f => (f.key === key ? { ...f, undone: true } : f)),
+    undo: { seatId: target.seatId, mode: target.mode, amount: target.amount, before: target.before },
+  };
 }

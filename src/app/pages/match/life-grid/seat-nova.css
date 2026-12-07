@@ -1,0 +1,264 @@
+/*
+ * Assento da mesa nova (chave mesaAssento). Tudo aqui vive dentro de .seat.nova:
+ * a mesa antiga continua só com life-grid.css.
+ *
+ * O quadro .nv gira com o assento (mesmo transform da arte) e ocupa a placa
+ * inteira no referencial de quem está sentado: cabeçalho no alto, número no
+ * meio, contadores embaixo. Nada nele captura o ponteiro, a não ser a variação
+ * (desfazer) e o "Voltar ao jogo": o resto é da máquina de gesto.
+ */
+.seat.nova {
+  --nv-num: min(var(--life), 46cqmin);
+}
+
+.nv-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(70% 60% at 50% 50%, rgba(8, 6, 14, 0.55), transparent 75%);
+}
+
+.nv {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 100cqw;
+  height: 100cqh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px;
+  padding: 10px 14px;
+  pointer-events: none;
+}
+
+.nv.quarter {
+  width: 100cqh;
+  height: 100cqw;
+}
+
+.nv-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-sans);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.nv-lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nv-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.nv-title,
+.nv-cmd {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.nv-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.nv-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.nv-sub,
+.nv-player {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.nv-center {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+}
+
+.nv-num {
+  font-family: var(--font-numeral);
+  font-weight: 700;
+  font-size: var(--nv-num);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--seat-ink);
+  text-shadow: 0 0 26px rgb(var(--mana-rgb) / var(--glow-a));
+}
+
+.nv-num.low {
+  color: #ffe9c4;
+  text-shadow: 0 0 28px rgba(245, 180, 84, 0.7);
+}
+
+.nv-pm {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.nv-minus { left: 0; }
+.nv-plus { right: 0; }
+
+/* Variação: botão de desfazer, com área de toque de 44px. */
+.nv-delta {
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  touch-action: manipulation;
+  animation: nv-in 160ms var(--motion-ease-out, ease-out);
+}
+
+.nv-delta.pos { color: #9ee6b4; }
+.nv-delta.neg { color: #ff9aac; }
+.nv-delta.undone {
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+.nv-delta.leaving { animation: nv-out 220ms ease-in forwards; }
+
+.nv-badges {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.nv-badge.lethal { color: #ffe9c4; }
+.nv-badge-icon { width: 13px; height: 13px; }
+
+/* A ficha do centro (60px + anel) encosta na borda de dentro: o cabeçalho
+   abre espaço do lado em que ela cai, nunca passa por baixo dela. */
+.nv {
+  --hub-clear: 44px;
+}
+.nv[data-hub='start'] .nv-head { padding-inline-start: var(--hub-clear); }
+.nv[data-hub='end'] .nv-head { padding-inline-end: var(--hub-clear); }
+.nv[data-hub='middle'] .nv-head { max-width: calc(50% - var(--hub-clear)); }
+
+/* Seis assentos: o cabeçalho encolhe para o número caber. */
+.nv.dense {
+  padding: 6px 10px;
+}
+.nv.dense .nv-title,
+.nv.dense .nv-cmd { font-size: 12px; }
+.nv.dense .nv-sub,
+.nv.dense .nv-player { font-size: 11px; }
+
+/* Modo fora da vida: a borda engrossa e diz que a placa está em outro modo. */
+.seat.nova[data-display='counter'] {
+  border: 3px solid var(--accent);
+}
+.seat.nova[data-display='commander'] {
+  border: 3px solid var(--danger);
+}
+.seat.nova[data-display='commander'] .nv-art {
+  opacity: 0.35;
+}
+
+.nv-out {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.nv-fora {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: min(48px, 22cqmin);
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.nv-reason {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.nv-revive {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  touch-action: manipulation;
+}
+
+/* Deslize sem modo seguinte: a placa dá um tranco curto. */
+.seat.nova.bump {
+  animation: nv-bump 220ms ease-out;
+}
+
+@keyframes nv-in {
+  from { opacity: 0; scale: 0.8; }
+}
+@keyframes nv-out {
+  to { opacity: 0; scale: 0.9; }
+}
+@keyframes nv-bump {
+  30% { scale: 0.97; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat.nova.bump { animation: none; }
+  .nv-delta { animation-duration: 1ms; }
+  .nv-delta.leaving { animation: nv-out 1ms forwards; }
+}
+
+
+/* Contador: título grande, maior que o nome do comandante do modo vida. */
+.seat.nova[data-display='counter'] .nv-title { font-size: 20px; }
+.seat.nova[data-display='counter'] .nv-icon { width: 24px; height: 24px; }
+
+/* Tema claro: a placa do assento continua escura, então a borda de modo usa
+   os tons claros do ouro e do perigo, não os escurecidos do tema. */
+:host-context(.light) .seat.nova[data-display='counter'] { border-color: var(--color-gold-300); }
+:host-context(.light) .seat.nova[data-display='commander'] { border-color: #ff6b85; }

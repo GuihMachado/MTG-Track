@@ -24,6 +24,7 @@ import { AUTOSAVE_MS, clockTime, describeDiff, lifeLine, sameTable, toTableState
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { MesaAssentoFlag } from './mesa-assento.flag';
 import { isOpen } from '../../shared/match-status';
+import { revived } from './life-grid/seat-out';
 
 const SEATS_KEY = 'match-seats';
 /** Vida escolhida na tela de nova partida; ausente cai no padrão de Commander. */
@@ -453,6 +454,39 @@ export class Match implements OnInit, OnDestroy {
     const key = `${victimId}:${sourceId}`;
     const pending = this.pendingHits.get(key);
     this.pendingHits.set(key, { victimId, sourceId, amount: (pending?.amount ?? 0) + applied });
+  }
+
+  /**
+   * Mesa nova: dano de comandante lançado no próprio assento da vítima. Mesma
+   * regra da rosca (o acumulado e a vida andam juntos), mas sem esperar a rosca
+   * fechar: o assento já mostrou a variação.
+   */
+  protected onSeatCommander(event: { victimId: number; sourceId: number; delta: number }): void {
+    const seats = this.players();
+    const index = seats.findIndex(p => p.id === event.victimId);
+    const victim = seats[index];
+    if (!victim) return;
+    const { damage, applied } = applyCommanderDamage(victim.commanderDamage, event.sourceId, event.delta);
+    if (applied === 0) return;
+
+    this.players.update(players =>
+      players.map(p => (p.id === event.victimId ? { ...p, commanderDamage: damage, life: p.life - applied } : p)),
+    );
+    this.persistSeats();
+    this.trackLife(index, victim.life, victim.life - applied, -applied);
+  }
+
+  /** "Voltar ao jogo": 1 de vida, e veneno/comandante abaixo do letal (ver revived). */
+  protected onRevive(id: number): void {
+    const seats = this.players();
+    const index = seats.findIndex(p => p.id === id);
+    const seat = seats[index];
+    if (!seat) return;
+    const back = revived({ life: seat.life, poison: seat.poison, commanderDamage: seat.commanderDamage });
+
+    this.players.update(players => players.map(p => (p.id === id ? { ...p, ...back } : p)));
+    this.persistSeats();
+    if (back.life !== seat.life) this.trackLife(index, seat.life, back.life, back.life - seat.life);
   }
 
   /** Entrega à mesa o que foi lançado com a rosca aberta (o saldo de cada par). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { markLeaving, removeFloat, upsertFloat, type LifeFloat } from './float-deltas';
+import { FLOAT_WINDOW_MS, FLOAT_WINDOW_SEAT_MS, markLeaving, removeFloat, undoFloat, UNDONE_MS, upsertFloat, type LifeFloat } from './float-deltas';
 
 describe('float-deltas', () => {
   it('cria um float novo quando o assento não tem nenhum ativo', () => {
@@ -70,5 +70,43 @@ describe('float-deltas', () => {
       { key: 2, seatId: 1, kind: 'life', amount: 1, leaving: false },
     ];
     expect(removeFloat(list, 1)).toEqual([{ key: 2, seatId: 1, kind: 'life', amount: 1, leaving: false }]);
+  });
+});
+
+describe('C4.4 variação da mesa centrada no assento', () => {
+  it('fica 6 s (a mesa de hoje segue com 2,5 s) e o "desfeito" fica 2 s', () => {
+    expect(FLOAT_WINDOW_SEAT_MS).toBe(6000);
+    expect(FLOAT_WINDOW_MS).toBe(2500);
+    expect(UNDONE_MS).toBe(2000);
+  });
+
+  it('acumula guardando o valor de antes do total', () => {
+    let list = upsertFloat([], 1, -1, 10, 'life', { mode: 'life', before: 40 });
+    list = upsertFloat(list, 1, -1, 11, 'life', { mode: 'life', before: 39 });
+    list = upsertFloat(list, 1, -5, 12, 'life', { mode: 'life', before: 38 });
+    expect(list).toEqual([{ key: 10, seatId: 1, kind: 'life', amount: -7, leaving: false, mode: 'life', before: 40 }]);
+  });
+
+  it('modos diferentes do mesmo assento não somam na mesma variação', () => {
+    let list = upsertFloat([], 1, 1, 10, 'life', { mode: 'life', before: 40 });
+    list = upsertFloat(list, 1, 1, 11, 'life', { mode: 'poison', before: 0 });
+    expect(list).toHaveLength(2);
+  });
+
+  it('um toque desfaz o total inteiro: devolve o valor de antes e marca "desfeito"', () => {
+    let list = upsertFloat([], 1, -1, 10, 'life', { mode: 'life', before: 40 });
+    list = upsertFloat(list, 1, -6, 11, 'life', { mode: 'life', before: 39 });
+    const { list: after, undo } = undoFloat(list, 10);
+    expect(undo).toEqual({ seatId: 1, mode: 'life', amount: -7, before: 40 });
+    expect(after[0]!.undone).toBe(true);
+    // Já desfeita: um segundo toque não desfaz de novo.
+    expect(undoFloat(after, 10).undo).toBeNull();
+    // Um toque novo depois do desfeito começa outra variação.
+    const next = upsertFloat(after, 1, 1, 12, 'life', { mode: 'life', before: 40 });
+    expect(next.filter(f => !f.undone)).toEqual([{ key: 12, seatId: 1, kind: 'life', amount: 1, leaving: false, mode: 'life', before: 40 }]);
+  });
+
+  it('variação da mesa de hoje (sem modo) não se desfaz', () => {
+    expect(undoFloat(upsertFloat([], 1, 1, 10), 10).undo).toBeNull();
   });
 });

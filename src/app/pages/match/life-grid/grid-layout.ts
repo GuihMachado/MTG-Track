@@ -88,3 +88,29 @@ function clampCount(count: number): number {
   if (!Number.isFinite(count) || count < 1) return 1;
   return Math.min(MAX_SEATS, Math.floor(count));
 }
+
+/**
+ * Onde a ficha do centro (turno/menu) encosta no cabeçalho do assento, no
+ * referencial de quem senta ali: no começo da linha, no fim, no meio, ou em
+ * lugar nenhum. O cabeçalho vive na borda de cima do quadro do assento, que é
+ * sempre a borda voltada para o meio da mesa — exatamente onde a ficha fica.
+ */
+export type HubSide = 'start' | 'end' | 'middle' | null;
+
+export function hubSide(slot: SeatSlot, count: number): HubSide {
+  const total = clampCount(count);
+  const rows = gridRows(total);
+  if (slot.wide) {
+    // Mesa de 2 e a célula larga colada no centro: a ficha cai no meio da borda.
+    const row = total === 2 ? slot.index : rows - 1;
+    return total === 2 || row * 2 === rows ? 'middle' : null;
+  }
+  const row = Math.floor(slot.index / 2);
+  // Altura do centro dentro da célula: 0 = borda de cima, 1 = de baixo (na tela).
+  const y = rows / 2 - row;
+  if (y < 0 || y > 1) return null;
+  if (y === 0.5) return 'middle';
+  // 'left' lê de cima para baixo; 'right' lê de baixo para cima.
+  const atStart = slot.orientation === 'left' ? y === 0 : y === 1;
+  return atStart ? 'start' : 'end';
+}
