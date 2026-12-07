@@ -1,5 +1,26 @@
 # Decisões
 
+## 2026-12-07 · Partida encerrada é a que tem closed_at; fechada sem vencedor é descartada das listas
+- Decided by: Guilherme (o descarte); Claude (a coluna closed_at)
+- Why: "aberta" era winner nulo em API, painel e estatísticas, e fechar sem vencedor precisava de marca própria. closed_at nulo = aberta. Vencedor nulo com closed_at = descartada: some de painel, histórico, estatísticas e ranking, mas a linha fica no banco para o encerramento repetido e o conflito entre celulares, e o GET /match/:id ainda responde.
+- Rejected: reaproveitar isFun; coluna status enum; mostrar a sem vencedor no histórico com a marca "fora do ranking"; apagar a linha.
+- Rests on: MTG/db/2026-12-07-partida-encerrada.sql; MTG/test/mesa-fechada.test.ts; plano mesa-assento, removido e recuperável por `git log --diff-filter=D -- .claude/plan/mesa-assento`
+- Status: active
+
+## 2026-12-07 · Encerrar partida é idempotente
+- Decided by: Claude (inferred)
+- Why: o encerramento sem rede reenvia o mesmo payload até chegar, e dois celulares podem encerrar a mesma partida. PATCH /finish repetido com o mesmo resultado responde 200; resultado diferente do gravado responde 400 com o resultado gravado.
+- Rejected: erro em toda repetição (o reenvio pareceria falha).
+- Rests on: MTG/test/mesa-fechada.test.ts; plano mesa-assento (removido)
+- Status: active
+
+## 2026-12-07 · Sessão expirada não apaga a mesa aberta nem o encerramento na fila
+- Decided by: Claude (inferred); Guilherme (a fila sobrevive ao logout)
+- Why: um 401 com mesa aberta ou encerramento na fila só tira a sessão; a mesa fica com match-owner. O login seguinte herda a mesa só se for a mesma conta (outra conta limpa mesa e fila) e volta a /match. O encerramento na fila (finish-pendente) também sobrevive ao "Sair", que avisa que o resultado fica guardado no celular.
+- Rejected: limpar tudo no 401 ou no logout (perdia a mesa e o resultado).
+- Rests on: src/app/shared/session/session.service.ts; plano mesa-assento (removido)
+- Status: active
+
 ## 2026-12-07 · Os artefatos de UX moram em MTG-ui/docs/ux/ e o registro de decisões em MTG-ui/docs/decisions.md
 - Decided by: Claude (default)
 - Why: o plano de playgroups já previa o registro em docs/decisions.md no MTG-ui, e a pasta-mãe não é versionada.
