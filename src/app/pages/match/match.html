@@ -6,12 +6,21 @@
         <hlm-skeleton class="h-full w-full rounded-plate" />
       }
     </div>
-  } @else {
+  } @else if (noConnection()) {
+    <!-- Abrir sem rede e sem nada no celular: a partida segue aberta no servidor. -->
+    <section class="offline plate-high" role="alert" aria-labelledby="offline-title">
+      <h2 id="offline-title" class="text-[17px] font-semibold">Sem conexão</h2>
+      <p class="mt-1.5 text-[13px] leading-snug text-foreground-muted">Esta partida está aberta, mas a mesa não está neste celular.</p>
+      <button type="button" class="restore-btn primary" (click)="retryOpen()">Tentar de novo</button>
+      <button type="button" class="restore-btn" (click)="goToDashboard()">Ir ao painel</button>
+    </section>
+  } @else if (players().length > 0) {
     <app-life-grid
       [players]="players()"
       [arranging]="arranging()"
       [pickedId]="pickedSeatId()"
       [turn]="turn()"
+      [unsaved]="saveStatus().failed"
       [winnerId]="crownedSeatId()"
       [commanderHits]="commanderHits()"
       (lifeChange)="onLifeChange($event)"
@@ -25,7 +34,22 @@
       (menu)="menuOpen.set(true)"
       (turnPass)="changeTurn(1)" />
   }
+  @if (queuedFinish()) {
+    <!-- Encerramento na fila: a mesa coroa e trava até o envio sair. -->
+    <div class="queued-lock" aria-hidden="true"></div>
+    <p class="sr-only" role="status">Enviando</p>
+  }
 </div>
+
+@if (leaveNotice(); as notice) {
+  <div class="restore-veil" aria-hidden="true"></div>
+  <section class="restore plate-high" role="alertdialog" aria-modal="true"
+           aria-labelledby="leave-title" aria-describedby="leave-desc">
+    <h2 id="leave-title" class="text-[17px] font-semibold">{{ notice.title }}</h2>
+    <p id="leave-desc" class="mt-1.5 text-[13px] leading-snug text-foreground-muted">{{ notice.body }}</p>
+    <button type="button" class="restore-btn primary" (click)="goToDashboard()">Ir ao painel</button>
+  </section>
+}
 
 <app-radial-menu
   [open]="menuOpen()"

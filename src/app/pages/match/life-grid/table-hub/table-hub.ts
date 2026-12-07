@@ -23,7 +23,13 @@ import { TapClassifier } from './tap-gesture';
       }
       <span class="turn" aria-hidden="true">{{ turn() }}</span>
       <span class="caps" aria-hidden="true">Turno</span>
+      @if (unsaved()) {
+        <span class="unsaved" aria-hidden="true"></span>
+      }
     </button>
+    @if (unsaved()) {
+      <span class="sr-only" role="status">Mesa não salva. Sem conexão</span>
+    }
     @for (key of bumps(); track key) {
       <span class="plus-one" aria-hidden="true">+1</span>
     }
@@ -33,6 +39,8 @@ import { TapClassifier } from './tap-gesture';
 })
 export class TableHub {
   turn = input(1);
+  /** Salvamento falhou (sem rede): ponto discreto na borda da moeda. */
+  unsaved = input(false);
 
   open = output<void>();
   turnPass = output<void>();

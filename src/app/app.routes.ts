@@ -57,7 +57,8 @@ const matchGuard: CanActivateFn = () => {
 
 /**
  * A mesa só se deixa quando a partida fecha. Toda saída legítima (encerrar,
- * partida inválida, sessão expirada) apaga o `matchId` antes de navegar; o que
+ * partida inválida) apaga o `matchId` antes de navegar; a sessão expirada e o
+ * "Ir ao painel" da tela Sem conexão saem com a mesa guardada; o que
  * chega aqui com a partida ainda aberta é o gesto de voltar do sistema — um
  * deslize lateral sem querer no meio do jogo. A navegação é recusada e o
  * `canceledNavigationResolution: 'computed'` (app.config) devolve o histórico
@@ -65,6 +66,10 @@ const matchGuard: CanActivateFn = () => {
  */
 const stayAtTable: CanDeactivateFn<unknown> = () => {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return true;
+    // Sessão expirada (Entrar) e "Ir ao painel" da própria mesa saem com a
+    // mesa guardada: ela volta depois do login ou pela tela de Partidas.
+    if (!localStorage.getItem('auth-token')) return true;
+    if (inject(Router).currentNavigation()?.extras.state?.['leaveTable'] === true) return true;
     return !localStorage.getItem('matchId');
 };
 

@@ -133,6 +133,46 @@
       "decision": "A confirmação no assento usa \"Vitória de <nome curto do comandante>\" e o nome do jogador embaixo; o aviso no painel usa o nome do jogador (\"Vitória de Carla QA registrada.\").",
       "rationale": "Content Model: nome curto vale para \"Vitória de\"; o copy deck põe o jogador no aviso de sucesso.",
       "rejected": "Nome impresso completo no título (quebra em assento estreito)."
+    },
+    {
+      "id": "mesa-da-ultima-abertura",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Cada GET da partida guarda o MatchDto em localStorage['match-snapshot'] (chave da mesa, sai com ela). Abrir sem rede monta os assentos com ele + match-seats.",
+      "rationale": "match-seats não tem nomes nem comandantes; sem eles a mesa não abre sem rede.",
+      "rejected": "Depender do cache do service worker (não existe no ng serve e expira)."
+    },
+    {
+      "id": "sincronia-conhecida",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "match-seats grava syncedAt (hora da mesa do servidor que este celular conhece). Ao abrir, se a salva lá não é mais nova que isso, a local é continuação: vai sem perguntar e o envio sai na hora. Mais nova lá: a pergunta de sempre.",
+      "rationale": "states 'Volta com envio pendente': perguntar só quando o servidor tem versão mais nova; sem isso a volta do login perguntava sobre a própria mesa.",
+      "rejected": "Perguntar sempre que diferem (comportamento anterior)."
+    },
+    {
+      "id": "sessao-expirada-guarda-mesa",
+      "scope": "project",
+      "source": "inferred",
+      "decision": "401 com mesa aberta ou encerramento na fila só tira a sessão; a mesa fica com match-owner. O login seguinte herda a mesa só se for a mesma conta (outra conta limpa mesa e fila) e volta a /match. A guarda stayAtTable deixa sair sem token ou com state.leaveTable.",
+      "rationale": "states 'Sessão expirada' (Critical); o motivo antigo de limpar (não abrir a mesa de outra pessoa) fica coberto pela dona.",
+      "rejected": "Limpar tudo no 401 (perdia a mesa)."
+    },
+    {
+      "id": "encerrar-sem-rede-fica-na-mesa",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Encerrar sem rede (status 0/504 ou 10 s sem resposta) ou com 401 vai para a fila; a mesa coroa, trava e só sai quando o envio volta (vai ao painel) ou recusa (aviso de conflito). Sem vencedor: 'Partida fechada sem vencedor guardada neste celular. Ela vai para o histórico quando a rede voltar.'",
+      "rationale": "states 'Encerrar sem rede': a mesa fica bloqueada para ajustes; o copy deck só traz a frase com vencedor.",
+      "rejected": "Sair para o painel na hora (o states pede a mesa travada)."
+    },
+    {
+      "id": "ponto-nas-duas-mesas",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "O ponto de 'não salvo' e a abertura sem rede valem também com a chave desligada (a moeda é a mesma).",
+      "rationale": "C8.1 pede abrir sem rede nas duas; a moeda é compartilhada.",
+      "rejected": "Esconder o ponto na mesa antiga."
     }
   ],
   "phases": [
@@ -547,8 +587,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador com a rede desligada (DevTools offline ou API parada): recarregar /match mantém os números; localStorage seats intacto; print pr/images/app-abrir-sem-rede.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador (chave ligada, partida 96): vidas 35/37/42/40 ajustadas online; mtg-api parada (preview_stop) → GET /match/96 ERR_CONNECTION_REFUSED; recarregar /match abriu a mesa com 35/37/42/40, localStorage match-seats intacto e o ponto .unsaved + status \"Mesa não salva. Sem conexão\" na moeda. Com ?mesa=antiga a mesma recarga abriu a mesa antiga com os mesmos números. Print pr/images/app-abrir-sem-rede.png; veredito de sub-agente limpo × rascunho-offline: APROVADO."
         },
         {
           "id": "C8.2",
@@ -557,8 +597,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador: print pr/images/app-sem-conexao.png; com a API de volta, \"Tentar de novo\" abre a mesa",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador: match-seats e match-snapshot removidos, API parada → tela \"Sem conexão\" com \"Esta partida está aberta, mas a mesa não está neste celular.\", \"Tentar de novo\" e \"Ir ao painel\" (matchId 97 mantido). API de volta → \"Tentar de novo\" abriu a mesa com a salva do servidor (36/34/31). \"Ir ao painel\" passou pela guarda da mesa e foi a /dashboard com matchId mantido. Print pr/images/app-sem-conexao.png; veredito × rascunho-abrir-sem-rede: aprovado com resíduo na rodada 1 (secundário forte demais) → corrigido para botão só texto; rodada 2: APROVADO COM RESÍDUO (hierarquia corrigida; falta só o ícone (i), em H.2)."
         },
         {
           "id": "C8.3",
@@ -567,8 +607,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador: API parada → ponto visível e aviso; API de volta → PUT da mesa 200 nos logs da rede sem ação da pessoa e o ponto some",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador (API parada): Salvar pela rosca → toast \"Sem conexão. A mesa está guardada neste celular e vai para o servidor quando a rede voltar.\" e ponto aceso. API de volta + evento online → GET /match/96 200 e PUT /match/96/table 200 sem toque, ponto sumiu; banco: tableState de 96 com vidas [35,37,42,40]."
         },
         {
           "id": "C8.4",
@@ -577,8 +617,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador: API parada ao confirmar → aviso do copy deck e item pendente no localStorage; API de volta → PATCH /finish 200 com o mesmo payload, item removido, psql com winner_id",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador (API parada): Encerrar → Venceu? Bruno QA → Confirmar vitória → PATCH falhou; toast \"Vitória de Bruno QA guardada neste celular. Ela vai para o histórico quando a rede voltar.\", assento coroado (.crowning), mesa travada (elementFromPoint nos assentos = .queued-lock), localStorage finish-pendente com winnerId 91 e a mesa. /dashboard mostrou \"Vitória de Bruno QA · Enviando\". API de volta + online → PATCH /match/finish/96 200, toast \"Vitória de Bruno QA registrada.\", fila e matchId removidos; banco: winner_id 91, closed_at preenchido, matchTime 32 (o do payload guardado). Spec finish-queue (10 testes) confere o mesmo payload, sem rede mantém, conflito descarta."
         },
         {
           "id": "C8.5",
@@ -587,8 +627,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador com JWT vencido: aviso \"Sua sessão expirou\"; após login, /match com os mesmos números e o PUT/PATCH pendente 200",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador (partida 97): token trocado por JWT vencido; Salvar → PUT 401 → toast \"Sua sessão expirou. A mesa está guardada neste celular. Entre de novo para salvar a partida.\" com Entrar; mesa seguiu na tela (36/34/31), matchId e match-seats mantidos, match-owner=90. Entrar → /. Login simulado no componente (authService.login trocado por resposta com JWT local assinado; nenhum PIN real nem chamada de login) → voltou a /match com 36/34/31, sem pergunta de mesa, e PUT /match/97/table 200; banco com [36,34,31]. Bug achado e corrigido no caminho: dois 401 simultâneos gravavam a dona vazia (spec nova cobre). Specs do interceptor: 6 testes."
         },
         {
           "id": "C8.6",
@@ -597,11 +637,11 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador: partida encerrada via curl; abrir a mesa mostra \"Partida encerrada em outro celular\" com o vencedor; encerrar recebe o 400 da fase 2 e mostra \"Outro celular já encerrou esta partida\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ao abrir: partida 97 encerrada via API como Bruno (qa-mesa api PATCH /match/finish/97 winnerId 92) → recarregar /match mostrou \"Partida encerrada em outro celular\" / \"Vitória de Carla QA.\" / \"Ir ao painel\" (chaves da mesa limpas; Ir ao painel → /dashboard). Ao encerrar: partida 98 aberta na mesa e encerrada via API (winnerId 90); confirmar Bruno na mesa → PATCH /match/finish/98 400 → \"Outro celular já encerrou esta partida\" / \"Vitória de Ana QA. Nada deste celular foi enviado.\" / \"Ir ao painel\"; banco segue winner_id 90; fila vazia."
         }
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "doc",
@@ -775,6 +815,18 @@
       "origem": "C7.1/C7.3",
       "item": "Painel \"Quem venceu?\" cobre parte do nome do comandante e do jogador dos assentos vizinhos ao centro (os \"Venceu?\" ficam livres). seat-nova.css passou do aviso de orçamento de 4 kB (5,03 kB; erro só em 8 kB).",
       "motivo": "Veredito aprovado com ressalva, sem bloqueio; botão principal de \"Fechar sem vencedor\" já reforçado na rodada 1.",
+      "vai_para": "H.2"
+    },
+    {
+      "origem": "C8.2",
+      "item": "A tela 'Sem conexão' não tem o ícone (i) do rascunho ao lado do título; os botões ficam dentro do cartão (padrão de painel do sistema) em vez de abaixo dele.",
+      "motivo": "Veredito: ausência menor; o título já comunica o estado.",
+      "vai_para": "H.2"
+    },
+    {
+      "origem": "C8.3",
+      "item": "Volta da rede sem recarregar (só o evento online) manda a mesa direto, sem comparar com uma salva mais nova feita por outro celular no meio tempo; a comparação só acontece ao reabrir.",
+      "motivo": "Caso raro (dois celulares salvando a mesma mesa durante a queda); fica registrado.",
       "vai_para": "H.2"
     }
   ]

@@ -298,4 +298,4 @@
   <div class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
 }
 
-<app-table-hub [turn]="turn()" (open)="menu.emit()" (turnPass)="turnPass.emit()" />
+<app-table-hub [turn]="turn()" [unsaved]="unsaved()" (open)="menu.emit()" (turnPass)="turnPass.emit()" />

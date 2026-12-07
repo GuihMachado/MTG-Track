@@ -9,6 +9,8 @@ export interface NotificationOptions {
   duration?: number;
   /** Reaproveitar o mesmo id substitui o toast anterior em vez de empilhar. */
   id?: number | string;
+  /** Botão no próprio aviso (ex.: "Entrar" na sessão expirada). */
+  action?: { label: string; onClick: () => void };
 }
 
 export interface ApiErrorOptions extends NotificationOptions {
@@ -106,7 +108,7 @@ export class NotificationService {
     return {
       ...options,
       description: options.description,
-      action: undefined,
+      action: options.action,
       cancel: undefined,
     };
   }

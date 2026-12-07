@@ -5,6 +5,7 @@ import { LoginResponse, PinSetupResponse } from '../../services/auth-service';
 import { NotificationService } from '../notification/notification.service';
 import { ProfileService } from '../profile/profile.service';
 import { PlaygroupService } from '../playgroup/playgroup.service';
+import { FINISH_QUEUE_KEY } from '../../pages/match/finish-queue';
 
 /**
  * O que identifica o usuário neste aparelho. Escrito no login, apagado no
@@ -24,7 +25,14 @@ const MATCH_KEYS = [
   'match-seats',
   'match-starting-life',
   'players',
+  'match-snapshot',
 ] as const;
+
+/**
+ * Dona da mesa guardada quando a sessão expirou no meio da partida. O login
+ * seguinte só herda a mesa (e a fila de encerramento) se for a mesma conta.
+ */
+const MATCH_OWNER_KEY = 'match-owner';
 
 /**
  * Passe de criar PIN (login com o PIN temporário do email). Fica no
@@ -58,6 +66,7 @@ export class SessionService {
     localStorage.setItem('user-name', response.user.name);
     localStorage.setItem('user-id', String(response.user.id));
     this.clearPinSetup();
+    this.claimTable(response.user.id);
     this.profile.load();
     void this.playgroups.load();
   }
@@ -89,10 +98,39 @@ export class SessionService {
 
     if (!isPlatformBrowser(this.platformId)) return;
 
-    for (const key of [...SESSION_KEYS, ...MATCH_KEYS]) {
+    for (const key of [...SESSION_KEYS, ...MATCH_KEYS, MATCH_OWNER_KEY]) {
       localStorage.removeItem(key);
     }
     this.clearPinSetup();
+  }
+
+  /**
+   * Sessão expirada com mesa aberta ou encerramento na fila: só a conta sai.
+   * A mesa fica neste celular para voltar depois do PIN (states: "Sessão
+   * expirada"). Devolve false quando não há mesa — aí vale o `clear()`.
+   */
+  expireKeepingTable(): boolean {
+    if (!isPlatformBrowser(this.platformId)) return false;
+    if (!localStorage.getItem('matchId') && !localStorage.getItem(FINISH_QUEUE_KEY)) return false;
+
+    // Várias chamadas com o mesmo token vencido caem juntas: só a primeira
+    // ainda vê o user-id, e é ela que diz de quem é a mesa.
+    const owner = localStorage.getItem('user-id');
+    if (owner && localStorage.getItem(MATCH_OWNER_KEY) === null) localStorage.setItem(MATCH_OWNER_KEY, owner);
+    this.profile.clear();
+    this.playgroups.clear();
+    for (const key of SESSION_KEYS) localStorage.removeItem(key);
+    this.clearPinSetup();
+    return true;
+  }
+
+  /** Mesa guardada de outra conta não passa para quem entrou agora. */
+  private claimTable(userId: number): void {
+    const owner = localStorage.getItem(MATCH_OWNER_KEY);
+    localStorage.removeItem(MATCH_OWNER_KEY);
+    if (owner === null || owner === String(userId)) return;
+    for (const key of MATCH_KEYS) localStorage.removeItem(key);
+    localStorage.removeItem(FINISH_QUEUE_KEY);
   }
 
   /** Saída pedida pelo usuário: apaga, avisa e volta para o login. */

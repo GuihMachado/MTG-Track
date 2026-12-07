@@ -26,11 +26,26 @@ import { MesaAssentoFlag } from './mesa-assento.flag';
 import { isOpen } from '../../shared/match-status';
 import { revived } from './life-grid/seat-out';
 import { restartCopy, RestartCopy, restartSeats } from './restart';
+import { Subscription, timeout } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  closedResult,
+  conflictWinner,
+  FINISH_TIMEOUT_MS,
+  FinishQueue,
+  FinishSettled,
+  finishFailure,
+  isOffline,
+  queuedNotice,
+} from './finish-queue';
+import { FinishMatchPayload } from '../../models/match.models';
 
 const SEATS_KEY = 'match-seats';
 /** Vida escolhida na tela de nova partida; ausente cai no padrão de Commander. */
 const STARTING_LIFE_KEY = 'match-starting-life';
 const STARTING_LIFE = 40;
+/** A partida como a API devolveu na última abertura: nomes e comandantes para abrir sem rede. */
+const SNAPSHOT_KEY = 'match-snapshot';
 
 /** Turno salvo, ou 1 quando ausente (mesa de antes da contagem) ou inválido. */
 /** Tempo da batida do vencedor na mesa antes de voltar para a home. Casado
@@ -51,6 +66,9 @@ interface StoredSeats {
   /** Quando esta mesa mudou pela última vez neste celular (ms) — a pergunta
    *  "qual mesa usar" mostra a hora das duas. Ausente em saves antigos. */
   updatedAt?: number;
+  /** Hora (ms) da mesa do servidor que este celular já conhece. Uma salva lá
+   *  até essa hora é a própria mesa deste celular, não de outro. */
+  syncedAt?: number;
   // `counters` é opcional na leitura: saves gravados antes da feature não têm o campo.
   seats: {
     userId: number;
@@ -106,6 +124,7 @@ export class Match implements OnInit, OnDestroy {
   private appRef = inject(ApplicationRef);
   private document = inject(DOCUMENT);
   private analytics = inject(AnalyticsService);
+  private finishQueue = inject(FinishQueue);
   /** Mesa centrada no assento (chave do plano mesa-assento). */
   protected mesa = inject(MesaAssentoFlag);
 
@@ -149,6 +168,16 @@ export class Match implements OnInit, OnDestroy {
     const end = this.ending();
     return end ? { picked: end.picked, sending: this.finishing() } : null;
   });
+  /** Sem rede e sem a mesa neste celular: a tela "Sem conexão". */
+  protected noConnection = signal(false);
+  /** Encerramento guardado na fila: a mesa fica travada até o envio. */
+  protected queuedFinish = signal(false);
+  /** Aviso de saída (encerrada em outro celular / encerramento recusado). */
+  protected leaveNotice = signal<{ title: string; body: string } | null>(null);
+  /** A mesa abriu pelo celular, sem o servidor: ao voltar a rede, compara. */
+  private openedOffline = false;
+  private settledSub: Subscription | null = null;
+  private readonly onOnline = () => this.backOnline();
   /** Início da partida (ms), para o cronômetro dos comandos. */
   protected startedAt = signal(Date.now());
   private matchId: number | null = null;
@@ -191,26 +220,146 @@ export class Match implements OnInit, OnDestroy {
     }
 
     this.matchId = matchId;
+    this.settledSub = this.finishQueue.settled.subscribe(done => this.onQueueSettled(done));
+    window.addEventListener('online', this.onOnline);
+
+    // Encerramento na fila desta partida: a mesa abre travada e o envio sai.
+    if (this.finishQueue.pendingFor(matchId)) {
+      if (this.openFromPhone(matchId)) {
+        this.queuedFinish.set(true);
+        this.loading.set(false);
+      }
+      this.finishQueue.flush();
+      return;
+    }
+    this.load();
+  }
+
+  /**
+   * Busca a partida. Só 404 e partida encerrada apagam a mesa do celular;
+   * sem rede (ou com a sessão vencida), a mesa abre com o que está guardado.
+   */
+  private load(): void {
+    const matchId = this.matchId;
+    if (matchId === null) return;
+
     this.matchService.getMatchById(matchId).subscribe({
       next: (match) => {
-        // Partida que já foi encerrada (com ou sem vencedor): limpa e volta para a home.
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(match));
+        this.noConnection.set(false);
+
+        // Encerrada em outro celular: explica antes de sair (states-mesa-assento).
         if (!isOpen(match)) {
           this.clearMatchKeys();
-          this.router.navigate(['/dashboard']);
+          this.loading.set(false);
+          this.players.set([]);
+          this.leaveNotice.set({ title: 'Partida encerrada em outro celular', body: closedResult(match.winner?.name) });
           return;
         }
 
-        this.restoreTable(match, matchId);
+        const continuing = this.openedOffline;
+        const hadLocal = this.getStoredSeats(matchId) !== null;
+        this.openedOffline = false;
+        this.restoreTable(match, matchId, continuing ? this.saveStatus().savedAt ?? new Date(0) : undefined);
         this.loading.set(false);
-        this.autosave = setInterval(() => this.saveTable(false), AUTOSAVE_MS);
+        if (!this.autosave) this.autosave = setInterval(() => this.saveTable(false), AUTOSAVE_MS);
+        // A mesa deste celular tem o que o servidor não tem (voltou a rede, ou
+        // o login depois da sessão expirada): o envio pendente sai agora.
+        if (hadLocal && this.dirty && !this.restoreChoice()) this.saveTable(false);
       },
       error: (error) => {
+        if (error instanceof HttpErrorResponse && error.status === 404) {
+          this.analytics.track('mesa_restaurada', { origem: 'falhou' });
+          this.notify.apiError(error, { fallback: 'Não foi possível carregar a partida.' });
+          this.clearMatchKeys();
+          this.router.navigate(['/play']);
+          return;
+        }
+        // Sem rede, servidor fora ou sessão vencida: a partida continua aberta.
+        if (this.openFromPhone(matchId)) {
+          this.loading.set(false);
+          return;
+        }
+        if (finishFailure(error) === 'expired') {
+          this.router.navigate(['/']);
+          return;
+        }
         this.analytics.track('mesa_restaurada', { origem: 'falhou' });
-        this.notify.apiError(error, { fallback: 'Não foi possível carregar a partida.' });
-        this.clearMatchKeys();
-        this.router.navigate(['/play']);
+        this.loading.set(false);
+        this.noConnection.set(true);
       }
     });
+  }
+
+  /** "Tentar de novo" da tela "Sem conexão". */
+  protected retryOpen(): void {
+    this.noConnection.set(false);
+    this.loading.set(true);
+    this.load();
+  }
+
+  protected goToDashboard(): void {
+    this.leaveNotice.set(null);
+    this.router.navigate(['/dashboard'], { state: { leaveTable: true } });
+  }
+
+  /**
+   * Abre a mesa só com o que está no celular: a partida da última abertura
+   * (nomes e comandantes) e os assentos guardados. O ponto de "não salvo" fica
+   * aceso até o servidor receber a mesa.
+   */
+  private openFromPhone(matchId: number): boolean {
+    const local = this.getStoredSeats(matchId);
+    const snapshot = this.getSnapshot(matchId);
+    if (!local || !snapshot) return false;
+
+    this.openedOffline = true;
+    this.players.set(this.buildSeats(snapshot, local));
+    this.turn.set(validTurn(local.turn));
+    this.startingLifeValue.set(this.startingLife());
+    const start = Number(localStorage.getItem('match-start'));
+    this.startedAt.set(start > 0 ? start : new Date(snapshot.matchDate).getTime() || Date.now());
+    this.saveStatus.set({
+      saving: false,
+      failed: true,
+      savedAt: local.syncedAt ? new Date(local.syncedAt) : snapshot.tableSavedAt ? new Date(snapshot.tableSavedAt) : null,
+    });
+    this.dirty = true;
+    this.analytics.track('mesa_restaurada', { origem: 'celular' });
+    if (!this.autosave) this.autosave = setInterval(() => this.saveTable(false), AUTOSAVE_MS);
+    return true;
+  }
+
+  private getSnapshot(matchId: number): MatchDto | null {
+    try {
+      const raw = localStorage.getItem(SNAPSHOT_KEY);
+      const match = raw ? (JSON.parse(raw) as MatchDto) : null;
+      return match && match.id === matchId && Array.isArray(match.playersConnection) ? match : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** A rede voltou: abre de verdade (se abriu pelo celular) ou manda o que ficou. */
+  private backOnline(): void {
+    if (this.queuedFinish() || this.leaveNotice()) return;
+    if (this.openedOffline || this.noConnection()) {
+      this.load();
+      return;
+    }
+    if (this.saveStatus().failed) this.saveTable(false);
+  }
+
+  /** A fila mandou o encerramento desta mesa (ou outro celular chegou antes). */
+  private onQueueSettled(done: FinishSettled): void {
+    if (done.matchId !== this.matchId) return;
+    this.queuedFinish.set(false);
+    if (done.kind === 'sent') {
+      this.router.navigate(['/dashboard']);
+      return;
+    }
+    this.crownedSeatId.set(null);
+    this.leaveNotice.set({ title: 'Outro celular já encerrou esta partida', body: `${done.result} Nada deste celular foi enviado.` });
   }
 
   /** Retoma a mesa como ela estava: mesma ordem, cores, vidas e veneno. */
@@ -252,17 +401,22 @@ export class Match implements OnInit, OnDestroy {
    * abre com a local e pergunta — escolher sem mostrar seria arriscar apagar
    * a vida de alguém. Iguais, nada a perguntar.
    */
-  private restoreTable(match: MatchDto, matchId: number): void {
+  private restoreTable(match: MatchDto, matchId: number, known?: Date): void {
     const local = this.getStoredSeats(matchId);
+    const knownAt = known ?? (local?.syncedAt ? new Date(local.syncedAt) : null);
     const server = match.tableState ?? null;
     const serverAt = match.tableSavedAt ? new Date(match.tableSavedAt) : null;
+    // Se a salva no servidor é a que este celular já conhecia (nada mais novo
+    // lá: voltou a rede, ou o login depois da sessão expirada), a local é a
+    // continuação dela e vai sem perguntar. Mais nova lá: a pergunta de sempre.
+    const continuation = knownAt !== null && (!serverAt || serverAt.getTime() <= knownAt.getTime());
 
     if (server && !local) {
       this.applyServerTable(match, server);
     } else {
       this.players.set(this.buildSeats(match, local));
       this.turn.set(validTurn(local?.turn));
-      if (server && local) {
+      if (server && local && !continuation) {
         const localTable = toTableState(this.players(), this.startingLife(), this.turn());
         if (!sameTable(server, localTable)) {
           this.restoreChoice.set({
@@ -286,7 +440,9 @@ export class Match implements OnInit, OnDestroy {
     this.saveStatus.set({ saving: false, failed: false, savedAt: serverAt });
     // Servidor e tela iguais: nada a salvar. Sem mesa no servidor, ou com a
     // pergunta aberta, o próximo automático tem o que gravar.
-    this.dirty = this.restoreChoice() !== null || !server;
+    this.dirty = this.restoreChoice() !== null || !server
+      || (continuation && !sameTable(server, toTableState(this.players(), this.startingLife(), this.turn())));
+    if (local) this.persistSeats(false);
   }
 
   private applyServerTable(match: MatchDto, server: TableState): void {
@@ -351,19 +507,30 @@ export class Match implements OnInit, OnDestroy {
       next: ({ savedAt }) => {
         this.analytics.track('mesa_salva', { resultado: 'ok', origem: manual ? 'botao' : 'auto' });
         this.saveStatus.set({ saving: false, failed: false, savedAt: new Date(savedAt) });
+        this.persistSeats(false);
         if (manual) this.notify.success('Mesa salva.', { description: 'Outro celular já continua daqui.' });
       },
       error: error => {
         this.analytics.track('mesa_salva', { resultado: 'erro', origem: manual ? 'botao' : 'auto' });
         this.dirty = true;
         this.saveStatus.update(status => ({ ...status, saving: false, failed: true }));
-        if (manual) this.notify.apiError(error, { fallback: 'Não consegui salvar a mesa.' });
+        if (!manual) return;
+        if (isOffline(error)) {
+          // Mesmo id: tocar Salvar de novo sem rede não empilha o aviso.
+          this.notify.warning('Sem conexão. A mesa está guardada neste celular e vai para o servidor quando a rede voltar.', {
+            id: 'salvar-sem-rede',
+          });
+          return;
+        }
+        this.notify.apiError(error, { fallback: 'Não consegui salvar a mesa.' });
       },
     });
   }
 
   ngOnDestroy(): void {
     if (this.autosave) clearInterval(this.autosave);
+    this.settledSub?.unsubscribe();
+    if (isPlatformBrowser(this.platformId)) window.removeEventListener('online', this.onOnline);
   }
 
   /** Vida inicial da mesa: o que a tela de nova partida escolheu, ou 40. */
@@ -392,7 +559,9 @@ export class Match implements OnInit, OnDestroy {
     if (changed) this.dirty = true;
     const payload: StoredSeats = {
       matchId: this.matchId,
-      updatedAt: Date.now(),
+      // Só marcar o salvamento não muda a hora em que a mesa mudou.
+      updatedAt: changed ? Date.now() : this.getStoredSeats(this.matchId)?.updatedAt ?? Date.now(),
+      syncedAt: this.saveStatus().savedAt?.getTime(),
       turn: this.turn(),
       seats: this.players().map(p => ({
         userId: p.userId,
@@ -730,12 +899,14 @@ export class Match implements OnInit, OnDestroy {
     const winner = seatId === null ? undefined : this.players().find(p => p.id === seatId);
     if (seatId !== null && !winner) return;
     this.finishing.set(true);
-
-    this.matchService.finishMatch(this.matchId, {
+    const payload: FinishMatchPayload = {
       ...(winner ? { winnerId: winner.userId } : {}),
       matchTimeInMinutes: this.getElapsedMinutes(),
       table: toTableState(this.players(), this.startingLife(), this.turn()),
-    }).subscribe({
+    };
+    const userId = Number(localStorage.getItem('user-id'));
+
+    this.matchService.finishMatch(this.matchId, payload).pipe(timeout(FINISH_TIMEOUT_MS)).subscribe({
       next: () => {
         this.analytics.track('partida_encerrada', {
           jogadores: this.players().length,
@@ -753,10 +924,52 @@ export class Match implements OnInit, OnDestroy {
         setTimeout(() => this.router.navigate(['/dashboard']), winner ? CROWN_MS : 0);
       },
       error: (error) => {
+        if (this.finishFailed(error, payload, winner ?? null, userId)) {
+          this.ending.set(null);
+          return;
+        }
         this.notify.apiError(error, { fallback: 'Não foi possível encerrar a partida.' });
         this.finishing.set(false);
       },
     });
+  }
+
+  /**
+   * Falha que a mesa resolve sozinha. Sem rede (ou com a sessão vencida): o
+   * encerramento vai para a fila, a mesa coroa e trava. Conflito: outro
+   * celular já encerrou, e nada deste foi enviado. Devolve false para o resto.
+   */
+  private finishFailed(error: unknown, payload: FinishMatchPayload, winner: MatchSeat | null, userId: number): boolean {
+    const failure = finishFailure(error);
+    if (this.matchId === null) return false;
+    const names = Object.fromEntries(this.players().map(p => [String(p.userId), p.name]));
+
+    if (failure === 'offline' || failure === 'expired') {
+      this.finishQueue.enqueue({
+        matchId: this.matchId,
+        userId,
+        payload,
+        winnerName: winner?.name ?? null,
+        names,
+        queuedAt: Date.now(),
+      });
+      this.finishing.set(false);
+      this.queuedFinish.set(true);
+      this.crownedSeatId.set(winner?.id ?? null);
+      this.notify.info(queuedNotice(winner?.name ?? null), { id: 'encerrar-sem-rede' });
+      return true;
+    }
+
+    if (failure === 'conflict') {
+      this.finishing.set(false);
+      this.clearMatchKeys();
+      this.leaveNotice.set({
+        title: 'Outro celular já encerrou esta partida',
+        body: `${closedResult(conflictWinner(error, names))} Nada deste celular foi enviado.`,
+      });
+      return true;
+    }
+    return false;
   }
 
   protected openEndDialog(dialog: HlmDialog): void {
@@ -776,12 +989,14 @@ export class Match implements OnInit, OnDestroy {
 
     const winner = this.players().find(p => p.userId === winnerId);
     this.finishing.set(true);
-
-    this.matchService.finishMatch(this.matchId, {
+    const payload: FinishMatchPayload = {
       winnerId,
       matchTimeInMinutes: this.getElapsedMinutes(),
       table: toTableState(this.players(), this.startingLife(), this.turn()),
-    }).subscribe({
+    };
+    const userId = Number(localStorage.getItem('user-id'));
+
+    this.matchService.finishMatch(this.matchId, payload).pipe(timeout(FINISH_TIMEOUT_MS)).subscribe({
       next: () => {
         this.analytics.track('partida_encerrada', {
           jogadores: this.players().length,
@@ -799,6 +1014,10 @@ export class Match implements OnInit, OnDestroy {
         setTimeout(() => this.router.navigate(['/dashboard']), winner ? CROWN_MS : 0);
       },
       error: (error) => {
+        if (this.finishFailed(error, payload, winner ?? null, userId)) {
+          dialog.close(null);
+          return;
+        }
         this.notify.apiError(error, { fallback: 'Não foi possível encerrar a partida.' });
         this.finishing.set(false);
       }
@@ -818,5 +1037,6 @@ export class Match implements OnInit, OnDestroy {
     localStorage.removeItem(SEATS_KEY);
     localStorage.removeItem(STARTING_LIFE_KEY);
     localStorage.removeItem('players');
+    localStorage.removeItem(SNAPSHOT_KEY);
   }
 }

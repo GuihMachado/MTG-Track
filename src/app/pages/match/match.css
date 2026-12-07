@@ -144,3 +144,24 @@
   background: var(--color-gold-300);
   color: #1a1408;
 }
+
+/* Abrir sem rede e sem nada no celular: o mesmo cartão dos diálogos da mesa. */
+.offline {
+  width: min(420px, 100%);
+  padding: 20px 18px 16px;
+  border-radius: 22px;
+}
+
+/* Encerramento na fila: a mesa coroada não aceita mais ajustes. */
+.queued-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: not-allowed;
+}
+/* "Ir ao painel" é a saída secundária: só texto, abaixo do primário (rascunho). */
+.offline .restore-btn:not(.primary) {
+  border-color: transparent;
+  color: var(--foreground-muted);
+  font-weight: 500;
+}

@@ -54,7 +54,17 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     }),
     catchError((error: unknown) => {
       // 401 mesmo tendo mandado token = token expirado ou inválido: derruba a sessão.
-      if (token && error instanceof HttpErrorResponse && error.status === 401) {
+      if (token && error instanceof HttpErrorResponse && error.status === 401 && session.expireKeepingTable()) {
+        // Mesa aberta: a conta sai, a mesa e o encerramento na fila ficam. Na
+        // mesa, a pessoa continua vendo os números até tocar em Entrar.
+        markSessionExpired(error);
+        notify.warning('Sua sessão expirou. A mesa está guardada neste celular. Entre de novo para salvar a partida.', {
+          id: 'sessao-expirada',
+          duration: Infinity,
+          action: { label: 'Entrar', onClick: () => router.navigate(['/']) },
+        });
+        if (!router.url.startsWith('/match')) router.navigate(['/']);
+      } else if (token && error instanceof HttpErrorResponse && error.status === 401) {
         // Mesma limpeza do logout: a lista de chaves vive no SessionService.
         session.clear();
 

@@ -160,6 +160,8 @@ export class LifeGrid implements OnDestroy {
   pickedId = input<number | null>(null);
   /** Turno da mesa, mostrado na moeda do centro. */
   turn = input(1);
+  /** O último salvamento no servidor falhou: ponto de "não salvo" na moeda. */
+  unsaved = input(false);
   /** Vencedor recém-confirmado: a mesa acende o assento dele antes de sair. */
   winnerId = input<number | null>(null);
   /**

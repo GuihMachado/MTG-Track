@@ -9,6 +9,7 @@ import { ProfileService } from './shared/profile/profile.service';
 import { PlaygroupService } from './shared/playgroup/playgroup.service';
 import { PlaygroupDialogs } from './shared/playgroup/playgroup-dialogs';
 import { filter } from 'rxjs';
+import { FinishQueue } from './pages/match/finish-queue';
 
 @Component({
   selector: 'app-root',
@@ -34,6 +35,8 @@ export class App {
   private profile = inject(ProfileService);
   // Playgroup ativo: carregado junto com o perfil quando o app abre logado.
   protected playgroups = inject(PlaygroupService);
+  // Encerramento que ficou guardado sem rede: o app aberto tenta mandar.
+  private finishQueue = inject(FinishQueue);
   
   // Telas que desenham o próprio cabeçalho: login, cadastro, recuperar e criar
   // PIN, mesa e nova partida (botão voltar, título e contador de lugares na
@@ -77,6 +80,7 @@ export class App {
   constructor() {
     this.profile.load();
     void this.playgroups.load();
+    this.finishQueue.flush();
     // Semeado antes do primeiro NavigationEnd: sem isso a home nasce com o
     // respiro do header e a arte "pula" 56px quando o evento chega.
     this.overArt.set(this.router.url.startsWith('/dashboard'));

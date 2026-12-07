@@ -20,6 +20,8 @@ import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { MatchDto, RecentDeck, UserStats } from '../../models/match.models';
 import { colorsToManaSymbols, commanderArtUrl, manaRgbVar } from '../../shared/match-utils';
 import { commanderRecord, winStreak } from '../../shared/match-status';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FinishQueue } from '../match/finish-queue';
 
 /** Segmentos do medidor de sequência — 4 vitórias enchem a barra. */
 const STREAK_SLOTS = [0, 1, 2, 3];
@@ -52,8 +54,18 @@ export class Dashboard implements OnInit {
   private matchService = inject(MatchService);
   private notify = inject(NotificationService);
   private playgroups = inject(PlaygroupService);
+  private finishQueue = inject(FinishQueue);
+
+  /** Encerramento guardado sem rede: aparece como "Enviando" até sair. */
+  protected pendingFinish = computed(() => {
+    const item = this.finishQueue.pending();
+    return item ? { matchId: item.matchId, title: item.winnerName ? `Vitória de ${item.winnerName}` : 'Fechada sem vencedor' } : null;
+  });
 
   constructor() {
+    // O envio saiu (ou outro celular chegou antes): a lista relê do servidor.
+    this.finishQueue.settled.pipe(takeUntilDestroyed()).subscribe(() => this.loadData());
+
     // Trocar de playgroup sem sair da Home: a tela fica, os dados são relidos
     // do ativo novo (a primeira leitura é a do ngOnInit).
     let seen: string | null | undefined;
@@ -90,7 +102,10 @@ export class Dashboard implements OnInit {
   private artFailed = signal(false);
 
   /** As cinco últimas, que é o que a lista da home mostra. */
-  protected matches = computed(() => this.allMatches().slice(0, 5));
+  protected matches = computed(() => {
+    const pendingId = this.pendingFinish()?.matchId;
+    return this.allMatches().filter(m => m.id !== pendingId).slice(0, 5);
+  });
 
   /** O deck da vez: o mais recente. É a manchete da tela. */
   protected hero = computed(() => this.decks()[0] ?? null);

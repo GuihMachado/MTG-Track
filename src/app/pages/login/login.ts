@@ -11,6 +11,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { SessionService } from '../../shared/session/session.service';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
+import { FinishQueue } from '../match/finish-queue';
 import { FieldName, fieldMessage } from '../../shared/forms/validation-messages';
 import { pinValidator } from '../../shared/forms/pin-rules';
 import { PinField } from '../../shared/pin-field/pin-field';
@@ -50,6 +51,7 @@ export class Login {
   // Dono das chaves da sessão: grava o token e busca o perfil (inclui o ícone).
   private session = inject(SessionService);
   private playgroups = inject(PlaygroupService);
+  private finishQueue = inject(FinishQueue);
   private readonly destroy = new Subject<void>();
 
   constructor() {
@@ -124,6 +126,13 @@ export class Login {
         this.notify.success(`Bem-vindo, ${data.user.name}!`, { description: 'Login efetuado com sucesso.' });
         // Veio de um link de convite: volta para confirmar (CA-005.3).
         const invite = this.playgroups.pendingInvite();
+        // Sessão que expirou no meio da partida: volta para a mesa guardada,
+        // e o encerramento que ficou na fila sai agora.
+        this.finishQueue.flush();
+        if (this.session.hasMatchInProgress) {
+          this.router.navigate(['/match']);
+          return;
+        }
         this.router.navigate(invite ? ['/convite', invite.token] : ['/dashboard']);
       },
       error: (error) => {

@@ -147,3 +147,15 @@
     }
   }
 }
+
+/* Mesa não salva (sem rede): ponto discreto na borda da moeda, sem aviso por cima dos assentos. */
+.unsaved {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--warning);
+  box-shadow: 0 0 0 2px var(--background-deep);
+}
