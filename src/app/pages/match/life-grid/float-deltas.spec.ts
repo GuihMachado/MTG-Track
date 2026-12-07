@@ -122,3 +122,21 @@ describe('CR1.9 desfazer depois de mudança por fora', () => {
     expect(undoStillValid({ before: undefined, amount: 3 }, 12)).toBe(true);
   });
 });
+
+describe('CR2.1 variação velha depois de mudança por fora', () => {
+  it('toque depois de Recomeçar começa outra variação em vez de somar na velha', () => {
+    let list = upsertFloat([], 1, -3, 1, 'life', { mode: 'life', before: 40 }); // 40 → 37
+    list = upsertFloat(list, 1, -1, 2, 'life', { mode: 'life', before: 40 }); // Recomeçar: 40 → 39
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ key: 2, amount: -1, before: 40 });
+  });
+  it('toques seguidos sem mudança por fora continuam somando', () => {
+    let list = upsertFloat([], 1, -3, 1, 'life', { mode: 'life', before: 40 });
+    list = upsertFloat(list, 1, -1, 2, 'life', { mode: 'life', before: 37 });
+    expect(list).toEqual([expect.objectContaining({ key: 1, amount: -4, before: 40 })]);
+  });
+  it('dano de comandante trocado por fora invalida o desfazer', () => {
+    expect(undoStillValid({ before: 0, amount: 5 }, 8)).toBe(false);
+    expect(undoStillValid({ before: 0, amount: 5 }, 5)).toBe(true);
+  });
+});

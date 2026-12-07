@@ -56,9 +56,16 @@ export function upsertFloat(
   kind: FloatKind = 'life',
   seat?: { mode: string; before: number },
 ): LifeFloat[] {
-  const active = list.find(
+  let active = list.find(
     f => f.seatId === seatId && f.kind === kind && !f.leaving && !f.undone && f.mode === seat?.mode,
   );
+
+  // O valor mudou por fora desde a variação (Recomeçar, Voltar ao jogo, a
+  // mesa do servidor): ela não descreve mais o assento. Sai, e outra começa.
+  if (active && seat && !undoStillValid(active, seat.before)) {
+    list = list.filter(f => f.key !== active!.key);
+    active = undefined;
+  }
 
   if (!active) {
     const created: LifeFloat = { key: nextKey, seatId, kind, amount: delta, leaving: false };

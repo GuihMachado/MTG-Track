@@ -2,7 +2,7 @@
   "name": "mesa-assento",
   "title": "Mesa centrada no assento",
   "createdAt": "2026-12-07",
-  "status": "in-progress",
+  "status": "awaiting-human",
   "architecture": "00-contexto-e-arquitetura.md",
   "summary": "Levar ao código a mesa centrada no assento aprovada nos rascunhos (gestos por eixo, dano de comandante e encerrar no assento, menu reduzido, sem rede), atrás de uma chave desligada em produção, com a API ganhando fechar sem vencedor e encerramento repetível.",
   "decisions": [
@@ -691,13 +691,13 @@
           "kind": "structural",
           "needsHuman": false,
           "visual": false,
-          "met": false,
-          "evidence": "",
+          "met": true,
+          "evidence": "Dois ciclos por sub-agent de contexto limpo com pr-review-guiado --as-phase sobre os diffs de MTG-ui e MTG. Ciclo 1 → fase10.1 (CR1.x, todos met com evidência). Ciclo 2 → fase10.2 com um único achado técnico (CR2.1), corrigido e provado. O teto de 2 ciclos foi atingido, então não houve terceiro review: nenhum achado técnico ficou aberto. Achados de negócio viraram candidatos de H.3 (encerramento na fila × logout, vida parando em 0 na mesa nova, Recomeçar sem zerar o relógio).",
           "criterion": "Loop review→correção fecha sem achado técnico aberto",
           "expectedEvidence": "Review conduzido por SUB-AGENT de contexto limpo (não o agente que implementou). Invocar `pr-review-guiado --as-phase` sobre o diff da feature nos dois repos; se houver técnico, a vertente A gera fase10.M-correcao-pos-review.md, que é corrigida; re-revisar; met quando um re-review não acha mais nada técnico OU o teto de 2 ciclos foi atingido e o resíduo virou needsHuman. Achados de negócio viram needsHuman (H.3)."
         }
       ],
-      "status": "in-progress"
+      "status": "done"
     },
     {
       "id": "correcao-pos-review-1",
@@ -798,6 +798,24 @@
       "status": "done"
     },
     {
+      "id": "correcao-pos-review-2",
+      "title": "Correção pós-review (ciclo 2)",
+      "file": "fase10.2-correcao-pos-review.md",
+      "acceptanceCriteria": [
+        {
+          "id": "CR2.1",
+          "criterion": "A variação do assento não soma nem desfaz sobre um valor trocado por fora (Recomeçar, Voltar ao jogo, mesa do servidor), em vida, contador e dano de comandante",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador (?mesa=nova): −3, Recomeçar e confirmar em <6 s, −1 → a variação mostra −1 (não −4) e desfazer volta a 40; modo comandante: +5, Voltar ao jogo (ou Usar a salva com a pergunta aberta), tocar na variação → match-seats sem dano nem vida que nenhuma das mesas tinha; specs novas em float-deltas.spec.ts",
+          "met": true,
+          "evidence": "Navegador 375x812, ?mesa=nova, partida 101 (qa 90/91/92): 3× 'Tirar 1 de vida' em Ana QA → [37, −1… acumulado], Recomeçar confirmado em <6 s → [40], novo −1 → vida 39 e variação '−1' (antes da correção somava na velha); tocar na variação → 40 'desfeito'. Código: upsertFloat descarta a variação ativa quando before+amount ≠ valor atual do assento (undoStillValid); undoVariation agora valida também os modos cmd: lendo commanderDamage[fonte]. Specs: bloco 'CR2.1 variação velha depois de mudança por fora' em float-deltas.spec.ts (Recomeçar, toques seguidos, dano de comandante trocado por fora). O caso de comandante foi provado por spec, não no navegador. ng test 386/386 (31 arquivos); tsc sem erro."
+        }
+      ],
+      "status": "done"
+    },
+    {
       "id": "inspecao-humana",
       "title": "Inspeção humana e virada",
       "file": "fase11-inspecao-humana.md",
@@ -890,7 +908,7 @@
           "evidence": ""
         }
       ],
-      "status": "pending"
+      "status": "awaiting-human"
     }
   ],
   "globalValidation": [

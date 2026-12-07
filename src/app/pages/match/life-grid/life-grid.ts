@@ -587,8 +587,10 @@ export class LifeGrid implements OnDestroy {
   protected undoVariation(event: Event, f: LifeFloat): void {
     event.stopPropagation();
     const seat = this.players().find(p => p.id === f.seatId);
-    if (seat && f.mode !== undefined && !f.mode.startsWith('cmd:')) {
-      const current = f.mode === 'life' ? seat.life : this.counterValue(seat, f.mode as Exclude<SeatCounterKind, 'life'>);
+    if (seat && f.mode !== undefined) {
+      const current = f.mode.startsWith('cmd:')
+        ? seat.commanderDamage?.[Number(f.mode.slice(4))] ?? 0
+        : f.mode === 'life' ? seat.life : this.counterValue(seat, f.mode as Exclude<SeatCounterKind, 'life'>);
       if (!undoStillValid(f, current)) {
         this.floats.update(list => removeFloat(list, f.key));
         return;
