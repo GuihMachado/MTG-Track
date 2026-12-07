@@ -20,7 +20,7 @@ import {
   UNDONE_MS,
   upsertFloat,
 } from './float-deltas';
-import { applyCommanderDamage, COMMANDER_LETHAL, firstCommanderName } from '../commander-damage';
+import { applyCommanderDamage, COMMANDER_LETHAL } from '../commander-damage';
 import { GestureOutput, HOLD_STEP, sideOf } from './seat-gesture';
 import { commanderSources, flooredDelta, isCommanderMode, nextMode, SeatIdleTimers, SeatMode, SeatPointers, sameMode } from './seat-mode';
 import { outCause, outReasonLabel, shortName } from './seat-out';
@@ -118,7 +118,7 @@ interface NovaSeat {
   /** Mesa de 5 e 6: o nome do jogador sai do modo vida. */
   dense: boolean;
   commander: string;
-  /** Cabeçalho do assento: o nome do comandante; na mesa de 5 e 6, só o primeiro nome. */
+  /** Cabeçalho do assento: o nome inteiro do comandante (na mesa de 5 e 6, em letra menor). */
   heading: string;
   /** Modo de comandante: o comandante de origem, de quem é e a arte dele. */
   source: { id: number; commander: string; heading: string; short: string; owner: string; artUrl: string | null; damage: number } | null;
@@ -397,7 +397,7 @@ export class LifeGrid implements OnDestroy {
       source = {
         id: mode.source,
         commander: s?.commander || s?.name || '',
-        heading: (players.length >= 5 && firstCommanderName(s?.commander)) || s?.commander || s?.name || '',
+        heading: s?.commander || s?.name || '',
         short: shortName(s?.commander, s?.name ?? ''),
         owner: s?.name ?? '',
         artUrl: commanderArtUrl(s?.commander),
@@ -446,7 +446,7 @@ export class LifeGrid implements OnDestroy {
       title: isCommanderMode(mode) ? '' : SEAT_COUNTER_DEFS[mode].label,
       iconPath: isCommanderMode(mode) ? this.swordPath : MTG_ICON_PATHS[SEAT_COUNTER_DEFS[mode].icon],
       commander,
-      heading: (players.length >= 5 && firstCommanderName(player.commander)) || player.commander || player.name,
+      heading: player.commander || player.name,
       source,
       outReason: cause
         ? outReasonLabel(cause, player, id => sources.get(id)?.commander || sources.get(id)?.name || '')

@@ -232,6 +232,15 @@
       "rationale": "Pedido de Guilherme com prints do card antigo (2026-12-07): \"a sombra deve ser nas bordas, da maneira que está, está apagando o rosto dos personagens\".",
       "rejected": "Cabeçalho na borda do assento com o nome do jogador embaixo (fase 4); máscara radial que apagava o centro da arte.",
       "supersedes": "cabecalho-desvia-da-ficha"
+    },
+    {
+      "id": "seis-usa-nome-inteiro-menor",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Na mesa de 5 e 6 o nome do comandante aparece inteiro, em letra menor (11% do numeral, mínimo 11px) e em até duas linhas.",
+      "rationale": "Pedido de Guilherme depois de ver o card com o primeiro nome: \"para 5 e 6 jogadores o nome do comandante deve aparecer inteiro, mas menor\".",
+      "rejected": "Só o primeiro nome (seis-usa-primeiro-nome).",
+      "supersedes": "seis-usa-primeiro-nome"
     }
   ],
   "phases": [
@@ -892,13 +901,13 @@
         },
         {
           "id": "CI.2",
-          "criterion": "Mesa de 5 e 6 mostra só o primeiro nome do comandante",
+          "criterion": "Mesa de 5 e 6 mostra o nome inteiro do comandante, em letra menor",
           "kind": "visual",
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Print pr/images/app-assento-vida-5-primeiro-nome.png; spec firstCommanderName",
           "met": true,
-          "evidence": "Navegador, mesa de 5 (partida 102): cabeçalhos 'Atraxa', 'Krenko', 'Meren', 'Kenrith', 'Edgar' (antes 'Meren of Clan Nel Toth', 'Edgar Markov'). Print pr/images/app-assento-vida-5-primeiro-nome.png. Spec firstCommanderName (Edgar Markov → Edgar, Atraxa, Praetors' Voice → Atraxa, The Ur-Dragon → Ur-Dragon). Veredito visual sem sub-agente: vai para Guilherme no PR. ng test 387/387 (31 arquivos); npm test (API) 60/60."
+          "evidence": "Navegador, mesa de 5 (partida 102): cabeçalhos 'Atraxa', 'Krenko', 'Meren', 'Kenrith', 'Edgar' (antes 'Meren of Clan Nel Toth', 'Edgar Markov'). Print pr/images/app-assento-vida-5-primeiro-nome.png. Spec firstCommanderName (Edgar Markov → Edgar, Atraxa, Praetors' Voice → Atraxa, The Ur-Dragon → Ur-Dragon). Veredito visual sem sub-agente: vai para Guilherme no PR. ng test 387/387 (31 arquivos); npm test (API) 60/60. Revisto a pedido de Guilherme: nome inteiro e menor (decisão seis-usa-nome-inteiro-menor); print app-card-vida-5.png com 'KENRITH, THE RETURNED KING' e 'MEREN OF CLAN NEL TOTH' em uma linha; firstCommanderName removida."
         },
         {
           "id": "CI.3",

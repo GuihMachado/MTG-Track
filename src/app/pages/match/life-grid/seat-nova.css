@@ -205,6 +205,14 @@
   padding: 6px 10px;
 }
 .nv.dense .nv-sub { font-size: 11px; }
+/* Mesa de 5 e 6: o nome do comandante vai inteiro, em letra menor e com
+   menos espaço entre as letras, em até duas linhas (pedido de Guilherme). */
+.nv.dense .nv-cmd,
+.nv.dense .nv-title {
+  font-size: max(11px, calc(var(--nv-num) * 0.11));
+  letter-spacing: 0.06em;
+}
+.nv.dense .nv-head { max-width: 80%; }
 
 /* Modo fora da vida: a borda engrossa e diz que a placa está em outro modo. */
 .seat.nova[data-display='counter'] {
