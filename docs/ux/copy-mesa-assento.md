@@ -10,7 +10,7 @@ A mesa fala como um jogador do playgroup que cuida do placar: curto, no vocabul�
 - Não fazer: "Dados persistidos localmente."
 
 **Firme quando conta.** O encerramento e o recomeço dizem o que muda no histórico e no ranking, sem alarme.
-- Fazer: "A partida fica no histórico e não conta para o ranking."
+- Fazer: "A partida é descartada: não fica no histórico nem conta para o ranking."
 - Não fazer: "Atenção! Esta ação é irreversível!"
 
 O tom muda por momento:
@@ -32,8 +32,8 @@ O tom muda por momento:
 | Variação | O total que acabou de mudar, ao lado do número | delta, diferença |
 | Fora | O jogador perdeu e saiu da disputa | eliminado, morto, KO |
 | Encerrar | Terminar a partida, com ou sem vencedor | finalizar, concluir |
-| Fechar sem vencedor | Terminar a partida sem escolher vencedor; vai para o histórico, fora do ranking | cancelar, descartar, anular |
-| Recomeçar | Voltar todos à vida inicial e zerar contadores, danos e turno | resetar, zerar a mesa |
+| Fechar sem vencedor | Terminar a partida sem escolher vencedor; ela é descartada (fora do histórico e do ranking) | cancelar, anular |
+| Recomeçar | Descartar a partida atual e começar outra com os mesmos jogadores e decks | resetar, zerar a mesa |
 
 ## Copy Deck
 O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o texto visível. ⇄ marca texto que depende de dado da partida. ↔ marca texto que cresce em tradução.
@@ -70,7 +70,7 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Elemento | Texto visível | Leitor de tela |
 |---|---|---|
 | Rótulo | FORA | "Bruno está fora" ⇄ |
-| Motivo | Vida 0 / 10 de veneno / 21 de Krenko ⇄ | lido junto do rótulo |
+| Motivo | Vida 0 (ou Vida −3) / 10 de veneno / 21 de Krenko ⇄ | lido junto do rótulo |
 | Botão | Voltar ao jogo ↔ | "Voltar Bruno ao jogo com 1 de vida" ⇄ |
 
 ### Menu da mesa
@@ -89,7 +89,7 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Elemento | Texto |
 |---|---|
 | Título | Recomeçar a partida? |
-| Corpo | Todos voltam a 40 de vida ⇄. Contadores, dano de comandante e turno zeram. |
+| Corpo | A partida atual é descartada e uma nova começa com os mesmos jogadores e decks, todos com 40 de vida ⇄. |
 | Botão principal | Recomeçar |
 | Saída | Continuar a partida |
 
@@ -117,11 +117,11 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Elemento | Texto |
 |---|---|
 | Título | Fechar sem vencedor? |
-| Corpo | A partida fica no histórico e não conta para o ranking. |
+| Corpo | A partida é descartada: não fica no histórico nem conta para o ranking. |
 | Botão principal | Fechar sem vencedor |
 | Saída | Voltar |
-| Sucesso, no painel | Partida fechada sem vencedor. Está no histórico, fora do ranking. |
-| Marca no histórico | Sem vencedor · fora do ranking |
+| Sucesso, no painel | Partida descartada. Ela não entra no histórico nem no ranking. |
+| Marca no histórico | Não há: a partida descartada não aparece no histórico. A marca "Sem vencedor · fora do ranking" fica só no detalhe aberto pelo endereço. |
 
 ### Estados da mesa
 Cada linha serve ao estado de mesmo nome em [states-mesa-assento.md](states-mesa-assento.md).
@@ -133,7 +133,7 @@ Cada linha serve ao estado de mesmo nome em [states-mesa-assento.md](states-mesa
 | Sessão expirada | Sua sessão expirou. A mesa está guardada neste celular. Entre de novo para salvar a partida. Botão: Entrar |
 | Abrir sem rede e sem nada no celular | Título: Sem conexão. Corpo: Esta partida está aberta, mas a mesa não está neste celular. Botões: Tentar de novo · Ir ao painel |
 | Encerrada em outro celular | Título: Partida encerrada em outro celular. Corpo: Vitória de Bruno. ⇄ (ou: Fechada sem vencedor.) Botão: Ir ao painel |
-| Encerrar sem rede | Vitória de Bruno guardada neste celular. Ela vai para o histórico quando a rede voltar. ⇄ ↔ (sem vencedor: Partida fechada sem vencedor guardada neste celular. Ela vai para o histórico quando a rede voltar.) |
+| Encerrar sem rede | Vitória de Bruno guardada neste celular. Ela vai para o histórico quando a rede voltar. ⇄ ↔ (sem vencedor: Partida fechada sem vencedor neste celular. Ela é descartada quando a rede voltar.) |
 | Encerramento pendente, no painel | Enviando |
 | Encerramento recusado | Título: Outro celular já encerrou esta partida. Corpo: Vitória de Ana. ⇄ Nada deste celular foi enviado. Botão: Ir ao painel |
 | Último assento de pé | Encerrar? (junto do centro da mesa) — não construído na Fase 4 (resíduo H.2) |

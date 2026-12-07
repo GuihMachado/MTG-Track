@@ -173,6 +173,83 @@
       "decision": "O ponto de 'não salvo' e a abertura sem rede valem também com a chave desligada (a moeda é a mesma).",
       "rationale": "C8.1 pede abrir sem rede nas duas; a moeda é compartilhada.",
       "rejected": "Esconder o ponto na mesa antiga."
+    },
+    {
+      "id": "sem-vencedor-descartada",
+      "scope": "project",
+      "source": "human",
+      "decision": "Partida fechada sem vencedor é descartada: não aparece em lista nenhuma (painel, histórico, estatísticas, ranking). A linha fica no banco com closed_at para o encerramento repetido e o conflito entre celulares; o GET /match/:id ainda responde.",
+      "rationale": "Resposta de Guilherme ao resíduo C3.2 na inspeção (2026-12-07): \"Partida fechada sem vencedor deve ser descartada, não deve aparecer nenhum card\".",
+      "rejected": "Apagar a linha (quebraria o encerramento repetido e o aviso de outro celular); só esconder o cartão no front.",
+      "supersedes": "closed-at (parte \"aparece no histórico\")"
+    },
+    {
+      "id": "seis-usa-primeiro-nome",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Na mesa de 5 e 6 o cabeçalho do assento (e o título do modo de dano de comandante) mostra só o primeiro nome do comandante: \"Edgar Markov\" → \"Edgar\", \"Atraxa, Praetors' Voice\" → \"Atraxa\", \"The Ur-Dragon\" → \"Ur-Dragon\" (artigo do começo não conta).",
+      "rationale": "Resposta de Guilherme ao resíduo C4.5/C4.6: \"Use somente o primeiro nome do commander\".",
+      "rejected": "Nome inteiro em duas linhas (seis-usa-nome-inteiro, substituída).",
+      "supersedes": "seis-usa-nome-inteiro"
+    },
+    {
+      "id": "vida-negativa",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Na mesa nova a vida pode ficar negativa; o motivo de fora mostra o valor (\"Vida −3\"). Contadores e dano de comandante seguem sem passar de 0.",
+      "rationale": "Resposta de Guilherme ao candidato H.3: \"Deve valer negativo para a vida, mas para o dano de comandante não tem como ser negativo\".",
+      "rejected": "Piso 0 na vida (flooredDelta)."
+    },
+    {
+      "id": "recomecar-nova-partida",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Recomeçar descarta a partida atual (fecha sem vencedor) e abre uma nova com os mesmos jogadores e decks, mesma ordem e cores, vida inicial e relógio do zero. Precisa de rede: sem ela nada muda.",
+      "rationale": "Resposta de Guilherme ao candidato H.3: \"Quando recomeçar, deve finalizar a partida atual e iniciar uma nova partida com os mesmos jogadores e decks\".",
+      "rejected": "Zerar a mesa na mesma partida (o relógio seguia contando)."
+    },
+    {
+      "id": "fila-sobrevive-logout",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Encerramento na fila sobrevive ao logout e sai quando a mesma conta entrar de novo; a confirmação de saída avisa disso. Outra conta entrando no aparelho segue descartando a fila (claimTable).",
+      "rationale": "Resposta de Guilherme ao candidato H.3: \"sobreviver\".",
+      "rejected": "Descartar no logout."
+    },
+    {
+      "id": "pr-para-conferir-prints",
+      "scope": "feature",
+      "source": "human",
+      "decision": "As correções da inspeção vão num branch próprio com PR, para Guilherme conferir os prints lado a lado com os rascunhos; exceção pontual ao fluxo direto na master.",
+      "rationale": "Pedido de Guilherme na inspeção: \"Abra um pr para que eu verifique os prints\".",
+      "rejected": "Commit direto na master (sem lugar para ver os prints juntos)."
+    },
+    {
+      "id": "assento-padrao-card",
+      "scope": "feature",
+      "source": "human",
+      "decision": "O assento da mesa nova segue o padrão do card antigo: uma coluna no meio (nome, número, contadores) e − e + aparentes nas laterais. Em vida, o nome do comandante no lugar do nome do jogador, maior e mais nítido, sem a cor embaixo. Em contador, só o nome do contador (com o ícone), maior, sem jogador, cor nem vida embaixo. A arte preenche a placa inteira, nítida (opacidade 0.92, sem máscara no centro), e a sombra é uma vinheta nas bordas. Ajuste seguinte de Guilherme: a arte um pouco mais escura (filter brightness 0.6; vida baixa 0.5; modo de dano 0.5) para a vida se sobressair. Na mesa de 2, 4 e 6 a ilustração desce 25px para quem senta (quadro 50px maior no eixo de quem senta, o vão do deslocamento fica fora da placa).",
+      "rationale": "Pedido de Guilherme com prints do card antigo (2026-12-07): \"a sombra deve ser nas bordas, da maneira que está, está apagando o rosto dos personagens\".",
+      "rejected": "Cabeçalho na borda do assento com o nome do jogador embaixo (fase 4); máscara radial que apagava o centro da arte.",
+      "supersedes": "cabecalho-desvia-da-ficha"
+    },
+    {
+      "id": "seis-usa-nome-inteiro-menor",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Na mesa de 5 e 6 o nome do comandante aparece inteiro, em letra menor (11% do numeral, mínimo 11px) e em até duas linhas.",
+      "rationale": "Pedido de Guilherme depois de ver o card com o primeiro nome: \"para 5 e 6 jogadores o nome do comandante deve aparecer inteiro, mas menor\".",
+      "rejected": "Só o primeiro nome (seis-usa-primeiro-nome).",
+      "supersedes": "seis-usa-primeiro-nome"
+    },
+    {
+      "id": "borda-de-modo-fina-por-contador",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Fora da vida, a borda do assento fica fina (2px) e cada contador tem sua cor: veneno verde #6fdc8c, energia azul #5cc8ff, experiência violeta #b98cff, tesouro ouro #f2c94c, radiação laranja #ff8a4c. O ícone do contador leva a mesma cor. Dano de comandante segue vermelho, também em 2px.",
+      "rationale": "Pedido de Guilherme (2026-12-07), ao perguntar por que a borda amarela: mais fina e colorida para cada tipo de contador. A borda continua sendo o terceiro sinal de modo (pesquisa-r1), agora dizendo também qual contador está ativo.",
+      "rejected": "Borda dourada de 3px igual para todos os contadores (journey-mesa-assento §2).",
+      "supersedes": null
     }
   ],
   "phases": [
@@ -816,6 +893,74 @@
       "status": "done"
     },
     {
+      "id": "correcao-inspecao",
+      "title": "Correção pós-inspeção (respostas de Guilherme)",
+      "file": "fase11.1-correcao-inspecao.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "CI.1",
+          "criterion": "Partida fechada sem vencedor não aparece em lista nenhuma (painel, histórico); copy fala em descartar",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "npm test (C2.4 reescrito: fora de /match e /match/user/:id; vencida e aberta seguem); navegador: painel sem cartão da partida descartada; specs do front",
+          "met": true,
+          "evidence": "npm test 60/60 com C2.4 reescrito (partida sem vencedor fora de GET /match e /match/user/:id; vencida e aberta seguem; detalhe 200). Navegador + banco: Recomeçar descartou a 102; GET /match/user/90 devolve 15 partidas sem a 102 (as três sem vencedor de Ana, 89/93/102, somem de /matchs); detalhe /match/102 segue 200. Print pr/images/app-historico-sem-descartada.png. Copy de fechar sem vencedor, sucesso e fila trocados (finish-queue.ts, match.ts, match.html, copy-mesa-assento.md). ng test 387/387 (31 arquivos); npm test (API) 60/60."
+        },
+        {
+          "id": "CI.2",
+          "criterion": "Mesa de 5 e 6 mostra o nome inteiro do comandante, em letra menor",
+          "kind": "visual",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Print pr/images/app-assento-vida-5-primeiro-nome.png; spec firstCommanderName",
+          "met": true,
+          "evidence": "Navegador, mesa de 5 (partida 102): cabeçalhos 'Atraxa', 'Krenko', 'Meren', 'Kenrith', 'Edgar' (antes 'Meren of Clan Nel Toth', 'Edgar Markov'). Print pr/images/app-assento-vida-5-primeiro-nome.png. Spec firstCommanderName (Edgar Markov → Edgar, Atraxa, Praetors' Voice → Atraxa, The Ur-Dragon → Ur-Dragon). Veredito visual sem sub-agente: vai para Guilherme no PR. ng test 387/387 (31 arquivos); npm test (API) 60/60. Revisto a pedido de Guilherme: nome inteiro e menor (decisão seis-usa-nome-inteiro-menor); print app-card-vida-5.png com 'KENRITH, THE RETURNED KING' e 'MEREN OF CLAN NEL TOTH' em uma linha; firstCommanderName removida."
+        },
+        {
+          "id": "CI.3",
+          "criterion": "Vida passa de 0 para negativa na mesa nova; dano de comandante não fica negativo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: −1 abaixo de 0 vira vida negativa e motivo 'Vida −N'; spec seat-out",
+          "met": true,
+          "evidence": "Navegador: Ana com 3 de vida, segurar − (passo de 5) → vida −2 em match-seats e o assento diz 'Vida −2' (o ' · N de vida' repetido saiu para motivo de vida). Spec seat-out: outReasonLabel({life:-3}) = 'Vida −3'. Dano de comandante segue com piso (applyCommanderDamage, sem mudança). ng test 387/387 (31 arquivos); npm test (API) 60/60."
+        },
+        {
+          "id": "CI.4",
+          "criterion": "Recomeçar descarta a partida atual e abre outra com os mesmos jogadores, decks, ordem e cores, relógio do zero",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador + banco: partida antiga com closed_at e winner nulo; nova com os mesmos user_id/deck_id; match-start novo; mesa na vida inicial",
+          "met": true,
+          "evidence": "Navegador + banco: Recomeçar na 102 → diálogo 'A partida atual é descartada e uma nova começa com os mesmos jogadores e decks, todos com 40 de vida.'; matchId 103, match-start novo (1796668919978 → 1796669748554), mesa 103 com as cores U/R/G/W/B na mesma ordem, todos 40; aviso 'Nova partida começou.'. Banco: 102 closed_at preenchido e winner nulo; 103 aberta com os mesmos user_id:deck_id dos 5 assentos e isFun igual. ng test 387/387 (31 arquivos); npm test (API) 60/60."
+        },
+        {
+          "id": "CI.5",
+          "criterion": "Encerramento na fila sobrevive ao logout e sai no login da mesma conta; a confirmação de saída avisa",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Navegador: fila com item, sair → texto da confirmação; finish-pendente segue no localStorage; login da mesma conta → enviado",
+          "met": true,
+          "evidence": "Navegador com a API parada: finish-pendente da 103 (vitória de Bruno QA), confirmSignOut → 'O resultado da partida ainda não foi enviado. Ele fica guardado neste celular e é enviado quando você entrar de novo com esta conta.'; Sair → auth-token nulo e finish-pendente mantido. API de volta, mesma conta (90) entra → banco: 103 winner_id 91 e closed_at; fila vazia. ng test 387/387 (31 arquivos); npm test (API) 60/60."
+        },
+        {
+          "id": "CI.6",
+          "criterion": "Assento no padrão do card: comandante no alto (vida), só o contador (contador), − e + aparentes, sem cor nem vida embaixo; arte preenchendo a placa, nítida, com sombra nas bordas",
+          "kind": "visual",
+          "needsHuman": true,
+          "visual": true,
+          "expectedEvidence": "Prints pr/images/app-card-vida-4.png, app-card-vida-5.png e app-card-contador-comandante.png conferidos por Guilherme no PR #9",
+          "met": true,
+          "evidence": "Navegador (?mesa=nova, partidas 104–106 com decks): vida mostra o comandante centrado acima do número ('ATRAXA, PRAETORS' VOICE'; na mesa de 5 'ATRAXA', 'KRENKO'…), − e + nas laterais; contador mostra só '☠ VENENO' e o número; dano de comandante mostra o comandante de origem e 'de Ana QA'. Arte cobre a placa inteira, sem faixa, opacidade 0.92 e vinheta nas bordas (rostos de Kenrith e Edgar visíveis). Toques a 80 ms somam (+3 veneno, +4 dano, −5 vida). Prints app-card-vida-4.png, app-card-vida-5.png, app-card-contador-comandante.png. ng test 387/387. Veredito visual fica com Guilherme no PR (sem sub-agente: é pedido direto dele). Ajuste 'arte mais escura': .art com brightness(0.6) conferido no computed style dos quatro assentos em vida e em contador (partida 107); prints refeitos."
+        }
+      ]
+    },
+    {
       "id": "inspecao-humana",
       "title": "Inspeção humana e virada",
       "file": "fase11-inspecao-humana.md",
@@ -863,17 +1008,20 @@
             {
               "origem": "revisao/ciclo1",
               "item": "Sair da conta com um encerramento na fila: o resultado guardado deve sobreviver ao logout e sair quando a mesma conta voltar, ou ser descartado? A confirmação de saída fala só de 'vidas e assentos', não do resultado pendente.",
-              "vai_para": "H.3"
+              "vai_para": "H.3",
+              "decisao": "Guilherme: sobreviver → CI.5"
             },
             {
               "origem": "revisao/ciclo1",
               "item": "Na mesa nova o toque não deixa a vida passar de 0 (flooredDelta), enquanto a mesa antiga e o dano de comandante permitem vida negativa; o assento fora mostra 'Vida 0' mesmo com vida negativa. Confirmar se a vida deve parar no 0.",
-              "vai_para": "H.3"
+              "vai_para": "H.3",
+              "decisao": "Guilherme: vida pode ficar negativa; dano de comandante não → CI.3"
             },
             {
               "origem": "revisao/ciclo1",
               "item": "Recomeçar zera vida, contadores, dano e turno, mas não o relógio da partida (startedAt/match-start): o tempo gravado no encerramento conta desde o início original. Confirmar se o relógio também recomeça.",
-              "vai_para": "H.3"
+              "vai_para": "H.3",
+              "decisao": "Guilherme: Recomeçar fecha a atual e abre nova com os mesmos jogadores e decks → CI.4"
             }
           ]
         },
@@ -924,25 +1072,29 @@
       "origem": "C3.2",
       "item": "Cartão da partida fechada sem vencedor: título truncado (\"Encerrada vs. Eduardo Q…\") e fundo tingido pela cor do deck, que lembra o tom da derrota.",
       "motivo": "Comportamento anterior do cartão, comum a todas as partidas; fora do escopo da fase.",
-      "vai_para": "H.2"
+      "vai_para": "H.2",
+      "decisao": "Guilherme: partida fechada sem vencedor é descartada, sem cartão → correcao-inspecao (CI.1)"
     },
     {
       "origem": "C4.5/C4.6",
       "item": "Mesa de 6: nos dois assentos do meio o nome do comandante quebra em duas linhas (\"The Ur- / Dragon\", \"Edgar / Markov\") por causa do espaço reservado à ficha do centro; nome do jogador longo cortado com reticências (regra de 14 caracteres).",
       "motivo": "Legível e sem sobreposição; veredito aprovado com ressalva, sem bloqueio.",
-      "vai_para": "H.2"
+      "vai_para": "H.2",
+      "decisao": "Guilherme: usar só o primeiro nome do comandante → correcao-inspecao (CI.2)"
     },
     {
       "origem": "C5.2",
       "item": "Variação ao lado do número em pílula (rascunho: embaixo); formato curto \"+6\" em vez do \"+N Nome curto · −N vida\" do Content Model.",
       "motivo": "Veredito aprovado com ressalva, sem bloqueio; mesmo padrão aprovado no C4.5.",
-      "vai_para": "H.2"
+      "vai_para": "H.2",
+      "decisao": "Guilherme: aprovado, é o comportamento esperado"
     },
     {
       "origem": "C6.1",
       "item": "Recomeçar (alto à esquerda) e Encerrar (base) ficam a duas fatias, não diametralmente opostos; o rascunho aprovado tem a mesma disposição. Subtítulo de Salvar: \"salva às\" com a chave ligada e \"às\" com ela desligada.",
       "motivo": "Segue o rascunho aprovado; veredito aprovado com ressalva.",
-      "vai_para": "H.2"
+      "vai_para": "H.2",
+      "decisao": "Guilherme: aprovado"
     },
     {
       "origem": "C7.1/C7.3",

@@ -14,7 +14,7 @@ describe('C5.3 assento fora: três gatilhos e a volta', () => {
 
   it('o motivo sai como no copy deck', () => {
     const label = (seat: Parameters<typeof outCause>[0]) => outReasonLabel(outCause(seat)!, seat, id => names[id]);
-    expect(label({ life: -3 })).toBe('Vida 0');
+    expect(label({ life: -3 })).toBe('Vida −3');
     expect(label({ life: 12, poison: 10 })).toBe('10 de veneno');
     expect(label({ life: 19, commanderDamage: { 7: 21 } })).toBe('21 de Krenko');
   });

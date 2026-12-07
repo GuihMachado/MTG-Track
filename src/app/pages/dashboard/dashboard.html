@@ -89,7 +89,7 @@
       <a routerLink="/matchs" class="font-data text-[11px] text-foreground-subtle">tudo</a>
     </div>
 
-    @if (pendingFinish(); as pending) {
+    @if (pendingRow(); as pending) {
       <div class="plate-quiet mb-2 rounded-md px-4 py-3">
         <p class="truncate text-sm font-semibold">{{ pending.title }}</p>
         <p class="mt-[3px] flex items-center gap-1.5 text-xs text-warning" role="status">
@@ -105,7 +105,7 @@
           <hlm-skeleton class="h-[62px] w-full rounded-md" />
         }
       </div>
-    } @else if (matches().length === 0 && !pendingFinish()) {
+    } @else if (matches().length === 0 && !pendingRow()) {
       <p class="py-4 text-sm text-foreground-muted">Nenhuma partida ainda. Que tal começar uma?</p>
     } @else {
       <div class="flex flex-col gap-2">

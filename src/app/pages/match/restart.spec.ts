@@ -7,11 +7,11 @@ describe('C6.2 recomeçar a partida', () => {
   it('confirmação com o texto do copy deck', () => {
     expect(restartCopy(40)).toEqual({
       title: 'Recomeçar a partida?',
-      body: 'Todos voltam a 40 de vida. Contadores, dano de comandante e turno zeram.',
+      body: 'A partida atual é descartada e uma nova começa com os mesmos jogadores e decks, todos com 40 de vida.',
       confirm: 'Recomeçar',
       cancel: 'Continuar a partida',
     });
-    expect(restartCopy(30).body).toBe('Todos voltam a 30 de vida. Contadores, dano de comandante e turno zeram.');
+    expect(restartCopy(30).body).toBe('A partida atual é descartada e uma nova começa com os mesmos jogadores e decks, todos com 30 de vida.');
   });
 
   it('todos na vida inicial, contadores e dano zerados, turno 1', () => {

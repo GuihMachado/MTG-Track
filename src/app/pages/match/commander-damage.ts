@@ -98,3 +98,4 @@ export function shortCommander(name: string | null | undefined): string {
   const head = (name ?? '').split(/,|\/\//)[0]!.trim();
   return head || (name ?? '').trim();
 }
+

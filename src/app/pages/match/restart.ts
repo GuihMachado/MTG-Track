@@ -16,7 +16,7 @@ export interface RestartCopy {
 export function restartCopy(startingLife: number): RestartCopy {
   return {
     title: 'Recomeçar a partida?',
-    body: `Todos voltam a ${startingLife} de vida. Contadores, dano de comandante e turno zeram.`,
+    body: `A partida atual é descartada e uma nova começa com os mesmos jogadores e decks, todos com ${startingLife} de vida.`,
     confirm: 'Recomeçar',
     cancel: 'Continuar a partida',
   };

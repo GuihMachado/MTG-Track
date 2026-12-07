@@ -59,7 +59,13 @@ export class Dashboard implements OnInit {
   /** Encerramento guardado sem rede: aparece como "Enviando" até sair. */
   protected pendingFinish = computed(() => {
     const item = this.finishQueue.pendingOf(this.currentUserId());
-    return item ? { matchId: item.matchId, title: item.winnerName ? `Vitória de ${item.winnerName}` : 'Fechada sem vencedor' } : null;
+    return item ? { matchId: item.matchId, title: item.winnerName ? `Vitória de ${item.winnerName}` : null } : null;
+  });
+
+  /** A linha "Enviando" só aparece para vitória: partida sem vencedor é descartada e não vira cartão. */
+  protected pendingRow = computed(() => {
+    const pending = this.pendingFinish();
+    return pending?.title ? { matchId: pending.matchId, title: pending.title } : null;
   });
 
   constructor() {
