@@ -10,6 +10,15 @@
           <stop class="stop-top" offset="0" />
           <stop class="stop-bottom" offset="1" />
         </linearGradient>
+        <!-- Holograma da abertura: linhas de varredura e o feixe que abre o disco. -->
+        <pattern id="holo-scan" width="8" height="4" patternUnits="userSpaceOnUse">
+          <rect class="scan-line" width="8" height="1.4" />
+        </pattern>
+        <linearGradient id="holo-beam" x1="0" y1="0" x2="1" y2="0">
+          <stop class="beam-edge" offset="0" />
+          <stop class="beam-mid" offset="0.5" />
+          <stop class="beam-edge" offset="1" />
+        </linearGradient>
       </defs>
 
       <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="rimR" class="rim" />
@@ -78,6 +87,13 @@
         <text class="mono" [attr.x]="cx" [attr.y]="cy + centerR + 14"
               text-anchor="middle" dominant-baseline="central">{{ center.mono }}</text>
       }
+
+      <!-- Só tocam na abertura: o <svg> persiste entre submenus. -->
+      <g class="holo" aria-hidden="true">
+        <circle class="holo-scan" [attr.cx]="cx" [attr.cy]="cy" [attr.r]="rimR" />
+        <rect class="holo-beam up" [attr.x]="cx - rimR" [attr.y]="cy - 1.5" [attr.width]="rimR * 2" height="3" />
+        <rect class="holo-beam down" [attr.x]="cx - rimR" [attr.y]="cy - 1.5" [attr.width]="rimR * 2" height="3" />
+      </g>
     </svg>
   </div>
 }

@@ -8,13 +8,21 @@
   place-items: center;
   background: rgb(0 0 0 / 0.6);
   backdrop-filter: blur(8px);
-  animation: fade 140ms ease-out reverse backwards;
+  /* Curto e na curva forte: o véu é pai da rosca, e a opacidade dele
+     apagaria o feixe do holograma nos primeiros quadros. */
+  animation: veil-in 120ms var(--motion-ease-out) backwards;
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Saída: o véu apaga e a rosca recolhe. O componente só desmonta depois
    disso (EXIT_MS em radial-menu.ts). */
 .veil.closing {
-  animation: fade 180ms ease-in forwards;
+  animation: fade 180ms var(--motion-ease-out) forwards;
   pointer-events: none;
 }
 
@@ -31,29 +39,119 @@
   /* A rosca também é placa: sombra longa embaixo, e a mesma flutuação da
      moeda — é o mesmo objeto, aberto. */
   filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.85));
-  animation: wheel-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2),
-    floaty 5s ease-in-out 220ms infinite;
+  /* Abre como holograma projetado pela moeda: uma fenda na altura do centro
+     se abre em disco (clip-path), com duas falhas de sinal no caminho. */
+  animation: holo-reveal 340ms backwards,
+    holo-flicker 340ms linear backwards,
+    floaty 5s ease-in-out 340ms infinite;
   will-change: transform;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Fecha pelo mesmo caminho: o disco volta à fenda. */
 .wheel.closing {
-  animation: wheel-out 180ms ease-in forwards;
+  animation: holo-collapse 180ms var(--motion-ease-out) forwards;
 }
 
-@keyframes wheel-in {
+/* Duas etapas: a fenda abre até a borda do disco (inset 2% ≈ raio da borda)
+   na curva forte; depois o recorte cresce até -30% em linear, só para soltar
+   a sombra longa sem ela "acender" de uma vez quando o clip-path sai. */
+@keyframes holo-reveal {
+  0% {
+    clip-path: inset(50% -30% 50% -30%);
+    scale: 0.97;
+    /* = --motion-ease-out; var() aqui dentro do keyframe não é aplicado. */
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  70% {
+    clip-path: inset(2% -30% 2% -30%);
+    animation-timing-function: linear;
+  }
+  100% {
+    clip-path: inset(-30% -30% -30% -30%);
+  }
+}
+
+@keyframes holo-flicker {
+  0% { opacity: 0; }
+  18% { opacity: 0.9; }
+  28% { opacity: 0.4; }
+  40% { opacity: 1; }
+  52% { opacity: 0.7; }
+  60% { opacity: 1; }
+}
+
+@keyframes holo-collapse {
   from {
+    clip-path: inset(-30% -30% -30% -30%);
+  }
+  to {
+    clip-path: inset(50% -30% 50% -30%);
     opacity: 0;
-    scale: 0.86;
   }
 }
 
-@keyframes wheel-out {
-  to {
-    opacity: 0;
-    scale: 0.9;
-  }
+.holo {
+  pointer-events: none;
+}
+
+.scan-line {
+  fill: rgb(var(--accent-rgb) / 0.32);
+}
+
+.beam-edge {
+  stop-color: rgb(var(--accent-rgb) / 0);
+}
+
+.beam-mid {
+  stop-color: rgb(var(--accent-rgb));
+}
+
+/* Linhas de varredura sobre o disco: somem logo depois da abertura. */
+.holo-scan {
+  fill: url(#holo-scan);
+  opacity: 0;
+  animation: holo-scan 480ms linear;
+}
+
+@keyframes holo-scan {
+  0%,
+  40% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Os feixes andam com as bordas do clip-path na primeira etapa — mesma
+   curva, 70% de 340ms, 192 unidades do viewBox — e apagam na borda. */
+.holo-beam {
+  fill: url(#holo-beam);
+  opacity: 0;
+  animation: holo-beam-fade 340ms linear;
+}
+
+.holo-beam.up,
+.holo-beam.down {
+  animation: holo-beam-fade 340ms linear,
+    holo-beam-up 238ms var(--motion-ease-out) forwards;
+}
+
+.holo-beam.down {
+  animation-name: holo-beam-fade, holo-beam-down;
+}
+
+@keyframes holo-beam-up {
+  to { translate: 0 -192px; }
+}
+
+@keyframes holo-beam-down {
+  to { translate: 0 192px; }
+}
+
+@keyframes holo-beam-fade {
+  0%,
+  45% { opacity: 1; }
+  70%,
+  100% { opacity: 0; }
 }
 
 /* Cada fatia entra na sequência. Os nós são recriados quando a vista troca,
@@ -264,10 +362,18 @@
 
 @media (prefers-reduced-motion: reduce) {
   .veil,
-  .wheel,
   .slice-group,
   .center-halo {
     animation: none;
+  }
+
+  /* Sem fenda, feixes nem falhas: o holograma só acende. */
+  .wheel {
+    animation: fade 160ms ease-out reverse backwards;
+  }
+
+  .holo {
+    display: none;
   }
 
   /* O sorteio ainda precisa se anunciar: troca a escala por um fade curto. */
@@ -275,9 +381,12 @@
     animation: fade 120ms ease-out reverse backwards;
   }
 
-  .veil.closing,
-  .wheel.closing {
+  .veil.closing {
     animation: fade 1ms forwards;
+  }
+
+  .wheel.closing {
+    animation: fade 120ms ease-out forwards;
   }
 
   .slice {
