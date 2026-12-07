@@ -164,3 +164,73 @@
     transform: none;
   }
 }
+
+/* ── Mesa aberta (chave montarMesa) ─────────────────────────────────
+   Placa alta no topo: a mesa esquecida é a primeira coisa da tela. A
+   pílula escura dá peso de botão ao Voltar à mesa (o "Voltar" âmbar da
+   linha sai). Altura previsível: nada do cartão chega depois dele. */
+.open-table {
+  position: relative;
+  display: block;
+  margin-bottom: 1.5rem;
+  padding: 16px;
+  border-radius: var(--radius-lg, 16px);
+  cursor: pointer;
+}
+
+.open-table:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.open-arts {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.open-art {
+  width: 44px;
+  height: 32px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+}
+
+.open-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.open-resume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  margin-top: 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.open-resume:focus-visible,
+.open-more:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.open-more {
+  flex: none;
+  /* Alvo de toque de 44px sem crescer a linha do título. */
+  margin-block: -12px;
+  padding-block: 12px;
+  font-size: 13px;
+  color: var(--foreground-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

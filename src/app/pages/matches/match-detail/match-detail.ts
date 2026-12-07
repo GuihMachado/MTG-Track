@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { rememberOpenTable } from '../../../shared/resume-match';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -105,9 +106,7 @@ export class MatchDetail implements OnInit {
   protected resume(): void {
     const match = this.match();
     if (!match) return;
-    localStorage.setItem('matchId', String(match.id));
-    const start = new Date(match.matchDate).getTime();
-    localStorage.setItem('match-start', String(Number.isNaN(start) ? Date.now() : start));
+    rememberOpenTable(match.id, match.matchDate);
     this.router.navigate(['/match']);
   }
 }

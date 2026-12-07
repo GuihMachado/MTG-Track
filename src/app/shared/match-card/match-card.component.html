@@ -33,7 +33,7 @@
   @if (result === 'E') {
     @if (showFinish) {
       <button type="button" class="ghost-action" (click)="$event.stopPropagation(); openEndDialog(endDialog)">Encerrar</button>
-    } @else {
+    } @else if (resumable) {
       <button type="button" class="ghost-action" (click)="$event.stopPropagation(); resume()">Voltar</button>
     }
   } @else if (result === 'S') {

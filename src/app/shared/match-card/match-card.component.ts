@@ -11,6 +11,7 @@ import { TimeAgoPipe } from '../pipes/time-ago-pipe';
 import { colorsToManaSymbols, manaRgbVar } from '../match-utils';
 import { MatchService } from '../../services/match-service';
 import { NotificationService } from '../notification/notification.service';
+import { rememberOpenTable } from '../resume-match';
 
 @Component({
   selector: 'app-match-card',
@@ -36,6 +37,11 @@ export class MatchCardComponent {
   @Input() showFinish = false;
   /** Desktop: a partida aberta no painel ao lado da lista. */
   @Input() selected = false;
+  /**
+   * O "Voltar" âmbar da linha aberta. O painel novo (chave montarMesa) o tira:
+   * a volta mora no cartão "Mesa aberta", e a linha fica só com o selo.
+   */
+  @Input() resumable = true;
 
   /** Emitido depois que uma partida em andamento é encerrada por esta linha. */
   @Output() finished = new EventEmitter<void>();
@@ -123,9 +129,7 @@ export class MatchCardComponent {
 
   /** Volta para a mesa desta partida — inclusive se não for a última aberta. */
   protected resume(): void {
-    localStorage.setItem('matchId', String(this.match.id));
-    const start = new Date(this.match.matchDate).getTime();
-    localStorage.setItem('match-start', String(isNaN(start) ? Date.now() : start));
+    rememberOpenTable(this.match.id, this.match.matchDate);
     this.router.navigate(['/match']);
   }
 

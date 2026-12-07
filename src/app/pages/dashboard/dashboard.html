@@ -9,6 +9,44 @@
     <div class="hero-glow" aria-hidden="true"></div>
 
     <div class="container-page relative pt-24 lg:pt-36">
+      <!-- Mesa aberta (chave montarMesa): acima do deck da vez. A mesa deste
+           celular entra no primeiro quadro; a do servidor, com a lista. -->
+      @if (openCard(); as card) {
+        <section class="open-table plate-high"
+                 role="link" tabindex="0" aria-label="Ver detalhe da partida"
+                 (click)="openDetail(card)" (keydown.enter)="openDetail(card)">
+          <!-- "Mais N" mora na linha do título: chegar com a lista não muda a altura do cartão. -->
+          <div class="flex items-baseline justify-between gap-3">
+            <h2 class="text-[17px] leading-tight font-semibold">Mesa aberta</h2>
+            @if (openOthers() > 0) {
+              <a routerLink="/matchs" class="open-more" [attr.aria-label]="moreAriaLabel(openOthers())"
+                 (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+                {{ moreLabel(openOthers()) }}
+              </a>
+            }
+          </div>
+          <p class="mt-1 flex items-center gap-1.5 text-[13px] text-foreground-muted">
+            <span class="animate-pip size-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+            {{ openSupport() }}
+          </p>
+          <div class="open-arts" aria-hidden="true">
+            @for (seat of card.seats.slice(0, 6); track $index) {
+              <span class="open-art">
+                @if (artOf(seat.commander); as art) {
+                  <img [src]="art" alt="" loading="lazy" (error)="$any($event.target).remove()" />
+                }
+              </span>
+            }
+          </div>
+          <p class="mt-2 truncate text-[13px] text-foreground-muted">{{ commanderLine(card.seats) }}</p>
+          <button type="button" class="btn-primary open-resume"
+                  [attr.aria-label]="resumeLabel(card)"
+                  (click)="$event.stopPropagation(); resumeOpen(card)">
+            Voltar à mesa
+          </button>
+        </section>
+      }
+
       @if (loadingDecks()) {
         <hlm-skeleton class="h-3 w-24 rounded-full" />
         <hlm-skeleton class="mt-3 h-8 w-3/4 rounded-md" />
@@ -111,7 +149,7 @@
       <div class="flex flex-col gap-2">
         @for (match of matches(); track match.id) {
           <app-match-card class="rise-stagger" [match]="match" [currentUserId]="currentUserId()"
-                          (finished)="loadData()" />
+                          [resumable]="!montar.ligada()" (finished)="loadData()" />
         }
       </div>
     }

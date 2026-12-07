@@ -69,6 +69,30 @@
       "decision": "Ao salvar a mesa aberta antes de começar outra, 400 com \"Esta partida já foi encerrada.\" ou \"Partida não encontrada.\" conta como nada a salvar: as chaves match-seats e match-snapshot da mesa antiga saem e a partida nova é criada. Qualquer outro erro (rede, 5xx, 404 de rota) segura a nova com a linha acima do botão.",
       "rationale": "O risco do contexto: recusa permanente não pode prender quem quer jogar. Partida apagada ou fora do playgroup também é permanente.",
       "rejected": "Só o 400 de encerrada (partida apagada prenderia a pessoa); qualquer 4xx (esconderia mesa inválida por bug)."
+    },
+    {
+      "id": "mais-mesas-na-linha-do-titulo",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "\"Mais N mesas abertas\" fica na linha do título do cartão, à direita, e não abaixo do botão como no rascunho.",
+      "rationale": "O cartão local nasce antes da lista; a linha embaixo aparecia depois e empurrava o painel (layout-shift, backlog #26). Revisor visual: não compromete a leitura.",
+      "rejected": "Embaixo do botão (empurra o painel quando a lista chega); reservar o espaço sempre (buraco vazio no caso comum)."
+    },
+    {
+      "id": "cartao-local-exige-assentos",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "O cartão instantâneo só nasce quando o celular tem match-snapshot E match-seats da partida do matchId.",
+      "rationale": "São as duas peças com que a mesa abre sem rede (openFromPhone); só com a fotografia, Voltar à mesa sem rede caía em \"Sem conexão\".",
+      "rejected": "Montar só com a fotografia."
+    },
+    {
+      "id": "nome-acessivel-antes-da-virgula",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "O nome acessível de Voltar à mesa lista os comandantes pelo nome antes da vírgula, inteiro (sem o corte de 14).",
+      "rationale": "É o exemplo do copy deck (\"Atraxa, Krenko, Edgar Markov e The Ur-Dragon\"); o nome completo com vírgulas internas ficava ambíguo na lista.",
+      "rejected": "Nome completo da carta."
     }
   ],
   "phases": [
@@ -210,7 +234,7 @@
       "id": "fase4",
       "title": "Painel: cartão da mesa aberta",
       "file": "fase04-painel-mesa-aberta.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C4.1",
@@ -219,8 +243,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador, partida QA aberta: cartão acima do deck da vez com \"4 jogadores · há N min\", comandantes curtos e o botão; Voltar à mesa abre /match daquela partida",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng serve + API local, qa0, chave ligada, 375x812: partida 118 aberta (Ana, Bruno, Carla, Eduardo; iniciada há 35 min). Painel: cartão \"Mesa aberta\" no topo, acima do Deck da vez, com \"4 jogadores · há 35 min\", 4 miniaturas, \"Atraxa · Krenko · Meren of Clan… · Edgar Markov\" e o botão \"Voltar à mesa\"; a linha da lista ficou só com \"Em andamento\", sem o \"Voltar\" âmbar. Voltar à mesa → /match com matchId=118, match-start da partida e match-snapshot 118. Print pr/images/app-c41-painel-mesa-aberta.png, comparado com rascunho-painel-aberta.png: sub-agent de contexto limpo deu APROVADO, sem nada bloqueante. Menores: minutos 35 vs 36 na lista (corrigido: arredonda como a lista) e formato \"há 1 h 20 min\" vs \"81 min\" (H.2, R2)."
         },
         {
           "id": "C4.2",
@@ -229,8 +253,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "GET /match/user atrasado (throttle ou stub): cartão visível antes da resposta; layout-shift (PerformanceObserver) sem entrada do cartão",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Mesa 118 guardada neste celular (match-snapshot e match-seats), GET /match/user/90 atrasado 3 s por stub de XHR, navegação no app de /matchs para /dashboard: cartão no DOM aos 12 ms (\"4 jogadores · há 39 min\", 206 px), resposta aos 3019 ms, cartão 206 px e source \"server\" no fim. PerformanceObserver de layout-shift: só os shifts de entrada da rota aos 18 ms (\"pb-5 shell\", 0,069) e aos 24 ms (métricas, 0,0076), que aparecem iguais com ?montar=antiga (0,069 e 0,0109): já existiam. Nenhuma entrada com o cartão como fonte. Caso com duas abertas (cartão troca de 118 para 119 quando a lista chega): 206→207 px, sem shift do painel; uma entrada de 0,0006 nas miniaturas sumiu com track $index."
         },
         {
           "id": "C4.3",
@@ -239,8 +263,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Duas partidas QA abertas: cartão da de maior id, linha \"Mais 1 mesa aberta\" → /matchs",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Partidas 118 (4 jogadores) e 119 (2 jogadores, maior id) abertas: o cartão mostra a 119 (\"2 jogadores · há 1 h 20 min\", Atraxa · Kenrith) e \"Mais 1 mesa aberta\" (nome acessível \"Ver a outra mesa aberta em Partidas\"); o toque leva a /matchs. O link fica na linha do título para o cartão não mudar de altura quando a lista chega (decisão mais-mesas-na-linha-do-titulo). Print pr/images/app-c43-mais-mesas-abertas.png vs rascunho-painel-varias.png: sub-agent deu APROVADO; achou que a posição não compromete a leitura."
         },
         {
           "id": "C4.4",
@@ -249,8 +273,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Partida do matchId encerrada pela API (PATCH /finish por curl): ao abrir o painel, toast \"A mesa de 4 jogadores foi encerrada em outro celular.\" e localStorage sem matchId/match-seats",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "O celular guardava a 117 (matchId, match-snapshot e match-seats). Ela foi encerrada por curl com PATCH /match/finish/117 (200). Ao abrir o painel com a chave ligada apareceu o toast \"A mesa de 2 jogadores foi encerrada em outro celular.\", sem cartão, e o localStorage ficou com matchId, match-seats e match-snapshot nulos. Print em pr/images/app-c44-encerrada-outro-celular.png."
         },
         {
           "id": "C4.5",
@@ -259,8 +283,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "finish-pendente com a partida → sem cartão, linha \"Enviando\"; API parada → cartão do celular visível e Voltar à mesa abre a mesa sem rede",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Fila: o cartão mostrava a 119. Com finish-pendente da 119 na fila (enqueue, com o PATCH desviado para uma porta morta), o cartão passou para a 118, \"Mais 1\" sumiu e a lista mostra \"Vitória de Maximiliano · Enviando\".\nSem rede: todo XHR para :3000 foi desviado para uma porta morta. Com a mesa 118 guardada, o painel mostra o cartão local \"4 jogadores · há 40 min\". Voltar à mesa abriu /match com os 4 assentos guardados (Eduardo, Ana, Bruno, Carla) e não mostrou \"Sem conexão\".\nCorreção feita: o cartão local passou a exigir match-seats, não só a fotografia, porque é com essas duas peças que a mesa abre sem rede."
         },
         {
           "id": "C4.6",
@@ -269,8 +293,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "read_page: nome acessível \"Voltar à mesa de 4 jogadores: …\" com os nomes inteiros; detalhe /matchs/:id com \"Voltar à mesa\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "read_page/find no painel: o botão tem o nome acessível \"Voltar à mesa de 4 jogadores: Edgar Markov, Atraxa, Krenko e Meren of Clan Nel Toth\". São os nomes antes da vírgula, sem o corte de 14, como no exemplo do copy deck. O cartão é o link \"Ver detalhe da partida\". Em /matchs/118 o botão diz \"Voltar à mesa\" (antes era \"Voltar para a mesa\"). open-tables.spec.ts tem 15 testes verdes; ng test: 34 arquivos, 415 testes verdes."
         }
       ]
     },
@@ -597,6 +621,13 @@
       "item": "Confirmar no painel do Render que a API publicada é b16ee33 ou posterior (?limit no histórico); fazer deploy manual se não for. De fora só dá para ver o 401 da rota, que já existia.",
       "porque": "Sem endpoint de versão nem status de deploy no GitHub; o Render já deixou de publicar sozinho antes.",
       "impacto": "Baixo: com a API antiga a Nova partida recebe a lista inteira e usa a primeira partida."
+    },
+    {
+      "id": "R2",
+      "fase": "fase4",
+      "item": "Tempo da mesma mesa em dois formatos no painel: cartão \"há 1 h 20 min\" (Content Model) e linha da lista \"Em andamento · 81 min\" (match-card de hoje). Unificar a linha da lista no formato do Content Model?",
+      "porque": "Apontado pelo revisor visual (menor); mudar a linha da lista mexe também em Partidas.",
+      "impacto": "Cosmético."
     }
   ]
 }

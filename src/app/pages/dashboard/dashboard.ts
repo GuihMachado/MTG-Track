@@ -1,8 +1,8 @@
-import { Component, OnInit, computed, effect, inject, signal, untracked, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked, PLATFORM_ID, DestroyRef } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { MatchCardComponent } from '../../shared/match-card/match-card.component';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import {
@@ -23,6 +23,20 @@ import { commanderRecord, winStreak } from '../../shared/match-status';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FinishQueue } from '../match/finish-queue';
 import { MontarMesaFlag } from '../new-match/montar-mesa.flag';
+import { rememberOpenTable } from '../../shared/resume-match';
+import {
+  OpenTableCard,
+  clearLocalTable,
+  commanderLine,
+  localOpenTable,
+  moreAriaLabel,
+  moreLabel,
+  openTables,
+  playersLabel,
+  resumeLabel,
+  shortCommander,
+  supportLine,
+} from './open-tables';
 
 /** Segmentos do medidor de sequência — 4 vitórias enchem a barra. */
 const STREAK_SLOTS = [0, 1, 2, 3];
@@ -56,8 +70,35 @@ export class Dashboard implements OnInit {
   private notify = inject(NotificationService);
   private playgroups = inject(PlaygroupService);
   private finishQueue = inject(FinishQueue);
+  private destroyRef = inject(DestroyRef);
   /** Chave da Onda 4: cartão da mesa aberta no topo. */
   protected montar = inject(MontarMesaFlag);
+  private router = inject(Router);
+
+  /** A mesa aberta guardada neste celular: o cartão aparece sem esperar o servidor. */
+  private localTable = signal<OpenTableCard | null>(null);
+  /** Lista do servidor; `null` até chegar (ou sem rede), e aí vale só a mesa do celular. */
+  private serverMatches = signal<MatchDto[] | null>(null);
+  /** Relógio do "há N min": anda de minuto em minuto. */
+  private now = signal(Date.now());
+
+  protected openView = computed(() =>
+    openTables(this.serverMatches(), this.pendingFinish()?.matchId ?? null, this.localTable()),
+  );
+
+  /** O cartão "Mesa aberta", só com a chave ligada. */
+  protected openCard = computed(() => (this.montar.ligada() ? this.openView().card : null));
+  protected openOthers = computed(() => this.openView().others);
+  protected openSupport = computed(() => {
+    const card = this.openCard();
+    return card ? supportLine(card, this.now()) : '';
+  });
+  protected readonly commanderLine = commanderLine;
+  protected readonly resumeLabel = resumeLabel;
+  protected readonly moreLabel = moreLabel;
+  protected readonly moreAriaLabel = moreAriaLabel;
+  protected readonly shortCommander = shortCommander;
+  protected readonly artOf = commanderArtUrl;
 
   /** Encerramento guardado sem rede: aparece como "Enviando" até sair. */
   protected pendingFinish = computed(() => {
@@ -148,7 +189,36 @@ export class Dashboard implements OnInit {
     if (!isPlatformBrowser(this.platformId)) return;
 
     this.currentUserId.set(Number(localStorage.getItem('user-id')) || 0);
+    // Antes do primeiro quadro: o cartão da mesa do celular nasce com a tela.
+    this.localTable.set(localOpenTable(localStorage));
+    const clock = setInterval(() => this.now.set(Date.now()), 60_000);
+    this.destroyRef.onDestroy(() => clearInterval(clock));
     this.loadData();
+  }
+
+  /** Voltar à mesa: a partida vira a mesa deste celular e a mesa abre (sem rede também). */
+  protected resumeOpen(card: OpenTableCard): void {
+    rememberOpenTable(card.matchId, card.startedAt);
+    this.router.navigate(['/match']);
+  }
+
+  /** Toque fora do botão: o detalhe da partida, como na linha da lista. */
+  protected openDetail(card: OpenTableCard): void {
+    this.router.navigate(['/matchs', card.matchId]);
+  }
+
+  /**
+   * A mesa deste celular já fechou no servidor (outro celular encerrou): o
+   * cartão some, um aviso conta o resultado e a mesa do celular é apagada.
+   */
+  private settleLocalTable(): void {
+    const closed = this.openView().closedLocal;
+    if (!closed || !this.montar.ligada()) return;
+    clearLocalTable(localStorage);
+    this.localTable.set(null);
+    this.notify.info(`A mesa de ${playersLabel(closed.seats.length)} foi encerrada em outro celular.`, {
+      id: 'mesa-encerrada-fora',
+    });
   }
 
   protected onArtError(): void {
@@ -183,7 +253,9 @@ export class Dashboard implements OnInit {
     this.matchService.getMatchesByUser(userId).subscribe({
       next: (matches) => {
         this.allMatches.set(matches);
+        this.serverMatches.set(matches);
         this.loadingMatches.set(false);
+        this.settleLocalTable();
       },
       error: () => {
         this.loadingMatches.set(false);
