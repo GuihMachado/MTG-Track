@@ -16,6 +16,7 @@ import { MTG_ICON_PATHS, MtgIconName } from '../../../shared/icons/mtg-icons';
 import { SEAT_COLORS, SeatColorCode } from '../seat-colors';
 import { clockTime, formatClock } from '../table-state';
 import { COMMANDER_LETHAL, CommanderDamage, shortCommander } from '../commander-damage';
+import { MesaAssentoFlag } from '../mesa-assento.flag';
 
 /** O que a rosca pede para a mesa fazer. */
 export type TableCommand =
@@ -130,6 +131,8 @@ const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadialMenu {
+  /** Mesa centrada no assento: fatias novas entram na fase 6. */
+  protected mesa = inject(MesaAssentoFlag);
   open = input(false);
   seats = input.required<MenuSeat[]>();
   /** Início da partida (ms): o cronômetro do centro. */

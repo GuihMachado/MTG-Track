@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, OnDestroy, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, output, signal, untracked } from '@angular/core';
+import { MesaAssentoFlag } from '../mesa-assento.flag';
 import { NgClass } from '@angular/common';
 import { SeatColorCode, SeatPaint, paintSeats, seatPaint } from '../seat-colors';
 import { SeatSlot, TapZone, gridRows, lifeFontSize, seatSlots } from './grid-layout';
@@ -102,8 +103,10 @@ interface SwipeStart {
   templateUrl: './life-grid.html',
   styleUrls: ['./life-grid.css', './float-deltas.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.data-mesa]': "mesa.ligada() ? 'nova' : 'antiga'" },
 })
 export class LifeGrid implements OnDestroy {
+  protected mesa = inject(MesaAssentoFlag);
   players = input.required<SeatPlayer[]>();
   /** Modo de troca de assentos: as zonas de vida dão lugar ao toque de seleção. */
   arranging = input(false);

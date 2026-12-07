@@ -22,6 +22,7 @@ import { MatchService } from '../../services/match-service';
 import { MatchDto, TableState } from '../../models/match.models';
 import { AUTOSAVE_MS, clockTime, describeDiff, lifeLine, sameTable, toTableState } from './table-state';
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
+import { MesaAssentoFlag } from './mesa-assento.flag';
 
 const SEATS_KEY = 'match-seats';
 /** Vida escolhida na tela de nova partida; ausente cai no padrão de Commander. */
@@ -102,6 +103,8 @@ export class Match implements OnInit, OnDestroy {
   private appRef = inject(ApplicationRef);
   private document = inject(DOCUMENT);
   private analytics = inject(AnalyticsService);
+  /** Mesa centrada no assento (chave do plano mesa-assento). */
+  protected mesa = inject(MesaAssentoFlag);
 
   protected players = signal<MatchSeat[]>([]);
   protected loading = signal(true);

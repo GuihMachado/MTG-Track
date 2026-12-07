@@ -2,7 +2,7 @@
   "name": "mesa-assento",
   "title": "Mesa centrada no assento",
   "createdAt": "2026-12-07",
-  "status": "pending",
+  "status": "in-progress",
   "architecture": "00-contexto-e-arquitetura.md",
   "summary": "Levar ao código a mesa centrada no assento aprovada nos rascunhos (gestos por eixo, dano de comandante e encerrar no assento, menu reduzido, sem rede), atrás de uma chave desligada em produção, com a API ganhando fechar sem vencedor e encerramento repetível.",
   "decisions": [
@@ -76,8 +76,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Build de produção servido localmente (ng build + servidor estático, ou ng serve --configuration production) com a partida QA aberta: a mesa mostra a grade, a rosca com Vidas/Comandante e o diálogo de encerrar atuais; print em pr/images/app-mesa-chave-desligada.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng build --configuration production (environment.prod.ts, mesaAssento:false) servido localmente na porta 4500 com só o host da API trocado para localhost:3000 nos bundles; partida QA 87 (Ana, Bruno, Carla, Maximiliano) aberta em /match a 375×812: app-life-grid data-mesa=\"antiga\", 4 assentos em grade, rosca com Vidas/Assentos/Cores/Dado/Comandante/Salvar/Turno 1/Encerrar e o diálogo \"Encerrar partida\" com radios e vida. Prints pr/images/app-mesa-chave-desligada.png, app-mesa-chave-desligada-rosca.png, app-mesa-chave-desligada-encerrar.png."
         },
         {
           "id": "C1.2",
@@ -86,8 +86,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "No navegador: abrir /match?mesa=nova, recarregar sem o parâmetro e ler localStorage mostrando a chave ligada e o componente novo renderizado; depois ?mesa=antiga volta à mesa de hoje. Console sem erro.",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng serve :4300, partida QA 87: /match?mesa=antiga → data-mesa=antiga, localStorage mesa-assento=antiga; recarga em /match sem parâmetro → antiga (sobrevive mesmo com padrão de dev ligado); /match?mesa=nova → data-mesa=nova, localStorage=nova; recarga em /match → nova. Console sem erro (o único erro listado veio de uma navegação manual minha a /login, rota inexistente, antes do teste)."
         },
         {
           "id": "C1.3",
@@ -96,11 +96,11 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Saída de `ng test` (com o ng serve parado) com todos os specs de src/app/pages/match verdes e o total de testes igual ou maior que antes",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng test --watch=false com o preview parado: antes 24 arquivos/261 testes verdes; depois 25 arquivos/266 testes verdes (mesa-assento.flag.spec.ts com 5 casos: ?mesa=nova grava, ?mesa=antiga grava, localStorage vale sem parâmetro, padrão do environment, valor desconhecido ignorado); todos os specs de src/app/pages/match verdes."
         }
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "fase2",
