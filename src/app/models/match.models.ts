@@ -14,7 +14,8 @@ export interface StartMatchResponse {
 }
 
 export interface FinishMatchPayload {
-  winnerId: number;
+  /** Ausente (mesa nova): fecha a partida sem vencedor, fora do ranking. */
+  winnerId?: number | null;
   matchTimeInMinutes: number;
   /** A mesa no encerramento: é a vida final que o detalhe da partida mostra. */
   table?: TableState;

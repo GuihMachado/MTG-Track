@@ -144,6 +144,32 @@
             }
           }
         </div>
+
+        <!-- Encerrando: a mesa escurece; cada assento no jogo pergunta "Venceu?"
+             na borda de quem senta (o painel do centro não cobre o botão). -->
+        @if (ending(); as end) {
+          <div class="nv-end" [class.chosen]="end.picked === seat.player.id">
+            @if (nv.display !== 'out') {
+              <div class="nv-end-box" [class.quarter]="seat.quarterTurn" [style.transform]="seat.artTransform">
+                @if (end.picked === seat.player.id) {
+                  <span class="nv-end-title">Vitória de {{ nv.commander }}</span>
+                  <span class="nv-end-sub">{{ seat.player.name }}</span>
+                  <button type="button" class="nv-end-btn primary" [disabled]="end.sending"
+                          (pointerdown)="stopPointer($event)"
+                          (click)="endConfirm.emit(seat.player.id)">{{ end.sending ? 'Encerrando…' : 'Confirmar vitória' }}</button>
+                  <button type="button" class="nv-end-btn" [disabled]="end.sending"
+                          (pointerdown)="stopPointer($event)"
+                          (click)="endPick.emit(null)">Outro assento</button>
+                } @else if (end.picked === null) {
+                  <button type="button" class="nv-end-btn primary venceu"
+                          [attr.aria-label]="'Venceu? ' + seat.player.name"
+                          (pointerdown)="stopPointer($event)"
+                          (click)="endPick.emit(seat.player.id)">Venceu?</button>
+                }
+              </div>
+            }
+          </div>
+        }
       } @else {
 
       <!-- Arte do comandante forrando a placa. Gira junto com o assento, então

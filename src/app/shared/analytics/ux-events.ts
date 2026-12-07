@@ -13,7 +13,7 @@ export interface UxEventProps {
   jogador_revivido: { assento: number; jogadores: number };
   montagem_iniciada: Record<string, never>;
   partida_iniciada: { jogadores: number; quatro_fun: boolean };
-  partida_encerrada: { jogadores: number; minutos: number };
+  partida_encerrada: { jogadores: number; minutos: number; resultado?: 'vencedor' | 'sem_vencedor' };
   mesa_restaurada: { origem: 'local' | 'servidor' | 'pergunta' | 'nova' | 'falhou' };
   mesa_salva: { resultado: 'ok' | 'erro'; origem: 'auto' | 'botao' };
   cadastro_concluido: Record<string, never>;

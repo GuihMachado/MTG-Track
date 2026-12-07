@@ -117,6 +117,22 @@
       "decision": "A confirmação de Recomeçar usa o painel de alerta que a mesa já tem (o mesmo da mesa salva em outro celular), com o texto do copy deck; o comando reaproveita setAllLife via restartSeats.",
       "rationale": "O rascunho mostra um diálogo de título, corpo e dois botões; o painel existente já segue a Levitação.",
       "rejected": "Confirmar dentro da rosca (o corpo do copy deck não cabe no centro)."
+    },
+    {
+      "id": "venceu-na-borda-do-jogador",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "\"Venceu?\" fica na borda de quem senta (baixo do quadro do assento) e o painel do centro é estreito (até 196 px): os botões ficam à mostra dos dois lados; o painel some enquanto um assento confirma.",
+      "rationale": "Nota do rascunho: o painel do meio precisa deixar à mostra o \"Venceu?\" de cada assento.",
+      "rejected": "Painel largo como no rascunho (cobre os botões)."
+    },
+    {
+      "id": "vitoria-de-nome-curto",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "A confirmação no assento usa \"Vitória de <nome curto do comandante>\" e o nome do jogador embaixo; o aviso no painel usa o nome do jogador (\"Vitória de Carla QA registrada.\").",
+      "rationale": "Content Model: nome curto vale para \"Vitória de\"; o copy deck põe o jogador no aviso de sucesso.",
+      "rejected": "Nome impresso completo no título (quebra em assento estreito)."
     }
   ],
   "phases": [
@@ -483,8 +499,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador: print pr/images/app-escolher-vencedor.png comparado à tela \"Escolher o vencedor\"; veredito escrito",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Print pr/images/app-escolher-vencedor.png (partida QA 95, Carla fora) comparado a rascunho-vencedor.png; veredito de sub-agente limpo: aprovado com ressalva — mesa escura, nenhum pré-selecionado (.nv-end.chosen = 0), 'Venceu?' em cada assento no jogo virado para o jogador, assento fora escuro sem botão, centro com 'Quem venceu?', 'Toque no assento de quem venceu.', 'Fechar sem vencedor', 'Voltar à partida'; painel cobre nomes vizinhos → H.2."
         },
         {
           "id": "C7.2",
@@ -493,8 +509,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador com a partida QA: rede mostra PATCH /finish 200 com winnerId; psql mostra winner_id e closed_at; print pr/images/app-confirmar-vitoria.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador (partida 92): Venceu? Bruno → 'Confirmar vitória'/'Outro assento' → Outro assento volta aos 4 'Venceu?' → Carla → Confirmar: botão vira 'Encerrando…' e fica desabilitado (2º toque bloqueado); PATCH /match/finish/92 → 200 {\"message\":\"Partida finalizada com sucesso.\"}; psql: matches 92 winner_id 92 (Carla), closed_at 2026-12-07T08:51:35Z, matchTime 25; painel /dashboard com toast 'Vitória de Carla QA registrada.'. Partida 94: .table.crowning + .seat.winner antes de navegar. Print pr/images/app-confirmar-vitoria.png aprovado no veredito."
         },
         {
           "id": "C7.3",
@@ -503,8 +519,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Rede: PATCH /finish 200 sem winnerId; psql: winner_id nulo e closed_at preenchido; print pr/images/app-fechar-sem-vencedor.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador (partida 93): 'Fechar sem vencedor' → confirmação 'Fechar sem vencedor? / A partida fica no histórico e não conta para o ranking. / Fechar sem vencedor / Voltar' → PATCH /match/finish/93 com corpo só {matchTimeInMinutes, table} (sem winnerId) → 200; psql: winner_id null, closed_at 2026-12-07T08:52:04Z; painel com 'Partida fechada sem vencedor. Está no histórico, fora do ranking.'. Print pr/images/app-fechar-sem-vencedor.png; veredito aprovado com ressalva (peso dos botões → corrigido na rodada 1, ação principal cheia)."
         },
         {
           "id": "C7.4",
@@ -513,11 +529,11 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Rede mostra POST /events com partida_encerrada { resultado: \"vencedor\" | \"sem_vencedor\" }; linha em ux_events no banco local",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Rede: POST /events → 202 após cada encerramento; ux_events local: id 752 partida_encerrada {minutos 25, jogadores 4, resultado 'vencedor'} e id 758 {minutos 12, jogadores 4, resultado 'sem_vencedor'}. API aceita a prop sem mudança (ux-event-service só valida chave/valor curtos)."
         }
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "fase8",
@@ -753,6 +769,12 @@
       "origem": "C6.1",
       "item": "Recomeçar (alto à esquerda) e Encerrar (base) ficam a duas fatias, não diametralmente opostos; o rascunho aprovado tem a mesma disposição. Subtítulo de Salvar: \"salva às\" com a chave ligada e \"às\" com ela desligada.",
       "motivo": "Segue o rascunho aprovado; veredito aprovado com ressalva.",
+      "vai_para": "H.2"
+    },
+    {
+      "origem": "C7.1/C7.3",
+      "item": "Painel \"Quem venceu?\" cobre parte do nome do comandante e do jogador dos assentos vizinhos ao centro (os \"Venceu?\" ficam livres). seat-nova.css passou do aviso de orçamento de 4 kB (5,03 kB; erro só em 8 kB).",
+      "motivo": "Veredito aprovado com ressalva, sem bloqueio; botão principal de \"Fechar sem vencedor\" já reforçado na rodada 1.",
       "vai_para": "H.2"
     }
   ]

@@ -112,3 +112,35 @@
   box-shadow: var(--btn-primary-shadow);
   color: var(--btn-primary-fg);
 }
+
+/* Encerrando (mesa nova): painel estreito no centro; os "Venceu?" ficam nas
+   bordas de fora dos assentos, à mostra dos dois lados. */
+.end-hub {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 60;
+  translate: -50% -50%;
+  width: min(196px, 52vw);
+  padding: 14px;
+  border-radius: 1.125rem;
+  text-align: center;
+}
+.end-hub .restore-btn {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.end-hub-back {
+  margin-top: 4px;
+  min-height: 44px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Ação final de uma confirmação: cheia, para não pesar igual à saída. */
+.restore-btn.strong {
+  border-color: transparent;
+  background: var(--color-gold-300);
+  color: #1a1408;
+}

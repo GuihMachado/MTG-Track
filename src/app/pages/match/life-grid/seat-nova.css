@@ -268,3 +268,78 @@
 /* Dano de comandante: +N é dano levado (vermelho), −N é cura (verde). */
 .seat.nova[data-display='commander'] .nv-delta.pos { color: #ff9aac; }
 .seat.nova[data-display='commander'] .nv-delta.neg { color: #9ee6b4; }
+
+/* Encerrando: a placa escurece; o assento escolhido acende com a confirmação. */
+.nv-end {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(6, 5, 12, 0.72);
+}
+.nv-end.chosen {
+  background: #0e0c18;
+  box-shadow: inset 0 0 0 3px var(--accent);
+  border-radius: inherit;
+}
+.nv-end-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  text-align: center;
+}
+.nv-end-box.quarter {
+  width: 100cqh;
+  height: 100cqw;
+}
+/* "Venceu?" desce para a borda de quem senta: o painel do centro fica livre. */
+.nv-end-box:has(.venceu) {
+  justify-content: flex-end;
+  padding-bottom: 18px;
+}
+.nv-end-title {
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.2;
+  color: #fff;
+}
+.nv-end-sub {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.7);
+}
+.nv-end-btn {
+  min-height: 44px;
+  min-width: 140px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  touch-action: manipulation;
+}
+.nv-end-btn.primary {
+  border-color: transparent;
+  background: var(--color-gold-300);
+  color: #1a1408;
+}
+.nv-end-btn:disabled {
+  opacity: 0.7;
+}
+
+/* Assento fora durante o encerramento: escuro e sem botão nenhum. */
+.seat.nova:has(.nv-end) .nv-revive { visibility: hidden; }
+.nv-end-box > * { flex-shrink: 0; }

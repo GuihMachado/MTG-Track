@@ -178,6 +178,16 @@ export class LifeGrid implements OnDestroy {
   commanderChange = output<{ victimId: number; sourceId: number; delta: number }>();
   /** Mesa nova: "Voltar ao jogo" no assento fora. */
   revive = output<number>();
+  /**
+   * Mesa nova, encerrando: a mesa escurece e cada assento no jogo pergunta
+   * "Venceu?". `picked` é o assento com a confirmação aberta; `sending` trava
+   * o segundo toque enquanto o servidor responde.
+   */
+  ending = input<{ picked: number | null; sending: boolean } | null>(null);
+  /** Toque num assento ("Venceu?") ou "Outro assento" (null). */
+  endPick = output<number | null>();
+  /** "Confirmar vitória" no assento escolhido. */
+  endConfirm = output<number>();
 
   /** Mesa nova: modo de cada assento (ausente = vida). Um modo aberto não sobrevive à recarga. */
   private seatModes = signal<Record<number, SeatMode>>({});
@@ -444,7 +454,7 @@ export class LifeGrid implements OnDestroy {
   }
 
   protected onSeatPointerDown(event: PointerEvent, seat: SeatVM): void {
-    if (this.arranging() || !seat.nova) return;
+    if (this.arranging() || this.ending() || !seat.nova) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const el = event.currentTarget as HTMLElement;
     // Captura: o deslize continua sendo deste assento mesmo se o dedo sair dele.

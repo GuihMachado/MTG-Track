@@ -140,6 +140,15 @@ export class Match implements OnInit, OnDestroy {
   protected restoreChoice = signal<RestoreChoice | null>(null);
   /** Mesa nova: confirmação de "Recomeçar" aberta (texto do copy deck). */
   protected restartAsk = signal<RestartCopy | null>(null);
+  /**
+   * Mesa nova, encerrando: null = jogando. `picked` é o assento com a
+   * confirmação aberta; `noWinner` é a confirmação de fechar sem vencedor.
+   */
+  protected ending = signal<{ picked: number | null; noWinner: boolean } | null>(null);
+  protected endingSeats = computed(() => {
+    const end = this.ending();
+    return end ? { picked: end.picked, sending: this.finishing() } : null;
+  });
   /** Início da partida (ms), para o cronômetro dos comandos. */
   protected startedAt = signal(Date.now());
   private matchId: number | null = null;
@@ -653,7 +662,8 @@ export class Match implements OnInit, OnDestroy {
         return;
       case 'finish':
         this.closeMenu();
-        this.openEndDialog(dialog);
+        if (this.mesa.ligada()) this.startEnding();
+        else this.openEndDialog(dialog);
         return;
       case 'save':
         this.saveTable(true);
@@ -691,6 +701,64 @@ export class Match implements OnInit, OnDestroy {
     }
   }
 
+  /** Mesa nova: ninguém vem marcado; cada assento no jogo pergunta "Venceu?". */
+  protected startEnding(): void {
+    if (this.loading() || this.players().length === 0) return;
+    this.ending.set({ picked: null, noWinner: false });
+  }
+
+  protected pickWinner(seatId: number | null): void {
+    if (this.finishing()) return;
+    this.ending.update(end => (end ? { ...end, picked: seatId } : end));
+  }
+
+  protected askNoWinner(ask: boolean): void {
+    if (this.finishing()) return;
+    this.ending.update(end => (end ? { ...end, noWinner: ask, picked: null } : end));
+  }
+
+  protected leaveEnding(): void {
+    if (!this.finishing()) this.ending.set(null);
+  }
+
+  /**
+   * Mesa nova: grava o encerramento. Com assento, a vitória dele; sem, a
+   * partida fecha fora do ranking (a API aceita sem winnerId desde a fase 2).
+   */
+  protected finishAtSeat(seatId: number | null): void {
+    if (this.matchId === null || this.finishing()) return;
+    const winner = seatId === null ? undefined : this.players().find(p => p.id === seatId);
+    if (seatId !== null && !winner) return;
+    this.finishing.set(true);
+
+    this.matchService.finishMatch(this.matchId, {
+      ...(winner ? { winnerId: winner.userId } : {}),
+      matchTimeInMinutes: this.getElapsedMinutes(),
+      table: toTableState(this.players(), this.startingLife(), this.turn()),
+    }).subscribe({
+      next: () => {
+        this.analytics.track('partida_encerrada', {
+          jogadores: this.players().length,
+          minutos: this.getElapsedMinutes(),
+          resultado: winner ? 'vencedor' : 'sem_vencedor',
+        });
+        this.notify.success(
+          winner
+            ? `Vitória de ${winner.name} registrada.`
+            : 'Partida fechada sem vencedor. Está no histórico, fora do ranking.',
+        );
+        this.clearMatchKeys();
+        this.ending.set(null);
+        this.crownedSeatId.set(winner?.id ?? null);
+        setTimeout(() => this.router.navigate(['/dashboard']), winner ? CROWN_MS : 0);
+      },
+      error: (error) => {
+        this.notify.apiError(error, { fallback: 'Não foi possível encerrar a partida.' });
+        this.finishing.set(false);
+      },
+    });
+  }
+
   protected openEndDialog(dialog: HlmDialog): void {
     if (this.loading() || this.players().length === 0) return;
     // Sugestão: pré-seleciona quem tem mais vida; a escolha final é manual.
@@ -718,6 +786,7 @@ export class Match implements OnInit, OnDestroy {
         this.analytics.track('partida_encerrada', {
           jogadores: this.players().length,
           minutos: this.getElapsedMinutes(),
+          resultado: 'vencedor',
         });
         this.notify.success('Partida encerrada!', {
           description: `Vencedor: ${winner?.name ?? ''}.`
