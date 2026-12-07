@@ -108,3 +108,51 @@
 - Why: a mesa não tem "embaixo"; tocar o assento é apontar, não ler um nome numa roda de lado ou de ponta-cabeça.
 - Rejected: girar a rosca e o diálogo para quem tocou; manter tudo em retrato.
 - Rests on: .impeccable/critique/2026-12-07T05-13-28Z__src-app-pages-match.md, F1 e F4
+
+## 2026-12-07 · A rodada 1 é um teste presencial em duas partes: uma partida real observada e sessões individuais
+- Decided by: Claude (default)
+- Why: as perguntas da mesa só aparecem com quatro pessoas, cartas na mão e quatro ângulos de leitura; montar a mesa e entrar sem convite precisam de tempo medido de uma pessoa só.
+- Rejected: teste remoto (perde o ambiente da mesa); só entrevistas (o backlog já tem hipóteses para testar); teste não moderado (não há protótipo estável para isso).
+- Rests on: docs/ux/backlog.md; docs/ux/context-mtg-track.md, Users
+
+## 2026-12-07 · O moderador da rodada 1 é o próprio desenvolvedor, e o roteiro compensa isso
+- Decided by: Claude (default)
+- Why: não há outra pessoa para conduzir; a abertura diz que o teste é do app, o moderador não ajuda durante as tarefas e um observador separado dá a segunda nota de gravidade.
+- Rejected: adiar até haver um moderador neutro.
+- Rests on: docs/ux/plano-teste-r1.md, Logística
+
+## 2026-12-07 · Acessibilidade com leitor de tela fica fora da rodada 1
+- Decided by: Claude (default)
+- Why: nenhum participante disponível usa leitor de tela; os itens 11 a 15 do backlog pedem uma sessão própria.
+- Rejected: simular leitor de tela com participantes que não o usam no dia a dia.
+- Rests on: docs/ux/backlog.md, Onda 3
+
+## 2026-12-07 · O backlog muda com a rodada 1: vencedor marcado e modo de contador viram críticos, dano de comandante sobe para a onda 1, montar a mesa desce para menor
+- Decided by: Claude (default)
+- Why: na partida de 5 jogadores, o grupo confirmou o vencedor marcado sem conferir, marcou outro contador achando que era veneno e travou no dano de comandante nas quatro frentes; a mesa de 5 foi montada sem problema.
+- Rejected: manter a ordem da Fase 1 sem os achados.
+- Rests on: docs/ux/pesquisa-r1.md
+
+## 2026-12-07 · O assento passa a se identificar pelo comandante
+- Decided by: Claude (default), a partir da sugestão do grupo no teste
+- Why: com 5 assentos o nome do jogador some a distância, e a arte do comandante, o ponto elogiado, já é o que cada um reconhece como o seu lugar.
+- Rejected: só aumentar o nome do jogador.
+- Rests on: docs/ux/pesquisa-r1.md, "A mesa não se lê a partir do lugar de cada jogador"
+
+## 2026-12-07 · O brief da Fase 2 é a mesa centrada no assento, e a acessibilidade da onda 3 entra junto
+- Decided by: Claude (default)
+- Why: o teste mostrou o atrito dentro da partida, não na entrada; refazer os comandos do assento sem alternativa a gesto e sem anúncio ao leitor de tela criaria a dívida de novo.
+- Rejected: brief da entrada sem convite (funcionou no teste); deixar a onda 3 para depois da Fase 4.
+- Rests on: docs/ux/pesquisa-r1.md; docs/ux/brief-mesa-assento.md
+
+## 2026-12-07 · Partida fechada sem vencedor fica no histórico, fora do ranking
+- Decided by: Guilherme
+- Why: o histórico guarda o que a mesa jogou; o ranking só conta partidas com vencedor escolhido.
+- Rejected: apagar a partida do histórico.
+- Rests on: docs/ux/brief-mesa-assento.md
+
+## 2026-12-07 · Qualquer pessoa à mesa encerra ou fecha a partida sem vencedor
+- Decided by: Guilherme
+- Why: o celular é compartilhado, e quem montou a mesa pode estar longe dele.
+- Rejected: só a conta que iniciou a partida.
+- Rests on: docs/ux/context-mtg-track.md, Users

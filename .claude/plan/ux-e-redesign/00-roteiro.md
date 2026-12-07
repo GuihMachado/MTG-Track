@@ -216,3 +216,20 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
 - **Itens da Fase 0 que já entraram no backlog da Fase 1:**
   - contraste de `--text-faint` (2,83:1) e `--foreground-subtle` (3,65:1);
   - LCP acima de 2,5 s nas telas de entrada.
+
+### Fase 2 (2026-12-07)
+
+- **Feito:** plano do teste de usabilidade em `docs/ux/plano-teste-r1.md`. Uma partida real observada (tarefas A1 a A8) e sessões individuais (B1 e B2), com 4 jogadores da Magicria e 1 ou 2 de fora.
+- **Falta:**
+  - você conduz o piloto e as sessões;
+  - a síntese em `docs/ux/pesquisa-r1.md`;
+  - o brief da entrada sem convite (`/strategize`), depois da pesquisa.
+- **Atualização (2026-12-07):** o teste já tinha sido feito pelo grupo; a síntese está em `docs/ux/pesquisa-r1.md`, e o backlog foi ajustado aos achados.
+  - **Confirmados:** os críticos da mesa (sair sem vencedor, vencedor marcado, contadores), o dano de comandante e a leitura de longe.
+  - **Rebaixados:** montar a mesa e a entrada sem convite.
+  - **Falta:** o brief da mesa centrada no assento (`/strategize`), que substitui o brief da entrada sem convite.
+- **Fase 2 fechada (2026-12-07):**
+  - brief em `docs/ux/brief-mesa-assento.md`;
+  - partida fechada sem vencedor fica no histórico, fora do ranking;
+  - qualquer pessoa à mesa encerra.
+- **Próxima:** Fase 3, começando pelo fluxo da mesa (`/journey`).

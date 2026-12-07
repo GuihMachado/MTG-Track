@@ -1,11 +1,12 @@
-# Backlog de UX (Fase 1)
+# Backlog de UX
 
 Cada linha aponta o achado completo:
 - [aval]: [avaliação da Mesa e da Entrada](avaliacao-mesa-entrada.md);
 - [a11y]: [acessibilidade](a11y-fase1.md);
 - [dados]: [dados extremos e comportamento nativo](dados-e-nativo-fase1.md);
 - [crítica]: [crítica do Impeccable](../../.impeccable/critique/2026-12-07T05-13-28Z__src-app-pages-match.md), 22/40;
-- [base]: [linha de base](baseline-2026-12.md).
+- [base]: [linha de base](baseline-2026-12.md);
+- [teste]: [pesquisa de usabilidade, rodada 1](pesquisa-r1.md).
 
 Gravidade:
 - **crítico:** impede a tarefa ou grava dado errado;
@@ -19,11 +20,12 @@ Gravidade:
 
 | # | Problema | Gravidade | Viola | Quem corrige | Fonte |
 |---|---|---|---|---|---|
-| 1 | A mesa só se fecha declarando um vencedor; não dá para descartar a partida nem sair dela e voltar | crítico | controle e liberdade; prevenção de erros | `/journey` | [aval] |
-| 2 | O encerramento já vem com o vencedor marcado e oferece o eliminado como vencedor | maior | prevenção de erros | `/journey` | [aval], [crítica] F13 |
-| 3 | Veneno, energia e outros contadores só nascem por deslize, e quem não consegue deslizar não os registra | crítico | WCAG 2.5.1 Gestos de ponteiro | `/journey` + `/include` | [a11y] 1 |
-| 4 | O modo de contador parece o de vida (mesmo numeral, rótulo de 10px) e não volta sozinho para vida | maior | visibilidade do estado; prevenção de erros | `/journey` | [crítica] F3 |
-| 5 | Os sinais − e + somem a 32% de opacidade, e cada toque vale só 1 ponto (um ataque de 7 pede 7 toques) | maior | reconhecer em vez de lembrar; eficiência | `/impeccable layout` + `/journey` | [crítica] F2, F14 |
+| 1 | A mesa só se fecha declarando um vencedor; não dá para descartar a partida nem sair dela e voltar. No teste, a mesa travou ao precisar sair sem vencedor | crítico | controle e liberdade; prevenção de erros | `/journey` | [aval], [teste] |
+| 2 | O encerramento já vem com o vencedor marcado e oferece o eliminado como vencedor. No teste, confirmaram o marcado sem conferir | crítico | prevenção de erros | `/journey` | [aval], [crítica] F13, [teste] |
+| 3 | Veneno, energia e outros contadores só nascem por deslize. No teste, o grupo achou por acaso, e quem não consegue deslizar não os registra | crítico | descoberta; WCAG 2.5.1 Gestos de ponteiro | `/journey` + `/include` | [a11y] 1, [teste] |
+| 4 | O modo de contador parece o de vida (mesmo numeral, rótulo de 10px) e não volta sozinho para vida. No teste, marcaram outro contador achando que era veneno | crítico | visibilidade do estado; prevenção de erros | `/journey` | [crítica] F3, [teste] |
+| 20 | O dano de comandante não é encontrado na rosca, a origem aparece pelo comandante sem o jogador, são 4 passos e os nomes saem cortados e de lado. No teste, travou nas quatro frentes | maior | descoberta; eficiência; consistência | `/journey` | [aval], [dados] 3, [teste] |
+| 5 | A variação de vida some rápido demais para a mesa conferir; os sinais − e + somem a 32% de opacidade; cada toque vale 1 ponto. No teste, a mesa pediu a variação por mais tempo e segurar para ±5 | maior | visibilidade do estado; eficiência | `/impeccable layout` + `/journey` | [crítica] F2, F14, [teste] |
 
 ### Onda 2: a mesa precisa ser lida de qualquer lado
 
@@ -31,7 +33,8 @@ Gravidade:
 |---|---|---|---|---|---|
 | 6 | A rosca e o diálogo de encerrar abrem sempre em retrato, de lado ou de ponta-cabeça para quem está à mesa | maior | correspondência com o mundo real | `/impeccable shape` | [crítica] F1 |
 | 7 | Nos submenus da rosca, as fatias seguem a ordem da lista, não o lugar de cada jogador na mesa | maior | correspondência com o mundo real; memória | `/impeccable shape` | [crítica] F4 |
-| 8 | Texto de 7 a 10px na mesa: nome do assento, "FORA", "TURNO", rótulo do modo | maior | WCAG 1.4.4; legibilidade a distância | `/impeccable typeset` | [crítica] F6, F8, F9; [a11y] 11 |
+| 8 | Texto de 7 a 10px na mesa: nome do assento, "FORA", "TURNO", rótulo do modo. No teste, com 5 jogadores, vidas, contadores, nomes e quem está fora eram difíceis de ler do próprio lugar | maior | WCAG 1.4.4; legibilidade a distância | `/impeccable typeset` | [crítica] F6, F8, F9; [a11y] 11; [teste] |
+| 43 | O assento se identifica pelo nome do jogador, em 10px, e não pelo comandante que a mesa reconhece; o grupo sugeriu identificar o assento pelo comandante | maior | reconhecer em vez de lembrar | `/impeccable shape` | [teste] |
 | 9 | Nomes longos cortados sem reticências no assento, despejados inteiros no centro da rosca e cortados por contagem fixa nas fatias (a legenda do dano perde a vítima) | maior | prevenção de erros | `/fortify` | [dados] 1, 2, 3 |
 | 10 | A mesa não diz de quem é a vez, só o número do turno | menor | visibilidade do estado | `/journey` | [crítica] F6 |
 
@@ -49,11 +52,10 @@ Gravidade:
 
 | # | Problema | Gravidade | Viola | Quem corrige | Fonte |
 |---|---|---|---|---|---|
-| 16 | Montar a mesa de toda noite custa uma dúzia de toques: 2 assentos, sem o dono, sem a última mesa, com ciclos cegos de vida inicial e primeiro turno | maior | eficiência; reconhecer em vez de lembrar | `/journey` | [aval]; [crítica] F12 |
+| 16 | Montar a mesa custa uma dúzia de toques: 2 assentos, sem o dono, sem a última mesa, com ciclos cegos de vida inicial e primeiro turno. No teste, a mesa de 5 foi montada sem problema | menor | eficiência; reconhecer em vez de lembrar | `/journey` | [aval]; [crítica] F12; [teste] |
 | 17 | Com mesa aberta, a ação principal do painel leva a outra partida, e a volta é um "Voltar" âmbar ambíguo | maior | visibilidade do estado | `/journey` | [crítica] F17 |
 | 18 | Playgroup sem outros jogadores vira beco sem saída na nova partida, com aviso de "cadastrar" | maior | ajudar a recuperar de erros | `/fortify` | [dados] 7 |
 | 19 | O assento incompleto não é apontado; o aviso é um toast genérico | menor | ajudar a recuperar de erros | `/fortify` | [aval] |
-| 20 | Dano de comandante pela rosca leva 4 toques, e a origem aparece pelo nome do comandante, não do jogador | menor | eficiência; consistência | `/journey` | [aval] |
 
 ### Onda 5: sistema visual (entra na Fase 5)
 
@@ -74,7 +76,7 @@ Gravidade:
 | 28 | Erros de validação mudos para o leitor de tela; erro da API só no toast; confirmações destrutivas em toast que some em 10s | maior | WCAG 3.3.1; 2.2.1 | `/include` + `/articulate` | [a11y] 8, 9 |
 | 29 | Histórico de partidas e grade da coleção chegam e são desenhados inteiros; o painel baixa tudo para mostrar 5 | maior | desempenho | `/impeccable optimize` | [dados] 6, 11 |
 | 30 | LCP de 3,2 a 3,8 s nas telas de entrada; 120 KiB de JS sem uso | maior | Web Vitals | `/impeccable optimize` | [base] |
-| 31 | Os gestos-chave (deslize, toque duplo, segurar) não são ensinados em lugar nenhum | maior | ajuda e documentação | `/impeccable onboard` | [crítica] H10 |
+| 31 | Os gestos-chave (deslize, toque duplo, segurar) não são ensinados em lugar nenhum. No teste, os contadores foram achados por acaso | maior | ajuda e documentação | `/impeccable onboard` | [crítica] H10; [teste] |
 | 32 | "Encerrar" encostado em "Vidas" e "Turno" numa roda de 8 fatias | menor | prevenção de erros | `/impeccable distill` | [crítica] F11 |
 | 33 | Seletor de deck: os símbolos de mana espremem o nome ("Atraxa Su…"); na linha de partida, o selo "de {dono}" apaga comandante e duração | menor | legibilidade | `/fortify` | [dados] 4, 5 |
 | 34 | Mesa de 6 em celular baixo: contadores em várias linhas e vida de 4 dígitos estouram a placa | menor | layout | `/fortify` | [dados] 8 |
