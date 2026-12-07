@@ -558,7 +558,7 @@
       "id": "doc",
       "title": "Documentação",
       "file": "fase08-doc.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "CD.1",
@@ -567,8 +567,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git diff de docs/ux/*-montar-mesa.md com cada divergência resolvida ou listada em residuos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "git diff de docs/ux/journey-, states- e copy-montar-mesa.md (commit da fase doc no MTG-ui): vida em grupo de rádio; Primeiro turno ainda mini-cartão (R11); faltas só depois do primeiro toque em Começar, todas marcadas, foco no seletor que falta, anúncio \"Faltam N assentos…\"/\"Falta 1 assento…\"; repetido na hora, linha no assento de número maior; só você com um assento, sem Adicionar, convite dentro da placa e /playgroup#convite, Começar apagado; esqueleto de 3 placas; novo estado \"Servidor recusa ao abrir\" com textos; sessão expirada pelo aviso global (R9); \"Montagem anterior de volta.\" depois de Desfazer; ação Desfazer sem o nome longo (R4); rótulo do deck usa o nome do deck. Divergências mantidas registradas em residuos (R3, R4, R7, R8, R9, R11)."
         },
         {
           "id": "CD.2",
@@ -577,8 +577,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git diff do MTG/README.md",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "MTG/README.md (commit 821eec8, pushado): seção Playgroups ganhou \"GET /match/user/:userId?limit=N devolve só as N partidas mais recentes (por id), N de 1 a 50; acima de 50 vale 50; inválido ou menor que 1 é ignorado. A Nova partida usa ?limit=1.\""
         },
         {
           "id": "CD.3",
@@ -587,8 +587,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git diff de .claude/plan/ux-e-redesign/00-roteiro.md",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": ".claude/plan/ux-e-redesign/00-roteiro.md, Fase 3 — Onda 4: linha \"Implementação (2026-12-07)\" com as fases 1–7 feitas atrás da chave montarMesa (desligada em produção) e \"Próxima: revisão do código e inspeção humana com a virada (H.4), que fica com Guilherme\"."
         }
       ]
     },
@@ -756,6 +756,13 @@
       "item": "A API local de QA roda sem PLAYGROUPS_ENFORCED; os testes de playgroup usaram uma segunda API local (porta 3002) com a chave ligada e o front de dev apontado para ela só durante o teste.",
       "porque": "Registro de método, para a inspeção repetir.",
       "impacto": "Nenhum no produto."
+    },
+    {
+      "id": "R11",
+      "fase": "fase8",
+      "item": "Primeiro turno continua o mini-cartão que alterna Sortear/Eu escolho com um toque; o copy deck pede o grupo de opções \"Sortear · Eu escolho\".",
+      "porque": "Fora dos critérios das fases 5–7 (só a vida virou grupo de rádio); achado ao reler o copy deck na fase doc.",
+      "impacto": "Baixo: as duas opções seguem a um toque."
     }
   ]
 }

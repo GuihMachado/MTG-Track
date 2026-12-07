@@ -53,8 +53,8 @@ Se você já jogou neste playgroup, um cartão **Mesma mesa da última vez** apa
 Cada assento é um grupo com o rótulo "Assento N" e tem dois seletores: jogador e deck. O X remove o assento.
 
 Ajustes da mesa:
-- **Vida inicial:** os valores ficam à vista (20, 30, 40, 50), e um toque escolhe. Hoje é um ciclo cego.
-- **Primeiro turno:** Sortear ou Eu escolho, como hoje.
+- **Vida inicial:** os valores ficam à vista (20, 30, 40, 50), num grupo de rádio, e um toque escolhe (antes era um ciclo cego).
+- **Primeiro turno:** Sortear ou Eu escolho, ainda no mini-cartão que alterna com um toque (o grupo "Sortear · Eu escolho" do copy deck ficou para depois: resíduo R11 do plano montar-mesa).
 - **4Fun:** como hoje.
 
 Saídas:
@@ -64,21 +64,23 @@ Saídas:
 
 ### 4. Assento incompleto
 Existe porque o toast genérico não diz o que falta. Ao tocar em Começar partida com algum assento incompleto:
-1. a tela rola até o primeiro assento incompleto e põe o foco nele;
-2. o assento ganha uma marca na borda e uma linha logo abaixo do seletor que falta: "Falta escolher o deck" ou "Falta escolher o jogador";
-3. o leitor de tela anuncia "Assento 3: falta escolher o deck".
+1. a tela rola até o primeiro assento incompleto e põe o foco no seletor que falta;
+2. todos os assentos incompletos ganham a marca (borda e anel da placa em cor de perigo) e uma linha embaixo dos seletores: "Falta escolher o deck" ou "Falta escolher o jogador";
+3. o leitor de tela anuncia "Faltam 2 assentos. Assento 3: falta escolher o deck." (com um só: "Falta 1 assento. …").
+
+Antes do primeiro toque em Começar, jogador ou deck vazio não aparecem marcados: a montagem não acusa erro no meio do caminho.
 
 O botão Começar partida continua ativo, para que o toque sempre explique o que falta. A marca some assim que o assento fica completo.
 
-Jogador repetido segue a mesma regra: os dois assentos ficam marcados com "Ana já está no assento 1".
+Jogador repetido aparece na hora, sem esperar Começar: os dois assentos ficam marcados, e a linha "Ana já está no assento 1" vai no assento de número maior.
 
 ### 5. Playgroup só com você
 Existe porque o aviso atual manda "cadastrar" jogadores, um caminho que não existe mais. Quando a lista de jogadores do playgroup tem só você, o assento 2 vira um estado vazio:
 - **Título:** "Só você no Magicria por enquanto".
 - **Texto:** "Convide quem joga com você. Quem entrar pelo link já aparece aqui."
-- **Ação:** **Convidar a mesa**, que abre a gestão do playgroup no convite.
+- **Ação:** **Convidar a mesa**, dentro da mesma placa, que abre a gestão do playgroup já rolada até o Link de convite (`/playgroup#convite`).
 
-O assento 1 continua com você, e Começar partida fica desabilitado com o motivo à vista.
+O assento 1 continua com você e é o único: Adicionar jogador não aparece. Começar partida fica desabilitado, com texto e ícone apagados e o nome acessível "Começar partida: convide alguém para jogar".
 
 Saídas:
 - Convidar a mesa → convite do playgroup;

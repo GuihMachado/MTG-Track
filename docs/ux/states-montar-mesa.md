@@ -15,13 +15,14 @@ Estados que o [fluxo de montar a mesa](journey-montar-mesa.md) não desenha. Com
 ### Nova partida
 | Estado | Onde | O que a pessoa vê e pode fazer | Recuperação e tempos | Severidade |
 |---|---|---|---|---|
-| Carregando | Abrir a Nova partida | Os assentos aparecem em esqueleto até a lista de jogadores e a última mesa chegarem juntas. O cartão "Mesma mesa da última vez" entra no mesmo quadro que os assentos, sem empurrar a tela depois. | Se a última mesa não chegar e os jogadores sim, a tela abre sem o cartão. | Minor |
+| Carregando | Abrir a Nova partida | Três placas em esqueleto até a lista de jogadores, os decks e a última mesa chegarem juntos. O cartão "Mesma mesa da última vez" entra no mesmo quadro que os assentos, sem empurrar a tela depois. | Se a última mesa não chegar e os jogadores sim, a tela abre sem o cartão. | Minor |
 | Sem rede ao abrir | Abrir a Nova partida sem conexão | No lugar dos assentos: "Sem conexão" / "Para começar uma partida, a rede precisa estar de volta." com o botão Tentar de novo. Se houver mesa aberta neste celular, o link Voltar à mesa aparece junto. | Tentar de novo refaz a busca; com a rede de volta, a tela abre sozinha. | Major |
+| Servidor recusa ao abrir | A carga falha com resposta do servidor (não é falta de rede) | A mesma placa, com "Não foi possível abrir a montagem" / "O servidor não respondeu. Tente de novo em instantes." e Tentar de novo. | Tentar de novo refaz a carga. | Minor |
 | Rede cai ao começar | Toque em Começar partida sem conexão | A tela fica como está, com tudo escolhido. Uma linha acima do botão: "Sem conexão. Nada foi perdido: toque de novo quando a rede voltar." | O próximo toque tenta de novo. | Major |
 | Começando | Toque em Começar partida | O botão mostra "Iniciando…" e um segundo toque não faz nada, para não criar duas partidas. | — | Major |
 | Erro do servidor ao começar | A API recusa ou falha | A mesma linha acima do botão: "Não foi possível começar a partida. Tente de novo." A tela não perde nada. | Novo toque. | Major |
 | Começar com mesa aberta neste celular | Nova partida enquanto este celular guarda outra mesa aberta | Antes de criar a nova, o app envia ao servidor a mesa aberta, que pode ter até 10 minutos sem salvar. Só depois a mesa nova toma o lugar dela no celular. A pessoa vê só o "Iniciando…" de sempre. Hoje a mesa nova sobrescreve a do celular sem salvar a anterior. | Se o envio da mesa aberta falhar, a partida nova não é criada, e a linha acima do botão explica: "Não foi possível salvar a mesa aberta. Tente de novo." | Critical |
-| Sessão expirada | Começar partida com a sessão vencida | Aviso com o botão Entrar. Depois do PIN, a pessoa volta à Nova partida, que abre do zero. | A montagem não é guardada: refazê-la custa poucos toques com a última mesa. | Minor |
+| Sessão expirada | Começar partida com a sessão vencida | Vale o aviso global da sessão expirada, que leva ao login. A volta à Nova partida depois do PIN ainda não existe (resíduo R9 do plano montar-mesa). | A montagem não é guardada: refazê-la custa poucos toques com a última mesa. | Minor |
 | Movimento reduzido | Rolar até o assento incompleto, cartão da última mesa | A rolagem é direta, sem animação. | — | Minor |
 
 ### Última mesa
@@ -30,7 +31,7 @@ Estados que o [fluxo de montar a mesa](journey-montar-mesa.md) não desenha. Com
 | Primeira partida no playgroup | Nunca jogou neste playgroup | O cartão não aparece. A tela abre com você no assento 1 e um assento vazio. | — | Minor |
 | Jogador saiu do playgroup | A última mesa tinha alguém que não é mais membro | O cartão mostra esse assento apagado, com o nome dele riscado. Ao repor, o assento vem vazio e marcado: "Bruno não está mais no Magicria". | Escolher outro jogador ou remover o assento. | Major |
 | Deck não existe mais | Deck apagado, ou emprestado de alguém que saiu | Ao repor, o assento vem com o jogador e marcado: "O deck Krenko não existe mais. Escolha outro." | O seletor de deck abre na lista do jogador. | Major |
-| Montagem já começada | Toque em "Mesma mesa da última vez" depois de mexer nos assentos | Os assentos são trocados pelos da última mesa. Um aviso curto oferece Desfazer por 6 s. | Desfazer volta exatamente como estava. | Minor |
+| Montagem já começada | Toque em "Mesma mesa da última vez" depois de mexer nos assentos | Os assentos são trocados pelos da última mesa. Um aviso curto oferece Desfazer por 6 s. | Desfazer volta exatamente como estava, com o cartão de volta; o leitor de tela ouve "Montagem anterior de volta." | Minor |
 | Você sem deck | Primeira vez, sem nenhum deck seu | Você vem no assento 1 com o seletor de deck mostrando "Você ainda não tem deck." e Novo deck, como hoje. | Criar o deck pela folha que já existe. | Minor |
 
 ### Assentos e playgroup
@@ -38,9 +39,9 @@ Estados que o [fluxo de montar a mesa](journey-montar-mesa.md) não desenha. Com
 |---|---|---|---|---|
 | Assento incompleto | Começar partida com jogador ou deck faltando | A tela rola até o primeiro assento incompleto e põe o foco nele. A borda é marcada e uma linha diz o que falta. O leitor de tela anuncia "Assento 3: falta escolher o deck". | A marca some assim que o assento fica completo. | Major |
 | Vários incompletos | Mais de um assento faltando | Todos ganham a marca de uma vez. Rolagem e foco vão para o primeiro. | Cada um se desmarca sozinho ao ficar completo. | Minor |
-| Jogador repetido | O mesmo jogador em dois assentos | Os dois assentos são marcados: "Ana já está no assento 1". | Trocar o jogador de um deles. | Major |
+| Jogador repetido | O mesmo jogador em dois assentos | Na hora, os dois assentos são marcados; a linha "Ana já está no assento 1" vai no de número maior. | Trocar o jogador de um deles. | Major |
 | Mesa cheia | Seis assentos | "Adicionar jogador" some, e a linha "6 de 6 lugares na mesa" diz o porquê. Hoje um toast avisa depois do toque. | Remover um assento traz o botão de volta. | Cosmetic |
-| Playgroup só com você | Lista de jogadores só com o dono | O assento 2 vira o convite "Só você no Magicria por enquanto", com Convidar a mesa. Começar partida fica desabilitado com o motivo à vista. | Quem entra pelo link aparece na lista ao voltar à tela. | Major |
+| Playgroup só com você | Lista de jogadores só com o dono | O assento 2 vira o convite "Só você no Magicria por enquanto", com Convidar a mesa; Adicionar jogador não aparece. Começar partida fica desabilitado e apagado, com o motivo no nome acessível. | Quem entra pelo link aparece na lista ao voltar à tela. | Major |
 | Playgroup só com você, sem rede | Mesmo caso, sem conexão | Vale o estado "Sem rede ao abrir", que vem antes. | — | Minor |
 
 ## Edge Cases

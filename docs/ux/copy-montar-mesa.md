@@ -66,7 +66,8 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Assento de quem saiu | ~~Bruno~~ ⇄ | "Bruno não está mais no playgroup" ⇄ |
 | Depois de repor | — | "Mesa repetida. 4 assentos prontos." ⇄ |
 | Aviso, se a montagem já tinha começado | Mesa trocada pela da última vez. | o mesmo |
-| Ação do aviso | Desfazer | "Desfazer e voltar à montagem anterior" |
+| Ação do aviso | Desfazer | "Desfazer e voltar à montagem anterior" (hoje lido como "Desfazer": resíduo R4) |
+| Depois de Desfazer | — | "Montagem anterior de volta." |
 
 ### Assento
 | Elemento | Texto visível | Leitor de tela |
@@ -76,7 +77,7 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Seletor de jogador, escolhido | Ana ⇄ | "Jogador do assento 2: Ana" ⇄ |
 | Seletor de deck, vazio | Escolher deck | "Deck do assento 2: escolher" ⇄ |
 | Seletor de deck, sem jogador | Escolha o jogador primeiro | "Deck do assento 2: escolha o jogador primeiro" ⇄ |
-| Seletor de deck, escolhido | Krenko ⇄ | "Deck do assento 2: Krenko, de Ana" ⇄ |
+| Seletor de deck, escolhido | Krenko ⇄ | "Deck do assento 2: Krenko, de Ana" ⇄ (o nome do deck, como aparece no seletor) |
 | Deck emprestado | Krenko · de Bruno ⇄ | "Deck do assento 2: Krenko, emprestado de Bruno" ⇄ |
 | Remover | ✕ | "Remover Ana do assento 2" ⇄ / sem jogador: "Remover o assento 2" |
 | Você no assento 1 | Guilherme ⇄ (o seu nome, como em qualquer assento) | "Jogador do assento 1: Guilherme" ⇄ |
@@ -89,7 +90,7 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Vida inicial, rótulo | Vida inicial | Rótulo do grupo de opções |
 | Vida inicial, opções | 20 · 30 · 40 · 50 | "40, selecionado" |
 | Primeiro turno, rótulo | Primeiro turno | Rótulo do grupo de opções |
-| Primeiro turno, opções | Sortear · Eu escolho | — |
+| Primeiro turno, opções | Sortear · Eu escolho (hoje o mini-cartão alterna com um toque: resíduo R11) | — |
 | 4Fun | Partida 4Fun | — |
 | 4Fun, apoio | Entra no histórico, fica fora do ranking. | — |
 
@@ -112,6 +113,7 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Jogador saiu do playgroup | Bruno não está mais no Magicria ⇄ | "Assento 2: Bruno não está mais no Magicria. Escolha outro jogador." ⇄ |
 | Deck não existe mais | O deck Krenko não existe mais. Escolha outro. ⇄ | "Assento 2: o deck Krenko não existe mais. Escolha outro." ⇄ |
 | Vários faltando | — | "Faltam 2 assentos. Assento 3: falta escolher o deck." ⇄ |
+| Um faltando | — | "Falta 1 assento. Assento 3: falta escolher o deck." ⇄ |
 
 ### Playgroup só com você
 | Elemento | Texto visível | Leitor de tela |
@@ -130,7 +132,9 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Rede cai ao começar | Sem conexão. Nada foi perdido: toque de novo quando a rede voltar. | o mesmo |
 | Erro do servidor | Não foi possível começar a partida. Tente de novo. | o mesmo |
 | Mesa aberta não salvou | Não foi possível salvar a mesa aberta. Tente de novo. | o mesmo |
-| Sessão expirada | Sua sessão expirou. Entre de novo para começar a partida. | o mesmo |
+| Servidor recusa ao abrir, título | Não foi possível abrir a montagem | — |
+| Servidor recusa ao abrir, texto | O servidor não respondeu. Tente de novo em instantes. | — |
+| Sessão expirada | Sua sessão expirou. Entre de novo para começar a partida. (ainda não usado: vale o aviso global da sessão, resíduo R9) | o mesmo |
 | Sessão expirada, botão | Entrar | — |
 
 ### Textos que saem

@@ -264,3 +264,5 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
   - sem faixa de mesa aberta na Nova partida.
 - **Risco crítico achado:** começar partida nova sobrescreve a mesa aberta do celular sem salvá-la. O desenho salva a mesa aberta antes de criar a nova.
 - **Rascunhos aprovados por Guilherme em 2026-12-07.** Plano de implementação atrás da chave `montarMesa` em `.claude/plan/montar-mesa/` (10 fases, prompt de execução em `PROMPT-execucao.md`).
+- **Implementação (2026-12-07):** fases 1 a 7 do plano feitas, verificadas e pushadas atrás da chave `montarMesa` (ligada em desenvolvimento, desligada em produção): salvar a mesa aberta antes da nova, `?limit` no histórico (API), cartão "Mesa aberta" no painel, "Mesma mesa da última vez", vida à vista e avisos no assento, playgroup só com você, sem rede e erros. Docs de UX atualizados ao construído; resíduos R1–R11 em `plan.json`.
+- **Próxima:** revisão do código (fase revisao) e inspeção humana com a virada da chave em produção (H.4), que fica com Guilherme.
