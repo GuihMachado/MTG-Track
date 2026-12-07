@@ -73,7 +73,7 @@
             @case ('out') {
               <div class="nv-out">
                 <span class="nv-fora" aria-hidden="true">FORA</span>
-                <span class="nv-reason" aria-hidden="true">{{ nv.outReason }}@if (nv.outReason !== 'Vida 0') { · {{ seat.player.life }} de vida }</span>
+                <span class="nv-reason" aria-hidden="true">{{ nv.outReason }}@if (!nv.outReason.startsWith('Vida ')) { · {{ seat.player.life }} de vida }</span>
                 @if (!arranging()) {
                   <button type="button" class="nv-revive"
                           [attr.aria-label]="'Voltar ' + seat.player.name + ' ao jogo com 1 de vida'"
@@ -94,13 +94,13 @@
                   }
                   @case ('commander') {
                     <span class="nv-lines">
-                      <span class="nv-title nv-clamp">{{ nv.source?.commander }}</span>
+                      <span class="nv-title nv-clamp">{{ nv.source?.heading }}</span>
                       <span class="nv-sub">de {{ nv.source?.owner }}</span>
                     </span>
                   }
                   @default {
                     <span class="nv-lines">
-                      <span class="nv-cmd nv-clamp">{{ seat.player.commander || seat.player.name }}</span>
+                      <span class="nv-cmd nv-clamp">{{ nv.heading }}</span>
                       @if (!nv.dense) {
                         <span class="nv-sub">{{ seat.player.name }}</span>
                       }

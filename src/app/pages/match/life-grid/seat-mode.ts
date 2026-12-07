@@ -199,7 +199,7 @@ export class SeatPointers {
   }
 }
 
-/** Quanto um ajuste de fato anda: vida e contadores param no 0 (0 = nada a fazer). */
+/** Quanto um ajuste de contador de fato anda: para no 0 (0 = nada a fazer). A vida não passa por aqui. */
 export function flooredDelta(current: number, delta: number): number {
   return Math.max(0, current + delta) - current;
 }

@@ -13,7 +13,7 @@ export function isOpen(match: MatchLike): boolean {
   return !match.closedAt && !match.winner;
 }
 
-/** Encerrada sem vencedor: fica no histórico, fora do ranking e das estatísticas. */
+/** Encerrada sem vencedor: descartada — a API a tira das listas; fora do ranking e das estatísticas. */
 export function isClosedWithoutWinner(match: MatchLike): boolean {
   return !!match.closedAt && !match.winner;
 }

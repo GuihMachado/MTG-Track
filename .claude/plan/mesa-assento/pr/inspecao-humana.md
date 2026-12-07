@@ -21,6 +21,18 @@ Tudo em `pr/images/`. Os prints `app-*` estão em retrato (375×812 @2x). Os ras
 
 Também há prints extras: `app-recomecar.png` × `rascunho-recomecar.png`, `app-rosca-abrindo-*` e `app-mesa-chave-desligada*.png` (a mesa antiga intacta).
 
+## Respostas da inspeção (2026-12-07) e prints novos
+
+| Origem | Resposta | O que mudou | Print novo |
+|---|---|---|---|
+| C3.2 | Partida sem vencedor é descartada, sem cartão | API tira a partida das listas; copy fala em descartar | `app-historico-sem-descartada.png` (as três sem vencedor de Ana somem) |
+| C4.5/C4.6 | Só o primeiro nome do comandante | Mesa de 5 e 6: "Atraxa", "Meren", "Edgar"… | `app-assento-vida-5-primeiro-nome.png` |
+| C5.2 | Comportamento esperado | — | — |
+| C6.1 | Aprovado | — | — |
+| H.3 vida | Vida negativa; dano de comandante não | Vida passa de 0 (passo de 5, dano de comandante); fora mostra "Vida −2" | — |
+| H.3 Recomeçar | Fecha a atual e abre nova com os mesmos jogadores e decks | Nova partida, mesma ordem e cores, relógio do zero | — |
+| H.3 logout | Sobreviver | Confirmação de saída avisa que o resultado fica guardado | — |
+
 ## H.T — toque e deslize no celular real
 
 1. No próprio celular, abra o app de produção (Vercel), logado, com **`?mesa=nova`** no endereço, por exemplo `/play?mesa=nova`. O front com a mesa nova já está publicado atrás da chave. O `?mesa=nova` fica gravado no aparelho e vale até você abrir com `?mesa=antiga`. Antes da virada, a API de produção ainda não fecha partida sem vencedor: no H.T, encerre **com** vencedor, ou encerre a partida de teste pela mesa antiga.

@@ -98,3 +98,16 @@ export function shortCommander(name: string | null | undefined): string {
   const head = (name ?? '').split(/,|\/\//)[0]!.trim();
   return head || (name ?? '').trim();
 }
+
+const LEADING_ARTICLE = /^(the|a|an)$/i;
+
+/**
+ * Só o primeiro nome do comandante, para a mesa de 5 e 6: "Edgar Markov" →
+ * "Edgar", "Atraxa, Praetors' Voice" → "Atraxa", "The Ur-Dragon" → "Ur-Dragon"
+ * (o artigo do começo não é nome).
+ */
+export function firstCommanderName(name: string | null | undefined): string {
+  const words = shortCommander(name).split(/\s+/).filter(Boolean);
+  const first = words.find((word, i) => !(i === 0 && words.length > 1 && LEADING_ARTICLE.test(word)));
+  return first ?? '';
+}

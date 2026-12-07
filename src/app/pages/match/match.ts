@@ -26,7 +26,7 @@ import { MesaAssentoFlag } from './mesa-assento.flag';
 import { isOpen } from '../../shared/match-status';
 import { revived } from './life-grid/seat-out';
 import { restartCopy, RestartCopy, restartSeats } from './restart';
-import { Subscription, timeout } from 'rxjs';
+import { Subscription, switchMap, tap, timeout } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   closedResult,
@@ -39,7 +39,7 @@ import {
   keepsInQueue,
   queuedNotice,
 } from './finish-queue';
-import { FinishMatchPayload } from '../../models/match.models';
+import { CreateMatchPayload, FinishMatchPayload } from '../../models/match.models';
 
 const SEATS_KEY = 'match-seats';
 /** Vida escolhida na tela de nova partida; ausente cai no padrão de Commander. */
@@ -160,6 +160,8 @@ export class Match implements OnInit, OnDestroy {
   protected restoreChoice = signal<RestoreChoice | null>(null);
   /** Mesa nova: confirmação de "Recomeçar" aberta (texto do copy deck). */
   protected restartAsk = signal<RestartCopy | null>(null);
+  /** Recomeçar em curso: descartando a partida e abrindo a nova. */
+  protected restarting = signal(false);
   /**
    * Mesa nova, encerrando: null = jogando. `picked` é o assento com a
    * confirmação aberta; `noWinner` é a confirmação de fechar sem vencedor.
@@ -864,8 +866,87 @@ export class Match implements OnInit, OnDestroy {
 
   /** Resposta da confirmação de recomeçar. */
   protected resolveRestart(confirm: boolean): void {
-    this.restartAsk.set(null);
-    if (confirm) this.setAllLife(this.startingLife());
+    if (this.restarting()) return;
+    if (!confirm) {
+      this.restartAsk.set(null);
+      return;
+    }
+    this.restartMatch();
+  }
+
+  /**
+   * Recomeçar (decisão de Guilherme na inspeção): a partida atual fecha sem
+   * vencedor, o que a descarta, e uma nova começa com os mesmos jogadores e
+   * decks, na mesma ordem e cores, com o relógio do zero. Precisa de rede: sem
+   * ela nada muda e a partida continua.
+   */
+  private restartMatch(): void {
+    const matchId = this.matchId;
+    if (matchId === null) return;
+    const seats = this.players();
+    const decks = new Map((this.getSnapshot(matchId)?.playersConnection ?? []).map(mp => [mp.user.id, mp.deck?.id]));
+    const missing = seats.find(seat => !decks.get(seat.userId));
+    if (missing) {
+      this.restartAsk.set(null);
+      this.notify.warning(`Não dá para recomeçar: o deck de ${missing.name} não existe mais.`, {
+        description: 'Encerre esta partida e comece uma nova pela tela de nova partida.',
+      });
+      return;
+    }
+
+    const finish: FinishMatchPayload = {
+      matchTimeInMinutes: this.getElapsedMinutes(),
+      table: toTableState(seats, this.startingLife(), this.turn()),
+    };
+    const create: CreateMatchPayload = {
+      isFun: this.getSnapshot(matchId)?.isFun ?? false,
+      players: seats.map(seat => ({ userId: seat.userId, deckId: decks.get(seat.userId)! })),
+    };
+    let discarded = false;
+    this.restarting.set(true);
+    this.matchService.finishMatch(matchId, finish).pipe(
+      timeout(FINISH_TIMEOUT_MS),
+      tap(() => (discarded = true)),
+      switchMap(() => this.matchService.startMatch(create).pipe(timeout(FINISH_TIMEOUT_MS))),
+    ).subscribe({
+      next: ({ matchId: next }) => {
+        const reset = restartSeats(seats, this.startingLife());
+        const now = Date.now();
+        localStorage.removeItem(SNAPSHOT_KEY);
+        localStorage.setItem('matchId', String(next));
+        localStorage.setItem('match-start', String(now));
+        this.matchId = next;
+        this.syncedAt = undefined;
+        this.finishQueue.watch(next);
+        this.players.set(reset.seats);
+        this.turn.set(reset.turn);
+        this.startedAt.set(now);
+        this.saveStatus.set({ saving: false, failed: false, savedAt: null });
+        this.persistSeats();
+        this.restarting.set(false);
+        this.restartAsk.set(null);
+        this.analytics.track('partida_iniciada', { jogadores: seats.length, quatro_fun: !!create.isFun });
+        this.notify.success('Nova partida começou.', { description: 'Mesmos jogadores e decks. A anterior foi descartada.' });
+        // Relê a partida nova: o retrato (nomes, comandantes, decks) é dela.
+        this.load();
+      },
+      error: (error) => {
+        this.restarting.set(false);
+        this.restartAsk.set(null);
+        if (discarded) {
+          // A anterior já fechou: a mesa não tem mais partida aberta.
+          this.clearMatchKeys();
+          this.notify.apiError(error, { fallback: 'A partida foi descartada, mas a nova não começou. Comece pela tela de nova partida.' });
+          this.router.navigate(['/play']);
+          return;
+        }
+        if (isOffline(finishFailure(error))) {
+          this.notify.warning('Sem conexão. Recomeçar precisa de rede.', { description: 'A partida continua como estava.' });
+          return;
+        }
+        this.notify.apiError(error, { fallback: 'Não foi possível recomeçar a partida.' });
+      },
+    });
   }
 
   protected closeMenu(): void {
@@ -938,7 +1019,7 @@ export class Match implements OnInit, OnDestroy {
         this.notify.success(
           winner
             ? `Vitória de ${winner.name} registrada.`
-            : 'Partida fechada sem vencedor. Está no histórico, fora do ranking.',
+            : 'Partida descartada. Ela não entra no histórico nem no ranking.',
         );
         this.clearMatchKeys();
         this.ending.set(null);

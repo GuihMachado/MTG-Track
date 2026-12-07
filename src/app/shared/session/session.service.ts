@@ -142,11 +142,22 @@ export class SessionService {
 
   /**
    * Saída com pergunta quando há mesa aberta: vidas e assentos são locais e não
-   * voltam. Sem mesa aberta não há o que perder, então sai direto.
+   * voltam. Um encerramento na fila fica guardado (decisão de Guilherme na
+   * inspeção): ele sai quando a mesma conta entrar de novo. Sem mesa aberta nem
+   * fila não há o que perder, então sai direto.
    */
   confirmSignOut(): void {
-    if (!this.hasMatchInProgress) {
+    const queued = isPlatformBrowser(this.platformId) && !!localStorage.getItem(FINISH_QUEUE_KEY);
+    if (!this.hasMatchInProgress && !queued) {
       this.signOut();
+      return;
+    }
+
+    if (queued) {
+      this.notify.confirm('O resultado da partida ainda não foi enviado.', () => this.signOut(), {
+        description: 'Ele fica guardado neste celular e é enviado quando você entrar de novo com esta conta.',
+        confirmLabel: 'Sair',
+      });
       return;
     }
 

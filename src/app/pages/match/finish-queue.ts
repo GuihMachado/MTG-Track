@@ -108,7 +108,7 @@ export function conflictWinner(error: unknown, names: Record<string, string>): s
 export function queuedNotice(winnerName: string | null): string {
   return winnerName
     ? `Vitória de ${winnerName} guardada neste celular. Ela vai para o histórico quando a rede voltar.`
-    : 'Partida fechada sem vencedor guardada neste celular. Ela vai para o histórico quando a rede voltar.';
+    : 'Partida fechada sem vencedor neste celular. Ela é descartada quando a rede voltar.';
 }
 
 /**
@@ -204,7 +204,7 @@ export class FinishQueue {
         this.clear();
         this.releaseTable(item.matchId);
         const result = closedResult(item.winnerName);
-        this.notify.success(item.winnerName ? `Vitória de ${item.winnerName} registrada.` : 'Partida fechada sem vencedor. Está no histórico, fora do ranking.');
+        this.notify.success(item.winnerName ? `Vitória de ${item.winnerName} registrada.` : 'Partida descartada. Ela não entra no histórico nem no ranking.');
         this.settled.next({ matchId: item.matchId, kind: 'sent', result });
       },
       error: (error: unknown) => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyCommanderDamage,
+  firstCommanderName,
   CommanderDamage,
   COMMANDER_LETHAL,
   damageChips,
@@ -98,5 +99,16 @@ describe('C5.1 dano de comandante no assento: dano e vida no mesmo gesto', () =>
     for (let i = 0; i < 6; i++) s = hit(s, 1).seat;
     expect(s).toEqual({ life: 24, damage: { 7: 10 } });
     expect(hit(s, -6).seat).toEqual(before);
+  });
+});
+
+describe('firstCommanderName (mesa de 5 e 6)', () => {
+  it('fica só com o primeiro nome, sem artigo nem epíteto', () => {
+    expect(firstCommanderName('Edgar Markov')).toBe('Edgar');
+    expect(firstCommanderName("Atraxa, Praetors' Voice")).toBe('Atraxa');
+    expect(firstCommanderName('The Ur-Dragon')).toBe('Ur-Dragon');
+    expect(firstCommanderName('Krenko')).toBe('Krenko');
+    expect(firstCommanderName('')).toBe('');
+    expect(firstCommanderName(null)).toBe('');
   });
 });

@@ -33,11 +33,12 @@ export function shortName(commander: string | null | undefined, fallback = ''): 
   return short.length > 12 ? `${short.slice(0, 12).trimEnd()}…` : short;
 }
 
-/** "Vida 0", "10 de veneno" ou "21 de Krenko". */
+/** "Vida 0" (ou "Vida −3"), "10 de veneno" ou "21 de Krenko". */
 export function outReasonLabel(cause: OutCause, seat: OutInput, sourceCommander: (id: number) => string): string {
   switch (cause.kind) {
     case 'life':
-      return 'Vida 0';
+      // Vida pode ficar negativa: o motivo mostra o valor real ("Vida −3").
+      return `Vida ${seat.life < 0 ? `−${-seat.life}` : seat.life}`;
     case 'poison':
       return `${seat.poison ?? 0} de veneno`;
     case 'commander':
