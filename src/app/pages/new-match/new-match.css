@@ -228,3 +228,22 @@
 }
 
 /* Nada aqui anima por conta própria: o movimento da tela mora na pílula. */
+
+/* Linha acima de Começar partida: o que deu errado, colada à pílula fixa. */
+.start-error {
+  position: fixed;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: calc(1.125rem + var(--safe-bottom) + 56px + 10px);
+  z-index: var(--z-fab);
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--background) 82%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: pretty;
+}

@@ -112,6 +112,10 @@
         </button>
       </div>
 
+      @if (startError(); as error) {
+        <p class="start-error" role="alert">{{ error }}</p>
+      }
+
       <!-- A mesma pílula da home: uma ação por tela, sempre no mesmo lugar. -->
       <button type="submit" class="cta-pill" [disabled]="loading() || seats().length < minPlayers">
         <ng-icon hlm size="sm" name="lucidePlay" />

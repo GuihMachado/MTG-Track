@@ -61,6 +61,14 @@
       "decision": "A \"última mesa\" é a partida mais recente da pessoa no playgroup ativo, aberta ou encerrada (com vencedor ou 4Fun); a ordem vem de tableState.seats e, sem ele, da ordem dos jogadores; a vida, de tableState.startingLife ou 40.",
       "rationale": "A API já devolve só partidas visíveis e tira as fechadas sem vencedor; a ordem dos lugares só existe no tableState.",
       "rejected": "Só partidas com vencedor (pularia a mesa esquecida que a pessoa quer repetir)."
+    },
+    {
+      "id": "salvar-aberta-recusa-permanente",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Ao salvar a mesa aberta antes de começar outra, 400 com \"Esta partida já foi encerrada.\" ou \"Partida não encontrada.\" conta como nada a salvar: as chaves match-seats e match-snapshot da mesa antiga saem e a partida nova é criada. Qualquer outro erro (rede, 5xx, 404 de rota) segura a nova com a linha acima do botão.",
+      "rationale": "O risco do contexto: recusa permanente não pode prender quem quer jogar. Partida apagada ou fora do playgroup também é permanente.",
+      "rejected": "Só o 400 de encerrada (partida apagada prenderia a pessoa); qualquer 4xx (esconderia mesa inválida por bug)."
     }
   ],
   "phases": [
@@ -106,7 +114,7 @@
       "id": "fase2",
       "title": "Salvar a mesa aberta antes de começar outra (fora da chave)",
       "file": "fase02-salvar-mesa-aberta.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C2.1",
@@ -115,8 +123,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Navegador com API local: partida QA aberta com vidas mudadas e não salvas (tableSavedAt antigo); Nova partida → Começar: rede mostra PUT /match/<aberta>/table 200 antes de POST /match 201; psql: tableState da aberta com as vidas mudadas",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng serve + API local, qa0, chave ligada: localStorage com matchId=112 (aberta) e match-seats da 112 com vidas 31/27(1 veneno)/40/12, turno 3, updatedAt > syncedAt. Nova partida com Ana QA e Bruno QA → Começar: rede PUT /match/112/table → 200 e depois POST /match/start → 201 (partida 114), /match aberto. Banco: matches 112 tableSavedAt 2026-12-07T22:30:03Z, tableState turn 3, seats 90:31, 91:27/veneno 1, 92:40, 94:12, startingLife 40."
         },
         {
           "id": "C2.2",
@@ -125,8 +133,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "API parada só para o PUT (ou PUT forçado a falhar): nenhum POST /match na rede; texto \"Não foi possível salvar a mesa aberta. Tente de novo.\" acima do botão; localStorage com o matchId da aberta intacto",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "PUT /table forçado a falhar (XHR do PUT redirecionado para /__falha → 404) com mesa 114 pendente: rede só com PUT → 404, nenhum POST /match/start; texto \"Não foi possível salvar a mesa aberta. Tente de novo.\" (role=alert) acima de Começar partida; localStorage matchId=114 e match-seats.matchId=114 intactos; tela continua em /play. Print pr/images/app-c22-mesa-aberta-nao-salvou.png."
         },
         {
           "id": "C2.3",
@@ -135,8 +143,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Rede: sem PUT antes do POST quando não há match-seats do matchId, ou quando syncedAt ≥ updatedAt",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Mesa já salva (match-seats da 114 com syncedAt ≥ updatedAt): Começar → só POST /match/start 201 (partida 115); banco: 114 tableSavedAt null. match-seats de outro matchId (99 com matchId=115): só POST /match/start 201 (partida 116); banco: 115 tableSavedAt null."
         },
         {
           "id": "C2.4",
@@ -145,8 +153,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Mesmo roteiro de C2.1 com ?montar=antiga: PUT antes do POST",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Com /play?montar=antiga (MontarMesaFlag.ligada()=false): match-seats da 116 pendente (vida 17, veneno 2) → rede PUT /match/116/table 200 e depois POST /match/start 201 (partida 117); banco: 116 tableSavedAt 2026-12-07T22:31:05Z, assento 1 com vida 17 e veneno 2."
         },
         {
           "id": "C2.5",
@@ -155,8 +163,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Spec verde cobrindo match-seats de outro matchId (ignora), sem starting life (usa match-starting-life ou 40) e mesa já sincronizada (não envia)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "pending-open-table.spec.ts: 8 testes verdes — mesa mudada vai (vida inicial 30, turno 4, assentos na ordem); nunca salva conta como pendente; match-seats de outro matchId ignorado; sem match-starting-life usa 40 e turno inválido vale 1; já sincronizada (updatedAt = e < syncedAt) não envia; sem matchId/JSON quebrado/sem assentos não envia; isClosedTableError aceita 400 encerrada/não encontrada e recusa rede, 500 e outro 400. ng test: 33 arquivos, 400 testes verdes."
         }
       ]
     },

@@ -20,6 +20,7 @@ import { DeckSelect } from './deck-select/deck-select';
 import { LendSheet } from './lend-sheet/lend-sheet';
 import { QuickDeckSheet } from './quick-deck-sheet/quick-deck-sheet';
 import { MontarMesaFlag } from './montar-mesa.flag';
+import { isClosedTableError, OPEN_TABLE_KEYS, pendingOpenTable } from './pending-open-table';
 
 /** Id fixo: um novo aviso substitui o anterior em vez de empilhar. */
 const FORM_WARNING = 'form-validation';
@@ -99,6 +100,9 @@ export class NewMatch implements OnInit, OnDestroy {
   protected firstTurnMode = signal<FirstTurnMode>('random');
 
   protected sheet = signal<SeatSheet>(null);
+
+  /** Linha acima de Começar partida: o que deu errado ao começar (chave ligada). */
+  protected startError = signal<string | null>(null);
 
   private nextKey = 0;
 
@@ -343,8 +347,49 @@ export class NewMatch implements OnInit, OnDestroy {
       players: seats.map(seat => ({ userId: seat.userId!, deckId: seat.deckId! })),
     };
 
+    // Um toque por vez: o segundo toque não cria outra partida.
+    if (this.loading()) return;
     this.loading.set(true);
+    this.startError.set(null);
+    this.saveOpenTable(() => this.createMatch(payload, seats));
+  }
 
+  /**
+   * A mesa aberta deste celular vai ao servidor antes de a nova tomar o lugar
+   * dela (vale com a chave em qualquer posição). Partida já encerrada ou que
+   * não existe mais não tem o que salvar; qualquer outra falha segura a nova.
+   */
+  private saveOpenTable(then: () => void): void {
+    const pending = pendingOpenTable(localStorage);
+    if (!pending) {
+      then();
+      return;
+    }
+
+    this.matchService.saveTable(pending.matchId, pending.tableState)
+      .pipe(takeUntil(this.destroy))
+      .subscribe({
+        next: () => then(),
+        error: error => {
+          if (isClosedTableError(error)) {
+            localStorage.removeItem(OPEN_TABLE_KEYS.seats);
+            localStorage.removeItem('match-snapshot');
+            then();
+            return;
+          }
+          this.loading.set(false);
+          this.failStart('Não foi possível salvar a mesa aberta. Tente de novo.');
+        },
+      });
+  }
+
+  /** Com a chave ligada, o erro fica na linha acima do botão; desligada, é o toast de hoje. */
+  private failStart(text: string): void {
+    if (this.montar.ligada()) this.startError.set(text);
+    else this.notify.warning(text, { id: FORM_WARNING });
+  }
+
+  private createMatch(payload: CreateMatchPayload, seats: Seat[]): void {
     this.matchService.startMatch(payload)
       .pipe(takeUntil(this.destroy))
       .subscribe({
