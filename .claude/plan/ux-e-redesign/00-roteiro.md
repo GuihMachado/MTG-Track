@@ -209,7 +209,10 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
   - ler a linha de base depois de duas semanas.
 
   A Fase 1 pode começar em paralelo, porque não depende desses números.
-- **Já entram no backlog da Fase 1:**
+### Fase 1 (2026-12-07)
+
+- **Feito:** os seis passes, consolidados em `docs/ux/backlog.md`: 42 itens em 6 ondas, sendo 3 críticos e 22 maiores. Crítica do Impeccable: 22/40.
+- **Fechada:** ordem das ondas aprovada por Guilherme em 2026-12-07. Direção para a Fase 3: encerrar e dano de comandante escolhidos no próprio assento; a rosca fica só com o que é de todos.
+- **Itens da Fase 0 que já entraram no backlog da Fase 1:**
   - contraste de `--text-faint` (2,83:1) e `--foreground-subtle` (3,65:1);
-  - o campo de PIN que bloqueia colar;
   - LCP acima de 2,5 s nas telas de entrada.

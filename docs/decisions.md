@@ -84,3 +84,27 @@
 - Why: o PIN chega por e-mail e a aba muda no meio; ligar os passos exigiria um id que atravessa sessões, o que identificaria o aparelho.
 - Rejected: id persistente do aparelho no localStorage.
 - Rests on: docs/ux/metrics-mtg-track.md, Funnel analysis
+
+## 2026-12-07 · O diagnóstico da Fase 1 cobre Mesa, Nova partida, Painel e Entrada
+- Decided by: Claude (default)
+- Why: são as telas da tarefa principal e da chegada; o roteiro manda começar pela Mesa e pela Entrada.
+- Rejected: varrer todas as telas no primeiro passe (coleção, proxies, regras, playgroup ficaram só no passe de dados extremos e de acessibilidade por código).
+- Rests on: .claude/plan/ux-e-redesign/00-roteiro.md, Fase 1
+
+## 2026-12-07 · O aviso do Lighthouse sobre colar no campo de PIN é falso positivo
+- Decided by: Claude (default)
+- Why: o campo cancela o evento nativo e cola por conta própria; colar "98 76 54" dá 987654.
+- Rejected: trocar o componente do campo de PIN.
+- Rests on: docs/ux/baseline-2026-12.md
+
+## 2026-12-07 · O backlog da Fase 1 segue a ordem das 6 ondas
+- Decided by: Guilherme
+- Why: primeiro a mesa não pode gravar resultado falso nem prender, depois ser lida de qualquer lado, depois acessibilidade, montar e sair, sistema visual e acabamento.
+- Rejected: subir montar a mesa ou acessibilidade para a segunda onda.
+- Rests on: docs/ux/backlog.md
+
+## 2026-12-07 · Encerrar e dano de comandante passam a ser escolhidos no próprio assento
+- Decided by: Guilherme
+- Why: a mesa não tem "embaixo"; tocar o assento é apontar, não ler um nome numa roda de lado ou de ponta-cabeça.
+- Rejected: girar a rosca e o diálogo para quem tocou; manter tudo em retrato.
+- Rests on: .impeccable/critique/2026-12-07T05-13-28Z__src-app-pages-match.md, F1 e F4

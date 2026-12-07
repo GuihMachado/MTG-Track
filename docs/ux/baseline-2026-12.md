@@ -28,9 +28,9 @@ No login e no cadastro, isso atinge:
 
 Os dois tokens são usados no app inteiro (rótulos de grupo, placeholders, metadados de lista), então a falha se repete fora destas telas.
 
-### O campo de PIN bloqueia colar
+### O aviso de colar no campo de PIN
 
-O campo de PIN de 6 dígitos (`input-otp`) impede a ação de colar. Quem recebe o PIN temporário por e-mail precisa decorar e digitar os 6 dígitos em vez de copiar e colar. O Lighthouse aponta isso como falha de boas práticas.
+O Lighthouse aponta o campo de PIN (`input-otp`) como um campo que impede colar. O campo cancela o evento nativo e cola por conta própria: "98 76 54" colado vira 987654. O campo também usa `autocomplete="one-time-code"` e teclado numérico. O aviso fica na nota de boas práticas, sem efeito para quem usa.
 
 ### Carregamento
 

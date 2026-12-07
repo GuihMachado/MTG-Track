@@ -1,0 +1,98 @@
+# Backlog de UX (Fase 1)
+
+Cada linha aponta o achado completo:
+- [aval]: [avaliação da Mesa e da Entrada](avaliacao-mesa-entrada.md);
+- [a11y]: [acessibilidade](a11y-fase1.md);
+- [dados]: [dados extremos e comportamento nativo](dados-e-nativo-fase1.md);
+- [crítica]: [crítica do Impeccable](../../.impeccable/critique/2026-12-07T05-13-28Z__src-app-pages-match.md), 22/40;
+- [base]: [linha de base](baseline-2026-12.md).
+
+Gravidade:
+- **crítico:** impede a tarefa ou grava dado errado;
+- **maior:** atrito forte ou dano;
+- **menor:** atrito recuperável;
+- **cosmético:** acabamento.
+
+## Ordem proposta
+
+### Onda 1: a mesa não pode mentir nem prender
+
+| # | Problema | Gravidade | Viola | Quem corrige | Fonte |
+|---|---|---|---|---|---|
+| 1 | A mesa só se fecha declarando um vencedor; não dá para descartar a partida nem sair dela e voltar | crítico | controle e liberdade; prevenção de erros | `/journey` | [aval] |
+| 2 | O encerramento já vem com o vencedor marcado e oferece o eliminado como vencedor | maior | prevenção de erros | `/journey` | [aval], [crítica] F13 |
+| 3 | Veneno, energia e outros contadores só nascem por deslize, e quem não consegue deslizar não os registra | crítico | WCAG 2.5.1 Gestos de ponteiro | `/journey` + `/include` | [a11y] 1 |
+| 4 | O modo de contador parece o de vida (mesmo numeral, rótulo de 10px) e não volta sozinho para vida | maior | visibilidade do estado; prevenção de erros | `/journey` | [crítica] F3 |
+| 5 | Os sinais − e + somem a 32% de opacidade, e cada toque vale só 1 ponto (um ataque de 7 pede 7 toques) | maior | reconhecer em vez de lembrar; eficiência | `/impeccable layout` + `/journey` | [crítica] F2, F14 |
+
+### Onda 2: a mesa precisa ser lida de qualquer lado
+
+| # | Problema | Gravidade | Viola | Quem corrige | Fonte |
+|---|---|---|---|---|---|
+| 6 | A rosca e o diálogo de encerrar abrem sempre em retrato, de lado ou de ponta-cabeça para quem está à mesa | maior | correspondência com o mundo real | `/impeccable shape` | [crítica] F1 |
+| 7 | Nos submenus da rosca, as fatias seguem a ordem da lista, não o lugar de cada jogador na mesa | maior | correspondência com o mundo real; memória | `/impeccable shape` | [crítica] F4 |
+| 8 | Texto de 7 a 10px na mesa: nome do assento, "FORA", "TURNO", rótulo do modo | maior | WCAG 1.4.4; legibilidade a distância | `/impeccable typeset` | [crítica] F6, F8, F9; [a11y] 11 |
+| 9 | Nomes longos cortados sem reticências no assento, despejados inteiros no centro da rosca e cortados por contagem fixa nas fatias (a legenda do dano perde a vítima) | maior | prevenção de erros | `/fortify` | [dados] 1, 2, 3 |
+| 10 | A mesa não diz de quem é a vez, só o número do turno | menor | visibilidade do estado | `/journey` | [crítica] F6 |
+
+### Onda 3: a mesa para quem não enxerga ou não toca
+
+| # | Problema | Gravidade | Viola | Quem corrige | Fonte |
+|---|---|---|---|---|---|
+| 11 | O resultado do dado não chega ao leitor de tela | crítico | WCAG 4.1.3 Mensagens de status | `/include` | [a11y] 2 |
+| 12 | Vida, eliminação e turno mudam em silêncio para o leitor de tela | maior | WCAG 4.1.3 | `/include` | [a11y] 3 |
+| 13 | A rosca e as folhas não levam nem devolvem o foco, e o que fica atrás continua alcançável | maior | WCAG 2.4.3 Ordem do foco | `/include` | [a11y] 4, 5; [aval] |
+| 14 | O dano de comandante de cada oponente se distingue só pela cor | maior | WCAG 1.4.1 Uso de cor | `/include` | [a11y] 6 |
+| 15 | Os seletores da nova partida não dizem a qual assento pertencem | maior | WCAG 2.4.6 Cabeçalhos e rótulos | `/include` | [a11y] 7 |
+
+### Onda 4: montar e sair da mesa
+
+| # | Problema | Gravidade | Viola | Quem corrige | Fonte |
+|---|---|---|---|---|---|
+| 16 | Montar a mesa de toda noite custa uma dúzia de toques: 2 assentos, sem o dono, sem a última mesa, com ciclos cegos de vida inicial e primeiro turno | maior | eficiência; reconhecer em vez de lembrar | `/journey` | [aval]; [crítica] F12 |
+| 17 | Com mesa aberta, a ação principal do painel leva a outra partida, e a volta é um "Voltar" âmbar ambíguo | maior | visibilidade do estado | `/journey` | [crítica] F17 |
+| 18 | Playgroup sem outros jogadores vira beco sem saída na nova partida, com aviso de "cadastrar" | maior | ajudar a recuperar de erros | `/fortify` | [dados] 7 |
+| 19 | O assento incompleto não é apontado; o aviso é um toast genérico | menor | ajudar a recuperar de erros | `/fortify` | [aval] |
+| 20 | Dano de comandante pela rosca leva 4 toques, e a origem aparece pelo nome do comandante, não do jogador | menor | eficiência; consistência | `/journey` | [aval] |
+
+### Onda 5: sistema visual (entra na Fase 5)
+
+| # | Problema | Gravidade | Viola | Quem corrige | Fonte |
+|---|---|---|---|---|---|
+| 21 | O ouro faz quatro papéis (moeda, seleção, mesa aberta, 4Fun desligado), e o âmbar de vida baixa fica vizinho do anel de ouro do vencedor | maior | The One Gold Rule | `/impeccable colorize` | [crítica] F5; [a11y] 12 |
+| 22 | Fatias da rosca preenchidas com cor de mana nos submenus | menor | The Mana Is Light Rule | `/impeccable colorize` | [crítica] F7 |
+| 23 | Contraste: `--text-faint` 2,8:1, `--foreground-subtle` 3,6:1, eliminado 1,8:1, divisória do login 2,2:1, assinatura 1,7:1 | maior | WCAG 1.4.3 Contraste | `/include` + `/impeccable colorize` | [base]; [crítica] B |
+| 24 | Moeda e rosca flutuam e o halo pulsa sem parar no centro da mesa | menor | The One Floater Rule | `/impeccable quieter` | [crítica] F10 |
+| 25 | Rótulos de 10px (label-caps) abaixo do piso em todas as telas; 383 valores soltos fora dos tokens | menor | consistência | `/impeccable typeset` + `/impeccable extract` | [crítica] B; [base] |
+
+### Onda 6: toque, carga e textos
+
+| # | Problema | Gravidade | Viola | Quem corrige | Fonte |
+|---|---|---|---|---|---|
+| 26 | O header pisca e a tela pula 56px em toda carga fria (CLS de 0,07 a 0,14; 0,14 no login) porque `showHeader` nasce ligado e só é corrigido na primeira navegação (`app.ts:69`) | maior | estabilidade visual (CLS) | `/fix-layout-shift` | [crítica] F18; medição desta fase |
+| 27 | As fatias da rosca, os botões `hlmBtn` e vários controles próprios não reagem ao toque; dois hovers escaparam do portão | maior | sensação nativa | `/mobile-native` | [dados] nativo 1–4 |
+| 28 | Erros de validação mudos para o leitor de tela; erro da API só no toast; confirmações destrutivas em toast que some em 10s | maior | WCAG 3.3.1; 2.2.1 | `/include` + `/articulate` | [a11y] 8, 9 |
+| 29 | Histórico de partidas e grade da coleção chegam e são desenhados inteiros; o painel baixa tudo para mostrar 5 | maior | desempenho | `/impeccable optimize` | [dados] 6, 11 |
+| 30 | LCP de 3,2 a 3,8 s nas telas de entrada; 120 KiB de JS sem uso | maior | Web Vitals | `/impeccable optimize` | [base] |
+| 31 | Os gestos-chave (deslize, toque duplo, segurar) não são ensinados em lugar nenhum | maior | ajuda e documentação | `/impeccable onboard` | [crítica] H10 |
+| 32 | "Encerrar" encostado em "Vidas" e "Turno" numa roda de 8 fatias | menor | prevenção de erros | `/impeccable distill` | [crítica] F11 |
+| 33 | Seletor de deck: os símbolos de mana espremem o nome ("Atraxa Su…"); na linha de partida, o selo "de {dono}" apaga comandante e duração | menor | legibilidade | `/fortify` | [dados] 4, 5 |
+| 34 | Mesa de 6 em celular baixo: contadores em várias linhas e vida de 4 dígitos estouram a placa | menor | layout | `/fortify` | [dados] 8 |
+| 35 | "Vidas" na rosca reinicia a partida; "Salvar · não salva" soa como falha | menor | correspondência com o mundo real | `/articulate` | [aval] |
+| 36 | Painel de quem não jogou mostra 0% e 0 vitórias, com rótulo em inglês; "U/G/W" e "0V · 0D" são códigos | menor | correspondência com o mundo real | `/articulate` | [aval]; [crítica] F19 |
+| 37 | "uso pessoal" contradiz o alcance público; placeholder "Machadao" parece valor preenchido | menor | marca | `/articulate` | [crítica] F16 |
+| 38 | Folhas da nova partida e do PIN deixam a página de trás rolar; segurar o dedo seleciona texto de partida | menor | sensação nativa | `/mobile-native` | [dados] nativo 5, 6 |
+| 39 | PIN "oculto" lido em voz alta; anel de foco some no toque; chips de contador abaixo de 24px; toque duplo da moeda sem alternativa para leitor de tela | menor | WCAG 2.5.8, 2.4.7 | `/include` | [a11y] 10, 13–15 |
+| 40 | Emoji no início do nome vira "�" nas iniciais; plural fixo ("1 jogos") | menor | i18n | `/fortify` | [dados] 9, 10 |
+| 41 | Sem puxar-para-atualizar no app instalado; formulários sem dica de Enter; corretor na confirmação de apagar playgroup | cosmético | sensação nativa | `/mobile-native` | [dados] nativo 7–9 |
+| 42 | No encerramento, "Encerrar Partida" tem o mesmo peso de "Cancelar" e caixa diferente do título; "email" e "E-mail" no cadastro | cosmético | consistência | `/impeccable polish` | [aval]; [crítica] F15 |
+
+## O que proteger
+- O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.
+- O cadastro pede só nome e e-mail e explica o PIN antes de pedir.
+- Erros de campo aparecem ao lado do campo, depois que a pessoa passou por ele.
+- O assento como placa com halo de mana, a arte do comandante e o numeral que escala com a placa.
+- A variação acumulada ao lado da vida, o eliminado apagado no lugar, a confirmação do reinício.
+- O gesto de voltar do sistema não tira ninguém da mesa.
+- A escolha lado a lado quando a mesa salva e a do celular divergem.
+- Movimento reduzido coberto; pinça liberada fora da mesa; `dvh`, campos de 16px e `interactive-widget` já certos.
