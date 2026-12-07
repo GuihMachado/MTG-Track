@@ -13,11 +13,44 @@
       </div>
     </div>
 
+    <!-- Região viva: o que a montagem anuncia ao leitor de tela. -->
+    <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+
+    @if (loadingAll()) {
+      <!-- Esqueleto: assentos e cartão da última mesa chegam juntos. -->
+      <div class="mt-5 flex flex-col gap-3" aria-busy="true" aria-label="Carregando a mesa">
+        <div class="skeleton-plate h-[132px]"></div>
+        <div class="skeleton-plate h-[132px]"></div>
+        <div class="skeleton-plate h-[132px]"></div>
+      </div>
+    } @else {
     <form (submit)="$event.preventDefault(); onSubmit()" class="mt-5">
+      @if (showLast()) {
+        @if (last(); as table) {
+          <button type="button" class="last-table" [attr.aria-label]="lastLabel()" (click)="repeatLast()">
+            <span class="flex items-baseline justify-between gap-3">
+              <span class="text-[15px] font-semibold">Mesma mesa da última vez</span>
+              <span class="shrink-0 text-xs text-foreground-muted tabular-nums">{{ table.startingLife }} de vida</span>
+            </span>
+            <span class="mt-2 flex flex-col gap-0.5" aria-hidden="true">
+              @for (line of table.lines; track $index) {
+                <span class="last-line" [class.left]="line.left">
+                  @if (line.left) {
+                    <s>{{ line.player }}</s>
+                  } @else {
+                    {{ line.commander }} · {{ line.player }}
+                  }
+                </span>
+              }
+            </span>
+          </button>
+        }
+      }
       <div class="flex flex-col gap-3">
         @for (seat of seats(); track seat.key; let i = $index) {
           <!-- Cartão de assento: a cor do deck tinge a placa como luz. -->
           <div class="seat-card"
+               [class.marked]="markOf(i) !== null"
                [class.tinted]="seatRgb(i) !== null"
                [style.--mana-rgb]="seatRgb(i)">
             <div class="blob" aria-hidden="true"></div>
@@ -66,6 +99,12 @@
                                  (picked)="pickDeck(i, $event)"
                                  (borrow)="openSheet('lend', i)"
                                  (create)="openSheet('new', i)" />
+                @if (markOf(i); as mark) {
+                  <p class="seat-mark">
+                    <ng-icon hlm size="xs" name="lucideTriangleAlert" aria-hidden="true" />
+                    {{ mark.text }}
+                  </p>
+                }
               </div>
             </div>
           </div>
@@ -122,6 +161,7 @@
         <span>{{ loading() ? 'Iniciando…' : 'Começar partida' }}</span>
       </button>
     </form>
+    }
   </div>
 </div>
 

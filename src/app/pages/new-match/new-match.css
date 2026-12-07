@@ -247,3 +247,95 @@
   text-align: center;
   text-wrap: pretty;
 }
+
+/* ─── Montagem nova (chave montarMesa) ─────────────────────── */
+
+/* Esqueleto: o mesmo quadro dos assentos, até jogadores, decks e a última
+   mesa chegarem juntos. */
+.skeleton-plate {
+  border-radius: var(--radius-xl, 1.25rem);
+  background-image: linear-gradient(180deg, var(--surface-plate-alt-top), var(--surface-plate-alt-bottom));
+  border: 1px solid var(--hairline);
+  animation: plate-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes plate-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Mesma mesa da última vez: placa clicável inteira, acima dos assentos. */
+.last-table {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-xl, 1.25rem);
+  border: 1px solid var(--hairline);
+  background-color: var(--surface-plate-bottom);
+  background-image: linear-gradient(180deg, var(--surface-plate-top), var(--surface-plate-bottom));
+  box-shadow: var(--elev-2);
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, scale 150ms var(--motion-ease-out, ease-out);
+}
+
+.last-table:active {
+  scale: 0.985;
+}
+
+.last-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .last-table:hover {
+    border-color: var(--hairline-strong, var(--hairline));
+  }
+}
+
+.last-line {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--foreground-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.last-line.left {
+  color: var(--foreground-subtle);
+}
+
+/* Assento marcado: o que falta aparece embaixo do seletor que falta. */
+.seat-card.marked {
+  border-color: rgb(var(--danger-rgb) / 0.55);
+}
+
+.seat-mark {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.seat-mark ng-icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-plate {
+    animation: none;
+  }
+
+  .last-table {
+    transition: none;
+  }
+}

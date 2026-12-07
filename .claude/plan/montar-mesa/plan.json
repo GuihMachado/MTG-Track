@@ -93,6 +93,22 @@
       "decision": "O nome acessível de Voltar à mesa lista os comandantes pelo nome antes da vírgula, inteiro (sem o corte de 14).",
       "rationale": "É o exemplo do copy deck (\"Atraxa, Krenko, Edgar Markov e The Ur-Dragon\"); o nome completo com vírgulas internas ficava ambíguo na lista.",
       "rejected": "Nome completo da carta."
+    },
+    {
+      "id": "anuncio-desfazer-montagem",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Depois do Desfazer da última mesa, a região viva anuncia \"Montagem anterior de volta.\"",
+      "rationale": "O copy deck não diz o que o leitor de tela ouve depois do Desfazer; sem anúncio, a troca de 4 assentos de volta passa calada.",
+      "rejected": "Nenhum anúncio."
+    },
+    {
+      "id": "falta-com-borda-na-placa",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "O assento marcado (quem saiu, deck que não existe mais) tem a borda da placa inteira em cor de perigo e a linha do motivo embaixo dos seletores.",
+      "rationale": "O seletor de jogador é do Spartan (brn-select) e não tem estado de erro próprio; a fase 6 trata os avisos de campo.",
+      "rejected": "Contorno só no seletor que falta (rascunho) — fica para a fase 6 ou H.2."
     }
   ],
   "phases": [
@@ -302,7 +318,7 @@
       "id": "fase5",
       "title": "Nova partida: dono no assento 1 e a última mesa",
       "file": "fase05-ultima-mesa.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C5.1",
@@ -311,8 +327,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Navegador como qa0: assento 1 com o nome dele e o deck pré-selecionado, assento 2 vazio, subtítulo \"2 de 6 lugares na mesa\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador (tab mtg-ui-ds 4301, 375x812) como qa0 (Ana QA, id 90), chave montarMesa=nova, /play: subtítulo \"2 de 6 lugares na mesa\"; Assento 1 = \"Ana QA\" com o deck \"Atraxa Superfriends\" pré-selecionado; Assento 2 = \"Escolher jogador\" / \"Escolha o jogador primeiro\". Print pr/images/app-c51-nova-partida.png.\n\nVeredito visual (sub-agent de contexto limpo, 1ª rodada): APROVADO nos três pares — app-c51-nova-partida × rascunho-nova, app-c52-mesa-repetida × rascunho-repetida, app-c54-ultima-saiu × rascunho-ultima-saiu. Estrutura, ordem, textos e estados batem. Pontos opcionais: contorno de erro no campo em vez da placa (R3); o print 2 não mostra o topo — o sumiço do cartão e \"4 de 6\" estão provados em C5.2 pelo DOM."
         },
         {
           "id": "C5.2",
@@ -321,8 +337,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Última partida QA de 4 com vida 30: toque no cartão → 4 assentos na ordem do tableState, decks iguais (inclusive emprestado), vida 30 marcada, cartão some; anúncio \"Mesa repetida. 4 assentos prontos.\"; GET /match/user/<id>?limit=1 na rede",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Partida QA 120 (fechada com vencedor): jogadores 90 Atraxa, 91 Krenko, 93 com Meren de Carla (emprestado), 94 Edgar; PUT /table com startingLife 30 e ordem 94,90,93,91. Na /play o cartão mostra \"Mesma mesa da última vez · 30 de vida\" e as 4 linhas na ordem do tableState. Toque no cartão → assentos: 1 Eduardo QA/Edgar Vampiros, 2 Ana QA/Atraxa Superfriends, 3 Maximiliano.../Meren Reanimator \"de Carla QA\", 4 Bruno QA/Krenko Goblins; Vida inicial 30; cartão sumiu (querySelector('.last-table') = null); região viva: \"Mesa repetida. 4 assentos prontos.\"; scrollY 335 = máximo (rolou até Começar partida). Rede: GET http://localhost:3000/match/user/90?limit=1 → 200. Print pr/images/app-c52-mesa-repetida.png.\n\nVeredito visual (sub-agent de contexto limpo, 1ª rodada): APROVADO nos três pares — app-c51-nova-partida × rascunho-nova, app-c52-mesa-repetida × rascunho-repetida, app-c54-ultima-saiu × rascunho-ultima-saiu. Estrutura, ordem, textos e estados batem. Pontos opcionais: contorno de erro no campo em vez da placa (R3); o print 2 não mostra o topo — o sumiço do cartão e \"4 de 6\" estão provados em C5.2 pelo DOM."
         },
         {
           "id": "C5.3",
@@ -331,8 +347,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Gravação dos toques no navegador: Nova partida → cartão → Começar partida → /match com os 4 assentos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador como qa0 (375x812): toque 1 no link \"Nova partida\" do painel (/dashboard → /play), toque 2 no cartão \"Repetir a última mesa: …\" (4 assentos repostos), toque 3 em \"Começar partida\" → /match com os grupos \"Assento de Eduardo QA\", \"Assento de Ana QA\", \"Assento de Maximiliano Bartolomeu de Albuquerque QA\", \"Assento de Bruno QA\", todos \"30 de vida\", toast \"Partida iniciada! Eduardo QA começa jogando.\" Partida criada: 121 (encerrada sem vencedor depois do teste)."
         },
         {
           "id": "C5.4",
@@ -341,8 +357,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Dados QA: um jogador removido do playgroup e um deck apagado na última partida → assento vazio \"Bruno não está mais no Magicria\" e assento com \"O deck Krenko não existe mais. Escolha outro.\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "A API local roda com PLAYGROUPS_ENFORCED desligado (GET /users devolve todos os usuários), então tirar o membro do playgroup no banco local não muda a lista; a remoção no banco foi desfeita e o cenário de produção foi reproduzido na página: XHR de GET /users sem Bruno QA (id 91) e de GET /decks/table sem o Meren Reanimator (ae9a7b03…), playgroup ativo \"Magicria\". Última partida 120. Cartão: linha \"Bruno QA\" riscada; nome acessível \"... e Bruno QA não está mais no playgroup, com 30 de vida\". Toque → Assento 3 \"Maximiliano...\" com \"Escolher deck\" e a marca \"O deck Meren Reanimator não existe mais. Escolha outro.\"; Assento 4 vazio (\"Escolher jogador\") com a marca \"Bruno QA não está mais no Magicria\"; placas marcadas com borda de perigo; região viva \"Mesa repetida. 2 assentos prontos. Assento 3: o deck Meren Reanimator não existe mais. Escolha outro.\" Escolher outro deck no assento 3 e outro jogador no 4 tira as duas marcas (0 marcas). Print pr/images/app-c54-ultima-saiu.png.\n\nVeredito visual (sub-agent de contexto limpo, 1ª rodada): APROVADO nos três pares — app-c51-nova-partida × rascunho-nova, app-c52-mesa-repetida × rascunho-repetida, app-c54-ultima-saiu × rascunho-ultima-saiu. Estrutura, ordem, textos e estados batem. Pontos opcionais: contorno de erro no campo em vez da placa (R3); o print 2 não mostra o topo — o sumiço do cartão e \"4 de 6\" estão provados em C5.2 pelo DOM."
         },
         {
           "id": "C5.5",
@@ -351,8 +367,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Mudar o assento 2, tocar no cartão, Desfazer → assentos como antes",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Navegador como qa0 em /play: assento 2 trocado para Carla QA (Meren Reanimator) e vida 20 → antes = [\"Assento 1 Ana QA Atraxa Superfriends\", \"Assento 2 Carla QA Meren Reanimator\", \"Vida inicial 20\"]. Toque no cartão → 4 assentos da última mesa, vida 30, toast \"Mesa trocada pela da última vez.\" com ação \"Desfazer\". Toque em Desfazer → assentos e vida idênticos ao antes (comparação JSON = true), cartão de volta, região viva \"Montagem anterior de volta.\". Repetição medida: o aviso some 6091 ms depois do toque (duração 6000 ms)."
         },
         {
           "id": "C5.6",
@@ -361,8 +377,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Usuário QA sem partidas: sem cartão; com partidas: esqueleto até tudo chegar, sem layout-shift do cartão",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Sem partida: JWT assinado para Caio QA (id 87, 0 partidas; GET /match/user/87?limit=1 → []) → /play sem o cartão (.last-table ausente), Assento 1 \"Caio QA\" com \"Deck do Caio (Quinta)\", Assento 2 vazio, \"2 de 6 lugares na mesa\". Com partidas (qa0) e respostas atrasadas por XHR (/users 600 ms, /decks/table 1200 ms, ?limit=1 1800 ms): amostras a cada 200 ms → até t≈1,8 s só o esqueleto (3 placas, 0 assentos, sem cartão); em t=2028 ms cartão e 2 assentos juntos no mesmo quadro, esqueleto fora; PerformanceObserver layout-shift no trajeto: uma única entrada de 0,0001 (nó #text), nenhuma do cartão."
         },
         {
           "id": "C5.7",
@@ -371,8 +387,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Spec verde: ordem por tableState e sem ele, vida padrão 40, jogador fora do playgroup, deck ausente, 4Fun não repetido",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "src/app/pages/new-match/last-table.ts (lastTable, lastTableLabel, gapText, gapAnnouncement — funções puras) + last-table.spec.ts: ng test --include=last-table.spec.ts → 9 passed (ordem pelo tableState, ordem pelos ids sem ele, vida padrão 40, jogador fora do playgroup vira assento vazio com \"saiu\", deck ausente com \"deck\", 4Fun não vai para a montagem, nome acessível, textos da marca). Saída em scratchpad/ev/t5.txt."
         }
       ]
     },
@@ -628,6 +644,20 @@
       "item": "Tempo da mesma mesa em dois formatos no painel: cartão \"há 1 h 20 min\" (Content Model) e linha da lista \"Em andamento · 81 min\" (match-card de hoje). Unificar a linha da lista no formato do Content Model?",
       "porque": "Apontado pelo revisor visual (menor); mudar a linha da lista mexe também em Partidas.",
       "impacto": "Cosmético."
+    },
+    {
+      "id": "R3",
+      "fase": "fase5",
+      "item": "No rascunho a falta contorna só o seletor com problema; o app contorna a placa do assento inteira.",
+      "porque": "Apontado pelo revisor visual (cosmético/menor).",
+      "impacto": "Baixo: a linha do motivo já diz o que resolver."
+    },
+    {
+      "id": "R4",
+      "fase": "fase5",
+      "item": "A ação Desfazer do aviso (sonner) é lida como \"Desfazer\"; o copy deck pede \"Desfazer e voltar à montagem anterior\" para o leitor de tela.",
+      "porque": "O toast do app não aceita aria-label na ação sem mexer no serviço de notificação compartilhado.",
+      "impacto": "Baixo: o aviso diz \"Mesa trocada pela da última vez.\" junto."
     }
   ]
 }

@@ -4,15 +4,15 @@ import { BrnSelectImports } from '@spartan-ng/brain/select';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { lucideCirclePlus, lucideDice5, lucidePlay, lucideX } from '@ng-icons/lucide';
+import { lucideCirclePlus, lucideDice5, lucidePlay, lucideTriangleAlert, lucideX } from '@ng-icons/lucide';
 import { MatchService } from '../../services/match-service';
 import { DeckService } from '../../services/deck-service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, catchError, forkJoin, of, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { BackButton } from '../../shared/back-button/back-button';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
-import { CreateMatchPayload } from '../../models/match.models';
+import { CreateMatchPayload, MatchDto } from '../../models/match.models';
 import { PlayerOption } from '../../models/user.models';
 import { DeckOption, TableDecks } from '../../models/collection.models';
 import { colorsRgb, preselectDeck } from '../../shared/deck-choice';
@@ -21,6 +21,8 @@ import { LendSheet } from './lend-sheet/lend-sheet';
 import { QuickDeckSheet } from './quick-deck-sheet/quick-deck-sheet';
 import { MontarMesaFlag } from './montar-mesa.flag';
 import { isClosedTableError, OPEN_TABLE_KEYS, pendingOpenTable } from './pending-open-table';
+import { LastTable, gapAnnouncement, gapText, lastTable, lastTableLabel } from './last-table';
+import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 
 /** Id fixo: um novo aviso substitui o anterior em vez de empilhar. */
 const FORM_WARNING = 'form-validation';
@@ -43,6 +45,25 @@ interface Seat {
   userId: number | null;
   deckId: string | null;
 }
+
+/** Marca no assento: o que falta, embaixo do seletor que falta (chave montarMesa). */
+export interface SeatMark {
+  field: 'player' | 'deck';
+  /** Linha visível: "Falta escolher o deck", "Bruno não está mais no Magicria". */
+  text: string;
+  /** O mesmo, dito com o número do assento, para o leitor de tela. */
+  announce: string;
+}
+
+/** Cópia da montagem para o Desfazer da última mesa. */
+interface Montagem {
+  seats: Seat[];
+  life: number;
+  marks: Record<number, SeatMark>;
+}
+
+/** O aviso com Desfazer da última mesa fica 6 s na tela. */
+const UNDO_MS = 6000;
 
 /** A folha aberta sobre a mesa, e para qual assento. */
 type SeatSheet = { kind: 'lend' | 'new'; seat: number } | null;
@@ -68,7 +89,7 @@ type SeatSheet = { kind: 'lend' | 'new'; seat: number } | null;
     LendSheet,
     QuickDeckSheet,
   ],
-  providers: [provideIcons({ lucideCirclePlus, lucideDice5, lucidePlay, lucideX })],
+  providers: [provideIcons({ lucideCirclePlus, lucideDice5, lucidePlay, lucideTriangleAlert, lucideX })],
   templateUrl: './new-match.html',
   styleUrl: './new-match.css',
 })
@@ -104,6 +125,29 @@ export class NewMatch implements OnInit, OnDestroy {
   /** Linha acima de Começar partida: o que deu errado ao começar (chave ligada). */
   protected startError = signal<string | null>(null);
 
+  /* ─── Montagem nova (chave montarMesa) ─────────────────────── */
+  private playgroups = inject(PlaygroupService);
+  /** Jogadores, decks e a última mesa chegam juntos: até lá, esqueleto. */
+  protected loadingAll = signal(false);
+  /** A carga conjunta falhou (sem rede, servidor fora). */
+  protected loadFailed = signal(false);
+  /** A última partida da pessoa no playgroup, pronta para repor. */
+  protected last = signal<LastTable | null>(null);
+  /** O cartão some depois de usado. */
+  protected lastUsed = signal(false);
+  protected showLast = computed(() => this.montar.ligada() && !!this.last() && !this.lastUsed());
+  protected lastLabel = computed(() => {
+    const table = this.last();
+    return table ? lastTableLabel(table) : '';
+  });
+  /** Marcas por assento (`seat.key`). */
+  protected marks = signal<Record<number, SeatMark>>({});
+  /** Região viva: o que o leitor de tela anuncia. */
+  protected announcement = signal('');
+  /** A pessoa já mexeu na montagem: repetir a última mesa oferece Desfazer. */
+  private touched = false;
+  protected readonly ownerId = Number(globalThis.localStorage?.getItem('user-id')) || 0;
+
   private nextKey = 0;
 
   private decksById = computed(
@@ -138,6 +182,10 @@ export class NewMatch implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.analytics.track('montagem_iniciada', {});
+    if (this.montar.ligada()) {
+      this.loadMontagem();
+      return;
+    }
     // A mesa nasce com dois lugares: é o mínimo que a partida aceita.
     this.addPlayer();
     this.addPlayer();
@@ -165,6 +213,137 @@ export class NewMatch implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy.next();
     this.destroy.complete();
+  }
+
+  /**
+   * Montagem nova: jogadores, decks e a última partida numa carga só. A mesa
+   * abre com o dono no assento 1 (nome e último deck) e um assento vazio; a
+   * última partida vira o cartão "Mesma mesa da última vez". Sem a última
+   * partida (erro ou primeira vez), a tela abre sem o cartão.
+   */
+  protected loadMontagem(): void {
+    this.loadingAll.set(true);
+    this.loadFailed.set(false);
+    forkJoin({
+      users: this.userService.getUsers(),
+      table: this.deckService.table(),
+      last: this.matchService
+        .getMatchesByUser(this.ownerId, { limit: 1 })
+        .pipe(catchError(() => of([] as MatchDto[]))),
+    })
+      .pipe(takeUntil(this.destroy))
+      .subscribe({
+        next: ({ users, table, last }) => {
+          const members = users ?? [];
+          this.users.set(members);
+          this.table.set(table);
+          this.loadingDecks.set(false);
+          this.last.set(lastTable(last[0], members, table.decks));
+          const ownerSeated = members.some(user => user.id === this.ownerId);
+          this.seats.set([
+            { key: this.nextKey++, userId: ownerSeated ? this.ownerId : null, deckId: null },
+            { key: this.nextKey++, userId: null, deckId: null },
+          ]);
+          if (ownerSeated) this.preselect(0);
+          this.loadingAll.set(false);
+        },
+        error: () => {
+          this.loadingAll.set(false);
+          this.loadingDecks.set(false);
+          this.loadFailed.set(true);
+        },
+      });
+  }
+
+  /* ─── Mesma mesa da última vez ─────────────────────────────── */
+
+  /**
+   * Repõe jogadores, decks, ordem e vida da última partida e rola até
+   * Começar partida. Se a montagem já tinha sido mexida, um aviso oferece
+   * Desfazer por 6 s.
+   */
+  protected repeatLast(): void {
+    const table = this.last();
+    if (!table) return;
+
+    const before: Montagem | null = this.touched
+      ? { seats: this.seats(), life: this.startingLife(), marks: this.marks() }
+      : null;
+    const group = this.playgroupName();
+    const seats: Seat[] = table.seats.map(seat => ({ key: this.nextKey++, userId: seat.userId, deckId: seat.deckId }));
+    const marks: Record<number, SeatMark> = {};
+    table.seats.forEach((seat, index) => {
+      if (!seat.gap) return;
+      marks[seats[index]!.key] = {
+        field: seat.gap.kind === 'saiu' ? 'player' : 'deck',
+        text: gapText(seat.gap, group),
+        announce: gapAnnouncement(seat.gap, index + 1, group),
+      };
+    });
+
+    this.seats.set(seats);
+    this.marks.set(marks);
+    this.startingLife.set(table.startingLife);
+    this.lastUsed.set(true);
+    this.touched = true;
+
+    const ready = table.seats.filter(seat => !seat.gap).length;
+    const firstGap = Object.values(marks)[0];
+    this.announce(
+      `Mesa repetida. ${ready} ${ready === 1 ? 'assento pronto' : 'assentos prontos'}.${firstGap ? ` ${firstGap.announce}` : ''}`,
+    );
+    this.scrollToStart();
+
+    if (before) {
+      this.notify.info('Mesa trocada pela da última vez.', {
+        id: 'mesa-trocada',
+        duration: UNDO_MS,
+        action: { label: 'Desfazer', onClick: () => this.restore(before) },
+      });
+    }
+  }
+
+  /** Desfazer: a montagem volta exatamente como estava, com o cartão de volta. */
+  private restore(before: Montagem): void {
+    this.seats.set(before.seats);
+    this.startingLife.set(before.life);
+    this.marks.set(before.marks);
+    this.lastUsed.set(false);
+    this.announce('Montagem anterior de volta.');
+  }
+
+  private playgroupName(): string {
+    return this.playgroups.active()?.name ?? 'playgroup';
+  }
+
+  /** Anuncia na região viva; limpar antes faz o mesmo texto ser lido de novo. */
+  protected announce(text: string): void {
+    this.announcement.set('');
+    setTimeout(() => this.announcement.set(text), 50);
+  }
+
+  /** Rola até Começar partida (direto com movimento reduzido). */
+  private scrollToStart(): void {
+    setTimeout(() => {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const root = document.scrollingElement ?? document.documentElement;
+      root.scrollTo({ top: root.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+    });
+  }
+
+  /** Tira a marca do assento. */
+  protected clearMark(key: number): void {
+    if (!this.marks()[key]) return;
+    this.marks.update(marks => {
+      const next = { ...marks };
+      delete next[key];
+      return next;
+    });
+  }
+
+  protected markOf(index: number): SeatMark | null {
+    const seat = this.seats()[index];
+    return seat ? this.marks()[seat.key] ?? null : null;
   }
 
   protected loadDecks(): void {
@@ -196,22 +375,33 @@ export class NewMatch implements OnInit, OnDestroy {
     }
 
     this.seats.update(seats => [...seats, { key: this.nextKey++, userId: null, deckId: null }]);
+    this.touched = true;
   }
 
   protected removePlayer(index: number): void {
+    const key = this.seats()[index]?.key;
     this.seats.update(seats => seats.filter((_, i) => i !== index));
+    this.touched = true;
+    if (key !== undefined) this.clearMark(key);
     this.notify.info(`Assento ${index + 1} removido da mesa.`);
   }
 
   /** Trocar o jogador limpa o deck: o deck do assento anterior não é dele. */
   protected setPlayer(index: number, value: unknown): void {
     const userId = value === null || value === undefined || value === '' ? null : Number(value);
+    const key = this.seats()[index]?.key;
     this.patchSeat(index, { userId, deckId: null });
+    this.touched = true;
+    // Outro jogador: a marca de "saiu" ou de "deck" era do anterior.
+    if (key !== undefined && userId !== null) this.clearMark(key);
     if (userId !== null) this.preselect(index);
   }
 
   protected pickDeck(index: number, deckId: string): void {
     this.patchSeat(index, { deckId });
+    this.touched = true;
+    const key = this.seats()[index]?.key;
+    if (key !== undefined && this.marks()[key]?.field === 'deck') this.clearMark(key);
   }
 
   /** O último deck que o jogador levou à mesa (próprio ou emprestado), se estiver livre. */
@@ -307,6 +497,11 @@ export class NewMatch implements OnInit, OnDestroy {
 
   protected toggleFun(): void {
     this.isFun.update(value => !value);
+  }
+
+  protected setStartingLife(life: number): void {
+    this.startingLife.set(life);
+    this.touched = true;
   }
 
   protected cycleStartingLife(): void {
