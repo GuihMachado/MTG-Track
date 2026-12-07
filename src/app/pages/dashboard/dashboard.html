@@ -12,12 +12,15 @@
       <!-- Mesa aberta (chave montarMesa): acima do deck da vez. A mesa deste
            celular entra no primeiro quadro; a do servidor, com a lista. -->
       @if (openCard(); as card) {
-        <section class="open-table plate-high"
-                 role="link" tabindex="0" aria-label="Ver detalhe da partida"
-                 (click)="openDetail(card)" (keydown.enter)="openDetail(card)">
+        <!-- O toque na área livre abre o detalhe; pelo teclado, o detalhe tem
+             alvo próprio (o título), sem controles aninhados num link. -->
+        <section class="open-table plate-high" (click)="openDetail(card)">
           <!-- "Mais N" mora na linha do título: chegar com a lista não muda a altura do cartão. -->
           <div class="flex items-baseline justify-between gap-3">
-            <h2 class="text-[17px] leading-tight font-semibold">Mesa aberta</h2>
+            <h2 class="text-[17px] leading-tight font-semibold">
+              <a class="open-title" [routerLink]="['/matchs', card.matchId]" aria-label="Mesa aberta: ver detalhe da partida"
+                 (click)="$event.stopPropagation()">Mesa aberta</a>
+            </h2>
             @if (openOthers() > 0) {
               <a routerLink="/matchs" class="open-more" [attr.aria-label]="moreAriaLabel(openOthers())"
                  (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">

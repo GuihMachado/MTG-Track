@@ -165,6 +165,30 @@
       "decision": "Convidar a mesa leva a /playgroup#convite; a gestão do playgroup rola até a seção Link de convite quando chega com esse fragmento.",
       "rationale": "O app não liga anchorScrolling no router; rolar só nessa tela evita mexer na configuração global.",
       "rejected": "withInMemoryScrolling({ anchorScrolling: 'enabled' }) no app inteiro."
+    },
+    {
+      "id": "mesa-fora-da-lista-confere-no-servidor",
+      "scope": "fase9.1",
+      "source": "inferred",
+      "decision": "Mesa do celular que não aparece na lista de abertas segue no cartão e o painel pergunta ao servidor (GET /match/:id); só apaga e avisa quando a partida voltou fechada, apaga calado se o servidor diz que está encerrada por erro, e não faz nada sem resposta.",
+      "rationale": "A lista é das partidas em que a pessoa senta e do playgroup ativo; ausência nela não prova encerramento (achado do review, ciclo 1).",
+      "rejected": "Apagar pela ausência na lista (apagava mesa viva e vidas não salvas)."
+    },
+    {
+      "id": "titulo-leva-ao-detalhe",
+      "scope": "fase9.1",
+      "source": "inferred",
+      "decision": "O cartão Mesa aberta deixa de ser role=link focável; o título vira o link para /matchs/:id e o clique na área livre continua abrindo o detalhe.",
+      "rationale": "Sem controle aninhado em role=link e sem Enter do botão borbulhando para o cartão.",
+      "rejected": "Manter role=link e só parar a propagação do keydown (o aninhamento continuava)."
+    },
+    {
+      "id": "mesa-aberta-salva-sempre-antes-de-comecar",
+      "scope": "fase9.1",
+      "source": "inferred",
+      "decision": "Antes de começar outra partida o app sempre envia a mesa aberta guardada (PUT /match/:id/table), mesmo com syncedAt ≥ updatedAt.",
+      "rationale": "syncedAt local não prova que o servidor tem a última versão; um PUT a mais é barato.",
+      "rejected": "Confiar em syncedAt para pular o envio."
     }
   ],
   "phases": [
@@ -596,7 +620,7 @@
       "id": "revisao",
       "title": "Revisão por contexto novo (loop review→correção)",
       "file": "fase09-revisao.md",
-      "status": "pending",
+      "status": "in-progress",
       "acceptanceCriteria": [
         {
           "id": "R.1",
@@ -607,6 +631,44 @@
           "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase9.M) ou escalados ao H.2 após 2 ciclos",
           "met": false,
           "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase9.1",
+      "title": "Correção pós-review (ciclo 1)",
+      "file": "fase09.1-correcao-pos-review.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "F9.1.1",
+          "criterion": "O painel só apaga a mesa do celular (e só avisa \"encerrada em outro celular\") quando o servidor confirma que a partida fechou; mesa aberta em que o dono não senta, ou de outro playgroup, fica intacta",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Chave ligada, rodando o app: (a) mesa aberta criada pelo qa0 só com qa1 e qa2 nos assentos, aberta neste celular, vidas mudadas sem salvar → painel: match-seats/match-snapshot continuam no localStorage, nenhum aviso, Voltar à mesa abre a mesa com as vidas mudadas; (b) mesa aberta no playgroup A, troca para o playgroup B no painel → mesa do celular intacta e sem aviso; (c) mesa encerrada por outro celular (vencedor gravado) → painel limpa e mostra o aviso como hoje; spec de openTables/painel cobrindo os três casos verde",
+          "met": true,
+          "evidence": "Rodando o app (mtg-ui-ds 4301, chave ligada, qa0 por JWT, API local 3000), 2026-12-07:\n(a) Partida 124 criada pelo qa0 via POST /match/start só com qa1 (Atraxa) e qa2 (Edgar). Aberta no celular, Edgar 40→37 pela tela sem salvar. /dashboard: GET /match/124 → 200 aberta; cartão \"Mesa aberta 2 jogadores · Atraxa · Edgar\", match-seats (life 37) e match-snapshot continuam, nenhum aviso. Enter em Voltar à mesa → /match com \"Edgar, de Carla QA: 37 de vida\".\n(b) Partida 125 aberta com o celular (Krenko 30→31 sem salvar). Lista de /match/user/90 filtrada na resposta para não trazer a 125 (o que a lista de outro playgroup faz). Ranking → painel: GET /match/125 conferido, aberta → cartão segue, match-seats com 31, nenhum aviso.\n(c) 125 encerrada por qa1 (PATCH /match/finish/125, vencedor 91). Painel: matchId, match-seats e match-snapshot apagados; aviso \"A mesa de 4 jogadores foi encerrada em outro celular.\" Sem resposta do servidor (erro que não seja \"partida encerrada\") nada é apagado (settleLocalTable).\nSpecs: open-tables.spec \"mesa do celular fora da lista segue no cartão e vai conferir no servidor\" + \"conta as abertas da lista como outras\"; ng test 36 arquivos / 431 testes verdes."
+        },
+        {
+          "id": "F9.1.2",
+          "criterion": "Enter no botão Voltar à mesa do cartão só abre a mesa (não navega antes para o detalhe), e o cartão não aninha controles dentro de role=\"link\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Chave ligada, cartão Mesa aberta no painel: foco no Voltar à mesa e Enter → uma única navegação, para /match (rede/log do router sem /matchs/:id); Enter com foco no cartão (área livre) → /matchs/:id; árvore de acessibilidade sem button/link dentro de role=link",
+          "met": true,
+          "evidence": "Cartão Mesa aberta no painel (chave ligada): a section perdeu role=\"link\"/tabindex/keydown; o clique na área livre continua abrindo o detalhe. Navegação por teclado para o detalhe passou para o título <a class=\"open-title\" href=\"/matchs/124\" aria-label=\"Mesa aberta: ver detalhe da partida\">. Árvore: nenhum a/button dentro de [role=link] (contagem 0).\nFoco no Voltar à mesa + Enter (tecla real): history registrou só \"push /match\".\nFoco no título + Enter: só \"push /matchs/124\", detalhe \"Partida · Em andamento\" aberto.\nDesvio do esperado: \"Enter com foco no cartão (área livre)\" virou Enter no título-link, já que a área livre deixou de ser focável — decisão registrada (titulo-leva-ao-detalhe)."
+        },
+        {
+          "id": "F9.1.3",
+          "criterion": "A mesa aberta do celular vai ao servidor antes de outra partida nascer mesmo com o relógio do celular atrasado em relação ao servidor",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Rodando o app: mesa aberta com match-seats em que updatedAt < syncedAt (celular atrasado simulado editando o localStorage) e vidas diferentes das do servidor → Começar partida na Nova partida faz o PUT da mesa antiga antes do POST /match (rede), e o tableState da partida antiga no banco tem as vidas do celular; spec de pendingOpenTable cobrindo o caso verde",
+          "met": true,
+          "evidence": "match-seats da 124 com updatedAt = agora−60s, syncedAt = agora e Edgar com 30 (servidor tinha 37). /play → Mesma mesa da última vez → Começar partida. XHR na ordem: PUT /match/124/table, POST /match/start, GET /match/125. Banco: matches.id=124 tableState.seats[1].life = 30, tableSavedAt 23:34:54. pending-open-table.ts não pula mais quando updatedAt ≤ syncedAt; spec \"mesa marcada como sincronizada envia mesmo assim\" verde."
         }
       ]
     },
@@ -643,6 +705,16 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme registrada em decisions",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.3.1",
+          "criterion": "Revisão (ciclo 1): deck emprestado de alguém que saiu do playgroup volta na última mesa com a linha \"O deck X não existe mais. Escolha outro.\" — o deck existe, só não está mais disponível (tableDecks só traz decks de membros atuais). Manter o texto ou criar um motivo próprio (ex.: \"O deck X era de <dono>, que saiu do <grupo>\")?",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme registrada em decisions (e, se mudar o texto, a correção feita antes da virada)",
           "met": false,
           "evidence": ""
         },

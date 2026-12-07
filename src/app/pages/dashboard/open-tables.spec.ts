@@ -122,7 +122,7 @@ describe('openTables', () => {
   const local = { matchId: 7, startedAt: 1, source: 'local' as const, seats: [3, 1, 4, 2].map(id => ({ userId: id, name: NAMES[id]!, commander: COMMANDERS[id]! })) };
 
   it('antes da lista (ou sem rede), vale a mesa do celular', () => {
-    expect(openTables(null, null, local)).toEqual({ card: local, others: 0, closedLocal: null });
+    expect(openTables(null, null, local)).toEqual({ card: local, others: 0, unlistedLocal: null });
     expect(openTables(null, null, null).card).toBeNull();
   });
 
@@ -131,7 +131,7 @@ describe('openTables', () => {
     expect(view.card?.matchId).toBe(9);
     expect(view.card?.source).toBe('server');
     expect(view.others).toBe(2);
-    expect(view.closedLocal).toBeNull();
+    expect(view.unlistedLocal).toBeNull();
   });
 
   it('mesma partida do celular: mantém a ordem dos lugares do celular', () => {
@@ -145,11 +145,22 @@ describe('openTables', () => {
     expect(openTables([withTable], null, null).card?.seats.map(s => s.userId)).toEqual([2, 3, 1]);
   });
 
-  it('mesa do celular encerrada no servidor (com vencedor ou fora da lista) volta para o aviso', () => {
+  it('mesa do celular fora da lista segue no cartão e vai conferir no servidor', () => {
+    // Fechada com vencedor, de outro playgroup ou sem a pessoa sentada: a lista não decide.
     const closed = openTables([match(7, [1, 2, 3, 4], { winner: { id: 1, name: 'Ana' }, closedAt: 'x' })], null, local);
-    expect(closed.card).toBeNull();
-    expect(closed.closedLocal).toBe(local);
-    expect(openTables([], null, local).closedLocal).toBe(local);
+    expect(closed.card).toBe(local);
+    expect(closed.unlistedLocal).toBe(local);
+    expect(closed.others).toBe(0);
+    const missing = openTables([], null, local);
+    expect(missing.card).toBe(local);
+    expect(missing.unlistedLocal).toBe(local);
+  });
+
+  it('mesa do celular fora da lista conta as abertas da lista como outras', () => {
+    const view = openTables([match(9, [1, 2]), match(8, [1, 3])], null, local);
+    expect(view.card).toBe(local);
+    expect(view.others).toBe(2);
+    expect(view.unlistedLocal).toBe(local);
   });
 
   it('partida com encerramento na fila não ganha cartão nem aviso', () => {
@@ -157,7 +168,7 @@ describe('openTables', () => {
     const view = openTables([match(7, [1, 2, 3, 4]), match(5, [1, 2])], 7, local);
     expect(view.card?.matchId).toBe(5);
     expect(view.others).toBe(0);
-    expect(view.closedLocal).toBeNull();
+    expect(view.unlistedLocal).toBeNull();
   });
 });
 

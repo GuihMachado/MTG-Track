@@ -42,9 +42,9 @@ export function pendingOpenTable(storage: Pick<Storage, 'getItem'>): PendingOpen
     return null;
   }
 
-  const updatedAt = Number(stored.updatedAt) || 0;
-  const syncedAt = Number(stored.syncedAt) || 0;
-  if (updatedAt <= syncedAt) return null;
+  // Sem comparar updatedAt (relógio do celular) com syncedAt (relógio do
+  // servidor): com o celular atrasado, mudança recente parecia salva. O PUT é
+  // idempotente e só roda ao começar outra partida, então vai sempre.
 
   const rawLife = Number(storage.getItem(OPEN_TABLE_KEYS.startingLife));
   const startingLife = Number.isFinite(rawLife) && rawLife > 0 ? rawLife : DEFAULT_LIFE;

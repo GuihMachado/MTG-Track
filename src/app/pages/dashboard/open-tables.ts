@@ -35,7 +35,12 @@ export interface OpenTablesView {
   /** Outras mesas abertas além da do cartão. */
   others: number;
   /** A mesa deste celular que o servidor diz que já fechou: aviso e limpeza. */
-  closedLocal: OpenTableCard | null;
+  /**
+   * A mesa deste celular não está entre as abertas da lista (que só traz as
+   * partidas em que a pessoa joga, no playgroup ativo). Não quer dizer que
+   * fechou: o painel pergunta pela partida antes de apagar qualquer coisa.
+   */
+  unlistedLocal: OpenTableCard | null;
 }
 
 /** Nome de chamada do comandante, inteiro: o texto antes da primeira vírgula. */
@@ -160,8 +165,9 @@ export function localOpenTable(storage: Pick<Storage, 'getItem'>): OpenTableCard
 /**
  * O cartão do painel. Antes da lista (ou sem rede), vale a mesa deste
  * celular. Com a lista, vale a mesa aberta mais recente; a mesa do celular que
- * não está mais aberta no servidor volta em `closedLocal`. A partida com
- * encerramento na fila nunca ganha cartão.
+ * não está na lista continua sendo o cartão (e volta em `unlistedLocal`, para o
+ * painel conferir no servidor). A partida com encerramento na fila nunca ganha
+ * cartão.
  */
 export function openTables(
   matches: readonly MatchDto[] | null,
@@ -170,22 +176,26 @@ export function openTables(
 ): OpenTablesView {
   const mine = local && local.matchId !== pendingId ? local : null;
 
-  if (!matches) return { card: mine, others: 0, closedLocal: null };
+  if (!matches) return { card: mine, others: 0, unlistedLocal: null };
 
   const open = matches
     .filter(match => isOpen(match) && match.id !== pendingId)
     .sort((a, b) => b.id - a.id);
 
-  const closedLocal = mine && !open.some(match => match.id === mine.matchId) ? mine : null;
+  // Fora da lista: pode ser mesa em que a pessoa não senta, ou de outro
+  // playgroup. Segue no cartão até o servidor dizer que fechou.
+  if (mine && !open.some(match => match.id === mine.matchId)) {
+    return { card: mine, others: open.length, unlistedLocal: mine };
+  }
   const newest = open[0];
-  if (!newest) return { card: null, others: 0, closedLocal };
+  if (!newest) return { card: null, others: 0, unlistedLocal: null };
 
   // Mesma partida da mesa do celular: a ordem dos lugares é a que este celular conhece.
   const fromServer = serverCard(newest);
   const card = mine && mine.matchId === newest.id && mine.seats.length === fromServer.seats.length
     ? { ...fromServer, seats: mine.seats }
     : fromServer;
-  return { card, others: open.length - 1, closedLocal };
+  return { card, others: open.length - 1, unlistedLocal: null };
 }
 
 /** Apaga a mesa deste celular, como a mesa faz ao saber que a partida fechou. */

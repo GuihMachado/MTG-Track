@@ -44,15 +44,15 @@ describe('pendingOpenTable', () => {
     expect(pending?.tableState.turn).toBe(1);
   });
 
-  it('mesa já sincronizada não envia', () => {
+  it('mesa marcada como sincronizada envia mesmo assim (o servidor pode estar atrás)', () => {
     expect(pendingOpenTable(storage({
       matchId: '7',
       'match-seats': stored({ updatedAt: 1000, syncedAt: 1000 }),
-    }))).toBeNull();
+    }))?.matchId).toBe(7);
     expect(pendingOpenTable(storage({
       matchId: '7',
       'match-seats': stored({ updatedAt: 900, syncedAt: 1000 }),
-    }))).toBeNull();
+    }))?.matchId).toBe(7);
   });
 
   it('sem matchId, sem assentos ou com JSON quebrado não envia', () => {
