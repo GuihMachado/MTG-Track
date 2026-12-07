@@ -11,6 +11,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { BackButton } from '../../shared/back-button/back-button';
 import { NotificationService } from '../../shared/notification/notification.service';
+import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { CreateMatchPayload } from '../../models/match.models';
 import { PlayerOption } from '../../models/user.models';
 import { DeckOption, TableDecks } from '../../models/collection.models';
@@ -76,6 +77,7 @@ export class NewMatch implements OnInit, OnDestroy {
   private matchService = inject(MatchService);
   private deckService = inject(DeckService);
   private notify = inject(NotificationService);
+  private analytics = inject(AnalyticsService);
 
   protected readonly minPlayers = MIN_PLAYERS;
   protected readonly maxPlayers = MAX_PLAYERS;
@@ -128,6 +130,7 @@ export class NewMatch implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.analytics.track('montagem_iniciada', {});
     // A mesa nasce com dois lugares: é o mínimo que a partida aceita.
     this.addPlayer();
     this.addPlayer();
@@ -344,6 +347,7 @@ export class NewMatch implements OnInit, OnDestroy {
       .subscribe({
         next: data => {
           this.loading.set(false);
+          this.analytics.track('partida_iniciada', { jogadores: seats.length, quatro_fun: !!payload.isFun });
 
           localStorage.setItem('matchId', String(data.matchId));
           localStorage.setItem('match-start', Date.now().toString());

@@ -21,6 +21,7 @@ import { NotificationService } from '../../shared/notification/notification.serv
 import { MatchService } from '../../services/match-service';
 import { MatchDto, TableState } from '../../models/match.models';
 import { AUTOSAVE_MS, clockTime, describeDiff, lifeLine, sameTable, toTableState } from './table-state';
+import { AnalyticsService } from '../../shared/analytics/analytics.service';
 
 const SEATS_KEY = 'match-seats';
 /** Vida escolhida na tela de nova partida; ausente cai no padrão de Commander. */
@@ -100,6 +101,7 @@ export class Match implements OnInit, OnDestroy {
   private matchService = inject(MatchService);
   private appRef = inject(ApplicationRef);
   private document = inject(DOCUMENT);
+  private analytics = inject(AnalyticsService);
 
   protected players = signal<MatchSeat[]>([]);
   protected loading = signal(true);
@@ -186,6 +188,7 @@ export class Match implements OnInit, OnDestroy {
         this.autosave = setInterval(() => this.saveTable(false), AUTOSAVE_MS);
       },
       error: (error) => {
+        this.analytics.track('mesa_restaurada', { origem: 'falhou' });
         this.notify.apiError(error, { fallback: 'Não foi possível carregar a partida.' });
         this.clearMatchKeys();
         this.router.navigate(['/play']);
@@ -256,6 +259,10 @@ export class Match implements OnInit, OnDestroy {
       }
     }
 
+    this.analytics.track('mesa_restaurada', {
+      origem: this.restoreChoice() ? 'pergunta' : server && !local ? 'servidor' : local ? 'local' : 'nova',
+    });
+
     this.startingLifeValue.set(this.startingLife());
     const start = Number(localStorage.getItem('match-start'));
     this.startedAt.set(start > 0 ? start : new Date(match.matchDate).getTime() || Date.now());
@@ -325,10 +332,12 @@ export class Match implements OnInit, OnDestroy {
 
     this.matchService.saveTable(this.matchId, table).subscribe({
       next: ({ savedAt }) => {
+        this.analytics.track('mesa_salva', { resultado: 'ok', origem: manual ? 'botao' : 'auto' });
         this.saveStatus.set({ saving: false, failed: false, savedAt: new Date(savedAt) });
         if (manual) this.notify.success('Mesa salva.', { description: 'Outro celular já continua daqui.' });
       },
       error: error => {
+        this.analytics.track('mesa_salva', { resultado: 'erro', origem: manual ? 'botao' : 'auto' });
         this.dirty = true;
         this.saveStatus.update(status => ({ ...status, saving: false, failed: true }));
         if (manual) this.notify.apiError(error, { fallback: 'Não consegui salvar a mesa.' });
@@ -381,11 +390,28 @@ export class Match implements OnInit, OnDestroy {
   }
 
   protected onLifeChange(event: { id: number; delta: number }): void {
+    const seats = this.players();
+    const seat = seats.findIndex(p => p.id === event.id);
+    const before = seats[seat]?.life;
+
     this.players.update(players =>
       players.map(p => (p.id === event.id ? { ...p, life: p.life + event.delta } : p)),
     );
 
     this.persistSeats();
+    if (seat >= 0 && before !== undefined) this.trackLife(seat, before, before + event.delta, event.delta);
+  }
+
+  /**
+   * Medição da mesa: o assento vai como posição (0, 1, 2…), nunca como quem
+   * está nele. A taxa de correção sai de ajustes opostos no mesmo assento em
+   * até 3 s; eliminar e reviver marcam a vida cruzando o zero.
+   */
+  private trackLife(seat: number, before: number, after: number, delta: number): void {
+    const jogadores = this.players().length;
+    this.analytics.track('vida_ajustada', { assento: seat, delta, jogadores });
+    if (before > 0 && after <= 0) this.analytics.track('jogador_eliminado', { assento: seat, jogadores });
+    else if (before <= 0 && after > 0) this.analytics.track('jogador_revivido', { assento: seat, jogadores });
   }
 
   protected updatePoison(id: number, delta: number): void {
@@ -639,6 +665,10 @@ export class Match implements OnInit, OnDestroy {
       table: toTableState(this.players(), this.startingLife(), this.turn()),
     }).subscribe({
       next: () => {
+        this.analytics.track('partida_encerrada', {
+          jogadores: this.players().length,
+          minutos: this.getElapsedMinutes(),
+        });
         this.notify.success('Partida encerrada!', {
           description: `Vencedor: ${winner?.name ?? ''}.`
         });

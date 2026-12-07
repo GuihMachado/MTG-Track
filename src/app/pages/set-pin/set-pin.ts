@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { AuthService } from '../../services/auth-service';
 import { NotificationService } from '../../shared/notification/notification.service';
+import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { SessionService } from '../../shared/session/session.service';
 import { INVALID_INVITE, PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { isValidPin, isWeakPin } from '../../shared/forms/pin-rules';
@@ -35,6 +36,7 @@ export class SetPin {
 
   private authService = inject(AuthService);
   private notify = inject(NotificationService);
+  private analytics = inject(AnalyticsService);
   private router = inject(Router);
   private session = inject(SessionService);
   private playgroups = inject(PlaygroupService);
@@ -92,6 +94,7 @@ export class SetPin {
     this.authService.setPin(this.pin.value, setup.token).subscribe({
       next: data => {
         this.saving.set(false);
+        this.analytics.track('pin_criado', {});
         this.session.signIn(data);
         this.notify.success(`PIN criado. Bem-vindo, ${data.user.name}!`, {
           description: 'Da próxima vez, entre com ele.',

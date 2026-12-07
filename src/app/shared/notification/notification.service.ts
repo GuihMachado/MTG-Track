@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { toast } from 'ngx-sonner';
 import { isSessionExpired } from '../http/session-expired';
+import { AnalyticsService } from '../analytics/analytics.service';
 
 export interface NotificationOptions {
   description?: string;
@@ -40,11 +41,15 @@ const DEFAULT_FALLBACK = 'Não foi possível concluir a operação.';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
+  /** Medição anônima: conta erro mostrado na tela (cadeia 7 das métricas de UX). */
+  private analytics = inject(AnalyticsService);
+
   success(message: string, options: NotificationOptions = {}) {
     return toast.success(message, this.payload(options));
   }
 
   error(message: string, options: NotificationOptions = {}) {
+    this.analytics.track('erro_mostrado', { status: -1 });
     return toast.error(message, this.payload(options));
   }
 
@@ -88,6 +93,8 @@ export class NotificationService {
       return null;
     }
 
+    // Só o status: a mensagem pode carregar texto digitado ou nome de alguém.
+    this.analytics.track('erro_mostrado', { status: error instanceof HttpErrorResponse ? error.status : -1 });
     return toast.error(this.resolveMessage(error, byStatus, fallback), this.payload(rest));
   }
 

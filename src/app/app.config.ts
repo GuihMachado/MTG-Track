@@ -10,6 +10,7 @@ import { NavigationHistoryService } from './shared/navigation/navigation-history
 import { ThemeService } from './shared/theme/theme.service';
 import { UpdateService } from './shared/update/update.service';
 import { ScreenService } from './shared/screen/screen.service';
+import { AnalyticsService } from './shared/analytics/analytics.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -34,6 +35,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(UpdateService).init()),
     // Mesa de jogo: a tela não apaga e, no app instalado, ocupa tudo.
     provideAppInitializer(() => inject(ScreenService).init()),
+    // Medição anônima de uso: sobe junto para contar a primeira tela.
+    provideAppInitializer(() => inject(AnalyticsService).init()),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'

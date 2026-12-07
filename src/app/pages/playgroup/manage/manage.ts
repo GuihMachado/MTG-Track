@@ -16,6 +16,7 @@ import { PlaygroupDetail, PlaygroupMemberView } from '../../../models/playgroup.
 import { PlaygroupService } from '../../../shared/playgroup/playgroup.service';
 import { playgroupMark } from '../../../shared/playgroup/playgroup-choice';
 import { NotificationService } from '../../../shared/notification/notification.service';
+import { AnalyticsService } from '../../../shared/analytics/analytics.service';
 import { inviteLink } from '../create-sheet/create-sheet';
 import { ManageDialog, ManageDialogContext, ManageDialogResult } from './manage-dialog';
 import { MemberAction, memberActions, sinceLabel, sortMembers, transferCandidates } from './manage-rules';
@@ -51,6 +52,7 @@ export class PlaygroupManage {
   private api = inject(PlaygroupApiService);
   private playgroups = inject(PlaygroupService);
   private notify = inject(NotificationService);
+  private analytics = inject(AnalyticsService);
   private dialog = inject(HlmDialogService);
   private router = inject(Router);
   private location = inject(Location);
@@ -147,6 +149,7 @@ export class PlaygroupManage {
   protected async copy(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.link());
+      this.analytics.track('convite_compartilhado', { meio: 'copiar' });
       this.notify.success('Link copiado', { description: 'Mande para quem vai jogar.' });
     } catch {
       this.notify.warning('Não deu para copiar', { description: 'Segure o link para copiar à mão.' });

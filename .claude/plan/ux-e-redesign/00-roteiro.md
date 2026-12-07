@@ -1,0 +1,215 @@
+# Roteiro: UX de nível empresarial, depois o redesign
+
+Objetivo em duas etapas, nesta ordem:
+
+1. **UX:** deixar a experiência no celular sem defeito, medida contra padrões reconhecidos, sem mexer na estética.
+2. **Redesign:** trocar o sistema visual (DESIGN.md) e redesenhar as telas em cima da estrutura já corrigida.
+
+A ordem importa: redesenhar antes de consertar a estrutura significa pintar duas vezes. Na etapa 1 a Levitação continua como está; o que muda é fluxo, navegação, estados, texto e acessibilidade.
+
+## Regras que valem para o roteiro inteiro
+
+- **Aprovação antes de código.** Toda proposta de estrutura (wireframe) e de visual (mundo novo, telas) vai como página visual para aval antes de entrar no código.
+- **Fluxo na master.** Commit e push direto; mudança grande ou em várias fases sobe atrás de chave desligada até a virada.
+- **Celular de verdade.** Nada é dado como pronto só pelo navegador do desktop: toque, teclado, áreas seguras, giro e PWA instalado se conferem no aparelho.
+- **Os artefatos ficam no MTG-ui**, em `docs/ux/` (contexto, avaliações, briefs, fluxos, wireframes) e `.claude/plan/ux-e-redesign/` (este roteiro e as fases).
+- **As skills de estratégia escrevem arquivos; as de código mexem no código.** Intent pensa e documenta, Impeccable e Emil implementam e revisam.
+
+## Padrões de qualidade (a régua)
+
+Cada fase é cobrada contra esta lista. São os padrões que uma empresa usaria em auditoria:
+
+| Área | Padrão | Meta |
+|---|---|---|
+| Usabilidade | 10 heurísticas de Nielsen + percurso cognitivo | nenhum achado crítico ou maior aberto |
+| Acessibilidade | WCAG 2.2 nível AA | contraste 4.5:1 em texto e 3:1 em componente; foco visível; alvo de toque ≥ 24px (meta interna 44px) |
+| Toque | Apple HIG / Material | alvo de 44–48px, resposta visual em < 100ms, nenhum gesto sem alternativa |
+| Desempenho | Core Web Vitals no celular médio | LCP < 2.5s, INP < 200ms, CLS < 0.1 |
+| Estados | inventário completo por tela | vazio, carregando, erro, offline, primeiro uso e sem permissão desenhados |
+| Texto | guia de voz em PT-BR | toda mensagem de erro diz o que houve e o que fazer |
+| Ética | sem padrões enganosos | nenhum dark pattern (o `/intent` tem a lista) |
+| Tarefa | teste com usuário | as tarefas-chave concluídas sem ajuda por pelo menos 4 de 5 pessoas |
+
+## Mapa das telas (escopo)
+
+| Grupo | Rotas | Peso |
+|---|---|---|
+| Entrada | `/` (login), `/register`, `/criar-pin`, `/recuperar-pin`, `/convite/:token` | alto: é o "entrar sozinho" do PRODUCT.md |
+| Mesa | `/play` (nova partida), `/match` | crítico: é o produto |
+| Pós-partida | `/dashboard`, `/matchs`, `/matchs/:id`, `/ranking`, `/estatisticas/...` | alto |
+| Grupo | `/playgroup`, `/rules`, `/profile` | médio |
+| Cartas | `/cards`, `/colecao/...`, `/decks/...`, `/proxies` | médio (público secundário) |
+
+---
+
+# Etapa 1: UX
+
+## Fase 0: Fundação e linha de base
+
+**Para quê:** todo mundo (eu, as skills e você) partir do mesmo entendimento e saber de onde estamos saindo.
+
+| Passo | Skill | Sai |
+|---|---|---|
+| Contexto de UX do projeto, a partir do PRODUCT.md | `/intent` (modo context) | `docs/ux/context-mtg-track.md` |
+| Definir as métricas de sucesso e os contra-indicadores | `/measure` | `docs/ux/metricas.md`: tempo para começar uma partida, toques por ajuste de vida, partidas encerradas / iniciadas, partidas perdidas por recarga, % de mesas novas que chegam à 1ª partida |
+| Medir a linha de base técnica | `/impeccable audit` + Lighthouse no celular | notas atuais de acessibilidade, desempenho e responsividade |
+
+**Decisão sua nesta fase:** se o app vai ganhar medição de uso (analytics). Sem isso, as métricas viram só teste com usuário.
+
+**Pronto quando:** existe o arquivo de contexto, as métricas estão escritas e a linha de base está anotada.
+
+## Fase 1: Diagnóstico
+
+**Para quê:** uma lista única de problemas, com gravidade, antes de qualquer solução.
+
+| Passo | Skill | Foco |
+|---|---|---|
+| Avaliação heurística e percurso cognitivo por grupo de telas | `/evaluate` | começar pela Mesa e pela Entrada |
+| Crítica de design com nota | `/impeccable critique` | hierarquia, clareza, consistência |
+| Acessibilidade como disciplina | `/include` | leitor de tela na mesa, contraste dos textos mais apagados, foco, movimento reduzido |
+| Dados extremos | `/break-ui` | nomes longos de jogador e comandante, 6 assentos, listas vazias e enormes |
+| Conteúdo que pula | `/fix-layout-shift` | carregamento lento em 375px |
+| Comportamento nativo | `/mobile-native` (revisão) | o que sobrou do passe de 2026-12-06 |
+
+**Sai:** `docs/ux/backlog.md`, com cada achado classificado (crítico, maior, menor, cosmético), a heurística ou critério WCAG violado e a skill que corrige.
+
+**Pronto quando:** o backlog está priorizado e você aprovou a ordem.
+
+## Fase 2: Pesquisa e estratégia
+
+**Para quê:** confirmar com gente de verdade o que o diagnóstico supõe, e enquadrar os problemas grandes.
+
+| Passo | Skill | Sai |
+|---|---|---|
+| Plano de teste de usabilidade com a Magicria (5 pessoas, celular na mesa) | `/investigate` | roteiro com tarefas: montar mesa de 4, registrar dano de comandante, trocar assentos, encerrar, achar o ranking, entrar sem convite |
+| Rodar o teste (você conduz) e sintetizar | `/investigate` (síntese) | `docs/ux/pesquisa-r1.md` |
+| Brief dos problemas grandes | `/strategize` | brief da entrada sem convite (a questão em aberto do PRODUCT.md) e do que a pesquisa revelar |
+| Quando travar | `/philosopher` | outras formas de olhar o problema |
+
+**Pronto quando:** a pesquisa confirmou ou derrubou os achados críticos e os briefs estão aprovados.
+
+## Fase 3: Estrutura (o desenho da UX)
+
+**Para quê:** decidir como a experiência funciona, ainda em cinza.
+
+| Passo | Skill | Decide |
+|---|---|---|
+| Arquitetura de informação e navegação no celular | `/organize` | barra inferior ou menu em folha, nomes das seções, onde mora cada coisa |
+| Fluxos de ponta a ponta | `/journey` | primeira entrada (cadastro → PIN → playgroup → 1ª partida), montar e jogar, pós-partida, coleção |
+| Estados fora do caminho feliz | `/fortify` | inventário por tela: vazio, carregando, erro, offline (crítico na mesa), primeiro uso |
+| Texto de interface | `/articulate` | guia de voz PT-BR e revisão de botões, erros, confirmações e estados vazios |
+| Celular e desktop | `/transpose` | o que muda de prioridade entre a mesa no celular e a consulta no desktop |
+| Serviços por trás (só se precisar) | `/blueprint` | convite, e-mail de PIN, salvamento da mesa |
+| Telas em cinza, clicáveis | `/wireframe` | estrutura de cada tela alterada |
+
+**Portão de aprovação:** os wireframes clicáveis vão como página visual. Só seguem para código depois do seu aval.
+
+**Fora de propósito:** `/localize` (o app é só PT-BR) e `/present` / `/storytelling` (só se você for apresentar para alguém).
+
+## Fase 4: Implementar a UX (sem mudar o visual)
+
+**Para quê:** levar a estrutura aprovada para o código, na estética atual.
+
+| Passo | Skill |
+|---|---|
+| Fluxos e navegação novos | `/impeccable` (pedido de mudança na tela) + `/impeccable onboard` para o primeiro uso |
+| Estados e casos de borda | `/impeccable harden` |
+| Textos | `/impeccable clarify`, seguindo o guia do `/articulate` |
+| Telas em vários tamanhos | `/impeccable adapt` |
+| Gestos (folhas, deslizes) | `/gestures` |
+| Velocidade | `/impeccable optimize` + `/animation-performance` |
+
+**Validação da fase:**
+- `/evaluate` de novo nas mesmas telas (o backlog crítico e maior tem que zerar);
+- segunda rodada de teste com usuário (`/investigate`);
+- comparação com a linha de base (`/measure`);
+- `/qa-guiado` antes de cada virada.
+
+**Pronto quando:** a régua de qualidade inteira passa e as tarefas-chave saem sem ajuda.
+
+---
+
+# Etapa 2: Redesign
+
+## Fase 5: Novo sistema visual
+
+**Para quê:** trocar a identidade inteira, com a estrutura da Etapa 1 preservada.
+
+| Passo | Skill | Sai |
+|---|---|---|
+| Pedido de redesign: o Impeccable trata a Levitação como referência a superar, não como algo a polir | `/impeccable` (redesign) | oficina de mundo visual com direções diferentes |
+| Alternativas reais lado a lado | `/prototype` | 2 ou 3 direções aplicadas à mesma tela-chave (a mesa) |
+| Referências de material e movimento físico | `/apple-design` | se a direção for por aí |
+| Bibliotecas, se a direção pedir peças novas | `/pick-ui-library` | escolha justificada |
+
+**Portão de aprovação:** as direções vão como página visual; você escolhe uma (ou combina). Daí sai o **DESIGN.md novo**, substituindo o atual.
+
+Depois do aval:
+- `/impeccable extract`: os tokens novos entram no `styles.css` e nos componentes helm;
+- `/learn-taste`: as correções que você fizer nas rodadas viram regra no DESIGN.md, para não se repetirem.
+
+## Fase 6: Redesenhar as telas
+
+**Ordem:** moldura (header, navegação, folhas, botões) → Entrada → Mesa e Nova partida → Pós-partida → Grupo → Cartas. Primeiro a moldura, porque ela aparece em todas as telas.
+
+Ciclo por tela:
+1. `/impeccable shape <tela>`: brief e proposta visual, para aval;
+2. implementação;
+3. `/impeccable typeset`, `layout` e `colorize`, quando a tela pedir;
+4. movimento: `/animate` e `/choreograph`, depois `/review-animations`, e `/remove-animations` onde sobrar;
+5. `/impeccable polish`, depois `/impeccable critique`.
+
+As telas que já viraram sobem atrás de chave até a moldura e a mesa estarem prontas, para o app não ficar com dois visuais misturados.
+
+## Fase 7: Garantia de qualidade e fechamento
+
+| Passo | Skill |
+|---|---|
+| Auditoria final | `/impeccable audit` + `/include` + `/break-ui` + `/fix-layout-shift` |
+| QA funcional antes da virada | `/qa-guiado` |
+| Teste em aparelhos | um iPhone e um Android médio, PWA instalado, em retrato e paisagem |
+| Registrar o sistema final | `/impeccable document` (DESIGN.md e design.json regenerados) |
+| Medir depois de publicar | `/measure` contra a linha de base da Fase 0 |
+| Pacote para quem construir depois (opcional) | `/specify` |
+
+---
+
+## Resumo das skills por fase
+
+| Fase | Intent | Impeccable | Emil |
+|---|---|---|---|
+| 0 Fundação | intent, measure | audit | — |
+| 1 Diagnóstico | evaluate, include | critique | break-ui, fix-layout-shift, mobile-native |
+| 2 Pesquisa | investigate, strategize, philosopher | — | — |
+| 3 Estrutura | organize, journey, fortify, articulate, transpose, wireframe, blueprint | — | — |
+| 4 UX no código | evaluate, investigate, measure | harden, onboard, clarify, adapt, optimize | gestures, animation-performance |
+| 5 Sistema visual | — | redesign, extract | prototype, apple-design, pick-ui-library, learn-taste |
+| 6 Telas | — | shape, typeset, layout, colorize, polish, critique | animate, choreograph, review-animations, remove-animations |
+| 7 Qualidade | include, measure, specify | audit, document | break-ui, fix-layout-shift |
+
+## Como começar
+
+Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma sessão, e a Fase 1 começa logo depois pela Mesa.
+
+---
+
+## Andamento
+
+### Fase 0 (2026-12-07)
+
+- **Feito:**
+  - contexto em `docs/ux/context-mtg-track.md`;
+  - métricas em `docs/ux/metrics-mtg-track.md`;
+  - linha de base técnica em `docs/ux/baseline-2026-12.md`;
+  - decisões em `docs/decisions.md`;
+  - medição implementada: tabela `ux_events` e `POST /events` na API (MTG), `AnalyticsService` no front com 17 eventos.
+- **Decidido:** medição de uso por eventos anônimos, gravados pela própria API.
+- **Falta para fechar a fase:**
+  - rodar `MTG/db/2026-12-07-eventos-ux.sql` em produção e publicar os dois repositórios;
+  - ler a linha de base depois de duas semanas.
+
+  A Fase 1 pode começar em paralelo, porque não depende desses números.
+- **Já entram no backlog da Fase 1:**
+  - contraste de `--text-faint` (2,83:1) e `--foreground-subtle` (3,65:1);
+  - o campo de PIN que bloqueia colar;
+  - LCP acima de 2,5 s nas telas de entrada.

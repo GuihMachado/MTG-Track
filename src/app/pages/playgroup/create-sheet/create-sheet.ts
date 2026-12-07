@@ -10,6 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import { PlaygroupApiService } from '../../../services/playgroup-api.service';
 import { PlaygroupService } from '../../../shared/playgroup/playgroup.service';
 import { NotificationService } from '../../../shared/notification/notification.service';
+import { AnalyticsService } from '../../../shared/analytics/analytics.service';
 
 export const PLAYGROUP_NAME_MAX = 40;
 const NAME_MESSAGE = 'O nome precisa ter de 3 a 40 caracteres.';
@@ -42,6 +43,7 @@ export class CreatePlaygroupSheet {
   private api = inject(PlaygroupApiService);
   private playgroups = inject(PlaygroupService);
   private notify = inject(NotificationService);
+  private analytics = inject(AnalyticsService);
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
@@ -67,6 +69,7 @@ export class CreatePlaygroupSheet {
     this.saving.set(true);
     try {
       const pg = await firstValueFrom(this.api.create(this.name().trim()));
+      this.analytics.track('playgroup_criado', {});
       await this.playgroups.adopt(pg.id);
       this.created.set({ name: pg.name, link: inviteLink(location.origin, pg.inviteToken) });
       // A Home do playgroup novo abre por trás da folha (decisão troca-leva-a-home).
@@ -83,6 +86,7 @@ export class CreatePlaygroupSheet {
     if (!link) return;
     try {
       await navigator.clipboard.writeText(link);
+      this.analytics.track('convite_compartilhado', { meio: 'copiar' });
       this.notify.success('Link copiado', { description: 'Mande para quem vai jogar.' });
     } catch {
       this.notify.warning('Não deu para copiar', { description: 'Segure o link para copiar à mão.' });
@@ -94,6 +98,7 @@ export class CreatePlaygroupSheet {
     if (!created) return;
     try {
       await navigator.share({ title: created.name, text: `Entra no ${created.name} no MTG Track`, url: created.link });
+      this.analytics.track('convite_compartilhado', { meio: 'compartilhar' });
     } catch {
       // Compartilhamento cancelado: nada a fazer.
     }

@@ -10,6 +10,7 @@ import { HlmIcon } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { BackButton } from '../../shared/back-button/back-button';
 import { NotificationService } from '../../shared/notification/notification.service';
+import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { FieldName, fieldMessage } from '../../shared/forms/validation-messages';
 import type { LoginArrival } from '../login/login';
 
@@ -50,6 +51,7 @@ export class Register {
 
   private authService = inject(AuthService);
   private notify = inject(NotificationService);
+  private analytics = inject(AnalyticsService);
   private router = inject(Router);
   private readonly destroy = new Subject<void>();
 
@@ -94,6 +96,7 @@ export class Register {
       .subscribe({
       next: () => {
         this.loading.set(false);
+        this.analytics.track('cadastro_concluido', {});
         // O login mostra "enviamos um PIN para…" com o email já preenchido.
         const arrival: LoginArrival = { email: payload.email, notice: 'sent' };
         this.router.navigate(['/'], { state: arrival });

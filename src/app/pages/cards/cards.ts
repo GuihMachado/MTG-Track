@@ -24,6 +24,7 @@ import { ScryfallService } from '../../services/scryfall-service';
 import { ProxyListService } from '../../services/proxy-list-service';
 import { ManaSymbolPipe } from '../../shared/pipes/mana-symbol-pipe';
 import { NotificationService } from '../../shared/notification/notification.service';
+import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { NavigationHistoryService } from '../../shared/navigation/navigation-history.service';
 import { CardDto, CardFaceDto } from '../../models/card.models';
 import { extractImageUris, ScryfallCard } from '../../models/proxy.models';
@@ -73,6 +74,7 @@ export class Cards {
   private scryfall = inject(ScryfallService);
   private proxyList = inject(ProxyListService);
   private notify = inject(NotificationService);
+  private analytics = inject(AnalyticsService);
 
   protected query = new FormControl('', { nonNullable: true });
 
@@ -361,6 +363,7 @@ export class Cards {
         if (seq !== this.searchSeq) return;
         this.results.set(page.data.slice(0, MAX_RESULTS));
         this.searching.set(false);
+        this.analytics.track('busca_carta', { resultados: page.data.length, origem: 'cartas' });
       },
       error: (error: unknown) => {
         if (seq !== this.searchSeq) return;
@@ -369,6 +372,7 @@ export class Cards {
 
         // 404 da Scryfall é "nenhuma carta com esse nome", não falha de rede.
         if (error instanceof HttpErrorResponse && error.status === 404) {
+          this.analytics.track('busca_carta', { resultados: 0, origem: 'cartas' });
           this.notify.warning(`Nenhuma carta encontrada para "${query}".`);
           return;
         }

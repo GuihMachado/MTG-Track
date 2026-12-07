@@ -9,6 +9,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { AuthService } from '../../services/auth-service';
 import { BackButton } from '../../shared/back-button/back-button';
 import { NotificationService } from '../../shared/notification/notification.service';
+import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { fieldMessage } from '../../shared/forms/validation-messages';
 import type { LoginArrival } from '../login/login';
 
@@ -43,6 +44,7 @@ export class RecoverPin {
 
   private authService = inject(AuthService);
   private notify = inject(NotificationService);
+  private analytics = inject(AnalyticsService);
   private router = inject(Router);
   private timer: ReturnType<typeof setInterval> | null = null;
 
@@ -73,6 +75,7 @@ export class RecoverPin {
     this.authService.forgotPin(email).subscribe({
       next: () => {
         this.loading.set(false);
+        this.analytics.track('pin_temporario_pedido', {});
         this.sentTo.set(email);
         this.startTimer();
       },
