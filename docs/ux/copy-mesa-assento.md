@@ -76,7 +76,7 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 ### Menu da mesa
 | Elemento | Texto visível | Leitor de tela |
 |---|---|---|
-| Centro da mesa | — | botão "Menu da mesa. Toque duplo passa o turno" |
+| Centro da mesa | — | botão "Menu da mesa. Toque duplo passa o turno". Construído: "Turno 7. Toque para os comandos da mesa, toque duplo para passar o turno" ⇄ (a moeda mostra o turno; resíduo H.2) |
 | Turno | Turno 7 ⇄ | "Corrigir o turno, agora no 7" ⇄ |
 | Dado | Dado | "Dado e quem começa" |
 | Salvar | Salvar; abaixo, "salva às 21:40" ou "não salvo" ⇄ | "Salvar a mesa. Última vez às 21:40" ⇄ |
@@ -133,10 +133,10 @@ Cada linha serve ao estado de mesmo nome em [states-mesa-assento.md](states-mesa
 | Sessão expirada | Sua sessão expirou. A mesa está guardada neste celular. Entre de novo para salvar a partida. Botão: Entrar |
 | Abrir sem rede e sem nada no celular | Título: Sem conexão. Corpo: Esta partida está aberta, mas a mesa não está neste celular. Botões: Tentar de novo · Ir ao painel |
 | Encerrada em outro celular | Título: Partida encerrada em outro celular. Corpo: Vitória de Bruno. ⇄ (ou: Fechada sem vencedor.) Botão: Ir ao painel |
-| Encerrar sem rede | Vitória de Bruno guardada neste celular. Ela vai para o histórico quando a rede voltar. ⇄ ↔ |
+| Encerrar sem rede | Vitória de Bruno guardada neste celular. Ela vai para o histórico quando a rede voltar. ⇄ ↔ (sem vencedor: Partida fechada sem vencedor guardada neste celular. Ela vai para o histórico quando a rede voltar.) |
 | Encerramento pendente, no painel | Enviando |
 | Encerramento recusado | Título: Outro celular já encerrou esta partida. Corpo: Vitória de Ana. ⇄ Nada deste celular foi enviado. Botão: Ir ao painel |
-| Último assento de pé | Encerrar? (junto do centro da mesa) |
+| Último assento de pé | Encerrar? (junto do centro da mesa) — não construído na Fase 4 (resíduo H.2) |
 
 ## Content Model
 | Campo | Onde aparece | Limite e corte |
@@ -145,7 +145,7 @@ Cada linha serve ao estado de mesmo nome em [states-mesa-assento.md](states-mesa
 | Nome curto do comandante | Motivo de fora, "Vitória de" | Texto antes da primeira vírgula ("Atraxa, Praetors' Voice" → "Atraxa"); até 12 caracteres, depois reticências |
 | Nome do jogador | Assento, "de Ana", confirmação, avisos | Nome de exibição; até 14 caracteres no assento, inteiro nos avisos |
 | Nome do contador | Borda do assento, título do modo | Até 12 caracteres; os nomes do app cabem sem corte |
-| Variação | Ao lado do número | Sinal e número; no modo de comandante, "+N Nome curto · −N vida" |
+| Variação | Ao lado do número | Sinal e número. No modo de comandante o previsto era "+N Nome curto · −N vida"; o construído mostra só "+N" (vermelho, dano) ou "−N" (verde, cura), como no rascunho (resíduo H.2) |
 
 ## Open Questions
 - O assento fora continua dizendo "FORA", como hoje, ou passa a "ELIMINADO", que é mais longo e mais claro de longe?

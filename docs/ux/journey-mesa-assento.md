@@ -9,10 +9,10 @@ Direções no assento são sempre do ponto de vista de quem está sentado nele:
 
 ## User Context & Variations
 - **Celular na horizontal.** A mesa é usada sempre com o celular deitado. Os assentos são mais largos que altos: com 4, são duas fileiras de dois, e a de cima gira para quem está do outro lado; com 6, são duas fileiras de três.
-- **Número de assentos (2 a 6).** Com 2 a 4 assentos, todos os comandos cabem na placa. Com 5 e 6, a placa tem um quinto ou um sexto da tela, então o nome do jogador sai do modo vida; a arte continua no fundo.
+- **Número de assentos (2 a 6).** Com 2 a 4 assentos, todos os comandos cabem na placa. Com 5 e 6, a placa tem um quinto ou um sexto da tela, então o nome do jogador sai do modo vida; o nome do comandante fica inteiro, em até duas linhas, e a arte continua no fundo.
 - **Quem segura o celular.** Qualquer pessoa à mesa ajusta qualquer assento, encerra ou fecha sem vencedor: o aparelho é compartilhado e o dono pode estar longe dele (decisão de 2026-12-07).
 - **Quem não consegue deslizar.** O leitor de tela recebe a troca de modo como ações do assento ("Mostrar veneno", "Dano de Krenko"). Quem enxerga e não desliza ainda não tem caminho; ver Open Questions.
-- **Sem rede.** Nada no fluxo espera a rede. Ajustes, modos e o encerramento ficam no celular e são enviados quando a rede volta. O que aparece enquanto o envio espera é do inventário de estados.
+- **Sem rede.** Nada no fluxo espera a rede. Ajustes, modos e o encerramento ficam no celular e são enviados quando a rede volta; a mesa também abre sem rede com o que está guardado no celular. O que aparece enquanto o envio espera é do inventário de estados.
 - **Mesa retomada.** Quem volta à mesa (recarregou a página, trocou de celular) encontra todos os assentos em vida, com os contadores e os danos preservados. Um modo aberto não sobrevive à recarga.
 
 ## Screen-by-Screen Flow
@@ -69,7 +69,7 @@ Existe porque, no teste, o eliminado não se lia de longe [pesquisa-r1.md].
 
 Vida em 0, veneno em 10 ou 21 de um comandante põem o assento fora. "FORA" vira o elemento maior da placa, a arte do comandante apaga, e a vida e o motivo ficam pequenos embaixo. As zonas de toque deixam de ajustar.
 
-Um botão "Voltar ao jogo", no próprio assento, devolve o jogador com 1 de vida, ou desfaz o último ajuste se a eliminação foi por engano. A variação que eliminou também se desfaz com um toque enquanto estiver na tela.
+Um botão "Voltar ao jogo", no próprio assento, devolve o jogador com 1 de vida (ou a vida que ele tinha, se maior). Se o que tirou foi veneno ou dano de comandante, o contador volta para logo abaixo do letal (9 de veneno, 20 do comandante). Para desfazer uma eliminação por engano, a variação que eliminou se desfaz com um toque enquanto estiver na tela.
 
 Assento fora não aparece como comandante de origem em 3 nem como vencedor possível em 6.
 
@@ -78,33 +78,33 @@ Abre com um toque no centro da mesa e fica só com o que é da mesa inteira, em 
 - Turno;
 - Dado;
 - Salvar;
-- Assentos e cores;
+- Assentos (abre Lugar e Cor);
 - Recomeçar;
 - Encerrar.
 
-Recomeçar e Encerrar ficam em lados opostos da roda, longe uma da outra. Dano de comandante e o antigo "Vidas" saem da roda.
+Recomeçar e Encerrar ficam separadas por duas fatias, como no rascunho aprovado. Dano de comandante e o antigo "Vidas" saem da roda.
 
 Saídas:
 - Recomeçar pede confirmação e leva todos de volta à vida inicial;
 - Encerrar → 6;
-- Turno, Dado, Salvar e Assentos funcionam como hoje.
+- Turno, Dado e Salvar funcionam como antes; Assentos abre uma subvista com Lugar (trocar assentos) e Cor.
 
 O toque duplo no centro da mesa continua passando o turno.
 
 ### 6. Escolher o vencedor
 Existe porque, no teste, quem encerrou confirmou o vencedor que já vinha marcado [pesquisa-r1.md]. Aqui ninguém vem marcado, e a escolha é tocar no assento.
 
-A mesa escurece. Cada assento ainda no jogo mostra "Venceu?" virado para o seu jogador. O centro mostra duas saídas:
+A mesa escurece. Cada assento ainda no jogo mostra "Venceu?" na borda do seu jogador, virado para ele. Assento fora não mostra nada. O centro mostra um painel estreito, "Quem venceu?", com duas saídas:
 - "Fechar sem vencedor" → 8;
 - "Voltar à partida", que desfaz o modo sem mudar nada.
 
 Tocar num assento → 7.
 
 ### 7. Confirmar a vitória
-Existe para que um toque acidental na mesa escura não grave um vencedor. O assento tocado acende com a coroa e, dentro dele, virado para quem o escolheu, aparecem "Confirmar vitória de [comandante] · [jogador]" e "Outro assento".
+Existe para que um toque acidental na mesa escura não grave um vencedor. O assento tocado acende e, dentro dele, virado para quem está sentado ali, aparecem "Vitória de [nome curto do comandante]", o nome do jogador, "Confirmar vitória" e "Outro assento". O painel do centro some enquanto o assento confirma.
 
 Saídas:
-- **Confirmar:** grava a partida com o vencedor, que entra no ranking. A coroação acontece no próprio assento e a mesa segue para o painel.
+- **Confirmar:** grava a partida com o vencedor, que entra no ranking. A coroação acontece no próprio assento e a mesa segue para o painel. Sem rede (ou sem resposta em 10 s), a coroação acontece, a mesa trava e o encerramento espera a rede no celular.
 - **Outro assento,** ou um toque em outro assento: troca a escolha sem confirmar.
 
 ### 8. Fechar sem vencedor
@@ -129,10 +129,10 @@ Existe porque, no teste, a mesa travou ao precisar sair sem vencedor [pesquisa-r
 Com movimento reduzido, as transições viram troca direta de estado, sem pulso nem deslocamento, e a vibração continua.
 
 ## Multi-Channel Map
-- **Celular da mesa → servidor:** cada ajuste fica no celular e entra no salvamento da mesa (automático a cada 10 minutos ou por Salvar na rosca). O encerramento com ou sem vencedor é enviado na hora, ou assim que a rede voltar.
+- **Celular da mesa → servidor:** cada ajuste fica no celular e entra no salvamento da mesa (automático a cada 10 minutos, por Salvar na rosca, ou na hora em que a rede ou a sessão voltam com algo pendente). O encerramento com ou sem vencedor é enviado na hora, ou assim que a rede voltar (também ao abrir o app e depois do login).
 - **Servidor → celulares dos jogadores:** a partida encerrada aparece no histórico e, se teve vencedor, no ranking do playgroup. A partida fechada sem vencedor aparece no histórico marcada como fora do ranking.
 
 ## Open Questions
 - Sem setas nem nomes no assento, como quem joga descobre os deslizes na primeira partida, e como quem não consegue deslizar troca de modo?
 - Um deck com dois comandantes (parceiros) aparece como dois comandantes de origem no deslize de lado, ou como um só?
-- "Voltar ao jogo" devolve 1 de vida, ou a vida de antes do último ajuste?
+- ~~"Voltar ao jogo" devolve 1 de vida, ou a vida de antes do último ajuste?~~ Decidido na Fase 4: 1 de vida, contadores abaixo do letal (`voltar-ao-jogo-abaixo-do-letal` no plano).

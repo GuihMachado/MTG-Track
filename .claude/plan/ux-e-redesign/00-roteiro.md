@@ -232,4 +232,14 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
   - brief em `docs/ux/brief-mesa-assento.md`;
   - partida fechada sem vencedor fica no histórico, fora do ranking;
   - qualquer pessoa à mesa encerra.
-- **Fase 3 em andamento:** fluxo da mesa (docs/ux/journey-mesa-assento.md e .html), estados (docs/ux/states-mesa-assento.md), textos (docs/ux/copy-mesa-assento.md) e rascunhos clicáveis (docs/ux/wireframes-mesa-assento.html) prontos. **Rascunhos aprovados por Guilherme em 2026-12-07.** **Próxima:** plano de implementação da mesa (Fase 4) atrás de chave, em `.claude/plan/mesa-assento/`.
+- **Fase 3 fechada:** fluxo da mesa (docs/ux/journey-mesa-assento.md e .html), estados (docs/ux/states-mesa-assento.md), textos (docs/ux/copy-mesa-assento.md) e rascunhos clicáveis (docs/ux/wireframes-mesa-assento.html) prontos. **Rascunhos aprovados por Guilherme em 2026-12-07.** **Próxima:** plano de implementação da mesa (Fase 4) atrás de chave, em `.claude/plan/mesa-assento/`.
+
+### Fase 4 — mesa centrada no assento (2026-12-07)
+
+- **Construído atrás da chave** (`environment.mesaAssento`, `?mesa=nova`), plano `.claude/plan/mesa-assento/`, fases 1 a 8 e documentação feitas:
+  - API: `closed_at`, fechar sem vencedor e o 400 de conflito no encerramento (commit local no MTG, **não pushado** até o SQL de produção);
+  - histórico e detalhe com "Sem vencedor · fora do ranking";
+  - assento com toque/segurar, contadores e dano de comandante por deslize, fora e "Voltar ao jogo";
+  - menu da mesa só com o que é de todos; encerrar no assento, com ou sem vencedor;
+  - sem rede: mesa abre do celular, fila de encerramento, sessão expirada mantém a mesa.
+- **Falta:** a revisão de código (fase `revisao`), a inspeção humana com o teste no celular real (`H.T`), o SQL de `closed_at` em produção e a virada da chave (`H.4`). Resíduos visuais e de texto registrados em `plan.json` → `residuos` (vão para `H.2`).

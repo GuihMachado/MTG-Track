@@ -33,6 +33,37 @@ Chaves no `localStorage`:
 
 As duas saem no logout.
 
+## Mesa centrada no assento
+
+A mesa nova (`/match`) deixa cada jogador registrar no próprio assento vida, contadores e dano de
+comandante, e encerra escolhendo o vencedor no assento ou fechando sem vencedor. Fluxo, estados e
+textos em `docs/ux/journey-`, `states-` e `copy-mesa-assento.md`; plano em
+`.claude/plan/mesa-assento/`.
+
+- **Chave até a virada (H.4):** `environment.mesaAssento` (ligada em desenvolvimento, desligada em
+  produção). `?mesa=nova` ou `?mesa=antiga` na URL troca a mesa deste aparelho e fica guardada em
+  `localStorage['mesa-assento']`.
+- **No assento:** toque soma ou tira 1, segurar aplica 5; deslize na direção do jogador passa pelos
+  contadores, de lado pelos comandantes de origem (dano de comandante tira vida junto). Vida 0,
+  10 de veneno ou 21 de um comandante põem o assento **fora**, com "Voltar ao jogo".
+- **Menu da mesa:** Turno, Dado, Salvar, Assentos (lugar e cor), Recomeçar, Encerrar.
+- **Fechar sem vencedor:** `PATCH /match/finish/:id` sem `winnerId`. A partida fica no histórico
+  com a marca "Sem vencedor · fora do ranking" e não entra em ranking nem estatísticas.
+- **Sem rede:** a mesa abre do celular, salva quando a rede volta e o encerramento espera numa fila
+  (vale também com a chave desligada). Sessão expirada no meio da partida mantém a mesa e volta a
+  ela depois do PIN.
+
+Chaves da mesa no `localStorage` (saem ao encerrar e no logout):
+
+| Chave | O que guarda |
+| --- | --- |
+| `matchId`, `match-start`, `match-starting-life` | A partida aberta neste aparelho |
+| `match-seats` | Assentos (ordem, cor, vida, contadores, dano), turno, `updatedAt` e `syncedAt` (última mesa do servidor que este aparelho conhece) |
+| `match-snapshot` | A partida como a API devolveu na última abertura: nomes e comandantes para abrir sem rede |
+| `match-owner` | Dona da mesa quando a sessão expirou; o login de outra conta apaga a mesa |
+| `finish-pendente` | Encerramento confirmado sem rede, até a API responder (fica no logout, só a mesma conta envia) |
+| `mesa-assento` | `nova` ou `antiga`, escolhida por `?mesa=` |
+
 ## Development server
 
 To start a local development server, run:
