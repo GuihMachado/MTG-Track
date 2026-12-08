@@ -85,6 +85,14 @@
       "decision": "A semente do cabeçalho supõe playgroup não vazio. No caso raro de conta sem playgroup abrindo direto no /dashboard, o header passa de \"sobre a arte\" para \"com barra\" quando a lista chega: o main desce 56 px (CLS 0,059, abaixo de 0,1). Antes da fase 2 esse caso não pulava e o normal pulava 0,059; agora é o contrário. /play e /matchs/:id vazios não pulam (a guarda espera a lista).",
       "rationale": "O caso comum (conta com playgroup) é o que importa para o #26; o vazio é passageiro (a pessoa cria ou entra num playgroup) e fica abaixo da meta.",
       "rejected": "Guardar o vazio no aparelho para semear (estado a mais para um caso raro); esconder o header até a lista chegar (pisca nas telas logadas)."
+    },
+    {
+      "id": "entrada-sem-telas-logadas-no-bundle",
+      "scope": "fase3",
+      "source": "inferred",
+      "decision": "Para a entrada abrir mais rápido: (1) Painel, Partidas, Ranking, Cartas, Coleção, Deck e Estatísticas passam a loadComponent, como as outras telas logadas já eram; (2) header e menu lateral entram com @defer (on immediate) dentro do @if que os mostra, com o respiro do header fora do bloco; (3) o provideCharts sai do app.config para o WinRateChart (hoje sem uso), levando o chart.js para fora do bundle inicial. Sem pré-carregamento das rotas.",
+      "rationale": "A entrada baixava o app inteiro: bundle inicial 1,36 MB (324 kB transferidos) → 736 kB (169 kB). Nada visível muda (prints iguais pixel a pixel) e as telas logadas abrem sem erro; o primeiro toque numa tela logada pede um chunk pequeno, como Regras e Proxies já pediam.",
+      "rejected": "PreloadAllModules (baixaria tudo na tela de entrada logo depois da carga); modulepreload de todos os chunks iniciais num passo pós-build (medido: sem ganho no LCP local, 3,2 s com e 3,3 s sem); pular a transição de tela da primeira navegação (sem ganho medido)."
     }
   ],
   "phases": [
@@ -114,11 +122,11 @@
       "id": "fase3",
       "title": "Entrada mais rápida (fora da chave)",
       "file": "fase03-carga.md",
-      "status": "pending",
+      "status": "in-progress",
       "acceptanceCriteria": [
         { "id": "C3.1", "criterion": "LCP abaixo de 2,5 s em / e /register no Lighthouse de celular", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Lighthouse 12 celular (rede e CPU simuladas, como em docs/ux/baseline-2026-12.md) no build de produção servido localmente: LCP antes e depois por tela; depois do push, o mesmo em https://mtg-track.vercel.app", "met": false, "evidence": "" },
         { "id": "C3.2", "criterion": "O JavaScript sem uso no primeiro carregamento da entrada cai em relação à linha de base", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Lighthouse \"Reduce unused JavaScript\" de / antes (≈120–134 KiB) e depois; tamanho do initial no npm run build antes e depois", "met": false, "evidence": "" },
-        { "id": "C3.3", "criterion": "Nada visível muda e as telas logadas continuam abrindo", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Prints de / e /register antes e depois iguais; login QA → /dashboard, /matchs, /colecao e /match abrem sem erro no console; npm run build sem aviso de orçamento novo", "met": false, "evidence": "" }
+        { "id": "C3.3", "criterion": "Nada visível muda e as telas logadas continuam abrindo", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Prints de / e /register antes e depois iguais; login QA → /dashboard, /matchs, /colecao e /match abrem sem erro no console; npm run build sem aviso de orçamento novo", "met": true, "evidence": "Prints de / e /register (Edge headless 375x812 @2x, movimento reduzido) no build de antes e no novo: diferença pixel a pixel nula (PIL ImageChops bbox None, 0 pixels acima de 16) nas duas telas. Logado como qa0 (JWT local): /dashboard, /matchs, /colecao e /match (matchId 130) abrem no build novo com o mesmo conteúdo do de antes (mesmo título e mesmo tamanho de texto do main) e nenhum erro no console em nenhum dos dois. Header (64 px, com Abrir menu, tema e perfil) e menu lateral (248 px) aparecem em /ranking a 1280x800 depois do @defer. npm run build: nenhum aviso de orçamento novo (o do initial já existia e caiu de 857 kB para 236 kB acima dos 500 kB); ng test 39 arquivos / 468 testes verdes." }
       ]
     },
     {

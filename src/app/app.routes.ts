@@ -3,13 +3,6 @@ import { Login } from './pages/login/login';
 import { Register } from './pages/register/register';
 import { inject, PLATFORM_ID } from '@angular/core'; // <--- Importe PLATFORM_ID
 import { isPlatformBrowser } from '@angular/common'; // <--- Importe isPlatformBrowser
-import { Dashboard } from './pages/dashboard/dashboard';
-import { Cards } from './pages/cards/cards';
-import { Matches } from './pages/matches/matches';
-import { Ranking } from './pages/ranking/ranking';
-import { Collection } from './pages/collection/collection';
-import { DeckDetail } from './pages/decks/deck-detail/deck-detail';
-import { Stats } from './pages/stats/stats';
 import { SessionService } from './shared/session/session.service';
 import { PlaygroupService } from './shared/playgroup/playgroup.service';
 
@@ -125,7 +118,9 @@ export const routes: Routes = [
     },
     { 
         path: 'dashboard', 
-        component: Dashboard,
+        // Sob demanda, como as outras telas logadas: a entrada (login,
+        // cadastro) não baixa o que só quem entrou usa (backlog #30).
+        loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard),
         canActivate: [authGuard]
     },
     {
@@ -148,7 +143,7 @@ export const routes: Routes = [
     // ocupa a tela, como antes. A URL não mudou: /matchs/:id.
     {
         path: 'matchs',
-        component: Matches,
+        loadComponent: () => import('./pages/matches/matches').then(m => m.Matches),
         canActivate: [authGuard],
         children: [
             {
@@ -160,12 +155,12 @@ export const routes: Routes = [
     },
     {
         path: 'ranking',
-        component: Ranking,
+        loadComponent: () => import('./pages/ranking/ranking').then(m => m.Ranking),
         canActivate: [authGuard]
     },
     {
         path: 'cards',
-        component: Cards,
+        loadComponent: () => import('./pages/cards/cards').then(m => m.Cards),
         canActivate: [authGuard]
     },
     {
@@ -192,7 +187,7 @@ export const routes: Routes = [
     },
     {
         path: 'colecao',
-        component: Collection,
+        loadComponent: () => import('./pages/collection/collection').then(m => m.Collection),
         canActivate: [authGuard]
     },
     {
@@ -218,7 +213,7 @@ export const routes: Routes = [
     },
     {
         path: 'decks/:id',
-        component: DeckDetail,
+        loadComponent: () => import('./pages/decks/deck-detail/deck-detail').then(m => m.DeckDetail),
         canActivate: [authGuard]
     },
     // Estatísticas por deck: o :commander é o deckKey normalizado, para o
@@ -227,7 +222,7 @@ export const routes: Routes = [
     // desktop, um por vez no celular.
     {
         path: 'estatisticas',
-        component: Stats,
+        loadComponent: () => import('./pages/stats/stats').then(m => m.Stats),
         canActivate: [authGuard],
         children: [
             // Sob demanda, como os outros detalhes: o bundle inicial está no teto.

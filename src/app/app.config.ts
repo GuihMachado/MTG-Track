@@ -4,7 +4,6 @@ import { provideRouter, withRouterConfig, withViewTransitions } from '@angular/r
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './interceptors/auth.interceptors';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { provideServiceWorker } from '@angular/service-worker';
 import { NavigationHistoryService } from './shared/navigation/navigation-history.service';
 import { ThemeService } from './shared/theme/theme.service';
@@ -24,7 +23,6 @@ export const appConfig: ApplicationConfig = {
     // histórico ficava um passo atrás e o próximo gesto saía de vez.
     provideRouter(routes, withViewTransitions(), withRouterConfig({ canceledNavigationResolution: 'computed' })),
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideCharts(withDefaultRegisterables()),
     provideAppInitializer(() => inject(ThemeService).init()),
     // Precisa subir junto com o app para contar a primeira navegação.
     provideAppInitializer(() => {

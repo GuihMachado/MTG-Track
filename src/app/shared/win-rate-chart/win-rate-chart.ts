@@ -1,7 +1,7 @@
 import { Component, Input, PLATFORM_ID, ViewChild, effect, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
-import { BaseChartDirective } from 'ng2-charts';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { ThemeService } from '../theme/theme.service';
 import { cssVar } from '../theme/css-vars';
 
@@ -9,6 +9,9 @@ import { cssVar } from '../theme/css-vars';
   selector: 'app-win-rate-chart',
   standalone: true,
   imports: [ BaseChartDirective ],
+  // O chart.js vem com o componente, não com o app: registrado no app.config
+  // ele entrava inteiro no bundle inicial, até na tela de entrada.
+  providers: [provideCharts(withDefaultRegisterables())],
   templateUrl: './win-rate-chart.html',
   styleUrl: './win-rate-chart.css',
 })

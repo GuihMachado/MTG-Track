@@ -1,8 +1,14 @@
 <div>
   <!-- Desktop: o menu lateral fica sempre aberto. Abaixo de 1024px o
        componente não ocupa lugar e o menu volta a ser a folha do header. -->
+  <!-- Header e menu só baixam quando aparecem (@defer): a entrada (login,
+       cadastro) não carrega o CDK e os ícones deles (backlog #30). O respiro
+       do header (header-room) fica fora do bloco, então nada pula quando ele
+       chega. -->
   @if (showShell()) {
-    <app-sidebar />
+    @defer (on immediate) {
+      <app-sidebar />
+    }
   }
 
   @if (showHeader() || showShell()) {
@@ -11,7 +17,9 @@
          baixo do header, que ali não tem barra. Nas telas em que o header só
          existe no desktop, o respiro também só existe lá. -->
     <div [class.header-room]="!overArt()" [class.desktop-only]="!showHeader()">
-      <app-header [overArt]="overArt()" [desktopOnly]="!showHeader()" />
+      @defer (on immediate) {
+        <app-header [overArt]="overArt()" [desktopOnly]="!showHeader()" />
+      }
     </div>
   }
 
