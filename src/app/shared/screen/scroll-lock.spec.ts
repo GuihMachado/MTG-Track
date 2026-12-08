@@ -13,10 +13,20 @@ describe('ScrollLock', () => {
     const doc = TestBed.inject(DOCUMENT);
     root = doc.documentElement;
     root.style.overflow = '';
+    root.style.removeProperty('scrollbar-gutter');
+    root.classList.remove('cdk-global-scrollblock');
+    root.style.top = '';
     scrollTo = vi.fn();
     Object.defineProperty(doc.defaultView!, 'scrollY', { value: 420, configurable: true });
     doc.defaultView!.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+    withBar(false);
   });
+
+  /** Barra clássica visível: a janela é mais larga que a área do <html>. */
+  function withBar(bar: boolean): void {
+    Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
+    Object.defineProperty(root, 'clientWidth', { value: bar ? 1265 : 1280, configurable: true });
+  }
 
   it('trava a página e devolve a posição ao destravar', () => {
     lock.lock();
@@ -58,5 +68,48 @@ describe('ScrollLock', () => {
     root.style.top = '';
     lock.unlock();
     expect(scrollTo).toHaveBeenCalledWith(0, 250);
+  });
+
+  it('fora do CDK, com barra, reserva o lugar dela e devolve o valor anterior', () => {
+    withBar(true);
+    root.style.setProperty('scrollbar-gutter', 'auto');
+    lock.lock();
+    expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('stable');
+    lock.unlock();
+    expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('auto');
+  });
+
+  it('sob o CDK não mexe em overflow nem na barra', () => {
+    withBar(true);
+    root.classList.add('cdk-global-scrollblock');
+    root.style.top = '-120px';
+    lock.lock();
+    expect(root.style.overflow).toBe('');
+    expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('');
+    lock.unlock();
+    expect(root.style.overflow).toBe('');
+  });
+
+  it('sem barra, trava sem reservar faixa (a página não anda)', () => {
+    lock.lock();
+    expect(root.style.overflow).toBe('hidden');
+    expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('');
+    lock.unlock();
+    expect(root.style.overflow).toBe('');
+  });
+
+  it('diálogo do CDK embaixo fecha antes da folha de cima: a de cima passa a prender', () => {
+    root.classList.add('cdk-global-scrollblock');
+    root.style.top = '-300px';
+    lock.lock();
+    lock.lock();
+    expect(root.style.overflow).toBe('');
+    root.classList.remove('cdk-global-scrollblock');
+    root.style.top = '';
+    lock.unlock();
+    expect(root.style.overflow).toBe('hidden');
+    lock.unlock();
+    expect(root.style.overflow).toBe('');
+    expect(scrollTo).toHaveBeenCalledWith(0, 300);
   });
 });
