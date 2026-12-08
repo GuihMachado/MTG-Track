@@ -1,0 +1,41 @@
+/* Pacote Mesa (leitura e acessibilidade), só sob :host(.leitura). Folha
+   própria: life-grid.css e seat-nova.css já estão perto do teto por componente. */
+
+/* Piso de 12px na mesa de 5 e 6. */
+:host(.leitura) .nv.dense .nv-sub {
+  font-size: 12px;
+}
+
+:host(.leitura) .nv.dense .nv-cmd,
+:host(.leitura) .nv.dense .nv-title {
+  font-size: max(12px, calc(var(--nv-num) * 0.11));
+}
+
+/* Numeral de 3 caracteres ou mais (4 dígitos, negativo): encolhe para
+   ocupar o mesmo comprimento de dois algarismos, que é o vão entre o − e o +
+   (medido na mesa de 6 deitada: "40" já enche o vão). */
+:host(.leitura) .nv-num:is([data-len='3'], [data-len='3n']) {
+  font-size: calc(var(--nv-num) * 0.6);
+}
+
+:host(.leitura) .nv-num:is([data-len='4'], [data-len='4n']) {
+  font-size: calc(var(--nv-num) * 0.46);
+}
+
+:host(.leitura) .nv-num:is([data-len='5'], [data-len='5n']) {
+  font-size: calc(var(--nv-num) * 0.37);
+}
+
+/* Selos em até 2 linhas; o que não cabe vira "+N" (contado em life-grid.ts). */
+:host(.leitura) .nv > .nv-badges {
+  width: 100%;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+/* Fora da conta: some da linha, mas continua medível. */
+:host(.leitura) .nv-badge.over {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}

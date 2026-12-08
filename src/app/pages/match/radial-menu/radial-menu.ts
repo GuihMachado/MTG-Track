@@ -8,10 +8,13 @@ import {
   inject,
   input,
   output,
+  PLATFORM_ID,
   signal,
   untracked,
 } from '@angular/core';
-import { CENTER_R, CX, CY, labelPoint, R_OUTER, slicePath, VIEWBOX } from './radial-geometry';
+import { CENTER_R, CX, CY, labelPoint, labelRoom, R_OUTER, slicePath, VIEWBOX } from './radial-geometry';
+import { fitText, Measure, wrapText } from './label-fit';
+import { isPlatformBrowser } from '@angular/common';
 import { MTG_ICON_PATHS, MtgIconName } from '../../../shared/icons/mtg-icons';
 import { SEAT_COLORS, SeatColorCode } from '../seat-colors';
 import { clockTime, formatClock } from '../table-state';
@@ -87,6 +90,8 @@ interface SliceVM extends Slice {
   textY: number;
   subY: number;
   text: string;
+  /** Linha de baixo já cortada (pacote Mesa corta pela largura). */
+  subText: string;
   iconPath: string | null;
   iconTransform: string;
 }
@@ -102,6 +107,12 @@ interface Center {
   valueKey?: number;
   caps?: string;
   mono?: string;
+  /** Pacote Mesa: o valor longo (nome de quem começa) em até 2 linhas. */
+  valueLines?: string[];
+  /** O nome longo encolheu ao piso (13,4 unidades = 12px) para caber em 2 linhas. */
+  valueTight?: boolean;
+  /** Pacote Mesa: a legenda do centro em até 2 linhas, de cima para baixo. */
+  capsLines?: string[];
 }
 
 /** Máximo de caracteres por rótulo — com 8 fatias o arco cabe ~15. */
@@ -118,6 +129,20 @@ const DICE: { die: 'd20' | 'd6' | 'coin' | 'first'; label: string }[] = [
   { die: 'coin', label: 'Moeda' },
   { die: 'first', label: 'Quem começa' },
 ];
+
+/**
+ * Pacote Mesa (leitura): tamanhos em unidades do viewBox. A rosca é desenhada
+ * a 360px para 400 unidades (0,9), então 13,4 unidades dão 12px na tela.
+ * Têm de casar com radial-menu.css (:host(.leitura)).
+ */
+const LEITURA_TEXT = 13.4;
+const LEITURA_VALUE = 17;
+/** Larguras da legenda do centro: a linha de cima (mais perto da borda do furo) e a de baixo. */
+const CAPS_WIDTHS = [49, 92];
+/** Largura de cada linha do valor longo dentro do círculo do centro. */
+const VALUE_WIDTH = 66;
+/** Duas linhas a 13,4 unidades, a ±8 do centro, cabem numa corda de ~74 no furo de raio 40. */
+const VALUE_TIGHT_WIDTH = 72;
 
 const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
@@ -163,6 +188,9 @@ export class RadialMenu {
 
   protected view = signal<View>({ name: 'root' });
 
+  /** Mede texto com a fonte da rosca (canvas); null no SSR, que usa o corte por contagem. */
+  private readonly measurer = isPlatformBrowser(inject(PLATFORM_ID)) ? this.makeMeasurer() : null;
+
   /**
    * Presença no DOM. Não é o mesmo que `open()`: ao fechar, a rosca fica
    * montada por mais 180ms para a animação de saída rodar.
@@ -197,6 +225,20 @@ export class RadialMenu {
       clearInterval(timer);
       if (this.exitTimer) clearTimeout(this.exitTimer);
     });
+  }
+
+  private makeMeasurer(): ((font: 'sans' | 'mono', weight: number, size: number) => Measure) | null {
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx) return null;
+    let families: Record<'sans' | 'mono', string> | null = null;
+    return (font, weight, size) => text => {
+      if (!families) {
+        const css = getComputedStyle(document.documentElement);
+        families = { sans: css.getPropertyValue('--font-sans') || 'sans-serif', mono: css.getPropertyValue('--font-mono') || 'monospace' };
+      }
+      ctx.font = `${weight} ${size}px ${families[font]}`;
+      return ctx.measureText(text).width;
+    };
   }
 
   private seat(id: number): MenuSeat | undefined {
@@ -429,8 +471,29 @@ export class RadialMenu {
         };
     }
 
-    return { slices: this.layout(slices, offset), center: { ...center, caps: center.caps && cut(center.caps, MAX_CAPS) } };
+    return { slices: this.layout(slices, offset), center: this.fitCenter(center) };
   });
+
+  /** Legenda e valor do centro: por contagem na mesa de hoje; pela largura no pacote Mesa. */
+  private fitCenter(center: Center): Center {
+    const measurer = this.leitura.ligada() ? this.measurer : null;
+    if (!measurer) return { ...center, caps: center.caps && cut(center.caps, MAX_CAPS) };
+    const capsLines = center.caps ? this.capsLines(center.caps, measurer('sans', 500, LEITURA_TEXT)) : undefined;
+    const value = center.value;
+    if (value === undefined || value.length <= 3) return { ...center, capsLines };
+    // Uma linha a 17 se couber; senão encolhe ao piso e quebra em até 2, com "…" no fim.
+    const big = measurer('sans', 700, LEITURA_VALUE);
+    if (big(value) <= VALUE_WIDTH) return { ...center, capsLines, valueLines: [value] };
+    const small = measurer('sans', 700, LEITURA_TEXT);
+    const valueLines = wrapText(value, [VALUE_TIGHT_WIDTH, VALUE_TIGHT_WIDTH], small);
+    return { ...center, capsLines, valueLines, valueTight: true };
+  }
+
+  /** Uma linha, perto do centro, se couber; senão duas, com a de cima mais curta. */
+  private capsLines(caps: string, measure: Measure): string[] {
+    if (measure(caps) <= CAPS_WIDTHS[1]!) return [caps];
+    return wrapText(caps, CAPS_WIDTHS, measure);
+  }
 
   private emptyWheel(): { slices: SliceVM[]; center: Center } {
     return { slices: [], center: { glyph: '←', aria: 'Voltar', run: () => this.go({ name: 'root' }) } };
@@ -439,20 +502,30 @@ export class RadialMenu {
   private layout(slices: Slice[], offset: number): SliceVM[] {
     const count = slices.length;
     const scale = ICON_SIZE / 24;
+    const measurer = this.leitura.ligada() ? this.measurer : null;
+    const measureLabel = measurer?.('sans', 600, LEITURA_TEXT);
+    // O apoio vai em sans no pacote Mesa: em mono, "a cada 10 min" não cabe a 12px em 7 fatias.
+    const measureSub = measurer?.('sans', 400, LEITURA_TEXT);
     return slices.map((slice, index) => {
       const { x, y } = labelPoint(index, count, offset);
       const hasIcon = !!slice.icon;
       const hasSub = !!slice.sub;
       // O bloco ícone + rótulo (+ linha de baixo) fica centrado no meio do anel.
       const iconTop = y - (hasSub ? 32 : 26);
+      const textY = hasIcon ? (hasSub ? y + 8 : y + 14) : hasSub ? y - 7 : y;
+      const subY = hasIcon ? y + 22 : y + 10;
+      const label = slice.label ?? '';
+      const sub = slice.sub ?? '';
       return {
         ...slice,
         path: slicePath(index, count, offset),
         x,
         y,
-        textY: hasIcon ? (hasSub ? y + 8 : y + 14) : hasSub ? y - 7 : y,
-        subY: hasIcon ? y + 22 : y + 10,
-        text: cut(slice.label ?? '', MAX_LABEL),
+        textY,
+        subY,
+        // Pacote Mesa: corte pela largura que a fatia tem na altura do texto.
+        text: measureLabel ? fitText(label, labelRoom(index, count, offset, x, textY, 16), measureLabel) : cut(label, MAX_LABEL),
+        subText: measureSub ? fitText(sub, labelRoom(index, count, offset, x, subY, 15), measureSub) : sub,
         iconPath: slice.icon ? MTG_ICON_PATHS[slice.icon] : null,
         iconTransform: `translate(${x - ICON_SIZE / 2} ${iconTop}) scale(${scale})`,
       };

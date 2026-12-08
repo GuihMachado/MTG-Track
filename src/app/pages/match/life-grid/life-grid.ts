@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, output, signal, untracked } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, output, signal, untracked } from '@angular/core';
+import { visibleBadges } from './seat-badges';
 import { MesaAssentoFlag } from '../mesa-assento.flag';
 import { MesaLeituraFlag } from '../mesa-leitura.flag';
 import { NgClass } from '@angular/common';
@@ -151,7 +152,7 @@ interface SwipeStart {
   standalone: true,
   imports: [NgClass, TableHub],
   templateUrl: './life-grid.html',
-  styleUrls: ['./life-grid.css', './float-deltas.css', './seat-nova.css'],
+  styleUrls: ['./life-grid.css', './float-deltas.css', './seat-nova.css', './seat-leitura.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.data-mesa]': "mesa.ligada() ? 'nova' : 'antiga'", '[class.leitura]': 'leitura.ligada()' },
 })
@@ -159,6 +160,12 @@ export class LifeGrid implements OnDestroy {
   protected mesa = inject(MesaAssentoFlag);
   /** Pacote Mesa (leitura e acessibilidade): CSS novo só sob .leitura. */
   protected leitura = inject(MesaLeituraFlag);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /**
+   * Pacote Mesa: quantos selos cabem à mostra em cada assento (id → quantos);
+   * sem entrada, todos. Medido no navegador depois de desenhar.
+   */
+  private badgeFit = signal<Record<number, number>>({});
   players = input.required<SeatPlayer[]>();
   /** Modo de troca de assentos: as zonas de vida dão lugar ao toque de seleção. */
   arranging = input(false);
@@ -238,6 +245,14 @@ export class LifeGrid implements OnDestroy {
   protected readonly swordPath = MTG_ICON_PATHS.commander;
 
   constructor() {
+    // Pacote Mesa: mede os selos depois de cada desenho; só escreve se mudar.
+    afterRenderEffect(() => {
+      if (!this.leitura.ligada()) return;
+      this.seats();
+      this.badgeFit();
+      this.measureBadges();
+    });
+
     // Cada entrega vira dois avisos: o golpe em quem levou e em quem bateu.
     effect(() => {
       const batch = this.commanderHits();
@@ -313,6 +328,57 @@ export class LifeGrid implements OnDestroy {
       };
     });
   });
+
+  /** Pacote Mesa: selos à mostra no assento; com a chave desligada, todos. */
+  protected fitOf(seatId: number, total: number): number {
+    if (!this.leitura.ligada()) return total;
+    return Math.min(this.badgeFit()[seatId] ?? total, total);
+  }
+
+  /** Pacote Mesa: comprimento do numeral para encolher ("4", "3n" = negativo de 3 caracteres). */
+  protected numLen(value: number): string | null {
+    if (!this.leitura.ligada()) return null;
+    const len = Math.min(String(value).length, 5);
+    return value < 0 ? `${len}n` : String(len);
+  }
+
+  @HostListener('window:resize')
+  protected onResize(): void {
+    if (this.leitura.ligada()) this.measureBadges();
+  }
+
+  /**
+   * Conta, em cada assento, quantos selos cabem em até 2 linhas (ou 1, se a
+   * faixa de baixo da placa não tiver altura para 2). As medidas são do
+   * layout, sem o giro do assento (offsetWidth/offsetTop).
+   */
+  private measureBadges(): void {
+    const next: Record<number, number> = {};
+    for (const row of this.host.nativeElement.querySelectorAll<HTMLElement>('.nv-badges[data-seat]')) {
+      const badges = [...row.querySelectorAll<HTMLElement>('.nv-badge:not(.more)')];
+      if (badges.length === 0) continue;
+      const css = getComputedStyle(row);
+      const gap = parseFloat(css.columnGap) || 8;
+      const rowGap = parseFloat(css.rowGap) || 4;
+      const height = badges[0]!.offsetHeight;
+      const frame = row.parentElement!;
+      const room = frame.clientHeight - parseFloat(getComputedStyle(frame).paddingBottom) - row.offsetTop;
+      const lines = Math.max(1, Math.min(2, Math.floor((room + rowGap) / (height + rowGap))));
+      const more = row.querySelector<HTMLElement>('.nv-badge.more');
+      const shown = visibleBadges({
+        widths: badges.map(b => b.offsetWidth),
+        available: row.clientWidth,
+        lines,
+        gap,
+        moreWidth: more?.offsetWidth ?? height * 1.9,
+      });
+      if (shown < badges.length) next[Number(row.dataset['seat'])] = shown;
+    }
+    const current = this.badgeFit();
+    const same = Object.keys(next).length === Object.keys(current).length
+      && Object.entries(next).every(([id, n]) => current[Number(id)] === n);
+    if (!same) this.badgeFit.set(next);
+  }
 
   ngOnDestroy(): void {
     this.pointers.dispose();

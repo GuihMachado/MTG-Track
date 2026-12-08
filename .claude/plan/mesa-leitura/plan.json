@@ -101,6 +101,62 @@
       "decision": "O ícone gestures entra em MTG_ICON_PATHS e por isso também aparece no seletor de ícones das regras da casa, como já acontece com turn e save.",
       "rationale": "O seletor lista MTG_ICON_NAMES inteiro; separar os ícones da mesa seria uma mudança fora do pacote.",
       "rejected": "Lista à parte só para a rosca."
+    },
+    {
+      "id": "piso-medido-na-tela",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "O piso de 12px vale para o tamanho na tela: no SVG da rosca (viewBox 400 desenhado a 360px) o texto vai a 13,4 unidades, que dá 12,1px.",
+      "rationale": "Um font-size de 12 no SVG aparece a 10,8px.",
+      "rejected": "12 unidades no viewBox."
+    },
+    {
+      "id": "apoio-e-legenda-em-sans",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "Com a chave, o apoio das fatias e a legenda do centro vão em sans, sem maiúsculas espaçadas.",
+      "rationale": "Em mono a 13,4 unidades, \"a cada 10 min\" e \"lugar e cor\" não cabem nas 7 fatias (precisam de 102 unidades, a fatia dá 93 a 99).",
+      "rejected": "Manter mono e cortar com reticências o texto fixo."
+    },
+    {
+      "id": "corte-por-canvas",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "A largura do texto é medida com canvas measureText nas fontes dos tokens (--font-sans), numa função pura injetada (label-fit.ts); no SSR fica o corte por contagem.",
+      "rationale": "Calcula antes de desenhar e roda nos testes sem DOM; getComputedTextLength exigiria desenhar e medir de novo.",
+      "rejected": "getComputedTextLength depois de desenhar."
+    },
+    {
+      "id": "nome-no-centro-encolhe",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "No centro da rosca, o nome vai em uma linha a 17 unidades se couber; senão encolhe ao piso (13,4) e quebra em até 2 linhas de 72, com reticências.",
+      "rationale": "O doc pede que o nome encolha até 2 linhas antes de cortar; a 17 unidades a primeira palavra de um nome longo já virava \"Maxi…\".",
+      "rejected": "Duas linhas a 17 unidades."
+    },
+    {
+      "id": "numeral-encolhe-com-3",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "O numeral encolhe a partir de 3 caracteres (fatores 0,6 / 0,46 / 0,37 para 3, 4, 5).",
+      "rationale": "Com 0,7 o 1240 batia no − e no +. Os fatores foram medidos para deixar folga até os controles na placa mais estreita (mesa de 6): 1,6px com 1240 e 2,1px com 120.",
+      "rejected": "Encolher só a partir de 4."
+    },
+    {
+      "id": "vida-negativa-fora",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "Vida ≤ 0 continua mostrando FORA; o tamanho do numeral negativo (data-len com n) fica para contadores e casos futuros.",
+      "rationale": "Regra da mesa de hoje; o pacote não muda quando o jogador sai.",
+      "rejected": "Mostrar −12 como numeral."
+    },
+    {
+      "id": "selos-medidos-no-layout",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "Os selos visíveis vêm de uma simulação pura de flex-wrap (seat-badges.ts) com larguras medidas por offsetWidth/offsetTop, e os escondidos ficam em .over (absolute, visibility hidden) para continuar mensuráveis.",
+      "rationale": "offsetWidth não sofre a rotação do assento; medir o próprio wrap faria piscar.",
+      "rejected": "Contar selos por número fixo."
     }
   ],
   "phases": [
@@ -242,7 +298,7 @@
       "id": "fase4",
       "title": "Texto legível na mesa",
       "file": "fase04-texto-legivel.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C4.1",
@@ -251,8 +307,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Script no navegador que percorre os nós de texto visíveis de app-match (incluindo SVG da rosca) e lista os de font-size computado < 12px, nas vistas: mesa de 4 e de 6, rosca raiz, Assentos, Cor, Dado, Turno, e o painel Gestos. Resultado: lista vazia (o \"TURNO\" do centro deixa os 7px)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Script de nós de texto visíveis de app-match (SVG pelo getScreenCTM), chave ligada, 812x375: mesa QA de 4 e de 6 (127), rosca raiz, Assentos, Cor, Dado, Quem começa, Turno e painel Gestos: lista vazia em todas as vistas. Antes (chave desligada) o mesmo script listava 'TURNO' 7px, fatias 10,8px (12 unidades), apoio 9,0px e legenda do centro 8,6px. Com a chave: fatias e apoio 12,1px (13,4 unidades × 0,9), TURNO 12px, comandante dos assentos ≥12px."
         },
         {
           "id": "C4.2",
@@ -261,8 +317,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Jogador QA com nome de 30+ letras: na fatia de Cor o texto termina em \"…\" e cabe na fatia (getBBox); Dado → Quem começa sorteado nele: o nome ocupa até 2 linhas no centro e termina em \"…\" sem passar do círculo; nome curto (\"Ana\") sem reticências; print pr/images/app-nome-longo.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Jogador QA 'Maximiliano Bartolomeu de Albuquerque QA' na mesa de 6: na Cor a fatia mostra 'Maximiliano…' com os 4 cantos do getBBox dentro da fatia (isPointInFill). Dado → Quem começa com Math.random fixo nele: centro em 2 linhas 'Maximili…' / 'Bartolo…' a 13,4 unidades (12,1px na tela), canto mais distante do getBBox a 38,7 do centro, círculo de raio 40. Com 'Ana QA': uma linha a 17 unidades, sem reticências. Print pr/images/app-nome-longo.png. Sub-agent de contexto limpo: APROVADO (sugestões de contraste da legenda e nome completo foram para resíduos). Uma correção antes do veredito: a primeira versão cortava em 'Maxi…' a 17 unidades; agora encolhe ao piso antes de cortar, como pede o doc."
         },
         {
           "id": "C4.3",
@@ -271,8 +327,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Mesa de 6 com um assento em 1240 e outro em −12: o retângulo do numeral fica dentro da placa e não encosta no − e no + (getBoundingClientRect); com 40 o tamanho é o de hoje; print pr/images/app-seis-1240.png comparado com a tela da mesa de 6 dos rascunhos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Mesa de 6 com Ana em 1240 e Eduardo em 120 (localStorage match-seats): 1240 len=4 a 23,2px, retângulo dentro da placa, folga de 1,6px até − e +; 120 a 30,3px, folga 2,1px; os 40 seguem em 50,4px (igual à chave desligada). Vida −12 não aparece como numeral: vida ≤ 0 mostra FORA (regra existente), então o caso negativo só vale para o fator data-len 'n' (decisão vida-negativa-fora). Print pr/images/app-seis-1240.png vs tela 'mesa de 6' dos rascunhos. Sub-agent: APROVADO (folga mínima e 120 encolhido foram para resíduos)."
         },
         {
           "id": "C4.4",
@@ -281,8 +337,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Mesa de 6, um assento com os 5 contadores acima de zero e dano de comandante de 2 fontes: selos em no máximo 2 linhas, o último \"+N\" com N igual ao número de selos escondidos; nenhum selo cobre o numeral; print pr/images/app-selos-mais.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Assento de Ana com veneno 3, energia 2, experiência 1, tesouro 4, rad 2 e dano de comandante de 2 fontes: o assento tem 5 selos (a mesma lista da chave desligada); com a chave, 2 linhas (medidas por offsetTop), visíveis '3','2','1','+2' e 2 escondidos em .over, N=2 = escondidos; nenhum selo cobre o numeral (retângulos sem interseção). Print pr/images/app-selos-mais.png (recorte 3x). Sub-agent: APROVADO com ressalva (o '+2' com pouco fundo pode ler como +2 de vida → resíduo)."
         },
         {
           "id": "C4.5",
@@ -291,8 +347,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "?leitura=antiga: o mesmo script de C4.1 lista os textos pequenos de hoje (ex.: \"TURNO\" 7px, apoio das fatias 10px); corte de nome por contagem (MAX_LABEL 13)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "?leitura=antiga na mesa de 6: o script de C4.1 lista os pequenos de hoje: comandante 11px, 'Turno' 7px, fatias d20/d6/Moeda/Quem começa 10,8px (svg 12px), legenda 'Toque para limpar' 8,6px (svg 9,5px). Cor corta por contagem: 'Maximiliano …' (MAX_LABEL 13); centro do Quem começa com o nome inteiro, como hoje. Selos: 0 .more, 0 .over, sem data-seat nem data-len, flex-wrap nowrap; 1240 a 50,4px. Host sem a classe leitura. Testes: 39 arquivos, 456 passaram. Build de produção: os mesmos 10 avisos de estilo da linha de base (radial-menu.css 5,27→5,51 kB, abaixo do erro de 8 kB), nenhum arquivo novo avisado."
         }
       ]
     },
@@ -486,5 +542,48 @@
     "Nenhum texto da mesa abaixo de 12 px com a chave ligada",
     "Todo critério visual tem print em pr/images/ e veredito escrito de sub-agent de contexto limpo contra os rascunhos"
   ],
-  "residuos": []
+  "residuos": [
+    {
+      "id": "grade-seis-3x2",
+      "fase": "fase4",
+      "descricao": "Os rascunhos desenham a mesa de 6 em 3 colunas × 2 linhas na horizontal; o app usa 2 × 3. O pacote não planejou mudar a grade.",
+      "origem": "comparação com wf-seis",
+      "destino": "H.2"
+    },
+    {
+      "id": "selo-mais-fundo",
+      "fase": "fase4",
+      "descricao": "O selo \"+N\" tem fundo fraco e fica perto do + da vida: pode ler como \"+2 de vida\".",
+      "origem": "sub-agent C4.4",
+      "destino": "H.2"
+    },
+    {
+      "id": "folga-numeral-controles",
+      "fase": "fase4",
+      "descricao": "A folga do 1240 até o − e o + é de ~1,6px de layout (≈5px no recorte): não encosta, mas é apertada. Avaliar uma folga mínima fixa.",
+      "origem": "sub-agent C4.3",
+      "destino": "H.2"
+    },
+    {
+      "id": "legenda-centro-contraste",
+      "fase": "fase4",
+      "descricao": "A legenda do centro (\"Toque para limpar\") em cinza sobre o roxo: conferir o contraste 4,5:1.",
+      "origem": "sub-agent C4.2",
+      "destino": "H.2"
+    },
+    {
+      "id": "nome-cortado-sem-completo",
+      "fase": "fase4",
+      "descricao": "No centro, um nome cuja cada palavra é maior que o furo fica em duas metades cortadas; o nome inteiro não aparece em lugar nenhum da rosca.",
+      "origem": "sub-agent C4.2",
+      "destino": "H.2"
+    },
+    {
+      "id": "selos-duas-por-linha",
+      "fase": "fase4",
+      "descricao": "No assento girado da mesa de 6 cabem só 2 selos por linha (5 numa linha nos rascunhos).",
+      "origem": "sub-agent C4.4",
+      "destino": "H.2"
+    }
+  ]
 }

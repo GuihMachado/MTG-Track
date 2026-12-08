@@ -84,6 +84,50 @@ export function labelPoint(index: number, count: number, offset = 0): Point {
   return { x: f(p.x), y: f(p.y) };
 }
 
+/** O ponto (x, y) cai dentro do setor anelar entre a0 e a1 (graus, do topo, horário)? */
+export function inSector(x: number, y: number, a0: number, a1: number, rInner = R_INNER, rOuter = R_OUTER): boolean {
+  const dx = x - CX;
+  const dy = y - CY;
+  const r = Math.hypot(dx, dy);
+  if (r < rInner || r > rOuter) return false;
+  const angle = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+  const start = ((a0 % 360) + 360) % 360;
+  return (angle - start + 360) % 360 <= a1 - a0;
+}
+
+/**
+ * Largura do maior retângulo horizontal centrado em (cx, cy), com altura
+ * `height`, que cabe dentro da fatia i entre n, com `margin` de folga em
+ * volta. É o espaço do rótulo para o corte pela largura (pacote Mesa).
+ */
+export function labelRoom(
+  index: number,
+  count: number,
+  offset: number,
+  cx: number,
+  cy: number,
+  height: number,
+  margin = 6,
+): number {
+  const { a0, a1 } = sliceAngles(index, count, offset);
+  // A margem nas bordas retas da fatia: um ângulo que, no raio do rótulo, vale `margin`.
+  const pad = (margin / Math.max(Math.hypot(cx - CX, cy - CY), 1)) * (180 / Math.PI);
+  const fits = (w: number) => {
+    const xs = [cx - w / 2, cx, cx + w / 2];
+    const ys = [cy - height / 2, cy + height / 2];
+    return xs.every(x => ys.every(y => inSector(x, y, a0 + pad, a1 - pad, R_INNER + margin, R_OUTER - margin)));
+  };
+  if (!fits(0)) return 0;
+  let lo = 0;
+  let hi = 2 * R_OUTER;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid;
+    else hi = mid;
+  }
+  return Math.floor(lo);
+}
+
 /** Comprimento do arco disponível para o rótulo, em unidades de viewBox. */
 export function labelArcLength(count: number): number {
   const usableDeg = 360 / count - 2 * GAP_DEG;

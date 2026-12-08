@@ -360,6 +360,29 @@
   font-size: 17px;
 }
 
+.value.long.tight {
+  font-size: 13.4px;
+}
+
+/* Pacote Mesa (leitura): 13,4 unidades do viewBox = 12px na tela, com a
+   rosca a 360px (casa com LEITURA_TEXT em radial-menu.ts). A legenda do
+   centro troca as maiúsculas espaçadas por texto corrido, para caber no furo. */
+:host(.leitura) :is(.text, .sub, .mono) {
+  font-size: 13.4px;
+}
+
+/* O apoio em sans: em mono não cabe a 12px com sete fatias. */
+:host(.leitura) .sub {
+  font-family: var(--font-sans);
+}
+
+:host(.leitura) .caps {
+  font-family: var(--font-sans);
+  font-size: 13.4px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .veil,
   .slice-group,

@@ -51,7 +51,7 @@
                     text-anchor="middle" dominant-baseline="central">{{ slice.text }}</text>
               @if (slice.sub) {
                 <text class="sub" [attr.x]="slice.x" [attr.y]="slice.subY"
-                      text-anchor="middle" dominant-baseline="central">{{ slice.sub }}</text>
+                      text-anchor="middle" dominant-baseline="central">{{ slice.subText }}</text>
               }
             }
           </g>
@@ -61,7 +61,13 @@
       @let center = wheel().center;
       <circle class="center-halo" [attr.cx]="cx" [attr.cy]="cy" [attr.r]="centerR + 14" aria-hidden="true" />
 
-      @if (center.caps) {
+      @if (center.capsLines; as lines) {
+        <!-- Pacote Mesa: a legenda em até 2 linhas; a de baixo fica perto do centro. -->
+        @for (line of lines; track $index) {
+          <text class="caps" [attr.x]="cx" [attr.y]="cy - centerR - 11 - (lines.length - 1 - $index) * 16"
+                text-anchor="middle" dominant-baseline="central">{{ line }}</text>
+        }
+      } @else if (center.caps) {
         <text class="caps" [attr.x]="cx" [attr.y]="cy - centerR - 13"
               text-anchor="middle" dominant-baseline="central">{{ center.caps }}</text>
       }
@@ -74,8 +80,20 @@
           <!-- @for de um item só: a chave nova recria o <text>, e a entrada
                toca de novo a cada sorteio, mesmo com resultado repetido. -->
           @for (key of [center.valueKey ?? 0]; track key) {
-            <text class="value" [class.long]="center.value.length > 3" [attr.x]="cx" [attr.y]="cy + 2"
-                  text-anchor="middle" dominant-baseline="central">{{ center.value }}</text>
+            @if (center.valueLines; as lines) {
+              <!-- Pacote Mesa: nome longo encolhe ao piso e vai a até 2 linhas, com reticências na última. -->
+              @let step = center.valueTight ? 16 : 20;
+              <text class="value long" [class.tight]="center.valueTight" [attr.x]="cx"
+                    [attr.y]="cy + 2 - (lines.length - 1) * step / 2"
+                    text-anchor="middle" dominant-baseline="central">
+                @for (line of lines; track $index) {
+                  <tspan [attr.x]="cx" [attr.dy]="$index === 0 ? 0 : step">{{ line }}</tspan>
+                }
+              </text>
+            } @else {
+              <text class="value" [class.long]="center.value.length > 3" [attr.x]="cx" [attr.y]="cy + 2"
+                    text-anchor="middle" dominant-baseline="central">{{ center.value }}</text>
+            }
           }
         } @else {
           <text class="glyph" [attr.x]="cx" [attr.y]="cy + 1"

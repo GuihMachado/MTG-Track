@@ -4,7 +4,9 @@ import {
   CX,
   CY,
   GAP_DEG,
+  inSector,
   labelArcLength,
+  labelRoom,
   labelPoint,
   polar,
   R_INNER,
@@ -18,6 +20,38 @@ import {
 const CONTAGENS = [2, 3, 4, 6, 8];
 
 describe('radial-geometry', () => {
+  it('inSector reconhece o meio da fatia e recusa o furo e o lado de fora', () => {
+    const { a0, a1 } = sliceAngles(0, 4);
+    const mid = labelPoint(0, 4);
+    expect(inSector(mid.x, mid.y, a0, a1)).toBe(true);
+    expect(inSector(CX, CY, a0, a1)).toBe(false);
+    expect(inSector(CX, CY - R_OUTER - 1, a0, a1)).toBe(false);
+    // A fatia do topo não contém o ponto da direita.
+    expect(inSector(CX + R_LABEL, CY, a0, a1)).toBe(false);
+  });
+
+  it('labelRoom: um retângulo com a largura devolvida cabe na fatia', () => {
+    for (const count of [2, 4, 6, 7]) {
+      for (let index = 0; index < count; index++) {
+        const { x, y } = labelPoint(index, count);
+        const w = labelRoom(index, count, 0, x, y, 14);
+        const { a0, a1 } = sliceAngles(index, count);
+        expect(w).toBeGreaterThan(40);
+        for (const px of [x - w / 2, x + w / 2]) {
+          for (const py of [y - 7, y + 7]) expect(inSector(px, py, a0, a1)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('labelRoom encolhe com mais fatias', () => {
+    const at = (count: number) => {
+      const { x, y } = labelPoint(0, count);
+      return labelRoom(0, count, 0, x, y, 14);
+    };
+    expect(at(7)).toBeLessThan(at(4));
+  });
+
   it('divide o círculo em fatias iguais de 360/n', () => {
     for (const n of CONTAGENS) {
       const step = 360 / n;

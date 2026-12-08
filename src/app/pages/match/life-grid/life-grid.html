@@ -110,7 +110,7 @@
               <span class="nv-pm nv-plus" aria-hidden="true">+</span>
 
               <div class="nv-center">
-                <span class="nv-num" [class.low]="nv.display === 'life' && seat.low" aria-hidden="true">{{ nv.value }}</span>
+                <span class="nv-num" [class.low]="nv.display === 'life' && seat.low" [attr.data-len]="numLen(nv.value)" aria-hidden="true">{{ nv.value }}</span>
                 @for (f of novaFloats(seat.player.id, nv.modeKey); track f.key) {
                   <button type="button" class="nv-delta"
                           [class.pos]="f.amount > 0" [class.neg]="f.amount < 0"
@@ -126,14 +126,19 @@
               </div>
 
               @if (nv.display === 'life' && nv.badges.length > 0) {
-                <div class="nv-badges" aria-hidden="true">
-                  @for (b of nv.badges; track b.kind) {
-                    <span class="nv-badge" [class.lethal]="b.lethal">
+                @let shown = fitOf(seat.player.id, nv.badges.length);
+                <div class="nv-badges" aria-hidden="true" [attr.data-seat]="leitura.ligada() ? seat.player.id : null">
+                  @for (b of nv.badges; track b.kind; let i = $index) {
+                    <span class="nv-badge" [class.lethal]="b.lethal" [class.over]="i >= shown">
                       <svg class="nv-badge-icon" [attr.viewBox]="iconViewBox" fill="currentColor">
                         <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="b.iconPath" />
                       </svg>
                       {{ b.value }}
                     </span>
+                  }
+                  @if (shown < nv.badges.length) {
+                    <!-- Pacote Mesa: os selos que não cabem em 2 linhas. -->
+                    <span class="nv-badge more">+{{ nv.badges.length - shown }}</span>
                   }
                 </div>
               }

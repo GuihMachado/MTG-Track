@@ -125,6 +125,17 @@
   }
 }
 
+/* Pacote Mesa (leitura): "TURNO" no piso de 12px; a moeda cresce para caber. */
+:host(.leitura) .hub {
+  width: 70px;
+  height: 70px;
+}
+
+:host(.leitura) .caps {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hub {
     transition: none;
