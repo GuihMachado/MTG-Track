@@ -63,6 +63,16 @@ Antes do primeiro salvamento, o apoio da fatia Salvar deixa de dizer "não salvo
 | Salvar, antes do primeiro salvamento | a cada 10 min |
 | Selo de excesso | +3 |
 
+## Como ficou no app (2026-12-08)
+Construído atrás da chave `mesaLeitura` (ligada no dev, desligada em produção até a virada). As decisões de implementação estão em `.claude/plan/mesa-leitura/plan.json`.
+- **Piso medido na tela.** A rosca é desenhada a 360 px num viewBox de 400; o texto vai a 13,4 unidades para dar 12 px na tela. O apoio das fatias e a legenda do centro passam a sans, sem maiúsculas espaçadas: em mono, "a cada 10 min" não cabe nas 7 fatias.
+- **Nome no centro.** Uma linha se couber; senão encolhe ao piso e vai a 2 linhas com reticências. Um nome em que cada palavra é maior que o furo fica com as duas linhas cortadas (resíduo).
+- **Numeral.** Encolhe a partir de 3 caracteres, para não encostar no − e no + na mesa de 6. Vida negativa não aparece: vida 0 ou menos continua mostrando FORA.
+- **Selos.** Até 2 linhas medidas na placa; o "+N" conta os selos escondidos.
+- **Foco.** O anel só aparece quando a última entrada foi o teclado (Tab, setas, Enter ou Espaço), também em celular; um toque apaga. Em Quem venceu?, o foco circula pela mesa inteira, porque a escolha é feita nos assentos. Nos painéis o foco começa no primeiro botão.
+- **Fora do piso:** a dica "Tocar para trocar" do modo Lugar continua em 9px (resíduo).
+- **Toque.** Fatias e centro da rosca afundam enquanto o dedo está neles; o centro da mesa já afundava.
+
 ## Fora deste pacote
 - **Mostrar de quem é a vez (#10):** decidido que não.
 - **Rosca e painéis virando para quem tocou (#6):** decidido que não.

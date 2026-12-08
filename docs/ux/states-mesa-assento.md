@@ -5,6 +5,7 @@ Estados que o [fluxo da mesa](journey-mesa-assento.md) não desenha. A mesa guar
 | Estado | Onde | O que a pessoa vê e pode fazer | Recuperação e tempos | Severidade |
 |---|---|---|---|---|
 | Sem rede | Qualquer momento da partida | A mesa funciona inteira: ajustes, modos, turno e dado. O centro da mesa leva um ponto discreto de "não salvo" quando o salvamento falhou. Nenhum aviso cobre os assentos. | O próximo salvamento automático tenta de novo. Ao voltar a rede, a mesa envia o que está no celular sem perguntar e o ponto some. | Major |
+| Painel Gestos aberto (pacote Mesa) | Centro da mesa, pela fatia Gestos | Painel "Gestos da mesa" com os seis gestos e Entendi; a mesa fica atrás do véu | Entendi, toque fora ou Escape fecham sem mudar nada; o painel nunca abre sozinho | Minor |
 | Salvar sem rede | Fatia Salvar | Aviso curto: "Sem conexão. A mesa está guardada neste celular e vai para o servidor quando a rede voltar." | Envio automático assim que a rede volta; o aviso não se repete a cada falha automática. | Minor |
 | Sessão expirada | Salvar ou encerrar depois de dias com a mesa aberta | A mesa continua na tela com tudo como estava. Aviso com botão Entrar: "Sua sessão expirou. A mesa está guardada neste celular. Entre de novo para salvar a partida." | Ao entrar com o PIN, a pessoa volta à mesa com os mesmos números e o envio pendente sai. | Critical |
 | Movimento reduzido | Toda transição de modo, eliminação e coroação | A troca de estado é direta, sem pulso nem deslocamento. | A vibração continua. | Minor |

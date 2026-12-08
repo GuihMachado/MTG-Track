@@ -446,7 +446,7 @@
       "id": "doc",
       "title": "Documentação",
       "file": "fase06-doc.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "CD.1",
@@ -455,8 +455,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git diff de docs/ux com cada divergência resolvida ou listada em residuos; copy-mesa-assento.md com a fatia Gestos, o painel e o novo apoio de Salvar",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "git diff de docs/ux: mesa-leitura.md ganhou \"Como ficou no app (2026-12-08)\" com piso medido na tela, apoio em sans, nome do centro em 2 linhas, numeral a partir de 3 caracteres e vida negativa como FORA, selos, foco só com teclado (Quem venceu? na mesa inteira, primeiro botão) e toque; copy-mesa-assento.md com a fatia Gestos, o apoio \"a cada 10 min\" de Salvar e a seção \"Gestos da mesa\" com os 7 textos; journey com 7 fatias, a saída Gestos e duas linhas de interação (toque e teclado); states com o painel Gestos aberto. Divergências não resolvidas foram para residuos: dica-lugar-9px (achada nesta releitura) e nome-no-assento."
         },
         {
           "id": "CD.2",
@@ -465,8 +465,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git diff de docs/ux/backlog.md: #7, #8, #9, #13, #27, #31, #34, #35, #39 marcados (resolvido ou parcial, com o porquê); #6, #10, #11, #12 marcados como decididos que não",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "git diff de docs/ux/backlog.md: seção \"Pacote Mesa: leitura e acessibilidade (2026-12-08)\" com #7, #13, #31, #35 resolvidos com a chave; #8, #9, #27, #34, #39 parciais com o porquê; #6, #10, #11, #12 decididos que não. A seção de resíduos ficou intacta."
         },
         {
           "id": "CD.3",
@@ -475,8 +475,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git diff de .claude/plan/ux-e-redesign/00-roteiro.md",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "git diff de .claude/plan/ux-e-redesign/00-roteiro.md: o item do pacote Mesa diz construído em 2026-12-08 atrás de mesaLeitura, fases 1–5 pushadas, aguardando H.1 antes da virada H.4."
         }
       ]
     },
@@ -650,6 +650,20 @@
       "fase": "fase5",
       "descricao": "Em Quem venceu? o .hub entra no ciclo do Tab (é parte da mesa).",
       "origem": "verificação C5.2",
+      "destino": "H.2"
+    },
+    {
+      "id": "dica-lugar-9px",
+      "fase": "doc",
+      "descricao": "A dica \"Tocar para trocar\" / \"Selecionado\" do modo Lugar (.arrange-hint) continua em 9px com a chave ligada. O C4.1 mediu mesa, rosca, Assentos, Cor, Dado, Turno e Gestos, mas não o modo Lugar. Conserto: :host(.leitura) .arrange-hint { font-size: 12px } em seat-leitura.css.",
+      "origem": "releitura da fase doc",
+      "destino": "H.2"
+    },
+    {
+      "id": "nome-no-assento",
+      "fase": "doc",
+      "descricao": "O #9 do backlog também cita o nome cortado sem reticências no assento; o pacote só mudou \"Quem começa\" e as fatias de Cor, como o doc pedia.",
+      "origem": "releitura da fase doc",
       "destino": "H.2"
     }
   ]

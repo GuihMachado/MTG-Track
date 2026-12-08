@@ -84,10 +84,13 @@ Abre com um toque no centro da mesa e fica só com o que é da mesa inteira, em 
 
 Recomeçar e Encerrar ficam separadas por duas fatias, como no rascunho aprovado. Dano de comandante e o antigo "Vidas" saem da roda.
 
+Com o pacote Mesa ([mesa-leitura.md](mesa-leitura.md)) a rosca tem 7 fatias: Gestos entra entre Dado e Salvar. A subvista Cor segue a ordem dos lugares na tela, no sentido do relógio.
+
 Saídas:
 - Recomeçar pede confirmação e leva todos de volta à vida inicial;
 - Encerrar → 6;
-- Turno, Dado e Salvar funcionam como antes; Assentos abre uma subvista com Lugar (trocar assentos) e Cor.
+- Turno, Dado e Salvar funcionam como antes; Assentos abre uma subvista com Lugar (trocar assentos) e Cor;
+- Gestos (pacote Mesa) fecha a rosca e abre o painel "Gestos da mesa" no centro; Entendi, toque fora ou Escape fecham sem mudar nada.
 
 O toque duplo no centro da mesa continua passando o turno.
 
@@ -125,6 +128,8 @@ Existe porque, no teste, a mesa travou ao precisar sair sem vencedor [pesquisa-r
 | Chegar a fora | Pulso no assento, depois "FORA" ocupa a placa | Como a eliminação de hoje |
 | Escolher o vencedor | A mesa escurece; os assentos no jogo mostram "Venceu?" | 200 ms |
 | Confirmar a vitória | Coroa no assento escolhido, depois o painel | Como a coroação de hoje |
+| Dedo numa fatia ou no centro da rosca (pacote Mesa) | Afunda levemente e clareia | Enquanto o dedo fica |
+| Rosca ou painel do centro aberto pelo teclado (pacote Mesa) | Foco na primeira fatia ou no primeiro botão; o Tab não sai dali; fechar devolve o foco ao centro da mesa. Em Quem venceu?, o Tab circula pela mesa inteira | Na hora |
 
 Com movimento reduzido, as transições viram troca direta de estado, sem pulso nem deslocamento, e a vibração continua.
 

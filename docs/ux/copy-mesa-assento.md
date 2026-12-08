@@ -79,7 +79,8 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Centro da mesa | — | botão "Menu da mesa. Toque duplo passa o turno". Construído: "Turno 7. Toque para os comandos da mesa, toque duplo para passar o turno" ⇄ (a moeda mostra o turno; resíduo H.2) |
 | Turno | Turno 7 ⇄ | "Corrigir o turno, agora no 7" ⇄ |
 | Dado | Dado | "Dado e quem começa" |
-| Salvar | Salvar; abaixo, "salva às 21:40" ou "não salvo" ⇄ | "Salvar a mesa. Última vez às 21:40" ⇄ |
+| Gestos (pacote Mesa) | Gestos; abaixo, "como usar" | "Gestos da mesa: como usar" |
+| Salvar | Salvar; abaixo, "salva às 21:40" ou "não salvo" ⇄. Com o pacote Mesa, antes do primeiro salvamento: "a cada 10 min" | "Salvar a mesa. Última vez às 21:40" ⇄ |
 | Assentos | Assentos; abaixo, "lugar e cor" | "Trocar lugar e cor dos assentos" |
 | Recomeçar | Recomeçar | "Recomeçar a partida" |
 | Encerrar | Encerrar | "Encerrar a partida" |
@@ -92,6 +93,20 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Corpo | A partida atual é descartada e uma nova começa com os mesmos jogadores e decks, todos com 40 de vida ⇄. |
 | Botão principal | Recomeçar |
 | Saída | Continuar a partida |
+
+### Gestos da mesa (pacote Mesa)
+Aberto só pela fatia Gestos. Fecha por Entendi, toque fora ou Escape. Cada linha tem um pictograma ao lado, escondido do leitor de tela.
+
+| Elemento | Texto |
+|---|---|
+| Título | Gestos da mesa |
+| Toque | Toque na direita do seu assento soma 1; na esquerda, tira 1. |
+| Segurar | Segure para somar ou tirar 5 de cada vez. |
+| Deslize para você | Deslize na sua direção para ver veneno e outros contadores. |
+| Deslize de lado | Deslize de lado para o dano de comandante de cada oponente. |
+| Desfazer | Toque na variação para desfazer. |
+| Turno | Toque duplo no centro da mesa passa o turno. |
+| Botão | Entendi |
 
 ### Escolher o vencedor
 | Elemento | Texto |

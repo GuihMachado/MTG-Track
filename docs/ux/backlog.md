@@ -140,6 +140,21 @@ Conferido no código com as duas chaves ligadas, como em produção.
 - **Abertos:** #10, #11, #13, #26, #27, #28, #29, #31, #33, #37, #38, #40 e #41.
 - **Para medir:** #26 (CLS) e #30 (LCP).
 
+## Pacote Mesa: leitura e acessibilidade (2026-12-08)
+Construído atrás da chave `mesaLeitura` ([mesa-leitura.md](mesa-leitura.md), plano em `.claude/plan/mesa-leitura/`). Vale quando a chave for ligada em produção (a virada, H.4). Os resíduos do pacote estão no `plan.json` e vão para a inspeção de Guilherme.
+- **Resolvidos com a chave:**
+  - #7: a subvista Cor segue o lugar de cada assento, no sentido do relógio.
+  - #13: a rosca e os painéis do centro (Gestos, Recomeçar, Quem venceu?, Fechar sem vencedor) levam o foco, prendem o Tab e devolvem o foco ao centro da mesa.
+  - #31: a fatia Gestos abre o painel "Gestos da mesa"; nada aparece sozinho.
+  - #35: Salvar diz "a cada 10 min" antes do primeiro salvamento. "Vidas" já tinha saído da rosca.
+- **Parciais:**
+  - #8: piso de 12px em toda a mesa ("TURNO", legendas da rosca, cabeçalho e apoio na mesa de 5–6). A dica "Tocar para trocar" do modo Lugar segue em 9px: ficou fora das vistas medidas (resíduo).
+  - #9: "Quem começa" e as fatias de Cor cortam pela largura, com reticências; o nome do centro vai a 2 linhas. O nome no assento não mudou.
+  - #27: fatias e centro da rosca afundam ao toque. Os botões `hlmBtn` e os hovers fora da mesa não fazem parte do pacote.
+  - #34: o numeral encolhe com 3 a 5 caracteres e os selos quebram em 2 linhas com "+N". A vida negativa continua como FORA.
+  - #39: o anel de foco aparece com teclado também no celular. O PIN, o remover de 28px e a alternativa ao toque duplo ficam de fora.
+- **Decididos que não (Guilherme, 2026-12-08):** #6 (a rosca não vira para quem tocou), #10 (sem indicação de vez), #11 e #12 (sem anúncios para leitor de tela).
+
 ## O que proteger
 - O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.
 - O cadastro pede só nome e e-mail e explica o PIN antes de pedir.
