@@ -15,7 +15,7 @@ Commits na master do MTG-ui, todos pushados:
 | 5 | 44eb1ae | Foco pelo teclado (armadilha CDK, anel só com teclado) e afundar ao toque |
 | doc | 021f82a | mesa-leitura.md, copy, journey, states, backlog e roteiro |
 | revisão | 4ab90ca |
-| H.1 | (commit dos prints em pé) | Mesa só em pé; numeral cabe no vão entre − e + | Correções da revisão: quebra com hífen, refazer cortes quando a fonte chega, "a cada N min" vindo de AUTOSAVE_MS |
+| H.1 | 4172949 | Mesa só em pé; numeral cabe no vão entre − e + | Correções da revisão: quebra com hífen, refazer cortes quando a fonte chega, "a cada N min" vindo de AUTOSAVE_MS |
 
 ## H.1: prints contra os rascunhos
 
