@@ -762,7 +762,7 @@
           "visual": false,
           "expectedEvidence": "environment.prod.ts com montarMesa: true, commit e push; bundle da Vercel com a chave ligada; uma mesa repetida em produção por Guilherme",
           "met": false,
-          "evidence": ""
+          "evidence": "Virada pedida por Guilherme em 2026-12-07 (antes de responder H.1–H.3): environment.prod.ts com montarMesa: true no commit 85b63ff, pushado; deploy de produção da Vercel com sucesso; https://mtg-track.vercel.app serve main-CVF2R4TZ.js (o mesmo do build local) e o chunk chunk-ESNIDPNZ.js tem montarMesa:!0. Falta: Guilherme repetir uma mesa em produção; R1 (Render em b16ee33+) não conferido."
         },
         {
           "id": "H.5",
