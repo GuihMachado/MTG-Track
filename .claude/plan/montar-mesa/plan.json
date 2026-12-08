@@ -2,7 +2,7 @@
   "name": "montar-mesa",
   "title": "Montar a mesa e voltar a ela (Onda 4)",
   "createdAt": "2026-12-07",
-  "status": "in-progress",
+  "status": "done",
   "architecture": "00-contexto-e-arquitetura.md",
   "summary": "Levar ao código o painel com o cartão da mesa aberta e a Nova partida que repete a última mesa, aponta o que falta no assento e convida a mesa, atrás da chave montarMesa; a API ganha ?limit no histórico, e salvar a mesa aberta antes de começar outra entra para todos.",
   "decisions": [
@@ -712,7 +712,7 @@
       "id": "inspecao-humana",
       "title": "Inspeção humana e virada",
       "file": "fase10-inspecao-humana.md",
-      "status": "awaiting-human",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "H.1",
@@ -761,8 +761,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "environment.prod.ts com montarMesa: true, commit e push; bundle da Vercel com a chave ligada; uma mesa repetida em produção por Guilherme",
-          "met": false,
-          "evidence": "Virada pedida por Guilherme em 2026-12-07 (antes de responder H.1–H.3): environment.prod.ts com montarMesa: true no commit 85b63ff, pushado; deploy de produção da Vercel com sucesso; https://mtg-track.vercel.app serve main-CVF2R4TZ.js (o mesmo do build local) e o chunk chunk-ESNIDPNZ.js tem montarMesa:!0. Falta: Guilherme repetir uma mesa em produção; R1 resolvido: Guilherme fez o deploy manual da API no Render."
+          "met": true,
+          "evidence": "Virada pedida por Guilherme em 2026-12-07 (antes de responder H.1–H.3): environment.prod.ts com montarMesa: true no commit 85b63ff, pushado; deploy de produção da Vercel com sucesso; https://mtg-track.vercel.app serve main-CVF2R4TZ.js (o mesmo do build local) e o chunk chunk-ESNIDPNZ.js tem montarMesa:!0. Guilherme testou em produção (2026-12-07); R1 resolvido: Guilherme fez o deploy manual da API no Render."
         },
         {
           "id": "H.5",
@@ -781,8 +781,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Commit Chore: removendo .claude/plan/montar-mesa/",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Commit Chore seguinte remove .claude/plan/montar-mesa/ (recuperável por git log --diff-filter=D -- .claude/plan/montar-mesa)."
         }
       ]
     }

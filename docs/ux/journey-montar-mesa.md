@@ -53,7 +53,7 @@ Cada assento é um grupo com o rótulo "Assento N" e tem dois seletores: jogador
 
 Ajustes da mesa:
 - **Vida inicial:** os valores ficam à vista (20, 30, 40, 50), num grupo de rádio, e um toque escolhe (antes era um ciclo cego).
-- **Primeiro turno:** Sortear ou Eu escolho, ainda no mini-cartão que alterna com um toque (o grupo "Sortear · Eu escolho" do copy deck ficou para depois: resíduo R11 do plano montar-mesa).
+- **Primeiro turno:** Sortear ou Eu escolho, ainda no mini-cartão que alterna com um toque (o grupo "Sortear · Eu escolho" do copy deck ficou para depois: backlog #60).
 - **4Fun:** como hoje.
 
 Saídas:

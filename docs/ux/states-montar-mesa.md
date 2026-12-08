@@ -22,7 +22,7 @@ Estados que o [fluxo de montar a mesa](journey-montar-mesa.md) não desenha. Com
 | Começando | Toque em Começar partida | O botão mostra "Iniciando…" e um segundo toque não faz nada, para não criar duas partidas. | — | Major |
 | Erro do servidor ao começar | A API recusa ou falha | A mesma linha acima do botão: "Não foi possível começar a partida. Tente de novo." A tela não perde nada. | Novo toque. | Major |
 | Começar com mesa aberta neste celular | Nova partida enquanto este celular guarda outra mesa aberta | Antes de criar a nova, o app envia ao servidor a mesa aberta, que pode ter até 10 minutos sem salvar. Só depois a mesa nova toma o lugar dela no celular. A pessoa vê só o "Iniciando…" de sempre. Hoje a mesa nova sobrescreve a do celular sem salvar a anterior. | Se o envio da mesa aberta falhar, a partida nova não é criada, e a linha acima do botão explica: "Não foi possível salvar a mesa aberta. Tente de novo." | Critical |
-| Sessão expirada | Começar partida com a sessão vencida | Vale o aviso global da sessão expirada, que leva ao login. A volta à Nova partida depois do PIN ainda não existe (resíduo R9 do plano montar-mesa). | A montagem não é guardada: refazê-la custa poucos toques com a última mesa. | Minor |
+| Sessão expirada | Começar partida com a sessão vencida | Vale o aviso global da sessão expirada, que leva ao login. A volta à Nova partida depois do PIN ainda não existe (backlog #59). | A montagem não é guardada: refazê-la custa poucos toques com a última mesa. | Minor |
 | Movimento reduzido | Rolar até o assento incompleto | A rolagem é direta, sem animação. | — | Minor |
 
 ### Última mesa
