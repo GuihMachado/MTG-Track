@@ -361,3 +361,30 @@
 - Rejected: deixar a chave desligada como volta de emergência (a volta agora é reverter o commit).
 - Rests on: src/app/pages/match/ (match.ts, life-grid/, radial-menu/); src/environments/
 - Status: active
+
+## 2026-12-08 · Confirmações de apagar e sair continuam no aviso de 10 s
+- Decided by: Guilherme
+- Why: decisão de escopo do pacote Entrada e app inteiro; o aviso com Confirmar e Cancelar fica como está.
+- Rejected: painel no centro que espera a escolha; aviso sem prazo (#28, parte das confirmações).
+- Rests on: src/app/shared/notification/notification.service.ts (confirm)
+- Status: active
+
+## 2026-12-08 · O app não ganha cuidado específico com leitor de tela, nem fora da mesa
+- Decided by: Guilherme
+- Why: decisão de escopo; vale para o app inteiro, como já valia para a mesa.
+- Rejected: PIN oculto também para o leitor de tela e erros anunciados na entrada (#28, #39).
+- Rests on: docs/decisions.md ("A mesa não ganha anúncios para leitor de tela")
+- Status: active
+
+## 2026-12-08 · O app instalado não ganha puxar-para-atualizar
+- Decided by: Guilherme
+- Why: as listas já recarregam ao voltar para a tela; se fizer falta, o gesto entra no redesign.
+- Rejected: puxar para baixo recarregar Painel, Partidas e Coleção (#41).
+- Status: active
+
+## 2026-12-08 · O pacote "Entrada e app inteiro" está aprovado para virar código
+- Decided by: Guilherme
+- Why: o portão da Fase 3 exige o aval do desenho e dos rascunhos antes do código. Entram seis mudanças: cabeçalho sem piscar, erro da API escrito na tela de entrada, textos ("grátis · sem anúncios", "Como te chamam na mesa", "E-mail"), botões que afundam no toque, entrada mais rápida e sensação de app instalado.
+- Rejected: —
+- Rests on: docs/ux/entrada-app.md; docs/ux/wireframes-entrada-app.html
+- Status: active

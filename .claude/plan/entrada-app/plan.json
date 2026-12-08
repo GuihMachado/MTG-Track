@@ -1,0 +1,196 @@
+{
+  "name": "entrada-app",
+  "title": "Entrada e app inteiro",
+  "createdAt": "2026-12-08",
+  "status": "pending",
+  "architecture": "00-contexto-e-arquitetura.md",
+  "summary": "Levar ao código as seis mudanças aprovadas: cabeçalho sem piscar e entrada mais rápida (correções sem mudança visível, fora da chave), e erro da API escrito na tela de entrada, textos, botões que afundam no toque e sensação de app instalado (atrás da chave entradaApp). Só front; sem API e sem SQL.",
+  "decisions": [
+    {
+      "id": "pacote-aprovado",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Seis mudanças: (1) cabeçalho nasce certo na carga (#26); (2) erro da API escrito acima do botão em Entrar, Criar conta, Recuperar PIN e Criar PIN, sem o aviso (#28); (3) \"grátis · sem anúncios\" em 12px, exemplo \"Como te chamam na mesa\", \"E-mail\" com hífen em todo texto (#37, #42); (4) todo botão afunda no toque, só cor com movimento reduzido (#27); (5) LCP das telas de entrada abaixo de 2,5s (#30); (6) folhas travam a página de trás, linha de partida não seleciona texto, dica de Enter na entrada, confirmação de apagar playgroup sem corretor (#38, #41).",
+      "rationale": "Desenho e rascunhos aprovados por Guilherme em 2026-12-08 (docs/ux/entrada-app.md, wireframes-entrada-app.html).",
+      "rejected": "Confirmações em painel; leitor de tela no PIN e nos erros; puxar-para-atualizar."
+    },
+    {
+      "id": "confirmacoes-no-aviso",
+      "scope": "feature",
+      "source": "human",
+      "decision": "notify.confirm (aviso de 10 s com Confirmar e Cancelar) não muda.",
+      "rationale": "docs/decisions.md, 2026-12-08.",
+      "rejected": "Painel que espera a escolha; aviso sem prazo."
+    },
+    {
+      "id": "sem-leitor-de-tela",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Nada específico para leitor de tela: o PIN continua como está e a linha de erro não ganha região viva nova além do role=alert que os erros de campo da entrada já usam.",
+      "rationale": "docs/decisions.md, 2026-12-08 (vale para o app inteiro).",
+      "rejected": "Mascarar o PIN para o leitor de tela; anunciar erros."
+    },
+    {
+      "id": "sem-puxar-para-atualizar",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Nenhum gesto de puxar-para-atualizar.",
+      "rationale": "docs/decisions.md, 2026-12-08.",
+      "rejected": "Puxar para baixo recarregar Painel, Partidas e Coleção."
+    },
+    {
+      "id": "chave-entrada-app",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Chave no front no molde de pages/new-match/montar-mesa.flag.ts: environment.entradaApp (true em desenvolvimento, false em produção), ?entrada=nova|antiga gravado em localStorage[\"entrada-app\"]. Cobre as mudanças visíveis (2, 3, 4 e 6). Com a chave ligada, app.ts põe a classe entrada-nova no <html> para o CSS global (botões, folhas, linha de partida).",
+      "rationale": "Decisão de projeto: feature de várias fases sobe na master atrás de uma chave desligada; e a inspeção do H.1 precisa acontecer antes de a pessoa ver a mudança.",
+      "rejected": "Cada correção publicada direto (os prints seriam aprovados com a mudança já no ar)."
+    },
+    {
+      "id": "correcoes-invisiveis-fora-da-chave",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "O cabeçalho sem piscar (1) e a entrada mais rápida (5) vão fora da chave, publicadas a cada fase.",
+      "rationale": "Não mudam nada que se veja além de a tela parar de pular e abrir antes; pôr atrás da chave só atrasaria um ganho medido.",
+      "rejected": "Também atrás da chave."
+    },
+    {
+      "id": "cabecalho-semeado-pela-url",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "As regras de showHeader, safeTop, showShell e overArt saem do subscribe de app.ts para uma função pura chromeFor(url, playgroupVazio) com spec; o construtor semeia os quatro signals com a URL da requisição (PlatformLocation.pathname, que vale no SSR e no navegador) antes do primeiro NavigationEnd, que continua chamando a mesma função.",
+      "rationale": "showHeader nasce true e só é corrigido no NavigationEnd: é a causa do pulo de 56px (backlog #26). overArt já é semeado assim.",
+      "rejected": "Esconder o cabeçalho até a primeira navegação (pisca ao contrário nas telas logadas)."
+    },
+    {
+      "id": "linha-de-erro-compartilhada",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Um componente pequeno em shared/forms (ex.: app-form-error) com título e ajuda opcional, usado acima do botão principal das quatro telas; o texto sai de notify.messageFrom com os mesmos fallbacks e byStatus de hoje. Com a chave ligada essas telas não chamam notify.apiError; o aviso de sucesso (Bem-vindo) e o aviso de convite inválido continuam.",
+      "rationale": "As quatro telas repetem o mesmo padrão; o texto já existe nos fallbacks de hoje.",
+      "rejected": "Linha escrita à mão em cada tela; manter o aviso junto (duas camadas do mesmo erro)."
+    },
+    {
+      "id": "trava-de-rolagem-unica",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Trava de rolagem da página de trás num utilitário único (shared/screen) chamado pelas folhas ao abrir e fechar, com contador para folhas empilhadas; o CSS usa overflow hidden no <html> mais overscroll-behavior: contain na folha.",
+      "rationale": "As folhas são componentes próprios (lend-sheet, quick-deck-sheet, change-pin-sheet, create-sheet, paste-invite-sheet, filters-sheet), não um overlay do CDK com bloqueio pronto.",
+      "rejected": "Uma trava escrita em cada folha."
+    }
+  ],
+  "phases": [
+    {
+      "id": "fase1",
+      "title": "Chave entradaApp",
+      "file": "fase01-chave.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "C1.1", "criterion": "Com a chave desligada, entrada e app ficam exatamente como hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Build de produção (entradaApp: false) servido localmente: / com \"uso pessoal · sem anúncios\" em 10px, /register com placeholder \"Machadao\", PIN errado gera o aviso (toast) e nenhuma linha acima do botão; <html> sem a classe entrada-nova", "met": false, "evidence": "" },
+        { "id": "C1.2", "criterion": "?entrada=nova liga só no aparelho e sobrevive à recarga; ?entrada=antiga desliga", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "No navegador: /?entrada=antiga → localStorage[\"entrada-app\"]=\"antiga\", chave desligada; recarga sem parâmetro mantém; ?entrada=nova → \"nova\", ligada, <html class> com entrada-nova", "met": false, "evidence": "" },
+        { "id": "C1.3", "criterion": "Spec do leitor da chave cobre parâmetro, localStorage e environment", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "ng test com o preview parado: entrada-app.flag.spec.ts verde (nova, antiga, guardado, environment, valor desconhecido, ?montar= não mexe nesta chave)", "met": false, "evidence": "" }
+      ]
+    },
+    {
+      "id": "fase2",
+      "title": "Cabeçalho sem piscar (fora da chave)",
+      "file": "fase02-cabecalho.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "C2.1", "criterion": "As regras do cabeçalho são uma função pura com spec, igual em todas as rotas ao comportamento de hoje depois da navegação", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "Spec verde de chromeFor cobrindo /, /register, /dashboard, /match, /match/85, /play, /matchs, /matchs/12, /estatisticas/deck/3, /colecao?edicao=hob, /convite/x e playgroup vazio em /play", "met": false, "evidence": "" },
+        { "id": "C2.2", "criterion": "Carga fria sem o pulo do cabeçalho: CLS abaixo de 0,1 em /, /register, /dashboard e /matchs", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Build de produção local, cache desligado, 375x812: soma dos layout-shift (PerformanceObserver, buffered) por tela, antes e depois; nenhuma entrada com origem no header; Lighthouse de / e /register com CLS < 0,1", "met": false, "evidence": "" },
+        { "id": "C2.3", "criterion": "A navegação continua igual: cabeçalho, menu lateral e respiro de cada tela depois de navegar", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Navegando no app (375x812 e 1280x800): header visível em /ranking e /dashboard, escondido em /match e /play, menu lateral no desktop nas telas logadas, safe-top nas telas sem header; o mesmo com playgroup vazio", "met": false, "evidence": "" }
+      ]
+    },
+    {
+      "id": "fase3",
+      "title": "Entrada mais rápida (fora da chave)",
+      "file": "fase03-carga.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "C3.1", "criterion": "LCP abaixo de 2,5 s em / e /register no Lighthouse de celular", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Lighthouse 12 celular (rede e CPU simuladas, como em docs/ux/baseline-2026-12.md) no build de produção servido localmente: LCP antes e depois por tela; depois do push, o mesmo em https://mtg-track.vercel.app", "met": false, "evidence": "" },
+        { "id": "C3.2", "criterion": "O JavaScript sem uso no primeiro carregamento da entrada cai em relação à linha de base", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Lighthouse \"Reduce unused JavaScript\" de / antes (≈120–134 KiB) e depois; tamanho do initial no npm run build antes e depois", "met": false, "evidence": "" },
+        { "id": "C3.3", "criterion": "Nada visível muda e as telas logadas continuam abrindo", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Prints de / e /register antes e depois iguais; login QA → /dashboard, /matchs, /colecao e /match abrem sem erro no console; npm run build sem aviso de orçamento novo", "met": false, "evidence": "" }
+      ]
+    },
+    {
+      "id": "fase4",
+      "title": "Erro da API escrito na tela de entrada",
+      "file": "fase04-erro-na-tela.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "C4.1", "criterion": "PIN recusado em Entrar: \"E-mail ou PIN inválidos.\" acima do botão, com a ajuda do PIN embaixo, casas limpas e nenhum aviso", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Chave ligada, API local, qa0 com PIN errado: rede POST /auth/login 401; linha com os dois textos de docs/ux/entrada-app.md acima de Entrar; nenhum toast no DOM; print pr/images/app-login-erro.png (375x812) comparado com a tela \"Entrar: PIN recusado\" dos rascunhos", "met": false, "evidence": "" },
+        { "id": "C4.2", "criterion": "Muitas tentativas e falta de rede também vão para a linha", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "429 (repetir PIN errado até o limite, ou resposta forçada) → texto da API na linha; API parada (status 0) → texto de falta de conexão de hoje na linha; nenhum toast", "met": false, "evidence": "" },
+        { "id": "C4.3", "criterion": "Criar conta, Recuperar PIN e Criar PIN mostram o erro da API na mesma linha", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Para cada tela, uma falha forçada (API parada ou resposta de erro): a linha acima do botão com o fallback de hoje (\"Não foi possível concluir o cadastro.\", \"Não foi possível enviar o PIN agora.\", \"Não foi possível criar o PIN agora.\"); nenhum toast de erro; print pr/images/app-cadastro-erro.png comparado com a tela \"Criar conta\" dos rascunhos", "met": false, "evidence": "" },
+        { "id": "C4.4", "criterion": "A linha some quando a pessoa mexe num campo ou envia de novo", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Com a linha visível: digitar no e-mail → linha some; erro de novo → volta; tocar no botão com a linha visível → some enquanto envia", "met": false, "evidence": "" },
+        { "id": "C4.5", "criterion": "Com a chave desligada, o erro volta a ser o aviso de hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "?entrada=antiga e PIN errado: toast com \"E-mail ou PIN inválidos.\" e nenhuma linha", "met": false, "evidence": "" }
+      ]
+    },
+    {
+      "id": "fase5",
+      "title": "Textos",
+      "file": "fase05-textos.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "C5.1", "criterion": "Assinatura \"grátis · sem anúncios\" em 12px e exemplo \"Como te chamam na mesa\" no cadastro", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Chave ligada, 375x812: / com a assinatura e font-size computado 12px; /register com o placeholder novo; prints pr/images/app-login.png e app-cadastro.png comparados com os rascunhos", "met": false, "evidence": "" },
+        { "id": "C5.2", "criterion": "O texto visível do app escreve \"E-mail\"/\"e-mail\" com hífen", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Varredura dos templates e das strings de TS mostradas à pessoa (grep por \\bE?email\\b fora de atributos, tipos, nomes de campo e chaves): lista vazia com a chave ligada; o Perfil mostra \"E-mail\" no rótulo e \"Digite um e-mail válido.\"", "met": false, "evidence": "" },
+        { "id": "C5.3", "criterion": "Com a chave desligada, os textos ficam como hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "?entrada=antiga: \"uso pessoal · sem anúncios\" em 10px, \"Machadao\", Perfil com \"Email\"", "met": false, "evidence": "" }
+      ]
+    },
+    {
+      "id": "fase6",
+      "title": "Botões no toque e sensação de app instalado",
+      "file": "fase06-toque-e-nativo.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "C6.1", "criterion": "Botões afundam enquanto o dedo está neles; com movimento reduzido só a cor muda", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Emulação de celular, chave ligada: pointerdown sem pointerup em hlmBtn (todas as variantes) e no botão principal da entrada → transform/scale computado < 1; ao soltar, 1; com prefers-reduced-motion: reduce, scale 1 e só a cor muda; print pr/images/app-botao-toque.png com o botão apertado", "met": false, "evidence": "" },
+        { "id": "C6.2", "criterion": "Com uma folha aberta, a página de trás não rola", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Para lend-sheet, quick-deck-sheet, change-pin-sheet, create-sheet, paste-invite-sheet e filters-sheet: com a folha aberta, rolar (roda e toque emulado) não muda window.scrollY; ao fechar, a página volta a rolar e fica na mesma posição; duas folhas empilhadas liberam só ao fechar a última", "met": false, "evidence": "" },
+        { "id": "C6.3", "criterion": "Segurar o dedo numa linha de partida não seleciona o texto", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "user-select computado none na linha de match-card (painel e /matchs) com a chave ligada; o texto de outras telas continua selecionável", "met": false, "evidence": "" },
+        { "id": "C6.4", "criterion": "Dica de Enter na entrada e confirmação de apagar playgroup sem corretor", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Atributos no DOM: enterkeyhint next no e-mail e go/send no último campo de Entrar, Criar conta e Recuperar PIN; input delete-name com autocorrect=off, autocapitalize=none e spellcheck=false", "met": false, "evidence": "" },
+        { "id": "C6.5", "criterion": "Com a chave desligada, toque, folhas e seleção ficam como hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "?entrada=antiga: hlmBtn sem scale no toque, página de trás rola com folha aberta, sem as dicas de Enter novas", "met": false, "evidence": "" }
+      ]
+    },
+    {
+      "id": "doc",
+      "title": "Documentação",
+      "file": "fase07-doc.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "CD.1", "criterion": "entrada-app.md reflete o construído", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "git diff de docs/ux/entrada-app.md com cada divergência resolvida ou listada em residuos", "met": false, "evidence": "" },
+        { "id": "CD.2", "criterion": "Backlog e linha de base atualizados", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "git diff de docs/ux/backlog.md (#26, #27, #28, #30, #37, #38, #41, #42 marcados resolvidos ou parciais; #39 e #41 com o que foi decidido que não) e de docs/ux/baseline-2026-12.md com os números novos de LCP e CLS", "met": false, "evidence": "" },
+        { "id": "CD.3", "criterion": "Andamento do roteiro atualizado", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "git diff de .claude/plan/ux-e-redesign/00-roteiro.md", "met": false, "evidence": "" }
+      ]
+    },
+    {
+      "id": "revisao",
+      "title": "Revisão por contexto novo (loop review→correção)",
+      "file": "fase08-revisao.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "R.1", "criterion": "Diff da feature revisado por sub-agent de contexto limpo, sem achado técnico aberto", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase08.M) ou escalados ao H.2 após 2 ciclos", "met": false, "evidence": "" }
+      ]
+    },
+    {
+      "id": "inspecao-humana",
+      "title": "Inspeção humana e virada",
+      "file": "fase09-inspecao-humana.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        { "id": "H.1", "criterion": "Prints conferidos contra os rascunhos: C4.1, C4.3, C5.1, C6.1", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-entrada-app.html (roll-up em pr/h1-rollup.md)", "met": false, "evidence": "" },
+        { "id": "H.2", "criterion": "Resíduos escalados resolvidos", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Resposta de Guilherme a cada item de residuos", "met": false, "evidence": "" },
+        { "id": "H.3", "criterion": "Decisões de negócio levantadas na revisão resolvidas", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Resposta de Guilherme registrada em decisions", "met": false, "evidence": "" },
+        { "id": "H.4", "criterion": "Virada: entradaApp ligada em produção e conferida", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "environment.prod.ts com entradaApp: true, commit e push; bundle da Vercel com a chave ligada; Guilherme erra o PIN no celular e vê a linha acima do botão", "met": false, "evidence": "" },
+        { "id": "H.5", "criterion": "Decisões de projeto conferidas no ledger", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "docs/decisions.md com as três decisões de 2026-12-08 deste pacote (confirmações, leitor de tela, puxar-para-atualizar) e a aprovação, status active", "met": false, "evidence": "" },
+        { "id": "H.6", "criterion": "Pasta do plano removida à mão depois da virada", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Commit Chore: removendo .claude/plan/entrada-app/", "met": false, "evidence": "" }
+      ]
+    }
+  ],
+  "globalValidation": [
+    "Com a chave desligada, entrada e app são os de hoje, menos o cabeçalho que não pisca e a carga mais rápida",
+    "ng test verde; npm run build sem aviso de orçamento novo",
+    "notify.confirm, o PIN e a mesa não mudaram",
+    "CLS < 0,1 e LCP < 2,5 s nas telas de entrada, medidos como na linha de base",
+    "Todo critério visual tem print em pr/images/ (375x812) e veredito escrito de sub-agent de contexto limpo contra os rascunhos"
+  ],
+  "residuos": []
+}
