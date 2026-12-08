@@ -157,6 +157,38 @@
       "decision": "Os selos visíveis vêm de uma simulação pura de flex-wrap (seat-badges.ts) com larguras medidas por offsetWidth/offsetTop, e os escondidos ficam em .over (absolute, visibility hidden) para continuar mensuráveis.",
       "rationale": "offsetWidth não sofre a rotação do assento; medir o próprio wrap faria piscar.",
       "rejected": "Contar selos por número fixo."
+    },
+    {
+      "id": "foco-quem-venceu",
+      "scope": "fase5",
+      "source": "inferred",
+      "decision": "Em Quem venceu?, a armadilha de foco é a mesa inteira (host de app-match): o foco circula pelos Venceu? dos assentos, pelos botões do painel e pelo centro, e nunca sai da mesa. Ao abrir, o foco vai ao primeiro botão do painel.",
+      "rationale": "A escolha do vencedor é feita nos assentos; prender só o painel tiraria a escolha do teclado.",
+      "rejected": "Armadilha só no painel."
+    },
+    {
+      "id": "foco-volta-ao-centro",
+      "scope": "fase5",
+      "source": "inferred",
+      "decision": "A diretiva MesaFocusTrap (CDK FocusTrap) devolve o foco ao .hub quando some, só se o foco caiu no body; se outro painel já levou o foco (a rosca que abre Gestos), não mexe.",
+      "rationale": "A rosca desmonta 180ms depois de fechar, quando o painel seguinte já está aberto.",
+      "rejected": "Devolver sempre ao .hub."
+    },
+    {
+      "id": "foco-so-com-teclado",
+      "scope": "fase5",
+      "source": "inferred",
+      "decision": "Com a chave, o anel e o realce de foco da rosca, do .hub, do .tap e do .chip só aparecem com data-input=keyboard (via :host-context), em qualquer tipo de ponteiro; sem a chave, as regras de hoje ficam como estão (:host(:not(.leitura))).",
+      "rationale": "A rosca agora põe o foco na primeira fatia mesmo depois de um toque; sem a marca, esse foco não pode acender.",
+      "rejected": "Manter a regra por pointer: fine."
+    },
+    {
+      "id": "primeiro-botao-recomecar",
+      "scope": "fase5",
+      "source": "inferred",
+      "decision": "Nos painéis o foco vai ao primeiro botão, como pede o plano; em Recomeçar e Fechar sem vencedor isso é a ação de confirmar.",
+      "rationale": "Segue o critério C5.2 ao pé da letra.",
+      "rejected": "Focar o botão de cancelar (registrado como resíduo para H.2)."
     }
   ],
   "phases": [
@@ -356,7 +388,7 @@
       "id": "fase5",
       "title": "Foco pelo teclado e resposta ao toque",
       "file": "fase05-foco-e-toque.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C5.1",
@@ -365,8 +397,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Teclado real no navegador: Tab até o centro da mesa, Enter → document.activeElement é a fatia Turno; 9 Tabs passam só por fatias e centro da rosca; Escape fecha e activeElement é o botão .hub; o mesmo ao trocar de vista (Assentos → Cor) e voltar",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Teclado real (CDP) na mesa QA de 6, 812x375, chave ligada: Tab até o .hub (data-input=keyboard, outline 2px --ring), Enter → activeElement = fatia 'Corrigir o turno, agora no 1' com stroke --ring 2px. 9 Tabs: Dado, Gestos, Salvar, Encerrar, Assentos, Recomeçar, centro, Turno, Dado (log de focusin, todos dentro do svg.wheel); 3 Shift+Tab também ficam na rosca. Assentos → foco em 'Trocar o lugar dos assentos'; Cor → 'Trocar a cor de Ana QA'; Escape volta a 'Trocar o lugar dos assentos'. Escape Escape fecha: rosca desmontada e activeElement = button.hub."
         },
         {
           "id": "C5.2",
@@ -375,8 +407,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Para cada painel, aberto pelo teclado: foco no primeiro botão, Tab não sai do painel, fechar → activeElement é o .hub. Quem venceu?: o foco pode ir aos assentos com \"Venceu?\" (que fazem parte da escolha) e não vai a nada fora da mesa",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Teclado real, cada painel aberto pela rosca: Gestos → foco em Entendi, Tab/Tab/Shift+Tab ficam em Entendi, Escape → .hub. Recomeçar → foco em Recomeçar (primeiro botão), 3 Tabs alternam entre os dois botões do painel, Continuar a partida → .hub. Encerrar → Quem venceu?: foco em 'Fechar sem vencedor'; 60 Tabs passaram só por Venceu? dos 6 assentos, os 2 botões do painel e o .hub, nenhum focusin fora de app-match. Fechar sem vencedor → foco em 'Fechar sem vencedor' do alertdialog, 3 Tabs ficam nele, Voltar volta ao Quem venceu? com foco no primeiro botão; Voltar à partida → .hub. Nenhuma partida encerrada."
         },
         {
           "id": "C5.3",
@@ -385,8 +417,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Emulação de celular (pointer: coarse) com teclado: fatia e centro focados mostram o anel (outline/stroke computado com a cor --ring); depois de um pointerdown longo na fatia, sem anel. Print pr/images/app-foco-teclado.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Preset mobile (375x812, pointer: coarse = true), teclado real: .hub com outline 2px rgb(237,234,245) = --ring; Enter → fatia Turno com stroke --ring 2px; centro focado com o círculo em stroke --ring 2px. Depois de um pointerdown de toque com a fatia ainda casando :focus-visible (o caso do Android segurando o dedo), data-input sai e o stroke volta a rgb(8,6,14) 3px (sem anel); toque real na fatia Dado: foco na primeira fatia da vista nova sem :focus-visible e sem anel. Print pr/images/app-foco-teclado.png. Sub-agent de contexto limpo: APROVADO (sugestões de anel mais grosso e respiro até a legenda foram para resíduos)."
         },
         {
           "id": "C5.4",
@@ -395,8 +427,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Com o ponteiro pressionado na fatia (pointerdown sem pointerup): scale/transform computado diferente de 1 e fill mais claro; ao soltar volta; com prefers-reduced-motion: reduce emulado, transform 1 e só o fill muda; o mesmo no centro da rosca",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": ":active não pode ser forçado por script, então as regras com :active foram copiadas trocando por uma classe: fatia pressionada com scale 0.96, transform-box fill-box e fill mais claro (url(#slice-plate) → oklab(0.336…)); centro com scale 0.96 e círculo de rgba(255,255,255,0.1) para 0.2; ao soltar volta ao de antes. Com as regras do bloco prefers-reduced-motion aplicadas, scale fica none nos dois e só o fill muda. Prova por cópia da regra (sem dedo real); o aperto de verdade fica para H.1."
         },
         {
           "id": "C5.5",
@@ -405,8 +437,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "?leitura=antiga: abrir a rosca pelo teclado não move o foco; em pointer: coarse o anel continua escondido",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "?leitura=antiga: em pointer: coarse, Tab até o .hub casa :focus-visible mas outline none (anel escondido, como hoje), sem data-input; Enter abre a rosca e o foco fica no .hub (não vai à fatia), sem âncoras cdk-focus-trap. Em 812x375 (pointer: fine), Tab na rosca mostra o stroke --ring 2px como hoje. Testes: 40 arquivos, 460 passaram (input-modality.spec com 4). Build: os mesmos 10 avisos de estilo (radial-menu.css 6,40 kB e life-grid.css 7,42 kB, abaixo do erro de 8 kB)."
         }
       ]
     },
@@ -583,6 +615,41 @@
       "fase": "fase4",
       "descricao": "No assento girado da mesa de 6 cabem só 2 selos por linha (5 numa linha nos rascunhos).",
       "origem": "sub-agent C4.4",
+      "destino": "H.2"
+    },
+    {
+      "id": "foco-na-acao-destrutiva",
+      "fase": "fase5",
+      "descricao": "Em Recomeçar e Fechar sem vencedor o foco inicial cai na ação de confirmar: um Enter a mais recomeça ou descarta a partida. Avaliar focar o botão de cancelar.",
+      "origem": "verificação C5.2",
+      "destino": "H.2"
+    },
+    {
+      "id": "anel-mais-grosso",
+      "fase": "fase5",
+      "descricao": "O anel da fatia é de 2 unidades do viewBox (~1,8px na tela): o sub-agent sugere 2 a 3px ou mais contraste, para não ler como fatia ativa ao sol.",
+      "origem": "sub-agent C5.3",
+      "destino": "H.2"
+    },
+    {
+      "id": "anel-encosta-legenda",
+      "fase": "fase5",
+      "descricao": "A legenda do centro (\"Turno 1 · 27:51\") fica quase encostada no arco de dentro da fatia focada.",
+      "origem": "sub-agent C5.3",
+      "destino": "H.2"
+    },
+    {
+      "id": "aperto-com-dedo-real",
+      "fase": "fase5",
+      "descricao": "O afundar de C5.4 foi provado copiando a regra :active; o aperto com dedo de verdade fica para a inspeção no celular.",
+      "origem": "verificação C5.4",
+      "destino": "H.2"
+    },
+    {
+      "id": "hub-no-ciclo-quem-venceu",
+      "fase": "fase5",
+      "descricao": "Em Quem venceu? o .hub entra no ciclo do Tab (é parte da mesa).",
+      "origem": "verificação C5.2",
       "destino": "H.2"
     }
   ]

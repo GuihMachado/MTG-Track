@@ -1,4 +1,5 @@
-import { ApplicationRef, Component, HostListener, OnDestroy, OnInit, computed, inject, PLATFORM_ID, signal } from '@angular/core';
+import { ApplicationRef, Component, ElementRef, HostListener, OnDestroy, OnInit, afterRenderEffect, computed, effect, inject, PLATFORM_ID, signal } from '@angular/core';
+import { FocusTrapFactory } from '@angular/cdk/a11y';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { BrnSheetImports } from '@spartan-ng/brain/sheet';
@@ -25,6 +26,8 @@ import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { MesaAssentoFlag } from './mesa-assento.flag';
 import { MesaLeituraFlag } from './mesa-leitura.flag';
 import { GESTURE_LINES, GESTURES_TITLE } from './gestures';
+import { watchInputModality } from './input-modality';
+import { MesaFocusTrap, focusTableHub } from './mesa-focus-trap';
 import { isOpen } from '../../shared/match-status';
 import { revived } from './life-grid/seat-out';
 import { restartCopy, RestartCopy, restartSeats } from './restart';
@@ -107,6 +110,7 @@ interface RestoreChoice {
   imports: [
     LifeGrid,
     RadialMenu,
+    MesaFocusTrap,
     BrnDialogImports,
     HlmDialogImports,
     HlmRadioGroupImports,
@@ -176,6 +180,33 @@ export class Match implements OnInit, OnDestroy {
    * confirmação aberta; `noWinner` é a confirmação de fechar sem vencedor.
    */
   protected ending = signal<{ picked: number | null; noWinner: boolean } | null>(null);
+  /** Pacote Mesa: Quem venceu? prende o foco na mesa inteira (decisão foco-quem-venceu). */
+  private endTrapOn = computed(() => {
+    const end = this.ending();
+    return this.leitura.ligada() && end !== null && !end.noWinner;
+  });
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private focusTraps = inject(FocusTrapFactory);
+
+  constructor() {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    effect(onCleanup => {
+      if (this.leitura.ligada()) onCleanup(watchInputModality(this.document));
+    });
+    afterRenderEffect(onCleanup => {
+      if (!this.endTrapOn()) return;
+      const trap = this.focusTraps.create(this.host.nativeElement);
+      const doc = this.document;
+      doc.querySelector<HTMLElement>('.end-hub button')?.focus();
+      onCleanup(() => {
+        trap.destroy();
+        setTimeout(() => {
+          const active = doc.activeElement;
+          if (!active || active === doc.body || !active.isConnected) focusTableHub(doc);
+        });
+      });
+    });
+  }
   protected endingSeats = computed(() => {
     const end = this.ending();
     return end ? { picked: end.picked, sending: this.finishing() } : null;

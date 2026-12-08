@@ -1,9 +1,11 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   HostListener,
   inject,
   input,
@@ -15,6 +17,7 @@ import {
 import { CENTER_R, CX, CY, labelPoint, labelRoom, R_OUTER, slicePath, VIEWBOX } from './radial-geometry';
 import { fitText, Measure, wrapText } from './label-fit';
 import { isPlatformBrowser } from '@angular/common';
+import { MesaFocusTrap } from '../mesa-focus-trap';
 import { MTG_ICON_PATHS, MtgIconName } from '../../../shared/icons/mtg-icons';
 import { SEAT_COLORS, SeatColorCode } from '../seat-colors';
 import { clockTime, formatClock } from '../table-state';
@@ -157,6 +160,7 @@ const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0,
 @Component({
   selector: 'app-radial-menu',
   standalone: true,
+  imports: [MesaFocusTrap],
   templateUrl: './radial-menu.html',
   styleUrl: './radial-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -217,6 +221,15 @@ export class RadialMenu {
         this.closing.set(false);
         this.view.set({ name: 'root' });
       }, EXIT_MS);
+    });
+
+    // Pacote Mesa: cada vista nova começa com o foco na primeira fatia. A
+    // armadilha (MesaFocusTrap no svg) prende o Tab e devolve o foco ao centro.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
+    afterRenderEffect(() => {
+      this.view();
+      if (!this.leitura.ligada() || !this.mounted() || untracked(this.closing)) return;
+      host.nativeElement.querySelector<SVGElement>('.wheel .slice, .wheel .center')?.focus();
     });
 
     // O relógio só tem leitor com a rosca aberta; fechada, o set não acorda nada.

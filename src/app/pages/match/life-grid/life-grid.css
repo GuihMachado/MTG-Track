@@ -306,7 +306,8 @@
   box-shadow: 0 0 6px rgb(var(--src-rgb) / 0.9);
 }
 
-.chip:focus-visible {
+:host(:not(.leitura)) .chip:focus-visible,
+:host-context([data-input='keyboard']) .chip:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
@@ -355,7 +356,8 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
-.tap:focus-visible {
+:host(:not(.leitura)) .tap:focus-visible,
+:host-context([data-input='keyboard']) .tap:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -4px;
 }
@@ -363,8 +365,8 @@
 /* Tela de toque: segurar o dedo faz o Android casar :focus-visible, e o
    anel virava um quadrado na zona inteira. O anel fica para o teclado. */
 @media (pointer: coarse) {
-  .tap:focus-visible,
-  .chip:focus-visible {
+  :host(:not(.leitura)) .tap:focus-visible,
+  :host(:not(.leitura)) .chip:focus-visible {
     outline: none;
   }
 }

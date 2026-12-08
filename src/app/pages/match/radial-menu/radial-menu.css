@@ -195,7 +195,8 @@
   filter: drop-shadow(0 10px 16px rgb(var(--slice-rgb) / 0.55));
 }
 
-.glowing .slice:focus-visible {
+:host(:not(.leitura)) .glowing .slice:focus-visible,
+:host-context([data-input='keyboard']) .glowing .slice:focus-visible {
   filter: drop-shadow(0 12px 22px rgb(var(--slice-rgb) / 0.85));
 }
 
@@ -205,7 +206,8 @@
   }
 }
 
-.slice:focus-visible {
+:host(:not(.leitura)) .slice:focus-visible,
+:host-context([data-input='keyboard']) .slice:focus-visible {
   fill: color-mix(in oklab, var(--surface-plate-top), white 10%);
   outline: none;
 }
@@ -217,7 +219,8 @@
   }
 }
 
-.slice.danger:focus-visible {
+:host(:not(.leitura)) .slice.danger:focus-visible,
+:host-context([data-input='keyboard']) .slice.danger:focus-visible {
   fill: color-mix(in oklab, var(--danger) 35%, var(--surface-plate-top));
 }
 
@@ -232,7 +235,8 @@
   fill: color-mix(in oklab, rgb(var(--slice-rgb)) 24%, var(--surface-plate-top));
 }
 
-.slice.tinted:focus-visible {
+:host(:not(.leitura)) .slice.tinted:focus-visible,
+:host-context([data-input='keyboard']) .slice.tinted:focus-visible {
   fill: color-mix(in oklab, rgb(var(--slice-rgb)) 38%, var(--surface-plate-top));
 }
 
@@ -242,13 +246,36 @@
   }
 }
 
-/* Teclado ganha anel; o toque (Android segurando o dedo) não. */
+/* Teclado ganha anel; o toque (Android segurando o dedo) não. No pacote
+   Mesa quem decide é a marca de teclado, e não o tipo de ponteiro. */
 @media (pointer: fine) {
-  .slice:focus-visible,
-  .center:focus-visible circle {
+  :host(:not(.leitura)) .slice:focus-visible,
+  :host(:not(.leitura)) .center:focus-visible circle {
     stroke: var(--ring);
     stroke-width: 2;
   }
+}
+
+:host-context([data-input='keyboard']) .slice:focus-visible,
+:host-context([data-input='keyboard']) .center:focus-visible circle {
+  stroke: var(--ring);
+  stroke-width: 2;
+}
+
+/* Pacote Mesa: a fatia e o centro afundam enquanto o dedo está neles. */
+:host(.leitura) .slice:active,
+:host(.leitura) .center:active {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0.96;
+}
+
+:host(.leitura) .slice:active {
+  fill: color-mix(in oklab, var(--surface-plate-top), white 16%);
+}
+
+:host(.leitura) .center:active circle {
+  fill: rgb(255 255 255 / 0.2);
 }
 
 .center:focus-visible {
@@ -414,5 +441,11 @@
 
   .slice {
     transition: none;
+  }
+
+  /* Com movimento reduzido, o toque só muda a cor. */
+  :host(.leitura) .slice:active,
+  :host(.leitura) .center:active {
+    scale: none;
   }
 }
