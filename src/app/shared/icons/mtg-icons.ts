@@ -31,7 +31,8 @@ export type MtgIconName =
   | 'power'
   | 'commander'
   | 'turn'
-  | 'save';
+  | 'save'
+  | 'gestures';
 
 export const MTG_ICON_VIEWBOX = '0 0 24 24';
 
@@ -133,6 +134,11 @@ export const MTG_ICON_PATHS: Record<MtgIconName, string> = {
   save:
     'M7 19.5a5 5 0 0 1-.8-9.94A6.5 6.5 0 0 1 18.6 9.1a5.2 5.2 0 0 1-1.1 10.4H7Z' +
     'M12 9.6 8.4 13.3h2.5v3.9h2.2v-3.9h2.5L12 9.6Z',
+
+  /** Mão com o indicador tocando e a onda do toque: os gestos da mesa. */
+  gestures:
+    'M10.2 9.6a1.6 1.6 0 0 1 3.2 0V13h4a2 2 0 0 1 2 2v3.2a3.8 3.8 0 0 1-3.8 3.8h-3.3a3.6 3.6 0 0 1-2.9-1.5L6.3 16.6a1.4 1.4 0 0 1 2.1-1.8l1.8 1.6V9.6Z' +
+    'M7.21 6.39A5.6 5.6 0 0 1 16.39 6.39L15.24 7.19A4.2 4.2 0 0 0 8.36 7.19Z',
 };
 
 /** SVG completo de um ícone, para registrar no @ng-icons. */

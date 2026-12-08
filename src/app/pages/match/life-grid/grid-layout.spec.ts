@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { gridRows, hubSide, lifeFontSize, MAX_SEATS, seatSlots } from './grid-layout';
+import { gridRows, hubSide, lifeFontSize, MAX_SEATS, seatClockOrder, seatSlots } from './grid-layout';
 import { paintSeats } from '../seat-colors';
 
 describe('grid-layout', () => {
+  it('ordena os assentos no sentido do relógio, como na tela, a partir do assento 1', () => {
+    expect(seatClockOrder(2)).toEqual([0, 1]);
+    expect(seatClockOrder(3)).toEqual([0, 1, 2]);
+    expect(seatClockOrder(4)).toEqual([0, 1, 3, 2]);
+    expect(seatClockOrder(5)).toEqual([0, 1, 3, 4, 2]);
+    expect(seatClockOrder(6)).toEqual([0, 1, 3, 5, 4, 2]);
+  });
+
+  it('a ordem do relógio passa uma vez por cada assento', () => {
+    for (let n = 1; n <= MAX_SEATS; n++) {
+      expect([...seatClockOrder(n)].sort()).toEqual(Array.from({ length: n }, (_, i) => i));
+    }
+  });
+
   it('usa 2 colunas e ceil(n/2) linhas, exceto na mesa de 2', () => {
     expect(gridRows(1)).toBe(1);
     // Mesa de 2 empilha: duas linhas de largura cheia.

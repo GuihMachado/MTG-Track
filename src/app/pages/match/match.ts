@@ -865,6 +865,9 @@ export class Match implements OnInit, OnDestroy {
       case 'save':
         this.saveTable(true);
         return;
+      case 'gestures':
+        this.closeMenu();
+        return;
     }
   }
 

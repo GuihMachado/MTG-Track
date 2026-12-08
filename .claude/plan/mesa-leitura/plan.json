@@ -93,6 +93,14 @@
       "decision": "Um ícone novo 'gestures' em shared/icons/mtg-icons.ts para a fatia, e seis pictogramas simples (toque, segurar, deslize para você, deslize de lado, desfazer, toque duplo) em SVG de traço único, no mesmo estilo dos ícones da rosca.",
       "rationale": "Não existe ícone de gesto no conjunto atual.",
       "rejected": "Emoji ou ícone de biblioteca externa."
+    },
+    {
+      "id": "icone-gestos-nas-regras",
+      "scope": "fase2",
+      "source": "inferred",
+      "decision": "O ícone gestures entra em MTG_ICON_PATHS e por isso também aparece no seletor de ícones das regras da casa, como já acontece com turn e save.",
+      "rationale": "O seletor lista MTG_ICON_NAMES inteiro; separar os ícones da mesa seria uma mudança fora do pacote.",
+      "rejected": "Lista à parte só para a rosca."
     }
   ],
   "phases": [
@@ -138,7 +146,7 @@
       "id": "fase2",
       "title": "Rosca: Cor na ordem dos lugares, Salvar e a fatia Gestos",
       "file": "fase02-rosca.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C2.1",
@@ -147,8 +155,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Spec verde com a ordem de 2, 3, 4, 5 e 6 assentos; nota no evidence dizendo como a direção foi conferida na mesa renderizada na horizontal (posição de cada assento por getBoundingClientRect, em volta do centro)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "seatClockOrder(count) em life-grid/grid-layout.ts, pura, derivada de seatSlots/gridRows (centro de cada célula em volta do centro da mesa, ângulo a partir do topo). Spec verde: 2 → [0,1], 3 → [0,1,2], 4 → [0,1,3,2], 5 → [0,1,3,4,2], 6 → [0,1,3,5,4,2], e cada ordem passa uma vez por assento (ng test: 37 arquivos, 442 testes). Direção conferida na tela em 812x375: ângulo de cada .seat por getBoundingClientRect em volta do .hub — mesa de 4: 0=294°, 1=66°, 3=114°, 2=246° → [0,1,3,2]; mesa de 6: 0=301°, 1=59°, 3=90°, 5=121°, 4=239°, 2=270° → [0,1,3,5,4,2]. A hipótese da decisão ordem-pelo-grid estava certa."
         },
         {
           "id": "C2.2",
@@ -157,8 +165,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Mesa QA de 4 e de 6 na horizontal: a sequência de fatias de Cor, a partir do topo no sentido do relógio, bate com a sequência dos assentos na tela em volta do centro; prints pr/images/app-cor-4.png e app-cor-6.png com o veredito do sub-agent",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Partidas QA 126 (4) e 127 (6), chave ligada, Assentos → Cor: mesa de 4 → Ana U, Bruno R, Eduardo W, Carla G (a partir do topo, sentido do relógio), igual à volta dos assentos na tela; mesa de 6 → Ana U, Bruno R, Maximiliano … W, Fábio C, Eduardo B, Carla G, igual à volta [0,1,3,5,4,2]. Todos os rótulos dentro da fatia (isPointInFill nos 4 cantos do getBBox do .label). Prints pr/images/app-cor-4.png e app-cor-6.png (mesa em cima, rosca embaixo). Veredito do sub-agent de contexto limpo: APROVADO nas duas mesas, sem divergência a corrigir."
         },
         {
           "id": "C2.3",
@@ -167,8 +175,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Partida nova, rosca aberta: apoio da fatia Salvar = \"a cada 10 min\"; tocar Salvar → PUT /match/:id/table 200 e o apoio vira \"salva às HH:MM\"; salvando e falhou seguem \"salvando…\" e \"falhou\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Partida nova (126) com a chave ligada: apoio de Salvar = 'a cada 10 min'; tocar Salvar → PUT http://localhost:3000/match/126/table 200 e o apoio passou por 'salvando…' (MutationObserver) e ficou 'salva às 01:25'; com o PUT forçado a falhar (XHR desviado para porta fechada) o apoio vira 'falhou'. aria da fatia sem mudança."
         },
         {
           "id": "C2.4",
@@ -177,8 +185,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Rosca aberta com a chave ligada: ordem Turno, Dado, Gestos, Salvar, Encerrar, Assentos, Recomeçar; nenhum rótulo, ícone ou apoio sai da sua fatia (getBBox do grupo .label dentro do path); print pr/images/app-rosca-gestos.png comparado com a tela \"Rosca com Gestos\" dos rascunhos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Rosca aberta com a chave ligada (812x375): Turno 1, Dado, Gestos / como usar, Salvar / a cada 10 min, Encerrar, Assentos / lugar e cor, Recomeçar; os 4 cantos do getBBox de cada .label caem dentro do path da fatia (isPointInFill = true nas 7). Tocar Gestos fecha a rosca (veil some). Print pr/images/app-rosca-gestos.png comparado com 'Rosca com Gestos' dos rascunhos; veredito do sub-agent de contexto limpo: APROVADO, sem divergência a corrigir. O piso de 12 px das legendas é medido de novo na fase 4."
         },
         {
           "id": "C2.5",
@@ -187,8 +195,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Mesmo roteiro com ?leitura=antiga: Cor na ordem de players(), 6 fatias, \"não salvo\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Com ?leitura=antiga: partida nova 128 → 6 fatias (Turno 1, Dado, Salvar / não salvo, Encerrar, Assentos / lugar e cor, Recomeçar); partida 126 → Cor na ordem de players(): Ana U, Bruno R, Carla G, Eduardo W; nenhum host com .leitura."
         }
       ]
     },
@@ -196,7 +204,7 @@
       "id": "fase3",
       "title": "Painel Gestos da mesa",
       "file": "fase03-painel-gestos.md",
-      "status": "pending",
+      "status": "in-progress",
       "acceptanceCriteria": [
         {
           "id": "C3.1",

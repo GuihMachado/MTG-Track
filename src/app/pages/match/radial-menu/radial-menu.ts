@@ -16,6 +16,7 @@ import { MTG_ICON_PATHS, MtgIconName } from '../../../shared/icons/mtg-icons';
 import { SEAT_COLORS, SeatColorCode } from '../seat-colors';
 import { clockTime, formatClock } from '../table-state';
 import { COMMANDER_LETHAL, CommanderDamage, shortCommander } from '../commander-damage';
+import { seatClockOrder } from '../life-grid/grid-layout';
 import { MesaAssentoFlag } from '../mesa-assento.flag';
 import { MesaLeituraFlag } from '../mesa-leitura.flag';
 
@@ -30,6 +31,8 @@ export type TableCommand =
   | { kind: 'clear-roll' }
   | { kind: 'finish' }
   | { kind: 'save' }
+  /** Pacote Mesa (leitura): abre o painel "Gestos da mesa" (o painel é da partida). */
+  | { kind: 'gestures' }
   | { kind: 'turn'; delta: number }
   | { kind: 'turn-reset' }
   | { kind: 'commander-damage'; victimId: number; sourceId: number; delta: number };
@@ -228,12 +231,23 @@ export class RadialMenu {
     return status.savedAt ? `às ${clockTime(status.savedAt)}` : 'não salva';
   }
 
-  /** Salvar no texto do copy deck da mesa nova: "salva às 21:40" ou "não salvo". */
+  /**
+   * Salvar no texto do copy deck da mesa nova: "salva às 21:40" ou "não salvo".
+   * Com o pacote Mesa (leitura), antes do primeiro salvamento diz que a mesa
+   * se salva sozinha: "a cada 10 min".
+   */
   private saveSubNova(): string {
     const status = this.save();
     if (status.saving) return 'salvando…';
     if (status.failed) return 'falhou';
-    return status.savedAt ? `salva às ${clockTime(status.savedAt)}` : 'não salvo';
+    if (status.savedAt) return `salva às ${clockTime(status.savedAt)}`;
+    return this.leitura.ligada() ? 'a cada 10 min' : 'não salvo';
+  }
+
+  /** Assentos na ordem dos lugares na tela, no sentido do relógio (pacote Mesa). */
+  private seatsByPlace(): MenuSeat[] {
+    const seats = this.seats();
+    return seatClockOrder(seats.length).map(i => seats[i]!).filter(Boolean);
   }
 
   /**
@@ -243,9 +257,14 @@ export class RadialMenu {
   private novaRootSlices(): Slice[] {
     const sub = this.saveSubNova();
     const saved = this.save().savedAt;
+    // Pacote Mesa (leitura): a sétima fatia, entre Dado e Salvar.
+    const gestures: Slice[] = this.leitura.ligada()
+      ? [{ key: 'gestures', icon: 'gestures', label: 'Gestos', sub: 'como usar', aria: 'Gestos da mesa: como usar', run: () => this.emit({ kind: 'gestures' }) }]
+      : [];
     return [
       { key: 'turn', icon: 'turn', label: `Turno ${this.turn()}`, aria: `Corrigir o turno, agora no ${this.turn()}`, run: () => this.go({ name: 'turn' }) },
       { key: 'dice', icon: 'dice', label: 'Dado', aria: 'Dado e quem começa', run: () => this.go({ name: 'dice' }) },
+      ...gestures,
       {
         key: 'save', icon: 'save', label: 'Salvar', sub,
         aria: saved ? `Salvar a mesa. Última vez às ${clockTime(saved)}` : 'Salvar a mesa. Ainda não salva',
@@ -319,7 +338,8 @@ export class RadialMenu {
         center = back(root, 'Assentos');
         break;
       case 'colors':
-        slices = this.seats().map(seat => ({
+        // Pacote Mesa (leitura): na ordem dos lugares na tela, não da lista.
+        slices = (this.leitura.ligada() ? this.seatsByPlace() : this.seats()).map(seat => ({
           key: `color-${seat.id}`, label: seat.name, sub: seat.seatColor, tint: true,
           rgb: this.rgbOf(seat.seatColor), aria: `Trocar a cor de ${seat.name}`,
           run: () => this.emit({ kind: 'cycle-color', seatId: seat.id }),

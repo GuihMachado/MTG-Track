@@ -76,6 +76,30 @@ export function seatSlots(count: number): SeatSlot[] {
   });
 }
 
+/**
+ * Ordem dos assentos no sentido do relógio, como aparecem na tela, começando
+ * no assento 1 (índice 0). Sai da mesma grade de `seatSlots`: o centro de cada
+ * célula em volta do centro da mesa, pelo ângulo a partir do topo.
+ * Ex.: 4 → [0, 1, 3, 2]; 6 → [0, 1, 3, 5, 4, 2].
+ */
+export function seatClockOrder(count: number): number[] {
+  const total = clampCount(count);
+  const rows = gridRows(total);
+  const center = { x: 1, y: rows / 2 };
+  const angles = seatSlots(total).map(slot => {
+    const row = slot.wide ? (total === 2 ? slot.index : rows - 1) : Math.floor(slot.index / 2);
+    const x = slot.wide ? 1 : (slot.index % 2) + 0.5;
+    const y = row + 0.5;
+    // Ângulo a partir do topo, no sentido do relógio (y cresce para baixo).
+    return { index: slot.index, deg: (Math.atan2(x - center.x, center.y - y) * 180) / Math.PI };
+  });
+  const start = angles[0]?.deg ?? 0;
+  return angles
+    .map(a => ({ index: a.index, turn: (((a.deg - start) % 360) + 360) % 360 }))
+    .sort((a, b) => a.turn - b.turn)
+    .map(a => a.index);
+}
+
 /** Corpo do numeral em vmin — encolhe conforme a mesa enche. */
 export function lifeFontSize(count: number): number {
   // Medido a 432×916 (celular comum): com 4 assentos o numeral girado ocupa
