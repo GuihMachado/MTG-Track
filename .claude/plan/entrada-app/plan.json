@@ -122,10 +122,10 @@
       "id": "fase3",
       "title": "Entrada mais rápida (fora da chave)",
       "file": "fase03-carga.md",
-      "status": "in-progress",
+      "status": "done",
       "acceptanceCriteria": [
-        { "id": "C3.1", "criterion": "LCP abaixo de 2,5 s em / e /register no Lighthouse de celular", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Lighthouse 12 celular (rede e CPU simuladas, como em docs/ux/baseline-2026-12.md) no build de produção servido localmente: LCP antes e depois por tela; depois do push, o mesmo em https://mtg-track.vercel.app", "met": false, "evidence": "" },
-        { "id": "C3.2", "criterion": "O JavaScript sem uso no primeiro carregamento da entrada cai em relação à linha de base", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Lighthouse \"Reduce unused JavaScript\" de / antes (≈120–134 KiB) e depois; tamanho do initial no npm run build antes e depois", "met": false, "evidence": "" },
+        { "id": "C3.1", "criterion": "LCP abaixo de 2,5 s em / e /register no Lighthouse de celular", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Lighthouse 12 celular (rede e CPU simuladas, como em docs/ux/baseline-2026-12.md) no build de produção servido localmente: LCP antes e depois por tela; depois do push, o mesmo em https://mtg-track.vercel.app", "met": true, "evidence": "Lighthouse 12 celular (rede e CPU simuladas) no build de produção servido localmente com brotli, 2 rodadas cada — antes → depois: / LCP 4,7 s → 3,2 s (perf 73 → 90); /register LCP 4,7 s → 2,8–3,2 s (perf 73 → 90–94). Produção depois do push (Vercel servindo main-HQXV5EIE, o mesmo hash do build local): PageSpeed Insights celular (Lighthouse 13.7, 4G lento) / LCP 0,8 s, FCP 0,8 s, CLS 0, desempenho 100; /register LCP 0,8 s, CLS 0. Abaixo de 2,5 s em produção; o Lighthouse 12 na Vercel foi barrado (403 do Security Checkpoint) — resíduo R2." },
+        { "id": "C3.2", "criterion": "O JavaScript sem uso no primeiro carregamento da entrada cai em relação à linha de base", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Lighthouse \"Reduce unused JavaScript\" de / antes (≈120–134 KiB) e depois; tamanho do initial no npm run build antes e depois", "met": true, "evidence": "Lighthouse 12 local, \"Reduce unused JavaScript\" de /: 105 KiB antes → 39 KiB depois (/register 107 → 41 KiB); PageSpeed na Vercel: 46 KiB. npm run build, initial: 1,36 MB / 324,32 kB transferidos antes → 735,69 kB / 169,01 kB depois (chart.js fora: 1,18 MB; rotas logadas sob demanda: 926 kB; header e menu com @defer: 736 kB)." },
         { "id": "C3.3", "criterion": "Nada visível muda e as telas logadas continuam abrindo", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Prints de / e /register antes e depois iguais; login QA → /dashboard, /matchs, /colecao e /match abrem sem erro no console; npm run build sem aviso de orçamento novo", "met": true, "evidence": "Prints de / e /register (Edge headless 375x812 @2x, movimento reduzido) no build de antes e no novo: diferença pixel a pixel nula (PIL ImageChops bbox None, 0 pixels acima de 16) nas duas telas. Logado como qa0 (JWT local): /dashboard, /matchs, /colecao e /match (matchId 130) abrem no build novo com o mesmo conteúdo do de antes (mesmo título e mesmo tamanho de texto do main) e nenhum erro no console em nenhum dos dois. Header (64 px, com Abrir menu, tema e perfil) e menu lateral (248 px) aparecem em /ranking a 1280x800 depois do @defer. npm run build: nenhum aviso de orçamento novo (o do initial já existia e caiu de 857 kB para 236 kB acima dos 500 kB); ng test 39 arquivos / 468 testes verdes." }
       ]
     },
@@ -216,6 +216,16 @@
       "issue": "/dashboard segue com CLS ≈ 0,22 na carga fria, mas não pelo cabeçalho: o cartão \"Mesa aberta\" do servidor chega com a lista de partidas e empurra o deck da vez e o resto 230 px para baixo (h1 126→357). Acontece para toda conta cujo playgroup tem mesa aberta no servidor (as cinco contas QA têm).",
       "evidence": "PerformanceObserver no build de produção local, 375x812, cache desligado: antes 0,2838 (0,0586 do main pelo header + 0,2176 do cartão); depois 0,2252 (só o cartão e o esqueleto das estatísticas). Com qa1, qa2 e qa3: 0,232, 0,226 e 0,257, mesma origem.",
       "proposal": "É o item #29 (carga de listas), que docs/ux/entrada-app.md põe no pacote Painel, Partidas e Coleção: reservar o lugar do cartão ou só mostrar o herói quando a lista de partidas chegar. Fora deste pacote.",
+      "escalatedTo": "H.2",
+      "status": "open"
+    },
+    {
+      "id": "R2",
+      "phase": "fase3",
+      "criterion": "C3.1",
+      "issue": "A medida \"depois\" na Vercel não saiu no Lighthouse 12 da linha de base: o Security Checkpoint da Vercel (X-Vercel-Mitigated: challenge) passou a responder 403 ao Lighthouse headless e ao curl durante a execução. Não contornei. A medida de produção veio do PageSpeed Insights (Lighthouse 13.7), que não é a mesma versão da linha de base. No build local (Lighthouse 12, mesmo método) o LCP caiu de 4,7 s para 3,0–3,2 s, mas o servidor local sem CDN mede ~0,9 s pior que a Vercel (base local 4,7 s × produção 3,8 s).",
+      "evidence": "lh-vercel1-login.json: runtimeError ERRORED_DOCUMENT_REQUEST (Status code: 403); PSI mobile em 2026-12-08 17:00: / LCP 0,8 s, /register LCP 0,8 s, CLS 0.",
+      "proposal": "Guilherme roda o Lighthouse 12 do celular contra https://mtg-track.vercel.app/ e /register do navegador dele (DevTools passa pelo checkpoint) para fechar a comparação com docs/ux/baseline-2026-12.md; e confere se o modo de desafio da Vercel ficou ligado de propósito.",
       "escalatedTo": "H.2",
       "status": "open"
     }
