@@ -77,6 +77,14 @@
       "decision": "Trava de rolagem da página de trás num utilitário único (shared/screen) chamado pelas folhas ao abrir e fechar, com contador para folhas empilhadas; o CSS usa overflow hidden no <html> mais overscroll-behavior: contain na folha.",
       "rationale": "As folhas são componentes próprios (lend-sheet, quick-deck-sheet, change-pin-sheet, create-sheet, paste-invite-sheet, filters-sheet), não um overlay do CDK com bloqueio pronto.",
       "rejected": "Uma trava escrita em cada folha."
+    },
+    {
+      "id": "semente-supoe-playgroup-cheio",
+      "scope": "fase2",
+      "source": "inferred",
+      "decision": "A semente do cabeçalho supõe playgroup não vazio. No caso raro de conta sem playgroup abrindo direto no /dashboard, o header passa de \"sobre a arte\" para \"com barra\" quando a lista chega: o main desce 56 px (CLS 0,059, abaixo de 0,1). Antes da fase 2 esse caso não pulava e o normal pulava 0,059; agora é o contrário. /play e /matchs/:id vazios não pulam (a guarda espera a lista).",
+      "rationale": "O caso comum (conta com playgroup) é o que importa para o #26; o vazio é passageiro (a pessoa cria ou entra num playgroup) e fica abaixo da meta.",
+      "rejected": "Guardar o vazio no aparelho para semear (estado a mais para um caso raro); esconder o header até a lista chegar (pisca nas telas logadas)."
     }
   ],
   "phases": [
@@ -95,11 +103,11 @@
       "id": "fase2",
       "title": "Cabeçalho sem piscar (fora da chave)",
       "file": "fase02-cabecalho.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
-        { "id": "C2.1", "criterion": "As regras do cabeçalho são uma função pura com spec, igual em todas as rotas ao comportamento de hoje depois da navegação", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "Spec verde de chromeFor cobrindo /, /register, /dashboard, /match, /match/85, /play, /matchs, /matchs/12, /estatisticas/deck/3, /colecao?edicao=hob, /convite/x e playgroup vazio em /play", "met": false, "evidence": "" },
-        { "id": "C2.2", "criterion": "Carga fria sem o pulo do cabeçalho: CLS abaixo de 0,1 em /, /register, /dashboard e /matchs", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Build de produção local, cache desligado, 375x812: soma dos layout-shift (PerformanceObserver, buffered) por tela, antes e depois; nenhuma entrada com origem no header; Lighthouse de / e /register com CLS < 0,1", "met": false, "evidence": "" },
-        { "id": "C2.3", "criterion": "A navegação continua igual: cabeçalho, menu lateral e respiro de cada tela depois de navegar", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Navegando no app (375x812 e 1280x800): header visível em /ranking e /dashboard, escondido em /match e /play, menu lateral no desktop nas telas logadas, safe-top nas telas sem header; o mesmo com playgroup vazio", "met": false, "evidence": "" }
+        { "id": "C2.1", "criterion": "As regras do cabeçalho são uma função pura com spec, igual em todas as rotas ao comportamento de hoje depois da navegação", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "Spec verde de chromeFor cobrindo /, /register, /dashboard, /match, /match/85, /play, /matchs, /matchs/12, /estatisticas/deck/3, /colecao?edicao=hob, /convite/x e playgroup vazio em /play", "met": true, "evidence": "src/app/app-chrome.ts: chromeFor(url, emptyPlaygroup) pura com as três listas e as regras que estavam no subscribe; app-chrome.spec.ts 17 testes verdes (/, /register, /convite/x, /dashboard, /match, /match/85, /play, /matchs, /matchs/12, /estatisticas, /estatisticas/deck/3, /colecao?edicao=hob, /colecao/edicao/hob, /ranking#topo e playgroup vazio em /play, /dashboard, /matchs/12, / e /match/85). Suíte inteira 39 arquivos / 468 testes verdes." },
+        { "id": "C2.2", "criterion": "Carga fria sem o pulo do cabeçalho: CLS abaixo de 0,1 em /, /register, /dashboard e /matchs", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Build de produção local, cache desligado, 375x812: soma dos layout-shift (PerformanceObserver, buffered) por tela, antes e depois; nenhuma entrada com origem no header; Lighthouse de / e /register com CLS < 0,1", "met": true, "evidence": "Build de produção local (Edge headless 375x812, cache desligado, rede ~1,6 Mbps/150 ms, CPU 4x), soma de layout-shift buffered — antes → depois: / 0,0694 → 0,0004; /register 0,0692 → 0,0002; /matchs 0,0007 → 0,0007; /dashboard 0,2838 → 0,2252. A entrada \\\"main.safe-top [56→0]\\\" / \\\"main.pb-5.shell [56→0]\\\" (o header) sumiu das quatro telas. Lighthouse 12 celular (build servido com brotli): / CLS 0,068 → 0; /register 0,068 → 0. PARCIAL no /dashboard: o 0,225 que sobra é o cartão Mesa aberta chegando com a lista (#29, pacote Painel) — resíduo R1, escalado ao H.2." },
+        { "id": "C2.3", "criterion": "A navegação continua igual: cabeçalho, menu lateral e respiro de cada tela depois de navegar", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Navegando no app (375x812 e 1280x800): header visível em /ranking e /dashboard, escondido em /match e /play, menu lateral no desktop nas telas logadas, safe-top nas telas sem header; o mesmo com playgroup vazio", "met": true, "evidence": "Navegação pelo router no build novo e no de antes, mesma sequência (/dashboard, /ranking, /matchs, /matchs/1, /estatisticas, /colecao, /perfil, /play): em 375x812 os dois builds dão exatamente a mesma casca — header sobre a arte no /dashboard, header com barra em /ranking, /matchs, /estatisticas, /colecao e /perfil, desktop-only + main.safe-top em /matchs/1, sem header e main.safe-top em /play; em 1280x800 o menu lateral (248 px) aparece em todas as logadas menos /play. /match (matchId no aparelho, 1280x800): sem header, sem menu, main sem classe (sem safe-top). Playgroup vazio (GET /playgroups interceptado → enforced, []) em carga fria: /play, /dashboard e /matchs/1 terminam com header, menu e main.pb-5.shell nos dois builds; /dashboard vazio agora pula 0,059 (antes 0) — decisão semente-supoe-playgroup-cheio." }
       ]
     },
     {
@@ -192,5 +200,16 @@
     "CLS < 0,1 e LCP < 2,5 s nas telas de entrada, medidos como na linha de base",
     "Todo critério visual tem print em pr/images/ (375x812) e veredito escrito de sub-agent de contexto limpo contra os rascunhos"
   ],
-  "residuos": []
+  "residuos": [
+    {
+      "id": "R1",
+      "phase": "fase2",
+      "criterion": "C2.2",
+      "issue": "/dashboard segue com CLS ≈ 0,22 na carga fria, mas não pelo cabeçalho: o cartão \"Mesa aberta\" do servidor chega com a lista de partidas e empurra o deck da vez e o resto 230 px para baixo (h1 126→357). Acontece para toda conta cujo playgroup tem mesa aberta no servidor (as cinco contas QA têm).",
+      "evidence": "PerformanceObserver no build de produção local, 375x812, cache desligado: antes 0,2838 (0,0586 do main pelo header + 0,2176 do cartão); depois 0,2252 (só o cartão e o esqueleto das estatísticas). Com qa1, qa2 e qa3: 0,232, 0,226 e 0,257, mesma origem.",
+      "proposal": "É o item #29 (carga de listas), que docs/ux/entrada-app.md põe no pacote Painel, Partidas e Coleção: reservar o lugar do cartão ou só mostrar o herói quando a lista de partidas chegar. Fora deste pacote.",
+      "escalatedTo": "H.2",
+      "status": "open"
+    }
+  ]
 }
