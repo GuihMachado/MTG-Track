@@ -721,8 +721,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-montar-mesa.html",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Guilherme aprovou os prints em 2026-12-07 (roll-up em pr/h1-rollup.md e no PR GuihMachado/MTG-Track#11, com o C5.1 já no botão Reutilizar mesa anterior)."
         },
         {
           "id": "H.2",
@@ -731,8 +731,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme a cada item de residuos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "R1 resolvido: Guilherme fez o deploy manual da API no Render em 2026-12-07. R2–R11 adiados por Guilherme e guardados em docs/ux/backlog.md (#52–61, seção Resíduos do montar-mesa)."
         },
         {
           "id": "H.3",
@@ -741,8 +741,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme registrada em decisions",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Única decisão de negócio da revisão (H.3.1) adiada por Guilherme e guardada no backlog (#51)."
         },
         {
           "id": "H.3.1",
@@ -751,8 +751,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme registrada em decisions (e, se mudar o texto, a correção feita antes da virada)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Adiada por Guilherme em 2026-12-07; guardada em docs/ux/backlog.md #51 como decisão de produto pendente. O texto atual (\"não existe mais\") segue em produção."
         },
         {
           "id": "H.4",
@@ -762,7 +762,7 @@
           "visual": false,
           "expectedEvidence": "environment.prod.ts com montarMesa: true, commit e push; bundle da Vercel com a chave ligada; uma mesa repetida em produção por Guilherme",
           "met": false,
-          "evidence": "Virada pedida por Guilherme em 2026-12-07 (antes de responder H.1–H.3): environment.prod.ts com montarMesa: true no commit 85b63ff, pushado; deploy de produção da Vercel com sucesso; https://mtg-track.vercel.app serve main-CVF2R4TZ.js (o mesmo do build local) e o chunk chunk-ESNIDPNZ.js tem montarMesa:!0. Falta: Guilherme repetir uma mesa em produção; R1 (Render em b16ee33+) não conferido."
+          "evidence": "Virada pedida por Guilherme em 2026-12-07 (antes de responder H.1–H.3): environment.prod.ts com montarMesa: true no commit 85b63ff, pushado; deploy de produção da Vercel com sucesso; https://mtg-track.vercel.app serve main-CVF2R4TZ.js (o mesmo do build local) e o chunk chunk-ESNIDPNZ.js tem montarMesa:!0. Falta: Guilherme repetir uma mesa em produção; R1 resolvido: Guilherme fez o deploy manual da API no Render."
         },
         {
           "id": "H.5",
@@ -771,8 +771,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "docs/decisions.md com mesa-aberta-so-avisa (já registrada em 2026-12-07) conferida",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "docs/decisions.md tem \"Uma mesa aberta não impede começar outra partida; o painel só avisa e oferece a volta\" (2026-12-07, active), conferida; e ganhou \"A Nova partida repõe a última mesa por um único botão\" (decisão de Guilherme, reutilizar-so-botao)."
         },
         {
           "id": "H.6",
@@ -800,77 +800,88 @@
       "fase": "fase3",
       "item": "Confirmar no painel do Render que a API publicada é b16ee33 ou posterior (?limit no histórico); fazer deploy manual se não for. De fora só dá para ver o 401 da rota, que já existia.",
       "porque": "Sem endpoint de versão nem status de deploy no GitHub; o Render já deixou de publicar sozinho antes.",
-      "impacto": "Baixo: com a API antiga a Nova partida recebe a lista inteira e usa a primeira partida."
+      "impacto": "Baixo: com a API antiga a Nova partida recebe a lista inteira e usa a primeira partida.",
+      "estado": "resolvido: deploy manual no Render por Guilherme em 2026-12-07"
     },
     {
       "id": "R2",
       "fase": "fase4",
       "item": "Tempo da mesma mesa em dois formatos no painel: cartão \"há 1 h 20 min\" (Content Model) e linha da lista \"Em andamento · 81 min\" (match-card de hoje). Unificar a linha da lista no formato do Content Model?",
       "porque": "Apontado pelo revisor visual (menor); mudar a linha da lista mexe também em Partidas.",
-      "impacto": "Cosmético."
+      "impacto": "Cosmético.",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R3",
       "fase": "fase5",
       "item": "No rascunho a falta contorna só o seletor com problema; o app contorna a placa do assento inteira.",
       "porque": "Apontado pelo revisor visual (cosmético/menor).",
-      "impacto": "Baixo: a linha do motivo já diz o que resolver."
+      "impacto": "Baixo: a linha do motivo já diz o que resolver.",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R4",
       "fase": "fase5",
       "item": "A ação Desfazer do aviso (sonner) é lida como \"Desfazer\"; o copy deck pede \"Desfazer e voltar à montagem anterior\" para o leitor de tela.",
       "porque": "O toast do app não aceita aria-label na ação sem mexer no serviço de notificação compartilhado.",
-      "impacto": "Baixo: o aviso diz \"Mesa trocada pela da última vez.\" junto."
+      "impacto": "Baixo: o aviso diz \"Mesa trocada pela da última vez.\" junto.",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R5",
       "fase": "fase6",
       "item": "Assento completo com deck vermelho ainda tem um leve parentesco de cor com a marca de perigo (halo avermelhado).",
       "porque": "Apontado pelo revisor visual na 2ª rodada (menor); mexer na luz do deck afeta o sistema Levitação inteiro.",
-      "impacto": "Baixo: a marca tem borda forte, anel e linha de motivo."
+      "impacto": "Baixo: a marca tem borda forte, anel e linha de motivo.",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R6",
       "fase": "fase6",
       "item": "No último print do jogador repetido as miniaturas dos decks dos assentos 1 e 2 saíram vazias (logo depois de um recarregamento a quente do CSS); conferir na inspeção que a arte carrega.",
       "porque": "Visto pelo revisor; nos prints anteriores a arte aparecia.",
-      "impacto": "Baixo, provavelmente só o carregamento preguiçoso da imagem na hora do print."
+      "impacto": "Baixo, provavelmente só o carregamento preguiçoso da imagem na hora do print.",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R7",
       "fase": "fase7",
       "item": "A linha de erro de Começar (fixa acima da pílula) cobre o conteúdo que está embaixo dela na rolagem, como a etiqueta Primeiro turno.",
       "porque": "Apontado pelo revisor visual (menor); dar espaço próprio exige reservar altura no fim da página.",
-      "impacto": "Baixo: a linha some no próximo toque bem-sucedido e o fundo desfocado mantém a leitura."
+      "impacto": "Baixo: a linha some no próximo toque bem-sucedido e o fundo desfocado mantém a leitura.",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R8",
       "fase": "fase7",
       "item": "\"Só você no <grupo>\" usa \"no\" fixo (copy deck): com nome feminino fica \"no Mesa da Eva\".",
       "porque": "Visto no QA; o texto vem do copy deck aprovado.",
-      "impacto": "Cosmético; decidir se o texto vira \"Só você em <grupo> por enquanto\"."
+      "impacto": "Cosmético; decidir se o texto vira \"Só você em <grupo> por enquanto\".",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R9",
       "fase": "fase7",
       "item": "Sessão expirada ao começar: o aviso global (interceptor) leva ao login, mas não volta a /play depois de entrar (passo 5 da fase 7, fora dos critérios).",
       "porque": "O fluxo de 401 é global e compartilhado com a mesa; mudar o retorno pede decisão.",
-      "impacto": "Baixo: a pessoa entra e toca em Nova partida de novo."
+      "impacto": "Baixo: a pessoa entra e toca em Nova partida de novo.",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R10",
       "fase": "fase7",
       "item": "A API local de QA roda sem PLAYGROUPS_ENFORCED; os testes de playgroup usaram uma segunda API local (porta 3002) com a chave ligada e o front de dev apontado para ela só durante o teste.",
       "porque": "Registro de método, para a inspeção repetir.",
-      "impacto": "Nenhum no produto."
+      "impacto": "Nenhum no produto.",
+      "estado": "adiado: docs/ux/backlog.md"
     },
     {
       "id": "R11",
       "fase": "fase8",
       "item": "Primeiro turno continua o mini-cartão que alterna Sortear/Eu escolho com um toque; o copy deck pede o grupo de opções \"Sortear · Eu escolho\".",
       "porque": "Fora dos critérios das fases 5–7 (só a vida virou grupo de rádio); achado ao reler o copy deck na fase doc.",
-      "impacto": "Baixo: as duas opções seguem a um toque."
+      "impacto": "Baixo: as duas opções seguem a um toque.",
+      "estado": "adiado: docs/ux/backlog.md"
     }
   ]
 }

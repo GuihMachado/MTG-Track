@@ -277,3 +277,10 @@
 - Why: o nome é o mesmo que a mesa mostra; o cartão do painel já avisa da mesa aberta.
 - Rejected: "Você" no assento 1; faixa "Você tem uma mesa aberta" no topo da Nova partida.
 - Rests on: docs/ux/copy-montar-mesa.md
+
+## 2026-12-07 · A Nova partida repõe a última mesa por um único botão, "Reutilizar mesa anterior"
+- Decided by: Guilherme
+- Why: o botão basta para trazer de volta jogadores, decks, ordem e vida da última partida; a prévia com as linhas da mesa pesava a tela. As marcas de quem saiu e o Desfazer continuam.
+- Rejected: cartão "Mesma mesa da última vez" com os comandantes, os jogadores e a vida (rascunho aprovado antes).
+- Rests on: src/app/pages/new-match/new-match.html; src/app/pages/new-match/last-table.ts; docs/ux/copy-montar-mesa.md
+- Status: active

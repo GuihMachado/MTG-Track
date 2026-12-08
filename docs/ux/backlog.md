@@ -103,6 +103,24 @@ A mesa nova está em produção e aprovada. Estes pontos ficaram da inspeção. 
 | 49 | Com todos os assentos fora, nenhum mostra "Venceu?", então a mesa só fecha sem vencedor ou depois de alguém voltar ao jogo. O states previa poder tocar num assento fora. **Decisão de produto pendente** | menor | CD.1 |
 | 50 | O leitor de tela diz, no centro da mesa, "Turno N. Toque para os comandos da mesa, toque duplo para passar o turno", em vez do "Menu da mesa. Toque duplo passa o turno" do copy deck | cosmético | CD.1 |
 
+### Resíduos do montar-mesa (guardados em 2026-12-07)
+
+A montagem nova (Onda 4) está em produção e os prints foram aprovados. Estes pontos ficaram da inspeção e da revisão. Guilherme vai decidi-los depois, e nenhum bloqueia o uso.
+
+| # | Problema | Gravidade | Origem |
+|---|---|---|---|
+| 51 | Um deck emprestado de alguém que saiu do playgroup volta, ao reutilizar a mesa, com a linha "O deck X não existe mais. Escolha outro.". O deck existe, só não está mais disponível. Manter o texto ou criar um motivo próprio (ex.: "O deck X era de <dono>, que saiu do <grupo>")? **Decisão de produto pendente** | menor | revisão, H.3.1 |
+| 52 | O tempo da mesma mesa aparece em dois formatos no painel: no cartão "há 1 h 20 min", na linha da lista "Em andamento · 81 min". Unificar a lista no formato do cartão (mexe também em Partidas)? | cosmético | C4.1 (R2) |
+| 53 | O rascunho contorna só o seletor que falta; o app contorna a placa do assento inteira | menor | C5.4 (R3) |
+| 54 | A ação do aviso "Mesa trocada pela da última vez." é lida só como "Desfazer"; o copy deck pede "Desfazer e voltar à montagem anterior" para o leitor de tela. O aviso compartilhado não aceita rótulo próprio na ação | menor | C5.2 (R4) |
+| 55 | Um assento completo com deck vermelho tem um halo que lembra um pouco a marca de falta | menor | C6.2 (R5) |
+| 56 | Num print do jogador repetido as miniaturas dos decks saíram vazias logo depois de um recarregamento do CSS. Conferir que a arte sempre carrega | menor | C6.3 (R6) |
+| 57 | A linha de erro de Começar, fixa acima da pílula, cobre o conteúdo embaixo dela na rolagem (como a etiqueta Primeiro turno) | menor | C7.3 (R7) |
+| 58 | "Só você no <grupo> por enquanto" usa "no" fixo e fica "no Mesa da Eva" com nome feminino. Trocar por "em <grupo>"? | cosmético | C7.1 (R8) |
+| 59 | Se a sessão expira ao tocar em Começar, o login não volta para a Nova partida depois de entrar | menor | fase 7 (R9) |
+| 60 | O Primeiro turno ainda é o mini-cartão que alterna Sortear/Eu escolho a cada toque; o copy deck pede o grupo de opções "Sortear · Eu escolho" | menor | fase 8 (R11) |
+| 61 | Nota de QA, sem efeito no produto: a API local de QA roda sem `PLAYGROUPS_ENFORCED`, e os testes de playgroup precisaram de uma segunda API local (porta 3002) com a chave ligada | cosmético | C7.1 (R10) |
+
 ## O que proteger
 - O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.
 - O cadastro pede só nome e e-mail e explica o PIN antes de pedir.
