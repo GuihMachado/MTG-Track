@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, PLATFORM_ID, effect, inject, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
@@ -10,6 +11,7 @@ import { PlaygroupService } from './shared/playgroup/playgroup.service';
 import { PlaygroupDialogs } from './shared/playgroup/playgroup-dialogs';
 import { filter } from 'rxjs';
 import { FinishQueue } from './pages/match/finish-queue';
+import { EntradaAppFlag } from './shared/entrada-app.flag';
 
 @Component({
   selector: 'app-root',
@@ -37,6 +39,10 @@ export class App {
   protected playgroups = inject(PlaygroupService);
   // Encerramento que ficou guardado sem rede: o app aberto tenta mandar.
   private finishQueue = inject(FinishQueue);
+  // Pacote Entrada e app inteiro: com a chave ligada, o <html> ganha a classe
+  // entrada-nova, e o CSS global (botões, folhas, linha de partida) se pendura nela.
+  private entrada = inject(EntradaAppFlag);
+  private document = inject(DOCUMENT);
   
   // Telas que desenham o próprio cabeçalho: login, cadastro, recuperar e criar
   // PIN, mesa e nova partida (botão voltar, título e contador de lugares na
@@ -81,6 +87,9 @@ export class App {
     this.profile.load();
     void this.playgroups.load();
     this.finishQueue.flush();
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      effect(() => this.document.documentElement.classList.toggle('entrada-nova', this.entrada.ligada()));
+    }
     // Semeado antes do primeiro NavigationEnd: sem isso a home nasce com o
     // respiro do header e a arte "pula" 56px quando o evento chega.
     this.overArt.set(this.router.url.startsWith('/dashboard'));
