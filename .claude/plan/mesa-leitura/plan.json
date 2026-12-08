@@ -190,7 +190,9 @@
       "source": "inferred",
       "decision": "Nos painéis o foco vai ao primeiro botão, como pede o plano; em Recomeçar e Fechar sem vencedor isso é a ação de confirmar.",
       "rationale": "Segue o critério C5.2 ao pé da letra.",
-      "rejected": "Focar o botão de cancelar (registrado como resíduo para H.2)."
+      "rejected": "Focar o botão de cancelar (registrado como resíduo para H.2).",
+      "status": "superseded",
+      "supersededBy": "foco-no-cancelar"
     },
     {
       "id": "mesa-so-em-pe",
@@ -207,6 +209,74 @@
       "decision": "Com a chave, numeral de 3 a 5 caracteres usa min(--nv-num, (comprimento da placa − 68px) / (caracteres × 0,55em)), com o comprimento em 100cqh na placa girada e 100cqw na deitada. Substitui os fatores fixos de numeral-encolhe-com-3.",
       "rationale": "Com a mesa só em pé (mesa-so-em-pe), os fatores calibrados na paisagem encolhiam o 1240 à toa; o vão medido dá o tamanho cheio quando cabe.",
       "rejected": "Fatores fixos por quantidade de caracteres."
+    },
+    {
+      "id": "selo-mais-abre-contadores",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Tocar no selo \"+N\" do assento abre a vista de contadores daquele assento.",
+      "rationale": "Guilherme no H.3.2 (2026-12-08).",
+      "rejected": "+N só informativo.",
+      "status": "superseded",
+      "supersededBy": "sem-selo-mais"
+    },
+    {
+      "id": "sem-selo-mais",
+      "scope": "feature",
+      "source": "human",
+      "decision": "O assento não tem selo \"+N\". Todos os contadores aparecem como selos, quebrando em até 2 linhas; o numeral encolhe para dar o espaço.",
+      "rationale": "Guilherme corrigiu a própria resposta do H.3.2 (2026-12-08): \"na vdd não deve ter esse +N\".",
+      "rejected": "+N abrindo a vista de contadores; +N só informativo; selos escondidos.",
+      "supersedes": "selo-mais-abre-contadores"
+    },
+    {
+      "id": "salvar-sem-apoio",
+      "scope": "feature",
+      "source": "human",
+      "decision": "O item Salvar da rosca fica sem o texto de apoio \"a cada 10 min\".",
+      "rationale": "Guilherme no H.3.1 (2026-12-08): \"somente remova o texto\". O automático só salva quando a mesa mudou, e o texto prometia mais do que isso.",
+      "rejected": "Manter o texto; reescrever (\"sozinha, a cada 10 min se mudar\")."
+    },
+    {
+      "id": "assento-mostra-comandante",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Com a chave ligada, o assento segue mostrando o nome do comandante, não o do jogador. Fecha o backlog #9 neste pacote.",
+      "rationale": "Guilherme no H.2 (2026-12-08).",
+      "rejected": "Rascunho para pôr o nome do jogador no assento."
+    },
+    {
+      "id": "foco-no-cancelar",
+      "scope": "fase5",
+      "source": "human",
+      "decision": "Em Recomeçar e Fechar sem vencedor, o foco do teclado começa na ação que não destrói (Continuar/Voltar).",
+      "rationale": "Guilherme no H.2 (2026-12-08).",
+      "rejected": "Foco no primeiro botão (confirmar).",
+      "supersedes": "primeiro-botao-recomecar"
+    },
+    {
+      "id": "hifen-duas-letras",
+      "scope": "fase4",
+      "source": "human",
+      "decision": "A quebra com hífen só acontece com 2 ou mais letras de cada lado; senão o nome corta com \"…\".",
+      "rationale": "Guilherme no H.2 (2026-12-08).",
+      "rejected": "Aceitar 1 letra sozinha."
+    },
+    {
+      "id": "sem-contorno-quadrado",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Fatias e centro da rosca e a moeda do centro nunca mostram o contorno quadrado do navegador (outline). O anel de foco do teclado é só o traço (stroke) de 2,5 unidades.",
+      "rationale": "Guilherme viu o retângulo em volta da fatia tocada (2026-12-08): \"esses quadrados nos botões são extremamente abominados\".",
+      "rejected": "Contorno padrão do navegador em qualquer estado."
+    },
+    {
+      "id": "legenda-centro-uma-linha",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "Com a chave, a legenda do centro da rosca raiz é só o relógio (o turno já está na fatia Turno) e a do dado é \"Limpar\"; as duas cabem numa linha, 2 unidades mais longe do centro, num cinza mais claro (foreground 70%).",
+      "rationale": "Guilherme pediu para consertar quebra, encostar e contraste juntos (H.2). Em 12px \"Turno 1 · 01:36\" e \"Toque para limpar\" não cabem numa linha no furo.",
+      "rejected": "Duas linhas com quebra controlada; fonte menor que 12px."
     }
   ],
   "phases": [
@@ -577,8 +647,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme a cada item de residuos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Guilherme respondeu os 17 resíduos em 2026-12-08 (campo decisao em cada item). 12 consertados com prova no navegador (375x812, partida QA 130) e nos testes (460 passam); aperto-com-dedo-real e nome-cortado-sem-completo aceitos; nome-no-assento decidido (fica o comandante); selo-mais-fundo e autosave-abaixo-de-30s superados. Prints: app-seis-selos-nome.png, app-rosca-sem-quadrado.png."
         },
         {
           "id": "H.3",
@@ -587,8 +657,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme registrada em decisions",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "H.3.1 e H.3.2 respondidos por Guilherme em 2026-12-08 (salvar-sem-apoio, sem-selo-mais)."
         },
         {
           "id": "H.3.1",
@@ -597,8 +667,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme registrada em decisions",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Guilherme (2026-12-08): \"somente remova o texto\". Decisão salvar-sem-apoio."
         },
         {
           "id": "H.3.2",
@@ -607,8 +677,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme registrada em decisions",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Guilherme (2026-12-08) primeiro escolheu o +N abrir os contadores, depois corrigiu: \"na vdd não deve ter esse +N\". Decisão sem-selo-mais (substitui selo-mais-abre-contadores)."
         },
         {
           "id": "H.4",
@@ -665,7 +735,9 @@
       "fase": "fase4",
       "descricao": "O selo \"+N\" tem fundo fraco e fica perto do + da vida: pode ler como \"+2 de vida\".",
       "origem": "sub-agent C4.4",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "superado",
+      "decisao": "Sem selo +N (sem-selo-mais). Guilherme no H.2 (2026-12-08)."
     },
     {
       "id": "folga-numeral-controles",
@@ -681,14 +753,19 @@
       "fase": "fase4",
       "descricao": "A legenda do centro (\"Toque para limpar\") em cinza sobre o roxo: conferir o contraste 4,5:1.",
       "origem": "sub-agent C4.2",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Cinza mais claro na legenda do centro. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Legenda com luminância 0,86 (era o ink-300, ~0,68)."
     },
     {
       "id": "nome-cortado-sem-completo",
       "fase": "fase4",
       "descricao": "No centro, um nome cuja cada palavra é maior que o furo fica em duas metades cortadas; o nome inteiro não aparece em lugar nenhum da rosca.",
       "origem": "sub-agent C4.2",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "aceito",
+      "decisao": "O nome inteiro aparece no assento; a regra de 2 letras (hifen-duas-letras) reduz o corte ruim. Guilherme no H.2 (2026-12-08)."
     },
     {
       "id": "selos-duas-por-linha",
@@ -704,98 +781,137 @@
       "fase": "fase5",
       "descricao": "Em Recomeçar e Fechar sem vencedor o foco inicial cai na ação de confirmar: um Enter a mais recomeça ou descarta a partida. Avaliar focar o botão de cancelar.",
       "origem": "verificação C5.2",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "foco-no-cancelar. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Recomeçar abre com foco em \"Continuar a partida\"; Fechar sem vencedor, em \"Voltar\" (activeElement no navegador)."
     },
     {
       "id": "anel-mais-grosso",
       "fase": "fase5",
       "descricao": "O anel da fatia é de 2 unidades do viewBox (~1,8px na tela): o sub-agent sugere 2 a 3px ou mais contraste, para não ler como fatia ativa ao sol.",
       "origem": "sub-agent C5.3",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Anel do teclado na rosca com 2,5px. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Anel de teclado com stroke-width 2.5px (computado)."
     },
     {
       "id": "anel-encosta-legenda",
       "fase": "fase5",
       "descricao": "A legenda do centro (\"Turno 1 · 27:51\") fica quase encostada no arco de dentro da fatia focada.",
       "origem": "sub-agent C5.3",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Anel afastado da legenda. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Legenda subiu 2 unidades; 3,6 de folga do anel de foco."
     },
     {
       "id": "aperto-com-dedo-real",
       "fase": "fase5",
       "descricao": "O afundar de C5.4 foi provado copiando a regra :active; o aperto com dedo de verdade fica para a inspeção no celular.",
       "origem": "verificação C5.4",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "aceito",
+      "decisao": "Guilherme confere com o dedo no celular, na virada. Guilherme no H.2 (2026-12-08)."
     },
     {
       "id": "hub-no-ciclo-quem-venceu",
       "fase": "fase5",
       "descricao": "Em Quem venceu? o .hub entra no ciclo do Tab (é parte da mesa).",
       "origem": "verificação C5.2",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Hub sai do ciclo do Tab em Quem venceu?. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Hub com tabindex=-1 em Quem venceu?; volta a null ao sair."
     },
     {
       "id": "dica-lugar-9px",
       "fase": "doc",
       "descricao": "A dica \"Tocar para trocar\" / \"Selecionado\" do modo Lugar (.arrange-hint) continua em 9px com a chave ligada. O C4.1 mediu mesa, rosca, Assentos, Cor, Dado, Turno e Gestos, mas não o modo Lugar. Conserto: :host(.leitura) .arrange-hint { font-size: 12px } em seat-leitura.css.",
       "origem": "releitura da fase doc",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Dica do modo Lugar em 12px com a chave. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Regra de 12px em seat-leitura.css; a dica só existe no assento antigo (a mesa nova usa a faixa do topo)."
     },
     {
       "id": "nome-no-assento",
       "fase": "doc",
       "descricao": "O #9 do backlog também cita o nome cortado sem reticências no assento; o pacote só mudou \"Quem começa\" e as fatias de Cor, como o doc pedia.",
       "origem": "releitura da fase doc",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "decidido",
+      "decisao": "assento-mostra-comandante: fica o comandante. Guilherme no H.2 (2026-12-08)."
     },
     {
       "id": "legenda-turno-quebra",
       "fase": "revisao",
       "descricao": "Na rosca raiz, a legenda do centro quebra em \"Turno 1\" / \"· 01:36\", com o ponto no começo da segunda linha (wrapText quebra por espaço e o separador vai junto).",
       "origem": "print refeito na revisão",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Legenda do turno numa linha só. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Rosca raiz mostra só o relógio numa linha (ex.: \"3:36:55\")."
     },
     {
       "id": "hifen-deixa-um-caractere",
       "fase": "correcao-pos-review-1",
       "descricao": "A quebra com hífen pode deixar 1 caractere sozinho na linha de baixo e pode partir um par substituto (emoji em nome), risco que o fitText já tinha.",
       "origem": "re-revisão (ciclo 1)",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "hifen-duas-letras. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "label-fit.spec: \"Abcde\" sai \"Abc-\" / \"de\" com hífen estreito (antes, \"Abcd-\" / \"e\")."
     },
     {
       "id": "listener-fontes-sem-chave",
       "fase": "correcao-pos-review-1",
       "descricao": "O listener de loadingdone da rosca é registrado mesmo com mesaLeitura desligado; só sobe um signal que ninguém lê.",
       "origem": "re-revisão (ciclo 1)",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Listener de fontes só com a chave ligada. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "O ouvinte de loadingdone só é registrado dentro do effect com a chave ligada."
     },
     {
       "id": "autosave-abaixo-de-30s",
       "fase": "correcao-pos-review-1",
       "descricao": "autosaveLabel arredonda para minutos: um intervalo abaixo de 30 s daria \"a cada 0 min\". Não acontece com AUTOSAVE_MS de 10 min.",
       "origem": "re-revisão (ciclo 1)",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "superado",
+      "decisao": "O texto \"a cada N min\" saiu (salvar-sem-apoio). Guilherme no H.2 (2026-12-08)."
     },
     {
       "id": "nome-sob-o-centro",
       "fase": "H.1",
       "descricao": "Em pé, na mesa de 6, a ficha do centro (TURNO) cobre o meio do nome do comandante do assento do meio à direita (\"KENRITH, …TURNED KING\"). Conferir se já acontece com a chave desligada (o piso de 12px pode ter feito o nome quebrar em 2 linhas).",
       "origem": "prints em pé (sub-agent)",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Afastar o nome do comandante da ficha TURNO nos assentos do meio. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Nos assentos do meio da mesa de 6, nome em 1 linha: Kenrith ocupa x 223–237 e a ficha termina em 223 (antes entrava 13px)."
     },
     {
       "id": "legenda-centro-encosta",
       "fase": "H.1",
       "descricao": "\"Toque para limpar\" e a linha do relógio (\"Turno 1 · 1:33:53\") encostam no anel do centro da rosca.",
       "origem": "prints em pé (sub-agent)",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Recuo do anel no centro. Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Legenda a 13,7 unidades do arco das fatias e 3,6 do anel de foco (medido)."
     },
     {
       "id": "selos-uma-linha-com-mais",
       "fase": "H.1",
       "descricao": "Em pé, com o numeral cheio, sobra 1 linha de selos: o 5º vira \"+1\" mesmo havendo espaço lateral para uma segunda linha só se o numeral encolhesse.",
       "origem": "prints em pé (sub-agent)",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "resolvido",
+      "decisao": "Selos quebram em 2 linhas, sem +N (sem-selo-mais). Guilherme no H.2 (2026-12-08).",
+      "evidencia": "Sem +N; os 5 selos de Ana quebram em 3 + 2 na mesa de 6 em pé (app-seis-selos-nome.png)."
     }
   ]
 }

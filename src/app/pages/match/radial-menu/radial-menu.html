@@ -63,9 +63,10 @@
       <circle class="center-halo" [attr.cx]="cx" [attr.cy]="cy" [attr.r]="centerR + 14" aria-hidden="true" />
 
       @if (center.capsLines; as lines) {
-        <!-- Pacote Mesa: a legenda em até 2 linhas; a de baixo fica perto do centro. -->
+        <!-- Pacote Mesa: a legenda em até 2 linhas; a de baixo fica perto do centro,
+             longe do anel de foco. -->
         @for (line of lines; track $index) {
-          <text class="caps" [attr.x]="cx" [attr.y]="cy - centerR - 11 - (lines.length - 1 - $index) * 16"
+          <text class="caps" [attr.x]="cx" [attr.y]="cy - centerR - 13 - (lines.length - 1 - $index) * 16"
                 text-anchor="middle" dominant-baseline="central">{{ line }}</text>
         }
       } @else if (center.caps) {

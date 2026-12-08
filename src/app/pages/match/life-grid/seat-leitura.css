@@ -28,16 +28,27 @@
   font-size: min(var(--nv-num), calc((100cqh - 68px) / (var(--nv-chars) * 0.55)));
 }
 
-/* Selos em até 2 linhas; o que não cabe vira "+N" (contado em life-grid.ts). */
+/* Sem selo "+N" (decisão sem-selo-mais): todos os selos aparecem e quebram
+   em linhas. */
 :host(.leitura) .nv > .nv-badges {
   width: 100%;
   flex-wrap: wrap;
   row-gap: 4px;
 }
 
-/* Fora da conta: some da linha, mas continua medível. */
-:host(.leitura) .nv-badge.over {
-  position: absolute;
-  visibility: hidden;
-  pointer-events: none;
+/* Dica do modo Lugar: 12px, como o resto da mesa com a chave. */
+:host(.leitura) .arrange-hint {
+  font-size: 12px;
+}
+
+/* Mesa de 5 e 6: nos assentos com a ficha do turno no meio da borda, o nome
+   do comandante vai em 1 linha, mais larga, com "…" se não couber; em 2 linhas
+   ele entrava embaixo da ficha (resíduo nome-sob-o-centro). */
+:host(.leitura) .nv.dense[data-hub='middle'] .nv-head {
+  max-width: 94%;
+}
+
+:host(.leitura) .nv.dense[data-hub='middle'] .nv-clamp {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }

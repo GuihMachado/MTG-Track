@@ -20,7 +20,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { MesaFocusTrap } from '../mesa-focus-trap';
 import { MTG_ICON_PATHS, MtgIconName } from '../../../shared/icons/mtg-icons';
 import { SEAT_COLORS, SeatColorCode } from '../seat-colors';
-import { autosaveLabel, clockTime, formatClock } from '../table-state';
+import { clockTime, formatClock } from '../table-state';
 import { COMMANDER_LETHAL, CommanderDamage, shortCommander } from '../commander-damage';
 import { seatClockOrder } from '../life-grid/grid-layout';
 import { MesaAssentoFlag } from '../mesa-assento.flag';
@@ -243,10 +243,11 @@ export class RadialMenu {
     const onFonts = () => this.fontsTick.update(n => n + 1);
     let fontsAsked = false;
     if (fonts) {
-      fonts.addEventListener('loadingdone', onFonts);
+      // O ouvinte só nasce com a chave ligada (e a rosca montada).
       effect(() => {
         if (fontsAsked || !this.leitura.ligada() || !this.mounted()) return;
         fontsAsked = true;
+        fonts.addEventListener('loadingdone', onFonts);
         const sans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans') || 'sans-serif';
         Promise.all([400, 500, 600, 700].map(w => fonts.load(`${w} 16px ${sans}`)))
           .catch(() => undefined)
@@ -311,15 +312,15 @@ export class RadialMenu {
 
   /**
    * Salvar no texto do copy deck da mesa nova: "salva às 21:40" ou "não salvo".
-   * Com o pacote Mesa (leitura), antes do primeiro salvamento diz que a mesa
-   * se salva sozinha: "a cada 10 min" (tirado de AUTOSAVE_MS).
+   * Com o pacote Mesa (leitura), antes do primeiro salvamento fica sem apoio
+   * (decisão salvar-sem-apoio).
    */
   private saveSubNova(): string {
     const status = this.save();
     if (status.saving) return 'salvando…';
     if (status.failed) return 'falhou';
     if (status.savedAt) return `salva às ${clockTime(status.savedAt)}`;
-    return this.leitura.ligada() ? autosaveLabel() : 'não salvo';
+    return this.leitura.ligada() ? '' : 'não salvo';
   }
 
   /** Assentos na ordem dos lugares na tela, no sentido do relógio (pacote Mesa). */
@@ -433,7 +434,7 @@ export class RadialMenu {
         }));
         const result = this.diceResult();
         center = result
-          ? { value: result.value, valueKey: result.seq, aria: 'Limpar resultado', caps: 'Toque para limpar', run: () => this.emit({ kind: 'clear-roll' }) }
+          ? { value: result.value, valueKey: result.seq, aria: 'Limpar resultado', caps: this.leitura.ligada() ? 'Limpar' : 'Toque para limpar', run: () => this.emit({ kind: 'clear-roll' }) }
           : back(root, 'Dado');
         break;
       }
@@ -504,7 +505,10 @@ export class RadialMenu {
         slices = this.rootSlices();
         center = {
           glyph: '✕', aria: 'Fechar comandos', run: () => this.closed.emit(),
-          caps: `Turno ${this.turn()} · ${formatClock(this.now() - this.startedAt())}`,
+          // Pacote Mesa: só o relógio, numa linha; o turno já está na fatia Turno.
+          caps: this.leitura.ligada()
+            ? formatClock(this.now() - this.startedAt())
+            : `Turno ${this.turn()} · ${formatClock(this.now() - this.startedAt())}`,
         };
     }
 
@@ -541,7 +545,7 @@ export class RadialMenu {
     const scale = ICON_SIZE / 24;
     const measurer = this.leitura.ligada() ? this.measurer : null;
     const measureLabel = measurer?.('sans', 600, LEITURA_TEXT);
-    // O apoio vai em sans no pacote Mesa: em mono, "a cada 10 min" não cabe a 12px em 7 fatias.
+    // O apoio vai em sans no pacote Mesa: em mono, "salva às 21:40" não cabe a 12px em 7 fatias.
     const measureSub = measurer?.('sans', 400, LEITURA_TEXT);
     return slices.map((slice, index) => {
       const { x, y } = labelPoint(index, count, offset);

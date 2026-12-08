@@ -8,7 +8,7 @@ export function focusTableHub(doc: Document = document): void {
 
 /**
  * Armadilha de foco da mesa (pacote Mesa: leitura e acessibilidade).
- * Ligada, prende o Tab no elemento, põe o foco no primeiro item ao nascer e,
+ * Ligada, prende o Tab no elemento, põe o foco no item cdkFocusInitial (ou no primeiro) ao nascer e,
  * ao sumir, devolve o foco ao centro da mesa, a não ser que outro painel já
  * tenha levado o foco (a rosca que abre Gestos, por exemplo).
  */
@@ -25,7 +25,8 @@ export class MesaFocusTrap implements OnDestroy {
     afterNextRender(() => {
       if (!this.enabled()) return;
       this.trap = this.factory.create(this.host.nativeElement as HTMLElement);
-      this.trap.focusFirstTabbableElement();
+      // O item marcado com cdkFocusInitial (a ação que não destrói), senão o primeiro.
+      this.trap.focusInitialElement();
     });
   }
 

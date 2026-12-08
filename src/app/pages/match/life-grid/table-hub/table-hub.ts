@@ -15,6 +15,7 @@ import { MesaLeituraFlag } from '../../mesa-leitura.flag';
   standalone: true,
   template: `
     <button type="button" class="hub" (click)="tap.tap()"
+            [attr.tabindex]="leitura.ligada() && asleep() ? -1 : null"
             [attr.aria-label]="'Turno ' + turn() + '. Toque para os comandos da mesa, toque duplo para passar o turno'">
       <span class="hub-halo" aria-hidden="true"></span>
       <!-- Um nó novo a cada turno: animação CSS toca de novo quando o
@@ -45,6 +46,8 @@ export class TableHub {
   turn = input(1);
   /** Salvamento falhou (sem rede): ponto discreto na borda da moeda. */
   unsaved = input(false);
+  /** Pacote Mesa: Quem venceu? aberto; o centro sai do ciclo do Tab. */
+  asleep = input(false);
 
   open = output<void>();
   turnPass = output<void>();

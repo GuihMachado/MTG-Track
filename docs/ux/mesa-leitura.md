@@ -17,7 +17,7 @@ As fatias de Cor seguem a posição de cada assento na mesa, no sentido do reló
 - **Piso de 12 px** em todo texto da mesa: "TURNO" no centro (hoje 7 px), legendas das fatias (hoje 9,5–10 px), cabeçalho e linha de apoio do assento na mesa de 5–6 (hoje 11 px).
 - **Nomes cortados pela largura, com reticências,** e não por contagem de letras: o resultado de "Quem começa" e as fatias de Cor. No centro da rosca, o nome encolhe até 2 linhas antes de cortar.
 - **Numeral de 4 dígitos ou com sinal negativo** encolhe para caber na placa, como já encolhe com o número de assentos.
-- **Selos de contador** quebram em até 2 linhas. O que não couber vira um selo "+N".
+- **Selos de contador** quebram em linhas; todos aparecem, sem selo "+N" (decisão sem-selo-mais, H.2).
 
 ### 3. Foco pelo teclado (#13, #39)
 Vale para quem usa a mesa com teclado, como no computador.
@@ -37,12 +37,12 @@ A rosca ganha uma sétima fatia, **Gestos**, entre Dado e Salvar. Ela abre um pa
 O painel não aparece sozinho em momento nenhum.
 
 ### 6. Salvar diz que a mesa se salva sozinha (#35)
-Antes do primeiro salvamento, o apoio da fatia Salvar deixa de dizer "não salvo" e passa a "a cada 10 min". Depois do primeiro, continua "salva às 21:40".
+Antes do primeiro salvamento, a fatia Salvar fica sem apoio (decisão salvar-sem-apoio, H.3.1: "a cada 10 min" prometia mais do que o automático faz). Depois do primeiro, continua "salva às 21:40".
 
 ## Estados
 | Estado | Onde | O que a pessoa vê | Severidade |
 |---|---|---|---|
-| Muitos contadores | Assento com mais de 6 contadores acima de zero na mesa de 6 | Duas linhas de selos e "+N" no fim | Minor |
+| Muitos contadores | Assento com mais de 6 contadores acima de zero na mesa de 6 | Os selos quebram em linhas, todos à mostra | Minor |
 | Vida com 4 dígitos | Vida acima de 999 ou abaixo de −99 | O numeral encolhe até caber sem cortar | Minor |
 | Movimento reduzido | Toque em fatia ou no centro | Sem afundar; só a cor muda | Minor |
 | Painel Gestos aberto e toque fora | Toque na mesa atrás do painel | O painel fecha, como a rosca | Minor |
@@ -60,17 +60,18 @@ Antes do primeiro salvamento, o apoio da fatia Salvar deixa de dizer "não salvo
 | Desfazer | Toque na variação para desfazer. |
 | Turno | Toque duplo no centro da mesa passa o turno. |
 | Botão | Entendi |
-| Salvar, antes do primeiro salvamento | a cada 10 min |
+| Salvar, antes do primeiro salvamento | (sem apoio) |
 | Selo de excesso | +3 |
 
 ## Como ficou no app (2026-12-08)
 Construído atrás da chave `mesaLeitura` (ligada no dev, desligada em produção até a virada). As decisões de implementação estão em `.claude/plan/mesa-leitura/plan.json`.
-- **Piso medido na tela.** A rosca é desenhada a 360 px num viewBox de 400; o texto vai a 13,4 unidades para dar 12 px na tela. O apoio das fatias e a legenda do centro passam a sans, sem maiúsculas espaçadas: em mono, "a cada 10 min" não cabe nas 7 fatias.
+- **Piso medido na tela.** A rosca é desenhada a 360 px num viewBox de 400; o texto vai a 13,4 unidades para dar 12 px na tela. O apoio das fatias e a legenda do centro passam a sans, sem maiúsculas espaçadas: em mono, "salva às 21:40" não cabe nas 7 fatias.
 - **Nome no centro.** Uma linha se couber; senão encolhe ao piso e vai a 2 linhas com reticências. Um nome em que cada palavra é maior que o furo fica com as duas linhas cortadas (resíduo).
 - **Numeral.** Encolhe a partir de 3 caracteres, para não encostar no − e no + na mesa de 6. Vida negativa não aparece: vida 0 ou menos continua mostrando FORA.
-- **Selos.** Até 2 linhas medidas na placa; o "+N" conta os selos escondidos.
+- **Selos.** Quebram em linhas, sem "+N". Na rosca, a legenda do centro é só o relógio (o turno já está na fatia) e o resultado do dado diz "Limpar", ambos numa linha.
 - **Foco.** O anel só aparece quando a última entrada foi o teclado (Tab, setas, Enter ou Espaço), também em celular; um toque apaga. Em Quem venceu?, o foco circula pela mesa inteira, porque a escolha é feita nos assentos. Nos painéis o foco começa no primeiro botão.
-- **Fora do piso:** a dica "Tocar para trocar" do modo Lugar continua em 9px (resíduo).
+- **Dica do modo Lugar:** "Tocar para trocar" sobe para 12px (só existe no assento antigo; a mesa nova usa a faixa do topo).
+- **Sem contorno quadrado:** fatias, centro da rosca e moeda nunca mostram o contorno do navegador; o anel de teclado é traço de 2,5 unidades.
 - **Toque.** Fatias e centro da rosca afundam enquanto o dedo está neles; o centro da mesa já afundava.
 
 ## Fora deste pacote

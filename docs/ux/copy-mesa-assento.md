@@ -80,7 +80,7 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Turno | Turno 7 ⇄ | "Corrigir o turno, agora no 7" ⇄ |
 | Dado | Dado | "Dado e quem começa" |
 | Gestos (pacote Mesa) | Gestos; abaixo, "como usar" | "Gestos da mesa: como usar" |
-| Salvar | Salvar; abaixo, "salva às 21:40" ou "não salvo" ⇄. Com o pacote Mesa, antes do primeiro salvamento: "a cada 10 min" | "Salvar a mesa. Última vez às 21:40" ⇄ |
+| Salvar | Salvar; abaixo, "salva às 21:40" ou "não salvo" ⇄. Com o pacote Mesa, antes do primeiro salvamento: sem apoio | "Salvar a mesa. Última vez às 21:40" ⇄ |
 | Assentos | Assentos; abaixo, "lugar e cor" | "Trocar lugar e cor dos assentos" |
 | Recomeçar | Recomeçar | "Recomeçar a partida" |
 | Encerrar | Encerrar | "Encerrar a partida" |

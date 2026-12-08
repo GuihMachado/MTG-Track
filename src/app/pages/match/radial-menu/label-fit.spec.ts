@@ -49,6 +49,14 @@ describe('label-fit', () => {
     expect(wrapText('Abcdefg Hi', [50, 90], measure)).toEqual(['Abcd-', 'efg Hi']);
   });
 
+  it('wrapText deixa ao menos 2 letras de cada lado do hífen', () => {
+    // Hífen mais estreito que uma letra, como na fonte de verdade: sem a regra,
+    // sairia 'Abcd-' e 'e' sozinho.
+    const narrowHyphen = (text: string) => text.replace(/-/g, '').length * 10 + (text.split('-').length - 1) * 5;
+    expect(wrapText('Abcde', [48, 48], narrowHyphen)).toEqual(['Abc-', 'de']);
+    expect(wrapText('Abc Def', [25, 50], measure)).toEqual(['A…', 'Def']);
+  });
+
   it('wrapText com linha estreita demais para o hífen não estoura a largura', () => {
     const lines = wrapText('Abc Def', [15, 50], measure);
     expect(lines).toEqual(['…', 'Def']);

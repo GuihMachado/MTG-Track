@@ -36,13 +36,14 @@ export function wrapText(text: string, widths: readonly number[], measure: Measu
       break;
     }
     // Palavra maior que uma linha que não é a última: quebra com hífen e o
-    // resto desce. O "…" só aparece na última linha.
+    // resto desce. O "…" só aparece na última linha. Ficam ao menos 2 letras
+    // de cada lado do hífen (decisão hifen-duas-letras).
     if (measure(words[i]!) > max) {
       const word = words[i]!;
-      let k = word.length - 1;
-      while (k > 1 && measure(`${word.slice(0, k)}-`) > max) k--;
-      // Linha estreita demais até para "X-": corta a palavra ali, sem estourar.
-      if (k < 1 || measure(`${word.slice(0, k)}-`) > max) {
+      let k = word.length - 2;
+      while (k > 2 && measure(`${word.slice(0, k)}-`) > max) k--;
+      // Palavra curta ou linha estreita demais até para "Xy-": corta a palavra ali, sem estourar.
+      if (k < 2 || measure(`${word.slice(0, k)}-`) > max) {
         lines.push(fitText(word, max, measure));
         i++;
         continue;

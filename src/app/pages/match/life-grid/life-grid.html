@@ -126,19 +126,14 @@
               </div>
 
               @if (nv.display === 'life' && nv.badges.length > 0) {
-                @let shown = fitOf(seat.player.id, nv.badges.length);
-                <div class="nv-badges" aria-hidden="true" [attr.data-seat]="leitura.ligada() ? seat.player.id : null">
-                  @for (b of nv.badges; track b.kind; let i = $index) {
-                    <span class="nv-badge" [class.lethal]="b.lethal" [class.over]="i >= shown">
+                <div class="nv-badges" aria-hidden="true">
+                  @for (b of nv.badges; track b.kind) {
+                    <span class="nv-badge" [class.lethal]="b.lethal">
                       <svg class="nv-badge-icon" [attr.viewBox]="iconViewBox" fill="currentColor">
                         <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="b.iconPath" />
                       </svg>
                       {{ b.value }}
                     </span>
-                  }
-                  @if (shown < nv.badges.length) {
-                    <!-- Pacote Mesa: os selos que não cabem em 2 linhas. -->
-                    <span class="nv-badge more">+{{ nv.badges.length - shown }}</span>
                   }
                 </div>
               }
@@ -298,4 +293,4 @@
   <div class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
 }
 
-<app-table-hub [turn]="turn()" [unsaved]="unsaved()" (open)="menu.emit()" (turnPass)="turnPass.emit()" />
+<app-table-hub [turn]="turn()" [unsaved]="unsaved()" [asleep]="ending() !== null" (open)="menu.emit()" (turnPass)="turnPass.emit()" />

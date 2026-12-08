@@ -50,6 +50,7 @@
 
 /* Pacote Mesa: sem a marca de teclado, nenhum anel (o foco volta ao centro
    também depois de um toque). */
+:host(.leitura) .hub:focus,
 :host(.leitura) .hub:focus-visible {
   outline: none;
 }

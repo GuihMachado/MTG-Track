@@ -24,7 +24,7 @@ Os prints estão em `pr/images/`. **Todos refeitos com o celular em pé sobre a 
 | Critério | Print | Tela do rascunho | Veredito do agente (contexto limpo) | O que conferir |
 |---|---|---|---|---|
 | C2.2 Cor na ordem dos lugares | `app-cor-4.png`, `app-cor-6.png` (mesa à esquerda, rosca à direita) | Rosca, subvista Cor | APROVADO nas duas mesas (refeito em pé) | As fatias seguem a volta dos assentos em pé, no sentido do relógio, começando pelo assento de cima à esquerda |
-| C2.4 Rosca com Gestos | `app-rosca-gestos.png` (refeito em pé) | Rosca com Gestos | APROVADO | 7 fatias, Gestos entre Dado e Salvar, Salvar com "a cada 10 min" |
+| C2.4 Rosca com Gestos | `app-rosca-gestos.png` (refeito em pé) | Rosca com Gestos | APROVADO | 7 fatias, Gestos entre Dado e Salvar (o "a cada 10 min" saiu no H.3.1) |
 | C3.1 Painel Gestos da mesa | `app-gestos.png`, `app-gestos-retrato.png` (375x812) | Gestos da mesa | APROVADO depois de 1 rodada (mais espaço entre linhas, − e + maiores no pictograma do toque) | Os seis textos e o Entendi |
 | C4.2 Nome longo | `app-nome-longo.png` (refeito em pé) | Rosca, centro | APROVADO. Depois do veredito, a revisão trocou a quebra: era "Maximili… / Bartolo…", agora é "Maximilia- / no Barto…", com o "…" só na última linha | Se a quebra com hífen lê bem |
 | C4.3 Mesa de 6 com 1240 | `app-seis-1240.png` (em pé) | Mesa de 6 | APROVADO | Em pé o 1240 fica do tamanho do 40: o numeral agora só encolhe o que precisa para caber entre − e + (88888 é o único que encolhe, para 68px). O "−12" não existe na tela: vida 0 ou menos mostra FORA |
@@ -39,42 +39,35 @@ Outros prints, de contexto:
 
 ## H.2: resíduos
 
-Itens que ficaram para você decidir: aceitar, consertar agora ou mandar para o backlog.
+Respondidos por você em 2026-12-08. Consertos provados no navegador (375x812, partida QA 130) e nos testes (460 passam; build sem erro).
 
-| Id | Fase | Resíduo | Sugestão |
-|---|---|---|---|
-| ~~grade-seis-3x2~~ | 4 | Superado: vinha da mesa em paisagem, rejeitada | — |
-| selo-mais-fundo | 4 | O selo "+N" tem fundo fraco e fica perto do + da vida; pode ler como "+2 de vida" | Consertar: dar ao "+N" a mesma pílula dos outros selos |
-| ~~folga-numeral-controles~~ | 4 | Superado: em pé a folga do 1240 é de 22px | — |
-| legenda-centro-contraste | 4 | A legenda do centro em cinza sobre o roxo; conferir 4,5:1 | Medir na Fase 5 (visual) |
-| nome-cortado-sem-completo | 4 | No centro, um nome em que cada palavra é maior que o furo fica partido; o nome inteiro não aparece na rosca. Depois da revisão, a quebra é com hífen | Aceitar |
-| ~~selos-duas-por-linha~~ | 4 | Superado: era da paisagem | — |
-| foco-na-acao-destrutiva | 5 | Em Recomeçar e Fechar sem vencedor o foco começa no confirmar; um Enter a mais recomeça ou descarta a partida | Consertar: foco no botão de cancelar |
-| anel-mais-grosso | 5 | O anel da fatia tem ~1,8px na tela | Aceitar ou engrossar para 3 unidades |
-| anel-encosta-legenda | 5 | A legenda do centro fica quase encostada no arco de dentro da fatia focada | Aceitar |
-| aperto-com-dedo-real | 5 | O afundar foi provado copiando a regra `:active`, sem dedo de verdade | Você confere no celular na virada |
-| hub-no-ciclo-quem-venceu | 5 | Em Quem venceu? o centro da mesa entra no ciclo do Tab | Aceitar |
-| dica-lugar-9px | doc | A dica "Tocar para trocar" do modo Lugar continua em 9px; ficou fora das vistas medidas no C4.1 | Consertar: uma regra de 12px em `seat-leitura.css` |
-| nome-no-assento | doc | O #9 também cita o nome cortado no assento; o pacote só mudou "Quem começa" e Cor, como o doc pedia | Backlog |
-| legenda-turno-quebra | revisão | Na rosca raiz a legenda do centro quebra em "Turno 1" / "· 01:36", com o ponto no começo da segunda linha | Consertar: quebrar antes do "·" sem levá-lo, ou tirar o ponto quando quebra |
-| hifen-deixa-um-caractere | revisão | A quebra com hífen pode deixar 1 caractere sozinho na linha de baixo, ou partir um emoji de nome | Aceitar |
-| listener-fontes-sem-chave | revisão | O aviso de fonte carregada fica ligado mesmo com a chave desligada (inofensivo) | Aceitar; some na limpeza depois da virada |
-| nome-sob-o-centro | H.1 | Em pé, na mesa de 6, a ficha TURNO cobre o meio do nome do comandante do assento do meio à direita ("KENRITH, …TURNED KING") | Conferir se já acontece com a chave desligada e consertar |
-| legenda-centro-encosta | H.1 | "Toque para limpar" e o relógio encostam no anel do centro da rosca | Consertar junto com legenda-turno-quebra |
-| selos-uma-linha-com-mais | H.1 | Em pé, com o numeral cheio, sobra 1 linha de selos e o 5º vira "+1" | Aceitar |
-| autosave-abaixo-de-30s | revisão | "a cada N min" arredonda; um intervalo abaixo de 30 s daria "0 min" | Aceitar |
+| Id | Sua resposta | Como ficou |
+|---|---|---|
+| selo-mais-fundo | Não deve ter "+N" | Superado: o selo "+N" saiu |
+| selos-uma-linha-com-mais | Selos quebram em 2 linhas | Todos os selos aparecem; 5 selos ficam em 3 + 2 (`app-seis-selos-nome.png`) |
+| legenda-centro-contraste, legenda-turno-quebra, legenda-centro-encosta | Consertar as três | Legenda do centro só com o relógio (o turno já está na fatia Turno); no dado, "Limpar". Uma linha, longe do anel, cinza mais claro |
+| anel-mais-grosso, anel-encosta-legenda | Engrossar e afastar | Anel de teclado com 2,5; legenda 2 unidades mais longe |
+| hub-no-ciclo-quem-venceu | Tirar do ciclo | Hub fora do Tab em Quem venceu? |
+| foco-na-acao-destrutiva | Foco no cancelar | Recomeçar abre em "Continuar a partida"; Fechar sem vencedor, em "Voltar" |
+| dica-lugar-9px | Subir para 12px | 12px (a dica só existe no assento antigo) |
+| nome-sob-o-centro | Consertar | Nos assentos do meio da mesa de 6, o nome vai em 1 linha e não entra mais na ficha |
+| hifen-deixa-um-caractere | Exigir 2+ letras | Regra no label-fit.ts, com teste |
+| nome-cortado-sem-completo | (junto do hífen) | Aceito: o nome inteiro aparece no assento |
+| listener-fontes-sem-chave | Corrigir | O ouvinte só nasce com a chave |
+| autosave-abaixo-de-30s | Corrigir | Superado: o texto "a cada N min" saiu |
+| aperto-com-dedo-real | Você confere no celular | Aceito; fica para a virada |
+| nome-no-assento | Manter o nome do comandante | Decidido; fecha o #9 neste pacote |
 
-**Resposta de Guilherme:** ☐
+**Extra (pedido seu durante o H.2):** fatias, centro da rosca e moeda não mostram mais o contorno quadrado do navegador (decisão `sem-contorno-quadrado`). O anel do teclado é só o traço (`app-rosca-sem-quadrado.png`).
+
+**Resposta de Guilherme:** ☑ 2026-12-08.
 
 ## H.3: decisões levantadas na revisão
 
-- **H.3.1:** o apoio "a cada 10 min" de Salvar promete um salvamento periódico, mas o automático só sai se a mesa mudou desde o último salvamento. Qual opção?
-  - manter o texto;
-  - trocar (por exemplo, "sozinha, a cada 10 min se mudar");
-  - aceitar como está.
-- **H.3.2:** o selo "+N" só informa. Os contadores escondidos aparecem deslizando na sua direção. Aceitar assim, ou fazer o "+N" levar à vista de contadores?
+- **H.3.1:** "somente remova o texto". Salvar fica sem apoio antes do primeiro salvamento (`salvar-sem-apoio`).
+- **H.3.2:** primeiro "abrir a vista de contadores", depois corrigido para "não deve ter esse +N" (`sem-selo-mais`).
 
-**Resposta de Guilherme:** ☐
+**Resposta de Guilherme:** ☑ 2026-12-08.
 
 ## H.4: virada (roteiro)
 
@@ -86,8 +79,9 @@ Não tem SQL nem API.
 4. No celular, abra uma partida, toque no centro da mesa e confira:
    - a fatia Gestos aparece;
    - o painel abre e fecha;
-   - Salvar diz "a cada 10 min" antes do primeiro salvamento;
-   - as fatias afundam ao toque.
+   - Salvar não tem apoio antes do primeiro salvamento;
+   - nenhum quadrado aparece em volta do que você toca;
+   - as fatias afundam ao toque (aperto-com-dedo-real);
 5. Para desligar no aparelho sem novo deploy, use `?leitura=antiga`. A escolha fica no `localStorage`; `?leitura=nova` volta.
 
 ## H.5: ledger
@@ -104,4 +98,5 @@ Depois da virada, remover `.claude/plan/mesa-leitura/` num commit `Chore:`.
 |---|---|
 | 2 | icone-gestos-nas-regras |
 | 4 | piso-medido-na-tela, apoio-e-legenda-em-sans, corte-por-canvas, nome-no-centro-encolhe, numeral-encolhe-com-3, vida-negativa-fora, selos-medidos-no-layout |
-| 5 | foco-quem-venceu, foco-volta-ao-centro, foco-so-com-teclado, primeiro-botao-recomecar |
+| 5 | foco-quem-venceu, foco-volta-ao-centro, foco-so-com-teclado, primeiro-botao-recomecar (substituída por foco-no-cancelar) |
+| H.2/H.3 | sem-selo-mais, salvar-sem-apoio, assento-mostra-comandante, foco-no-cancelar, hifen-duas-letras, sem-contorno-quadrado (suas); legenda-centro-uma-linha |

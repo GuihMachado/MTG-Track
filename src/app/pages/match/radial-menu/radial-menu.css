@@ -262,6 +262,12 @@
   stroke-width: 2;
 }
 
+/* Pacote Mesa: anel mais grosso, lido de longe. */
+:host(.leitura):host-context([data-input='keyboard']) .slice:focus-visible,
+:host(.leitura):host-context([data-input='keyboard']) .center:focus-visible circle {
+  stroke-width: 2.5;
+}
+
 /* Pacote Mesa: a fatia e o centro afundam enquanto o dedo está neles. */
 :host(.leitura) .slice:active,
 :host(.leitura) .center:active {
@@ -278,7 +284,10 @@
   fill: rgb(255 255 255 / 0.2);
 }
 
-.center:focus-visible {
+/* Nunca o contorno quadrado do navegador (pedido de Guilherme, 2026-12-08):
+   o anel de teclado é o traço (stroke) acima, nunca outline. */
+.slice:focus,
+.center:focus {
   outline: none;
 }
 
@@ -408,6 +417,8 @@
   font-size: 13.4px;
   letter-spacing: 0;
   text-transform: none;
+  /* Mais clara que o cinza de apoio: a legenda do centro é lida de longe. */
+  fill: color-mix(in oklab, var(--foreground) 70%, var(--foreground-muted));
 }
 
 @media (prefers-reduced-motion: reduce) {
