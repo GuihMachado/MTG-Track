@@ -113,6 +113,10 @@
         Criar conta
       </a>
     }
-    <span class="signature font-data text-[10px]">uso pessoal · sem anúncios</span>
+    @if (entrada.ligada()) {
+      <span class="signature font-data text-[12px]">grátis · sem anúncios</span>
+    } @else {
+      <span class="signature font-data text-[10px]">uso pessoal · sem anúncios</span>
+    }
   </footer>
 </div>

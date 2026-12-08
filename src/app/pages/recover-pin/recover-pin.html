@@ -9,7 +9,7 @@
     <span class="label-caps">Recuperar acesso</span>
     <h1 class="mt-1.5 text-[26px] leading-[1.1] font-bold tracking-[-0.02em]">Esqueci meu PIN</h1>
     <p class="mt-[7px] text-[13.5px] leading-[1.5] text-pretty text-foreground-muted">
-      Mandamos um PIN temporário para o seu email. Com ele você entra e cria um novo.
+      Mandamos um PIN temporário para o seu <span class="whitespace-nowrap">{{ entrada.ligada() ? 'e-mail' : 'email' }}</span>. Com ele você entra e cria um novo.
       Quem tinha senha começa por aqui.
     </p>
   </header>

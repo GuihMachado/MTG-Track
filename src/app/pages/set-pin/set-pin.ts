@@ -124,7 +124,7 @@ export class SetPin {
         if (error instanceof HttpErrorResponse && error.status === 401) {
           this.session.clearPinSetup();
           this.notify.warning('O tempo para criar o PIN acabou.', {
-            description: 'Entre de novo com o PIN do email.',
+            description: `Entre de novo com o PIN do ${this.entrada.ligada() ? 'e-mail' : 'email'}.`,
           });
           this.router.navigate(['/']);
           return;

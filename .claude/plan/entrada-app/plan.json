@@ -93,6 +93,14 @@
       "decision": "Para a entrada abrir mais rápido: (1) Painel, Partidas, Ranking, Cartas, Coleção, Deck e Estatísticas passam a loadComponent, como as outras telas logadas já eram; (2) header e menu lateral entram com @defer (on immediate) dentro do @if que os mostra, com o respiro do header fora do bloco; (3) o provideCharts sai do app.config para o WinRateChart (hoje sem uso), levando o chart.js para fora do bundle inicial. Sem pré-carregamento das rotas.",
       "rationale": "A entrada baixava o app inteiro: bundle inicial 1,36 MB (324 kB transferidos) → 736 kB (169 kB). Nada visível muda (prints iguais pixel a pixel) e as telas logadas abrem sem erro; o primeiro toque numa tela logada pede um chunk pequeno, como Regras e Proxies já pediam.",
       "rejected": "PreloadAllModules (baixaria tudo na tela de entrada logo depois da carga); modulepreload de todos os chunks iniciais num passo pós-build (medido: sem ganho no LCP local, 3,2 s com e 3,3 s sem); pular a transição de tela da primeira navegação (sem ganho medido)."
+    },
+    {
+      "id": "e-mail-por-ternario-na-chave",
+      "scope": "fase5",
+      "source": "inferred",
+      "decision": "A troca de \"email\" por \"e-mail\" fica atrás da chave com um ternário no próprio lugar (`entrada.ligada() ? 'e-mail' : 'email'`, em templates dentro de <span class=\"whitespace-nowrap\">), não num dicionário de textos. A descrição do aviso de PIN recusado com a chave desligada continua \"email\" (é o caminho de hoje); com a chave ligada o texto vai para a linha, já com hífen.",
+      "rationale": "São sete lugares; o ternário se acha com um grep e some na remoção da chave. O nowrap evita a quebra \"e-/mail\" que apareceu no parágrafo do cadastro em 375 px.",
+      "rejected": "Hífen inseparável (U+2011): muda o texto copiado e a busca; dicionário de textos para uma palavra."
     }
   ],
   "phases": [
@@ -146,11 +154,11 @@
       "id": "fase5",
       "title": "Textos",
       "file": "fase05-textos.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
-        { "id": "C5.1", "criterion": "Assinatura \"grátis · sem anúncios\" em 12px e exemplo \"Como te chamam na mesa\" no cadastro", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Chave ligada, 375x812: / com a assinatura e font-size computado 12px; /register com o placeholder novo; prints pr/images/app-login.png e app-cadastro.png comparados com os rascunhos", "met": false, "evidence": "" },
-        { "id": "C5.2", "criterion": "O texto visível do app escreve \"E-mail\"/\"e-mail\" com hífen", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Varredura dos templates e das strings de TS mostradas à pessoa (grep por \\bE?email\\b fora de atributos, tipos, nomes de campo e chaves): lista vazia com a chave ligada; o Perfil mostra \"E-mail\" no rótulo e \"Digite um e-mail válido.\"", "met": false, "evidence": "" },
-        { "id": "C5.3", "criterion": "Com a chave desligada, os textos ficam como hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "?entrada=antiga: \"uso pessoal · sem anúncios\" em 10px, \"Machadao\", Perfil com \"Email\"", "met": false, "evidence": "" }
+        { "id": "C5.1", "criterion": "Assinatura \"grátis · sem anúncios\" em 12px e exemplo \"Como te chamam na mesa\" no cadastro", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Chave ligada, 375x812: / com a assinatura e font-size computado 12px; /register com o placeholder novo; prints pr/images/app-login.png e app-cadastro.png comparados com os rascunhos", "met": true, "evidence": "Dev server, ?entrada=nova, 375x812: / mostra span.signature \"grátis · sem anúncios\" com getComputedStyle fontSize 12px; /register com placeholder \"Como te chamam na mesa\". Prints pr/images/app-login.png e app-cadastro.png (e os de erro refeitos com os textos finais). Veredito do sub-agent de contexto limpo: os quatro prints APROVADOS (assinatura ~12 px pela largura, placeholder, \"e-mail\" com hífen, linha de erro); diferenças fora da tabela Textos (assinatura no rodapé do cadastro, outra frase de ajuda do e-mail) → resíduo R5." },
+        { "id": "C5.2", "criterion": "O texto visível do app escreve \"E-mail\"/\"e-mail\" com hífen", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Varredura dos templates e das strings de TS mostradas à pessoa (grep por \\bE?email\\b fora de atributos, tipos, nomes de campo e chaves): lista vazia com a chave ligada; o Perfil mostra \"E-mail\" no rótulo e \"Digite um e-mail válido.\"", "met": true, "evidence": "Varredura (grep por \\b[Ee]mail\\b nos templates de src/app e libs, fora de type/inputmode/autocomplete/id/for/formControlName/controles e dos ternários da chave; e nas strings de TS fora de specs, comentários e chaves): templates vazia; TS só sobra a descrição do aviso do login com a chave desligada (login.ts, caminho de hoje). Perfil com a chave ligada: rótulo \"E-mail\", subtítulo \"Como a mesa te vê: nome, e-mail e ícone.\" e, com valor inválido, \"Digite um e-mail válido.\". Cadastro: \"…para o seu e-mail…\" e \"Use um e-mail que você abre.\" sem quebrar no hífen. Mensagens da API com \"Email\" ficam fora (resíduo R4)." },
+        { "id": "C5.3", "criterion": "Com a chave desligada, os textos ficam como hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "?entrada=antiga: \"uso pessoal · sem anúncios\" em 10px, \"Machadao\", Perfil com \"Email\"", "met": true, "evidence": "?entrada=antiga (localStorage \"antiga\", <html class=\"dark\">): / com \"uso pessoal · sem anúncios\" em 10px; /register com placeholder \"Machadao\"; Perfil com rótulo \"Email\" e \"Como a mesa te vê: nome, email e ícone.\"." }
       ]
     },
     {
@@ -236,6 +244,26 @@
       "issue": "O rascunho scr-cadastro mostra uma segunda linha de ajuda (\"Tente de novo em instantes.\") sob o erro do cadastro; a tabela Textos de docs/ux/entrada-app.md não lista ajuda para o cadastro, então a linha saiu só com o título \"Não foi possível concluir o cadastro.\".",
       "evidence": "Veredito do sub-agent de contexto limpo sobre pr/images/app-cadastro-erro.png: APROVADO, com essa diferença apontada como menor.",
       "proposal": "Guilherme decide se o cadastro (e Recuperar PIN / Criar PIN) ganha a ajuda \"Tente de novo em instantes.\" nas falhas sem resposta; se sim, é um help opcional no app-form-error, uma linha por tela.",
+      "escalatedTo": "H.2",
+      "status": "open"
+    },
+    {
+      "id": "R4",
+      "phase": "fase5",
+      "criterion": "C5.2",
+      "issue": "A API (MTG, fora deste pacote) ainda escreve \"Email\"/\"email\" em mensagens que podem chegar à linha de erro: \"Email inválido.\" (400), \"Este email já está cadastrado.\" (409, o cadastro já trata no campo), \"Conta criada. Enviamos um PIN para o seu email.\" e \"Se houver uma conta com esse email…\" (respostas de sucesso, não mostradas hoje). O 401 do login o front sobrescreve com \"E-mail ou PIN inválidos.\".",
+      "evidence": "grep em MTG/src: user-repository.ts:63,70; auth-service.ts:29,75,78,93,165; mail-service.ts:32-33 (texto do e-mail enviado).",
+      "proposal": "Trocar os textos na API num commit pequeno do MTG (sem SQL), fora deste plano, ou aceitar como está.",
+      "escalatedTo": "H.2",
+      "status": "open"
+    },
+    {
+      "id": "R5",
+      "phase": "fase5",
+      "criterion": "C5.1",
+      "issue": "Duas diferenças do Criar conta em relação ao rascunho scr-cadastro, fora da tabela Textos: (1) o rascunho põe a assinatura \"grátis · sem anúncios\" também no rodapé do cadastro, que hoje não tem assinatura; (2) o rascunho diz \"O PIN chega neste e-mail.\" na ajuda do campo, e o app diz \"É para ele que o PIN vai. Use um e-mail que você abre.\".",
+      "evidence": "Veredito do sub-agent de contexto limpo sobre pr/images/app-cadastro.png e app-cadastro-erro.png: APROVADO nos pontos pedidos, com essas duas diferenças apontadas.",
+      "proposal": "Guilherme decide se o cadastro ganha a assinatura e se a ajuda do e-mail muda; o desenho (entrada-app.md) só pede a assinatura no Entrar.",
       "escalatedTo": "H.2",
       "status": "open"
     }

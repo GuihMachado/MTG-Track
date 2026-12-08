@@ -11,6 +11,7 @@ import { PlaygroupApiService } from '../../services/playgroup-api.service';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { playgroupMark } from '../../shared/playgroup/playgroup-choice';
 import { NotificationService } from '../../shared/notification/notification.service';
+import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 
 type State = 'loading' | 'invalid' | 'signed-in' | 'signed-out';
 
@@ -38,6 +39,8 @@ export class Invite implements OnInit {
   private api = inject(PlaygroupApiService);
   private playgroups = inject(PlaygroupService);
   private notify = inject(NotificationService);
+  /** Chave entradaApp: "e-mail" com hífen nos textos (docs/ux/entrada-app.md, Textos). */
+  protected entrada = inject(EntradaAppFlag);
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 

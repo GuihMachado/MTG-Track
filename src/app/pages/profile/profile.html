@@ -4,7 +4,7 @@
     <div>
       <h1 class="title-screen">Meu perfil</h1>
       <p class="mt-0.5 text-[13px] text-foreground-subtle">
-        Como a mesa te vê: nome, email e ícone.
+        Como a mesa te vê: nome, <span class="whitespace-nowrap">{{ entrada.ligada() ? 'e-mail' : 'email' }}</span> e ícone.
       </p>
     </div>
   </div>
@@ -85,11 +85,11 @@
         </div>
 
         <div class="grid gap-1.5">
-          <label hlmLabel for="profile-email">Email</label>
+          <label hlmLabel for="profile-email">{{ entrada.ligada() ? 'E-mail' : 'Email' }}</label>
           <input hlmInput id="profile-email" class="w-full" type="email" formControlName="email"
                  autocomplete="email" placeholder="voce@exemplo.com" />
           @if (form.get('email')?.touched && form.get('email')?.invalid) {
-            <p class="text-xs text-danger">Digite um email válido.</p>
+            <p class="text-xs text-danger">Digite um <span class="whitespace-nowrap">{{ entrada.ligada() ? 'e-mail' : 'email' }}</span> válido.</p>
           }
         </div>
       </div>

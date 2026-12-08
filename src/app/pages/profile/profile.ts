@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { BackButton } from '../../shared/back-button/back-button';
 import { ChangePinSheet } from './change-pin-sheet/change-pin-sheet';
 import { NotificationService } from '../../shared/notification/notification.service';
+import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 import { ProfileService } from '../../shared/profile/profile.service';
 import { UserService } from '../../services/user-service';
 import { readSquareImage } from './avatar-image';
@@ -44,6 +45,8 @@ export class Profile implements OnInit {
   private platformId = inject(PLATFORM_ID);
   private userService = inject(UserService);
   private notify = inject(NotificationService);
+  /** Chave entradaApp: "e-mail" com hífen nos textos (docs/ux/entrada-app.md, Textos). */
+  protected entrada = inject(EntradaAppFlag);
   protected profileService = inject(ProfileService);
 
   protected form: FormGroup;
@@ -138,7 +141,7 @@ export class Profile implements OnInit {
   protected save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notify.warning('Confira o nome e o email antes de salvar.');
+      this.notify.warning(`Confira o nome e o ${this.entrada.ligada() ? 'e-mail' : 'email'} antes de salvar.`);
       return;
     }
     if (this.saving() || !this.dirty) return;
