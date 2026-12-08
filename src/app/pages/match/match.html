@@ -22,7 +22,6 @@
       [turn]="turn()"
       [unsaved]="saveStatus().failed"
       [winnerId]="crownedSeatId()"
-      [commanderHits]="commanderHits()"
       (lifeChange)="onLifeChange($event)"
       (counterChange)="onCounterChange($event)"
       (commanderChange)="onSeatCommander($event)"
@@ -55,11 +54,10 @@
   [open]="menuOpen()"
   [seats]="menuSeats()"
   [startedAt]="startedAt()"
-  [startingLife]="startingLifeValue()"
   [turn]="turn()"
   [save]="saveStatus()"
   [diceResult]="diceResult()"
-  (command)="onCommand($event, endDialog)"
+  (command)="onCommand($event)"
   (closed)="closeMenu()" />
 
 <!-- As duas mesas divergem: a salva no servidor e a deste celular. Mostra as
@@ -88,13 +86,13 @@
   </section>
 }
 
-<!-- Encerrando (mesa nova): painel pequeno no centro, que deixa à mostra o
+<!-- Encerrando: painel pequeno no centro, que deixa à mostra o
      "Venceu?" de cada assento. Some enquanto um assento confirma. -->
 @if (ending(); as end) {
   <p class="sr-only" aria-live="assertive">Escolha o vencedor. Toque no assento de quem venceu, ou feche sem vencedor</p>
   @if (end.noWinner) {
     <div class="restore-veil" aria-hidden="true" (click)="askNoWinner(false)"></div>
-    <section class="restore plate-high" role="alertdialog" aria-modal="true" [appMesaTrap]="mesa.ligada()"
+    <section class="restore plate-high" role="alertdialog" aria-modal="true" appMesaTrap
              aria-labelledby="no-winner-title" aria-describedby="no-winner-desc">
       <h2 id="no-winner-title" class="text-[17px] font-semibold">Fechar sem vencedor?</h2>
       <p id="no-winner-desc" class="mt-1.5 text-[13px] leading-snug text-foreground-muted">A partida é descartada: não fica no histórico nem conta para o ranking.</p>
@@ -113,7 +111,7 @@
 
 @if (restartAsk(); as ask) {
   <div class="restore-veil" aria-hidden="true" (click)="!restarting() && resolveRestart(false)"></div>
-  <section class="restore plate-high" role="alertdialog" aria-modal="true" [appMesaTrap]="mesa.ligada()"
+  <section class="restore plate-high" role="alertdialog" aria-modal="true" appMesaTrap
            aria-labelledby="restart-title" aria-describedby="restart-desc">
     <h2 id="restart-title" class="text-[17px] font-semibold">{{ ask.title }}</h2>
     <p id="restart-desc" class="mt-1.5 text-[13px] leading-snug text-foreground-muted">{{ ask.body }}</p>
@@ -126,7 +124,7 @@
 @if (gesturesOpen()) {
   <div class="restore-veil" aria-hidden="true" (click)="closeGestures()"></div>
   <section class="restore gestures plate-high" role="dialog" aria-modal="true" aria-labelledby="gestures-title"
-           [appMesaTrap]="mesa.ligada()">
+           appMesaTrap>
     <h2 id="gestures-title" class="text-[17px] font-semibold">{{ gesturesTitle }}</h2>
     <ul class="gestures-list">
       @for (line of gestureLines; track line.key) {
@@ -151,48 +149,3 @@
   </div>
 }
 
-<hlm-dialog #endDialog>
-  <hlm-dialog-content class="sm:max-w-md" *brnDialogContent="let ctx">
-    <hlm-dialog-header>
-      <h3 hlmDialogTitle class="title-section">Encerrar partida</h3>
-      <p hlmDialogDescription>
-        Selecione o vencedor. A vida atual de cada jogador é mostrada como referência.
-      </p>
-    </hlm-dialog-header>
-
-    <hlm-radio-group class="my-2" [value]="selectedWinnerId()" (valueChange)="onWinnerChange($event)">
-      @for (player of playersByLife(); track player.userId) {
-        <label class="flex items-center justify-between rounded-lg border border-border bg-surface-2 px-4 py-3 cursor-pointer hover:border-primary transition-colors"
-               [class.border-primary]="selectedWinnerId() === player.userId">
-          <hlm-radio [value]="player.userId">
-            <hlm-radio-indicator indicator />
-            <span class="ml-2 font-semibold">{{ player.name }}</span>
-          </hlm-radio>
-          <span class="text-foreground-muted font-data text-sm flex items-center gap-1">
-            {{ player.life }} de vida
-            @if (player.poison > 0) {
-              <span class="flex items-center gap-0.5" [class.text-danger]="player.poison >= 10">
-                ·
-                <ng-icon hlm size="xs" name="mtgPoison" />
-                {{ player.poison }}
-              </span>
-            }
-          </span>
-        </label>
-      }
-    </hlm-radio-group>
-
-    <hlm-dialog-footer class="gap-2">
-      <button hlmBtn variant="outline" type="button"
-              [disabled]="finishing()"
-              (click)="ctx.close()">
-        Cancelar
-      </button>
-      <button hlmBtn type="button"
-              [disabled]="finishing() || selectedWinnerId() === null"
-              (click)="confirmFinish(endDialog)">
-        {{ finishing() ? 'Encerrando...' : 'Encerrar Partida' }}
-      </button>
-    </hlm-dialog-footer>
-  </hlm-dialog-content>
-</hlm-dialog>

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { TapClassifier } from './tap-gesture';
-import { MesaAssentoFlag } from '../../mesa-assento.flag';
 
 /**
  * Moeda do centro da mesa. Um toque abre a rosca de comandos (depois da
@@ -15,7 +14,7 @@ import { MesaAssentoFlag } from '../../mesa-assento.flag';
   standalone: true,
   template: `
     <button type="button" class="hub" (click)="tap.tap()"
-            [attr.tabindex]="mesa.ligada() && asleep() ? -1 : null"
+            [attr.tabindex]="asleep() ? -1 : null"
             [attr.aria-label]="'Turno ' + turn() + '. Toque para os comandos da mesa, toque duplo para passar o turno'">
       <span class="hub-halo" aria-hidden="true"></span>
       <!-- Um nó novo a cada turno: animação CSS toca de novo quando o
@@ -38,11 +37,9 @@ import { MesaAssentoFlag } from '../../mesa-assento.flag';
   `,
   styleUrl: './table-hub.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.leitura]': 'mesa.ligada()' },
+  host: { class: 'leitura' },
 })
 export class TableHub {
-  /** Mesa nova: com ela vale o pacote Mesa (classe .leitura). */
-  protected mesa = inject(MesaAssentoFlag);
   turn = input(1);
   /** Salvamento falhou (sem rede): ponto discreto na borda da moeda. */
   unsaved = input(false);

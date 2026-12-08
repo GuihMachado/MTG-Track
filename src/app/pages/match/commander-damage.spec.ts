@@ -3,8 +3,6 @@ import {
   applyCommanderDamage,
   CommanderDamage,
   COMMANDER_LETHAL,
-  damageChips,
-  damageLevel,
   isCommanderLethal,
   normalizeCommanderDamage,
   sameCommanderDamage,
@@ -40,19 +38,6 @@ describe('commander-damage', () => {
     expect(isCommanderLethal({ 2: 10, 3: 12 })).toBe(false);
     expect(isCommanderLethal({ 2: COMMANDER_LETHAL })).toBe(true);
     expect(isCommanderLethal(undefined)).toBe(false);
-  });
-
-  it('níveis do chip: aviso a partir de 15, letal em 21', () => {
-    expect(damageLevel(14)).toBe('ok');
-    expect(damageLevel(15)).toBe('warn');
-    expect(damageLevel(21)).toBe('lethal');
-  });
-
-  it('um chip por fonte, do maior para o menor', () => {
-    expect(damageChips({ 2: 4, 3: 17 })).toEqual([
-      { sourceId: 3, value: 17, level: 'warn' },
-      { sourceId: 2, value: 4, level: 'ok' },
-    ]);
   });
 
   it('compara dano com chave número ou string, ignorando zeros', () => {

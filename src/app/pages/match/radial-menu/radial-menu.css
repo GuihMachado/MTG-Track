@@ -195,7 +195,6 @@
   filter: drop-shadow(0 10px 16px rgb(var(--slice-rgb) / 0.55));
 }
 
-:host(:not(.leitura)) .glowing .slice:focus-visible,
 :host-context([data-input='keyboard']) .glowing .slice:focus-visible {
   filter: drop-shadow(0 12px 22px rgb(var(--slice-rgb) / 0.85));
 }
@@ -206,7 +205,6 @@
   }
 }
 
-:host(:not(.leitura)) .slice:focus-visible,
 :host-context([data-input='keyboard']) .slice:focus-visible {
   fill: color-mix(in oklab, var(--surface-plate-top), white 10%);
   outline: none;
@@ -219,7 +217,6 @@
   }
 }
 
-:host(:not(.leitura)) .slice.danger:focus-visible,
 :host-context([data-input='keyboard']) .slice.danger:focus-visible {
   fill: color-mix(in oklab, var(--danger) 35%, var(--surface-plate-top));
 }
@@ -235,7 +232,6 @@
   fill: color-mix(in oklab, rgb(var(--slice-rgb)) 24%, var(--surface-plate-top));
 }
 
-:host(:not(.leitura)) .slice.tinted:focus-visible,
 :host-context([data-input='keyboard']) .slice.tinted:focus-visible {
   fill: color-mix(in oklab, rgb(var(--slice-rgb)) 38%, var(--surface-plate-top));
 }
@@ -243,16 +239,6 @@
 @media (hover: hover) and (pointer: fine) {
   .slice.tinted:hover {
     fill: color-mix(in oklab, rgb(var(--slice-rgb)) 38%, var(--surface-plate-top));
-  }
-}
-
-/* Teclado ganha anel; o toque (Android segurando o dedo) não. No pacote
-   Mesa quem decide é a marca de teclado, e não o tipo de ponteiro. */
-@media (pointer: fine) {
-  :host(:not(.leitura)) .slice:focus-visible,
-  :host(:not(.leitura)) .center:focus-visible circle {
-    stroke: var(--ring);
-    stroke-width: 2;
   }
 }
 

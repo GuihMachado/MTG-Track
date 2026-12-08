@@ -148,194 +148,6 @@
   );
 }
 
-/* O conteúdo gira junto: o jogador lê o próprio número na horizontal. */
-.content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  z-index: 1;
-  pointer-events: none;
-  /* A placa é container de medida: o conteúdo pode ocupar quase todo o eixo
-     em que ele corre — a largura da célula, ou a altura quando o assento está
-     girado ±90°. Com teto em vmin, a fileira de chips quebrava em duas linhas
-     e empurrava o nome para fora da placa. */
-  max-width: 92cqw;
-}
-
-/* A rotação vem depois do layout: sem largura própria, o conteúdo seria
-   diagramado na largura da célula (a dimensão curta) e só depois deitado. */
-.seat.turned .content {
-  flex: none;
-  width: max-content;
-  max-width: 92cqh;
-}
-
-.name {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: max(10px, calc(var(--life-fit) * 0.1));
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
-}
-
-/* Rótulo do contador ativo quando não é a vida (ícone + nome). */
-.mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.mode-icon {
-  width: 0.85rem;
-  height: 0.85rem;
-  flex: none;
-}
-
-/* Âncora do delta flutuante: ele vive na folga lateral do numeral,
-   sem cobrir nome, número ou chips. */
-.life-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* --life-fit (ver .seat): nome, chips e delta são frações dele e crescem ou
-   encolhem junto com o numeral, com piso legível. */
-.life {
-  font-size: var(--life-fit);
-  font-family: var(--font-numeral);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--seat-ink);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6), 0 0 26px rgb(var(--mana-rgb) / var(--glow-a));
-  transition: color 240ms ease-out, text-shadow 240ms ease-out;
-}
-
-/* Letal e vida baixa acendem igual: âmbar de alerta no numeral. */
-.life.lethal,
-.seat.low .life {
-  color: #ffe9c4;
-  text-shadow: 0 0 28px rgba(245, 180, 84, 0.7);
-}
-
-.life.out-life {
-  color: #4a3550;
-  text-shadow: none;
-}
-
-/* Pip de cor + contadores na mesma linha. */
-.chips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35em;
-  max-width: 100%;
-  font-size: max(11px, calc(var(--life-fit) * 0.13));
-}
-
-/* Ponto na cor da mana com glow + letra: é o que identifica o assento agora
-   que a cor virou luz, e o que separa dois jogadores da mesma cor. */
-.color-pip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.color-pip .dot {
-  width: 0.65em;
-  height: 0.65em;
-  border-radius: 50%;
-  background: rgb(var(--mana-rgb));
-  box-shadow: 0 0 8px rgb(var(--mana-rgb) / 0.9);
-}
-
-.chip {
-  pointer-events: auto;
-  z-index: 3;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.22rem;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 1em;
-  font-weight: 700;
-  line-height: 1;
-  padding: 0.3em 0.55em;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.75);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.chip.lethal {
-  color: var(--warning);
-  background: rgba(245, 180, 84, 0.14);
-  border-color: rgba(245, 180, 84, 0.4);
-}
-
-/* Dano de comandante: o ponto é a cor do assento que bateu. */
-.src-dot {
-  width: 0.55em;
-  height: 0.55em;
-  border-radius: 50%;
-  background: rgb(var(--src-rgb));
-  box-shadow: 0 0 6px rgb(var(--src-rgb) / 0.9);
-}
-
-:host(:not(.leitura)) .chip:focus-visible,
-:host-context([data-input='keyboard']) .chip:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 1px;
-}
-
-.chip-icon {
-  width: 1.05em;
-  height: 1.05em;
-  flex: none;
-}
-
-.out-label {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--danger);
-}
-
-.arrange-hint {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
 .tap {
   position: absolute;
   z-index: 2;
@@ -356,52 +168,9 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
-:host(:not(.leitura)) .tap:focus-visible,
 :host-context([data-input='keyboard']) .tap:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -4px;
-}
-
-/* Tela de toque: segurar o dedo faz o Android casar :focus-visible, e o
-   anel virava um quadrado na zona inteira. O anel fica para o teclado. */
-@media (pointer: coarse) {
-  :host(:not(.leitura)) .tap:focus-visible,
-  :host(:not(.leitura)) .chip:focus-visible {
-    outline: none;
-  }
-}
-
-/* Zonas de toque: metade da placa cada, o sinal encostado na borda. */
-.zone-top,
-.zone-bottom {
-  height: 50%;
-  justify-content: center;
-}
-
-.zone-left,
-.zone-right {
-  width: 50%;
-  align-items: center;
-}
-
-.zone-top {
-  inset: 0 0 auto 0;
-  align-items: flex-start;
-}
-
-.zone-bottom {
-  inset: auto 0 0 0;
-  align-items: flex-end;
-}
-
-.zone-left {
-  inset: 0 auto 0 0;
-  justify-content: flex-start;
-}
-
-.zone-right {
-  inset: 0 0 0 auto;
-  justify-content: flex-end;
 }
 
 .zone-full {
@@ -463,32 +232,6 @@
   }
 }
 
-/* O rótulo FORA chega depois do pulso, não junto: primeiro o golpe, depois o
-   letreiro. */
-.seat.out .out-label {
-  animation: fora-in 320ms ease-out 180ms both;
-}
-
-@keyframes fora-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-/* O numeral do eliminado encolhe um fio, para o assento não competir com quem
-   ainda está na mesa. */
-.seat.out .life {
-  scale: 0.94;
-  color: #4a3550;
-  text-shadow: none;
-  transition: color 240ms ease-out, text-shadow 240ms ease-out, scale 240ms ease-out;
-}
-
-.seat.out .name {
-  color: rgba(255, 255, 255, 0.28);
-}
-
 .seat.picked,
 .seat.winner {
   box-shadow: 0 0 30px -6px rgba(230, 199, 127, 0.7);
@@ -537,7 +280,6 @@
   /* Sem movimento, a eliminação ainda precisa se anunciar: o estado final já
      é diferente (placa apagada, rótulo FORA), então basta não animar. */
   .seat.out,
-  .seat.out .out-label,
   .seat.winner {
     animation: none;
   }

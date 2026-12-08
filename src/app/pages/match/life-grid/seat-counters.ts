@@ -33,9 +33,6 @@ export const SEAT_COUNTER_DEFS: Record<SeatCounterKind, SeatCounterDef> = {
   rad: COUNTER_DEFS.rad,
 };
 
-/** Deslize mínimo, em px, para valer como troca de contador (e não toque). */
-export const SWIPE_THRESHOLD = 36;
-
 /** Próximo contador no ciclo; step +1 = deslizou "para baixo" do jogador. */
 export function cycleCounter(kind: SeatCounterKind, step: 1 | -1): SeatCounterKind {
   const index = SEAT_COUNTER_ORDER.indexOf(kind);

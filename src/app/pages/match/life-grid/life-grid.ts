@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, output, signal, untracked } from '@angular/core';
-import { MesaAssentoFlag } from '../mesa-assento.flag';
-import { NgClass } from '@angular/common';
 import { SeatColorCode, SeatPaint, paintSeats, seatPaint } from '../seat-colors';
-import { SeatSlot, TapZone, gridRows, HubSide, hubSide, lifeFontSize, seatSlots } from './grid-layout';
+import { SeatSlot, gridRows, HubSide, hubSide, lifeFontSize, seatSlots } from './grid-layout';
 import { TableHub } from './table-hub/table-hub';
 import { CounterMap, CounterType } from '../counters';
-import { CommanderDamage, DamageLevel, damageChips, isCommanderLethal } from '../commander-damage';
+import { CommanderDamage, isCommanderLethal } from '../commander-damage';
 import { MTG_ICON_PATHS, MTG_ICON_VIEWBOX } from '../../../shared/icons/mtg-icons';
 import { commanderArtUrl } from '../../../shared/match-utils';
 import {
@@ -24,14 +22,7 @@ import { applyCommanderDamage, COMMANDER_LETHAL } from '../commander-damage';
 import { GestureOutput, HOLD_STEP, sideOf } from './seat-gesture';
 import { commanderSources, flooredDelta, isCommanderMode, nextMode, SeatIdleTimers, SeatMode, SeatPointers, sameMode } from './seat-mode';
 import { outCause, outReasonLabel, shortName } from './seat-out';
-import {
-  cycleCounter,
-  SEAT_COUNTER_DEFS,
-  SEAT_COUNTER_ORDER,
-  SeatCounterKind,
-  SWIPE_THRESHOLD,
-  swipeTowardPlayer,
-} from './seat-counters';
+import { SEAT_COUNTER_DEFS, SEAT_COUNTER_ORDER, SeatCounterKind } from './seat-counters';
 
 export interface SeatPlayer {
   id: number;
@@ -61,35 +52,11 @@ interface SeatBadge {
   lethal: boolean;
 }
 
-/** Um chip por comandante que já bateu neste assento, na cor do assento de origem. */
-interface CommanderChip {
-  sourceId: number;
-  value: number;
-  level: DamageLevel;
-  /** Canais RGB do assento de origem — o chip responde "quanto o Krenko já me deu?". */
-  rgb: string;
-  label: string;
-}
-
 interface SeatVM {
   player: SeatPlayer;
   slot: SeatSlot;
-  transform: string;
   /** Camada de luz da cor do assento (halo, borda, sombra, glow, numeral). */
   paint: SeatPaint;
-  /** Letra da cor — sempre visível: é o que separa dois assentos da mesma cor. */
-  pip: string;
-  /** Contador ativo do assento (vida por padrão; deslize troca). */
-  kind: SeatCounterKind;
-  kindIconPath: string;
-  kindLabel: string;
-  /** Valor do contador ativo, exibido no numeral grande. */
-  value: number;
-  /** Resumo dos outros contadores com valor (vida sempre entra quando não é a ativa). */
-  badges: SeatBadge[];
-  commanderChips: CommanderChip[];
-  lifeMode: boolean;
-  lethal: boolean;
   low: boolean;
   out: boolean;
   /** art_crop do comandante; null quando não há comandante ou a arte falhou. */
@@ -100,11 +67,11 @@ interface SeatVM {
   quarterTurn: boolean;
   /** Onde a ficha do centro encosta no cabeçalho (mesa nova). */
   hub: HubSide;
-  /** Mesa centrada no assento (chave ligada); null com a chave desligada. */
-  nova: NovaSeat | null;
+  /** O que o assento mostra e anuncia. */
+  nova: NovaSeat;
 }
 
-/** O que o assento da mesa nova mostra e anuncia. */
+/** O que o assento mostra e anuncia. */
 interface NovaSeat {
   mode: SeatMode;
   /** Chave do modo para a variação: 'life', 'poison', 'cmd:3'. */
@@ -134,12 +101,6 @@ interface NovaSeat {
   badges: SeatBadge[];
 }
 
-interface SwipeStart {
-  seatId: number;
-  x: number;
-  y: number;
-}
-
 /**
  * Mesa de vidas em grade (2 colunas, 1–6 jogadores). Cada jogador lê o próprio
  * número na horizontal, girado para a lateral em que está sentado. Deslizar na
@@ -148,14 +109,13 @@ interface SwipeStart {
 @Component({
   selector: 'app-life-grid',
   standalone: true,
-  imports: [NgClass, TableHub],
+  imports: [TableHub],
   templateUrl: './life-grid.html',
   styleUrls: ['./life-grid.css', './float-deltas.css', './seat-nova.css', './seat-leitura.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.data-mesa]': "mesa.ligada() ? 'nova' : 'antiga'", '[class.leitura]': 'mesa.ligada()' },
+  host: { class: 'leitura' },
 })
 export class LifeGrid implements OnDestroy {
-  protected mesa = inject(MesaAssentoFlag);
   players = input.required<SeatPlayer[]>();
   /** Modo de troca de assentos: as zonas de vida dão lugar ao toque de seleção. */
   arranging = input(false);
@@ -167,24 +127,17 @@ export class LifeGrid implements OnDestroy {
   unsaved = input(false);
   /** Vencedor recém-confirmado: a mesa acende o assento dele antes de sair. */
   winnerId = input<number | null>(null);
-  /**
-   * Golpes de comandante lançados pela rosca, entregues quando ela fecha (com
-   * ela aberta o véu cobre a mesa e o aviso passaria sem ser visto). `seq`
-   * muda a cada entrega, então o mesmo golpe repetido também acende.
-   */
-  commanderHits = input<CommanderHitBatch | null>(null);
-
   lifeChange = output<{ id: number; delta: number }>();
   counterChange = output<{ id: number; kind: 'poison' | CounterType; delta: number }>();
   menu = output<void>();
   turnPass = output<void>();
   pick = output<number>();
-  /** Mesa nova: ±N de dano do comandante `sourceId` em `victimId` (o dano sai da vida). */
+  /** ±N de dano do comandante `sourceId` em `victimId` (o dano sai da vida). */
   commanderChange = output<{ victimId: number; sourceId: number; delta: number }>();
-  /** Mesa nova: "Voltar ao jogo" no assento fora. */
+  /** "Voltar ao jogo" no assento fora. */
   revive = output<number>();
   /**
-   * Mesa nova, encerrando: a mesa escurece e cada assento no jogo pergunta
+   * Encerrando: a mesa escurece e cada assento no jogo pergunta
    * "Venceu?". `picked` é o assento com a confirmação aberta; `sending` trava
    * o segundo toque enquanto o servidor responde.
    */
@@ -194,18 +147,15 @@ export class LifeGrid implements OnDestroy {
   /** "Confirmar vitória" no assento escolhido. */
   endConfirm = output<number>();
 
-  /** Mesa nova: modo de cada assento (ausente = vida). Um modo aberto não sobrevive à recarga. */
+  /** Modo de cada assento (ausente = vida). Um modo aberto não sobrevive à recarga. */
   private seatModes = signal<Record<number, SeatMode>>({});
-  /** Mesa nova: região viva do leitor de tela. */
+  /** Região viva do leitor de tela. */
   protected announcement = signal('');
   /** Assento que deu o tranco (deslize de lado sem comandante de origem, contador no 0). */
   protected bumped = signal<number | null>(null);
   private bumpTimer: ReturnType<typeof setTimeout> | null = null;
   private pointers = new SeatPointers((seatId, out) => this.onGesture(seatId, out));
   private idle = new SeatIdleTimers(seatId => this.backToLife(seatId));
-
-  /** Contador ativo por assento; ausente = vida. Estado só de apresentação. */
-  private modes = signal<Record<number, SeatCounterKind>>({});
 
   /** Deltas flutuantes agregados (§2.1), ancorados ao lado do numeral. */
   protected floats = signal<LifeFloat[]>([]);
@@ -227,26 +177,8 @@ export class LifeGrid implements OnDestroy {
    */
   private artFailed = signal<ReadonlySet<number>>(new Set());
 
-  private swipeStart: SwipeStart | null = null;
-  /** Um deslize consome o clique que o navegador dispara logo depois. */
-  private swallowTapSeatId: number | null = null;
-
   protected readonly iconViewBox = MTG_ICON_VIEWBOX;
   protected readonly swordPath = MTG_ICON_PATHS.commander;
-
-  constructor() {
-    // Cada entrega vira dois avisos: o golpe em quem levou e em quem bateu.
-    effect(() => {
-      const batch = this.commanderHits();
-      if (!batch) return;
-      untracked(() => {
-        for (const hit of batch.hits) {
-          this.pushFloat(hit.victimId, -hit.amount, 'cmd-taken');
-          this.pushFloat(hit.sourceId, hit.amount, 'cmd-dealt');
-        }
-      });
-    });
-  }
 
   protected rowsTemplate = computed(() => `repeat(${gridRows(this.players().length)}, minmax(0, 1fr))`);
   protected lifeSize = computed(() => lifeFontSize(this.players().length));
@@ -266,10 +198,8 @@ export class LifeGrid implements OnDestroy {
     const players = this.players();
     const slots = seatSlots(players.length);
     const paints = paintSeats(players.map(p => p.seatColor));
-    const modes = this.modes();
     const artFailed = this.artFailed();
     const sources = new Map(players.map((p, i) => [p.id, { name: p.name, commander: p.commander, rgb: paints[i]!.rgb }]));
-    const nova = this.mesa.ligada();
     const seatModes = this.seatModes();
     const outFlags = players.map(p => ({ id: p.id, out: outCause(p) !== null }));
 
@@ -277,36 +207,18 @@ export class LifeGrid implements OnDestroy {
       const slot = slots[i]!;
       const paint = paints[i]!;
       const poison = player.poison ?? 0;
-      const kind = modes[player.id] ?? 'life';
-      const def = SEAT_COUNTER_DEFS[kind];
-      const value = this.counterValue(player, kind);
 
       return {
         player,
         slot,
-        transform: `rotate(${slot.rotation}deg)`,
         paint,
-        pip: player.seatColor,
-        kind,
-        kindIconPath: MTG_ICON_PATHS[def.icon],
-        kindLabel: def.label,
-        value,
-        badges: this.buildBadges(player, kind),
-        commanderChips: damageChips(player.commanderDamage).flatMap(chip => {
-          const source = sources.get(chip.sourceId);
-          if (!source) return [];
-          const who = source.commander || source.name;
-          return [{ ...chip, rgb: source.rgb, label: `${chip.value} de dano de comandante de ${who}` }];
-        }),
-        lifeMode: kind === 'life',
-        lethal: kind === 'poison' && poison >= POISON_LETHAL,
         low: player.life > 0 && player.life <= LIFE_ALERT,
         out: player.life <= 0 || poison >= POISON_LETHAL || isCommanderLethal(player.commanderDamage),
         artUrl: artFailed.has(player.id) ? null : commanderArtUrl(player.commander),
         artTransform: `translate(-50%, -50%) rotate(${slot.rotation}deg)`,
         quarterTurn: Math.abs(slot.rotation) === 90,
         hub: hubSide(slot, players.length),
-        nova: nova ? this.novaSeat(player, seatModes[player.id] ?? 'life', players, sources, outFlags) : null,
+        nova: this.novaSeat(player, seatModes[player.id] ?? 'life', players, sources, outFlags),
       };
     });
   });
@@ -325,62 +237,6 @@ export class LifeGrid implements OnDestroy {
     for (const timer of this.floatTimers.values()) clearTimeout(timer);
     this.floatTimers.clear();
   }
-
-  protected change(id: number, delta: number): void {
-    if (this.swallowTapSeatId === id) {
-      this.swallowTapSeatId = null;
-      return;
-    }
-
-    const kind = this.kindFor(id);
-    if (kind === 'life') {
-      this.lifeChange.emit({ id, delta });
-      this.pushFloat(id, delta);
-      return;
-    }
-
-    // Contadores têm piso 0: toque que não muda nada não emite nem anima.
-    const player = this.players().find(p => p.id === id);
-    if (!player) return;
-    const current = this.counterValue(player, kind);
-    const effective = flooredDelta(current, delta);
-    if (effective === 0) return;
-
-    this.counterChange.emit({ id, kind, delta });
-    this.pushFloat(id, effective);
-  }
-
-  protected setKind(id: number, kind: SeatCounterKind): void {
-    this.closeFloat(id);
-    this.modes.update(modes => ({ ...modes, [id]: kind }));
-  }
-
-  protected onPointerDown(event: PointerEvent, seat: SeatVM): void {
-    if (this.arranging()) return;
-    this.swipeStart = { seatId: seat.player.id, x: event.clientX, y: event.clientY };
-  }
-
-  protected onPointerUp(event: PointerEvent, seat: SeatVM): void {
-    const start = this.swipeStart;
-    this.swipeStart = null;
-    if (!start || start.seatId !== seat.player.id || this.arranging()) return;
-
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    const toward = swipeTowardPlayer(seat.slot.orientation, dx, dy);
-    const across = seat.slot.orientation === 'left' || seat.slot.orientation === 'right' ? dy : dx;
-
-    // Só vale como troca se o gesto for claramente no eixo do ciclo.
-    if (Math.abs(toward) < SWIPE_THRESHOLD || Math.abs(toward) < Math.abs(across)) return;
-
-    this.setKind(seat.player.id, cycleCounter(seat.kind, toward > 0 ? 1 : -1));
-    this.swallowTapSeatId = seat.player.id;
-    setTimeout(() => {
-      if (this.swallowTapSeatId === seat.player.id) this.swallowTapSeatId = null;
-    }, 300);
-  }
-
-  // ─── Mesa centrada no assento (chave ligada) ──────────────────────────────
 
   private novaSeat(
     player: SeatPlayer,
@@ -467,7 +323,7 @@ export class LifeGrid implements OnDestroy {
   }
 
   protected onSeatPointerDown(event: PointerEvent, seat: SeatVM): void {
-    if (this.arranging() || this.ending() || !seat.nova) return;
+    if (this.arranging() || this.ending()) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const el = event.currentTarget as HTMLElement;
     // Captura: o deslize continua sendo deste assento mesmo se o dedo sair dele.
@@ -496,7 +352,7 @@ export class LifeGrid implements OnDestroy {
   /** O que a máquina de gesto decidiu para um assento. */
   private onGesture(seatId: number, out: Exclude<GestureOutput, null>): void {
     const seat = this.seats().find(s => s.player.id === seatId);
-    if (!seat?.nova || seat.nova.display === 'out' || this.arranging()) return;
+    if (!seat || seat.nova.display === 'out' || this.arranging()) return;
     switch (out.kind) {
       case 'tap':
         this.adjust(seat, out.side);
@@ -531,7 +387,7 @@ export class LifeGrid implements OnDestroy {
    */
   protected keyAdjust(event: MouseEvent, seat: SeatVM, delta: number): void {
     if (event.detail !== 0) return;
-    if (!seat.nova || seat.nova.display === 'out') return;
+    if (seat.nova.display === 'out') return;
     this.adjust(seat, delta);
   }
 
@@ -544,7 +400,7 @@ export class LifeGrid implements OnDestroy {
     if (mode === 'life') this.idle.clear(seatId);
     else this.idle.touch(seatId);
     const seat = this.seats().find(s => s.player.id === seatId);
-    if (seat?.nova) this.announce(seat.nova.valueLabel);
+    if (seat) this.announce(seat.nova.valueLabel);
   }
 
   private backToLife(seatId: number): void {
@@ -555,7 +411,7 @@ export class LifeGrid implements OnDestroy {
 
   /** ±N no modo do assento. Vida e contador param no 0; dano não fica negativo. */
   private adjust(seat: SeatVM, delta: number): void {
-    const nova = seat.nova!;
+    const nova = seat.nova;
     const player = this.players().find(p => p.id === seat.player.id) ?? seat.player;
     const id = player.id;
     if (nova.mode !== 'life') this.idle.touch(id);
@@ -670,24 +526,8 @@ export class LifeGrid implements OnDestroy {
     this.artFailed.update(set => new Set(set).add(id));
   }
 
-  protected onPointerCancel(): void {
-    this.swipeStart = null;
-  }
-
-  protected floatsFor(seatId: number): LifeFloat[] {
-    return this.floats().filter(f => f.seatId === seatId);
-  }
-
   protected onFloatDone(key: number): void {
     this.floats.update(list => removeFloat(list, key));
-  }
-
-  protected zoneClass(zone: TapZone): string {
-    return zone;
-  }
-
-  private kindFor(id: number): SeatCounterKind {
-    return this.modes()[id] ?? 'life';
   }
 
   private counterValue(player: SeatPlayer, kind: SeatCounterKind): number {
@@ -733,18 +573,4 @@ export class LifeGrid implements OnDestroy {
       }, seat ? FLOAT_WINDOW_SEAT_MS : FLOAT_WINDOW_MS),
     );
   }
-
-  /** Fecha o float ativo do assento na hora (troca de contador no meio da janela). */
-  private closeFloat(seatId: number): void {
-    const timerKey = `${seatId}:life`;
-    clearTimeout(this.floatTimers.get(timerKey));
-    this.floatTimers.delete(timerKey);
-    this.floats.update(list => markLeaving(list, seatId));
-  }
-}
-
-/** Golpes de comandante somados enquanto a rosca esteve aberta. */
-export interface CommanderHitBatch {
-  seq: number;
-  hits: { victimId: number; sourceId: number; amount: number }[];
 }

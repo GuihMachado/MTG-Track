@@ -1,6 +1,6 @@
 /*
- * Assento da mesa nova (chave mesaAssento). Tudo aqui vive dentro de .seat.nova:
- * a mesa antiga continua só com life-grid.css.
+ * Assento da mesa (nasceu como a mesa nova, atrás da chave mesaAssento, que
+ * saiu em 2026-12-08). Tudo aqui vive dentro de .seat.nova.
  *
  * O quadro .nv gira com o assento (mesmo transform da arte) e ocupa a placa
  * inteira no referencial de quem está sentado: nome, número e contadores numa

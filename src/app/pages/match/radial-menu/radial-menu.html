@@ -1,7 +1,7 @@
 @if (mounted()) {
   <div class="veil" [class.closing]="closing()" (click)="onBackdrop($event)">
     <svg class="wheel" [class.closing]="closing()" [attr.viewBox]="viewBox" role="dialog"
-         [appMesaTrap]="mesa.ligada()"
+         appMesaTrap
          aria-modal="true" aria-label="Comandos da mesa">
 
       <defs>

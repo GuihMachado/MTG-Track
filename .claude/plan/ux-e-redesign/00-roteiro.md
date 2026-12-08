@@ -238,7 +238,7 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
 
 - **Em produção desde 2026-12-07 e aprovada por Guilherme.**
   - **Virada:** SQL de `closed_at` no Neon, API até `8b67fce` no Render e chave `mesaAssento` ligada em `49731a2`.
-  - **Para voltar à mesa antiga:** `mesaAssento: false` em `environment.prod.ts`.
+  - **Sem volta à mesa antiga:** a chave `mesaAssento` e a mesa antiga saíram do código em 2026-12-08.
 - **O que entrou:**
   - fechar sem vencedor;
   - encerrar no assento sem nada marcado;

@@ -35,7 +35,7 @@ Não é contador de vida avulso nem simulador: é o **companheiro de mesa com me
 
 - **A mesa:** celular deitado entre os jogadores, telas giradas para cada assento (até 6), toques rápidos e repetidos, luz de ambiente variável, sessão de horas. A tela fica acesa (Wake Lock) e a partida sobrevive a recarga, rotação e ao celular de outra pessoa (mesa salva no servidor a cada 10 minutos e por botão).
 - **Ritual da partida:** montar a mesa (jogadores, deck próprio ou emprestado, comandante escolhido da Scryfall, 4Fun ou não), jogar, encerrar escolhendo o vencedor ou fechar sem vencedor.
-- **Mesa centrada no assento (atrás da chave `?mesa=nova` até a virada):** cada jogador registra no próprio assento vida, contadores (deslize na direção dele) e dano de comandante (deslize de lado); o assento fica fora sozinho no letal; o vencedor é escolhido tocando no assento dele; o menu da mesa fica só com o que é de todos. Sem rede, a mesa abre do celular e o encerramento espera a rede.
+- **Mesa centrada no assento:** cada jogador registra no próprio assento vida, contadores (deslize na direção dele) e dano de comandante (deslize de lado); o assento fica fora sozinho no letal; o vencedor é escolhido tocando no assento dele; o menu da mesa fica só com o que é de todos. Sem rede, a mesa abre do celular e o encerramento espera a rede.
 - **Depois:** home com estatísticas, histórico de partidas, ranking do playgroup, estatísticas por deck e confrontos.
 - **Playgroup:** a mesa com quem se joga; uma pessoa pode estar em vários e troca pelo seletor. Dado de jogo pertence ao playgroup; dado de cartas pertence à pessoa.
 - **Entrada:** cadastro com nome e e-mail, PIN de 6 dígitos (PIN temporário por e-mail), sessão que se renova no app instalado.

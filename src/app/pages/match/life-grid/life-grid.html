@@ -10,7 +10,7 @@
     <!-- A escada sai depois da entrada (entering, em life-grid.ts): na troca
          de lugares o nó é movido, e com a classe ainda lá a entrada tocaria
          de novo no meio da View Transition. -->
-    <div class="seat" [class.rise-stagger]="entering()"
+    <div class="seat nova" [class.rise-stagger]="entering()"
          [attr.data-seat-id]="seat.player.id"
          [class.wide]="seat.slot.wide"
          [class.turned]="seat.quarterTurn"
@@ -25,16 +25,15 @@
          [style.--border-a]="seat.paint.border"
          [style.--shadow-a]="seat.paint.shadow"
          [style.--glow-a]="seat.paint.glow"
-         [class.nova]="seat.nova !== null"
-         [attr.data-display]="seat.nova?.display"
-         [attr.data-counter]="seat.nova?.display === 'counter' ? seat.nova?.modeKey : null"
+         [attr.data-display]="seat.nova.display"
+         [attr.data-counter]="seat.nova.display === 'counter' ? seat.nova.modeKey : null"
          [class.bump]="bumped() === seat.player.id"
-         (pointerdown)="seat.nova ? onSeatPointerDown($event, seat) : onPointerDown($event, seat)"
-         (pointermove)="seat.nova && onSeatPointerMove($event)"
-         (pointerup)="seat.nova ? onSeatPointerUp($event) : onPointerUp($event, seat)"
-         (pointercancel)="seat.nova ? onSeatPointerCancel($event) : onPointerCancel()"
-         (lostpointercapture)="seat.nova && onSeatPointerCancel($event)">
-      @if (seat.nova; as nv) {
+         (pointerdown)="onSeatPointerDown($event, seat)"
+         (pointermove)="onSeatPointerMove($event)"
+         (pointerup)="onSeatPointerUp($event)"
+         (pointercancel)="onSeatPointerCancel($event)"
+         (lostpointercapture)="onSeatPointerCancel($event)">
+        @let nv = seat.nova;
         <!-- Mesa centrada no assento. Toque e deslize passam pela máquina de
              gesto (seat-gesture.ts): nada aqui dentro captura o ponteiro, a
              não ser a variação (desfazer) e o "Voltar ao jogo". -->
@@ -166,131 +165,10 @@
             }
           </div>
         }
-      } @else {
-
-      <!-- Arte do comandante forrando a placa. Gira junto com o assento, então
-           quem senta ali vê a ilustração em pé; a sombra fica nas bordas (halo). -->
-      @if (seat.artUrl) {
-        <img class="art"
-             [class.quarter]="seat.quarterTurn"
-             [src]="seat.artUrl"
-             [style.transform]="seat.artTransform"
-             (error)="onArtError(seat.player.id)"
-             alt="" decoding="async" fetchpriority="low" />
-      }
-
-      <!-- O halo de mana é irmão da arte, não fundo da placa: precisa pintar
-           por cima dela para a cor continuar mandando na leitura do assento. -->
-      <span class="halo" aria-hidden="true"></span>
-
-      @if (arranging()) {
-        <button type="button" class="tap zone-full"
-                [attr.aria-label]="'Trocar o assento de ' + seat.player.name"
-                (click)="pick.emit(seat.player.id)"></button>
-      } @else {
-        <button type="button" class="tap" [ngClass]="seat.slot.minusZone"
-                [attr.aria-label]="'Subtrair ' + seat.kindLabel + ' de ' + seat.player.name"
-                (click)="change(seat.player.id, -1)">−</button>
-
-        <button type="button" class="tap" [ngClass]="seat.slot.plusZone"
-                [attr.aria-label]="'Somar ' + seat.kindLabel + ' de ' + seat.player.name"
-                (click)="change(seat.player.id, 1)">+</button>
-      }
-
-      <div class="content" [style.transform]="seat.transform">
-        <span class="name">{{ seat.player.name }}</span>
-
-        @if (!seat.lifeMode) {
-          <span class="mode">
-            <svg class="mode-icon" [attr.viewBox]="iconViewBox" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="seat.kindIconPath" />
-            </svg>
-            {{ seat.kindLabel }}
-          </span>
-        }
-
-        <span class="life-wrap">
-          <span class="life"
-                [class.out-life]="seat.out && seat.lifeMode"
-                [class.lethal]="seat.lethal">{{ seat.value }}</span>
-
-          @for (f of floatsFor(seat.player.id); track f.key) {
-            @if (f.kind === 'life') {
-              <span class="delta-float" aria-hidden="true"
-                    [class.pos]="f.amount > 0"
-                    [class.neg]="f.amount < 0"
-                    [class.leaving]="f.leaving"
-                    (animationend)="f.leaving && onFloatDone(f.key)">
-                {{ f.amount > 0 ? '+' + f.amount : f.amount }}
-              </span>
-            } @else {
-              <!-- Golpe de comandante: espada + número. Vermelho em quem levou,
-                   ouro em quem bateu. Uma correção (−1 na rosca) inverte o sinal. -->
-              <span class="delta-float cmd" aria-hidden="true"
-                    [class.neg]="f.kind === 'cmd-taken'"
-                    [class.dealt]="f.kind === 'cmd-dealt'"
-                    [class.leaving]="f.leaving"
-                    (animationend)="f.leaving && onFloatDone(f.key)">
-                <svg class="delta-icon" [attr.viewBox]="iconViewBox" fill="currentColor">
-                  <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="swordPath" />
-                </svg>
-                {{ f.amount > 0 && f.kind === 'cmd-taken' ? '+' + f.amount : f.amount }}
-              </span>
-            }
-          }
-        </span>
-
-        @if (seat.out) {
-          <span class="out-label">Fora</span>
-        } @else {
-          <!-- Pip + contadores dividem a mesma linha: com 6 assentos cada
-               linha extra come corpo do numeral. -->
-          <span class="chips">
-            <span class="color-pip">
-              <span class="dot" aria-hidden="true"></span>{{ seat.pip }}
-            </span>
-
-            @if (!arranging()) {
-              @for (b of seat.badges; track b.kind) {
-                <button type="button" class="chip" [class.lethal]="b.lethal"
-                        [attr.aria-label]="'Mostrar ' + b.label + ' de ' + seat.player.name"
-                        (click)="setKind(seat.player.id, b.kind)">
-                  <svg class="chip-icon" [attr.viewBox]="iconViewBox" fill="currentColor" aria-hidden="true">
-                    <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="b.iconPath" />
-                  </svg>
-                  {{ b.value }}
-                </button>
-              }
-            }
-
-            <!-- Dano de comandante: um chip por fonte, na cor do assento que
-                 bateu. Só lembra — o registro é pela rosca. -->
-            @for (c of seat.commanderChips; track c.sourceId) {
-              <span class="chip" role="img" [class.lethal]="c.level !== 'ok'"
-                    [style.--src-rgb]="c.rgb" [attr.aria-label]="c.label">
-                <span class="src-dot" aria-hidden="true"></span>
-                <svg class="chip-icon" [attr.viewBox]="iconViewBox" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" clip-rule="evenodd" [attr.d]="swordPath" />
-                </svg>
-                {{ c.value }}
-              </span>
-            }
-          </span>
-        }
-
-        @if (arranging()) {
-          <span class="arrange-hint">
-            {{ pickedId() === seat.player.id ? 'Selecionado' : 'Tocar para trocar' }}
-          </span>
-        }
-      </div>
-      }
     </div>
   }
 </div>
 
-@if (mesa.ligada()) {
-  <div class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
-}
+<div class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
 
 <app-table-hub [turn]="turn()" [unsaved]="unsaved()" [asleep]="ending() !== null" (open)="menu.emit()" (turnPass)="turnPass.emit()" />

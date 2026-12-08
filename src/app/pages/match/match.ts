@@ -4,26 +4,19 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { BrnSheetImports } from '@spartan-ng/brain/sheet';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
-import { BrnDialogImports } from '@spartan-ng/brain/dialog';
-import { HlmDialogImports, HlmDialog } from '@spartan-ng/helm/dialog';
-import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { CommanderHitBatch, LifeGrid, SeatPlayer } from './life-grid/life-grid';
+import { LifeGrid, SeatPlayer } from './life-grid/life-grid';
 import { SEAT_COLOR_ORDER, SEAT_COLORS, SeatColorCode } from './seat-colors';
 import { CounterMap, CounterType, normalizeCounters } from './counters';
 import { DiceRoll, RadialMenu, TableCommand } from './radial-menu/radial-menu';
 import { applyCommanderDamage, CommanderDamage, normalizeCommanderDamage } from './commander-damage';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { HlmIcon } from '@spartan-ng/helm/icon';
-import { MTG_ICONS } from '../../shared/icons/mtg-icons';
 import { NotificationService } from '../../shared/notification/notification.service';
 import { MatchService } from '../../services/match-service';
 import { MatchDto, TableState } from '../../models/match.models';
 import { AUTOSAVE_MS, clockTime, describeDiff, lifeLine, sameTable, toTableState } from './table-state';
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
-import { MesaAssentoFlag } from './mesa-assento.flag';
 import { GESTURE_LINES, GESTURES_TITLE } from './gestures';
 import { watchInputModality } from './input-modality';
 import { MesaFocusTrap, focusTableHub } from './mesa-focus-trap';
@@ -110,18 +103,12 @@ interface RestoreChoice {
     LifeGrid,
     RadialMenu,
     MesaFocusTrap,
-    BrnDialogImports,
-    HlmDialogImports,
-    HlmRadioGroupImports,
     HlmButtonImports,
     HlmSkeletonImports,
-    NgIcon,
-    HlmIcon,
   ],
-  providers: [provideIcons({ mtgPoison: MTG_ICONS['mtgPoison']! })],
   templateUrl: './match.html',
   styleUrls: ['./match.css', './match-leitura.css'],
-  host: { '[class.leitura]': 'mesa.ligada()' },
+  host: { class: 'leitura' },
 })
 export class Match implements OnInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
@@ -132,13 +119,10 @@ export class Match implements OnInit, OnDestroy {
   private document = inject(DOCUMENT);
   private analytics = inject(AnalyticsService);
   private finishQueue = inject(FinishQueue);
-  /** Mesa centrada no assento (chave do plano mesa-assento). */
-  protected mesa = inject(MesaAssentoFlag);
 
   protected players = signal<MatchSeat[]>([]);
   protected loading = signal(true);
   protected finishing = signal(false);
-  protected selectedWinnerId = signal<number | null>(null);
   /** Assento do vencedor durante a batida final, antes de sair da mesa. */
   protected crownedSeatId = signal<number | null>(null);
   /** Modo de trocar assentos de lugar. */
@@ -148,11 +132,6 @@ export class Match implements OnInit, OnDestroy {
   protected turn = signal(1);
   /** Comandos da mesa, abertos pelo hub central. */
   protected menuOpen = signal(false);
-  /** Golpes de comandante entregues à mesa quando a rosca fecha. */
-  protected commanderHits = signal<CommanderHitBatch | null>(null);
-  /** Somados enquanto a rosca está aberta, por `vítima:fonte`. */
-  private pendingHits = new Map<string, { victimId: number; sourceId: number; amount: number }>();
-  private hitSeq = 0;
   /** Resultado do último sorteio, mostrado na vista de Dado. */
   protected diceResult = signal<DiceRoll | null>(null);
   private diceSeq = 0;
@@ -180,7 +159,7 @@ export class Match implements OnInit, OnDestroy {
   /** Pacote Mesa: Quem venceu? prende o foco na mesa inteira (decisão foco-quem-venceu). */
   private endTrapOn = computed(() => {
     const end = this.ending();
-    return this.mesa.ligada() && end !== null && !end.noWinner;
+    return end !== null && !end.noWinner;
   });
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private focusTraps = inject(FocusTrapFactory);
@@ -188,7 +167,7 @@ export class Match implements OnInit, OnDestroy {
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     effect(onCleanup => {
-      if (this.mesa.ligada()) onCleanup(watchInputModality(this.document));
+      onCleanup(watchInputModality(this.document));
     });
     afterRenderEffect(onCleanup => {
       if (!this.endTrapOn()) return;
@@ -232,21 +211,12 @@ export class Match implements OnInit, OnDestroy {
       id: p.id,
       name: p.name,
       seatColor: p.seatColor,
-      commander: p.commander,
-      life: p.life,
-      commanderDamage: p.commanderDamage,
     })),
   );
 
   protected lifeOf = lifeLine;
   protected timeOf = clockTime;
-  /** Vida inicial da mesa (a de "Voltar todo mundo para 40"). */
-  protected startingLifeValue = signal(STARTING_LIFE);
 
-
-  protected playersByLife = computed(() =>
-    [...this.players()].sort((a, b) => b.life - a.life)
-  );
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -363,7 +333,6 @@ export class Match implements OnInit, OnDestroy {
     this.syncedAt = local.syncedAt;
     this.players.set(this.buildSeats(snapshot, local));
     this.turn.set(validTurn(local.turn));
-    this.startingLifeValue.set(this.startingLife());
     const start = Number(localStorage.getItem('match-start'));
     this.startedAt.set(start > 0 ? start : new Date(snapshot.matchDate).getTime() || Date.now());
     this.saveStatus.set({
@@ -488,7 +457,6 @@ export class Match implements OnInit, OnDestroy {
       origem: this.restoreChoice() ? 'pergunta' : server && !local ? 'servidor' : local ? 'local' : 'nova',
     });
 
-    this.startingLifeValue.set(this.startingLife());
     const start = Number(localStorage.getItem('match-start'));
     this.startedAt.set(start > 0 ? start : new Date(match.matchDate).getTime() || Date.now());
     this.saveStatus.set({ saving: false, failed: false, savedAt: serverAt });
@@ -533,7 +501,6 @@ export class Match implements OnInit, OnDestroy {
         next: match => {
           this.syncedAt = choice.serverAt.getTime();
           this.applyServerTable(match, choice.server);
-          this.startingLifeValue.set(choice.server.startingLife);
           this.dirty = false;
           this.restoreChoice.set(null);
           this.notify.success('Mesa salva carregada.');
@@ -678,27 +645,6 @@ export class Match implements OnInit, OnDestroy {
   }
 
   /**
-   * Dano de comandante em `victimId` vindo do comandante de `sourceId`. É dano
-   * normal: o que entra no acumulado sai da vida, e o −1 devolve o ponto.
-   */
-  protected applyCommanderHit(victimId: number, sourceId: number, delta: number): void {
-    const victim = this.players().find(p => p.id === victimId);
-    if (!victim) return;
-    const { damage, applied } = applyCommanderDamage(victim.commanderDamage, sourceId, delta);
-    if (applied === 0) return;
-
-    this.players.update(players =>
-      players.map(p => (p.id === victimId ? { ...p, commanderDamage: damage, life: p.life - applied } : p)),
-    );
-    this.persistSeats();
-
-    // O aviso no assento sai quando a rosca fechar: soma os toques do par.
-    const key = `${victimId}:${sourceId}`;
-    const pending = this.pendingHits.get(key);
-    this.pendingHits.set(key, { victimId, sourceId, amount: (pending?.amount ?? 0) + applied });
-  }
-
-  /**
    * Mesa nova: dano de comandante lançado no próprio assento da vítima. Mesma
    * regra da rosca (o acumulado e a vida andam juntos), mas sem esperar a rosca
    * fechar: o assento já mostrou a variação.
@@ -729,13 +675,6 @@ export class Match implements OnInit, OnDestroy {
     this.players.update(players => players.map(p => (p.id === id ? { ...p, ...back } : p)));
     this.persistSeats();
     if (back.life !== seat.life) this.trackLife(index, seat.life, back.life, back.life - seat.life);
-  }
-
-  /** Entrega à mesa o que foi lançado com a rosca aberta (o saldo de cada par). */
-  private releaseCommanderHits(): void {
-    const hits = [...this.pendingHits.values()].filter(hit => hit.amount !== 0);
-    this.pendingHits.clear();
-    if (hits.length > 0) this.commanderHits.set({ seq: ++this.hitSeq, hits });
   }
 
   /** Toque de ± num assento cujo contador ativo não é a vida. */
@@ -844,24 +783,9 @@ export class Match implements OnInit, OnDestroy {
     });
   }
 
-  /** Reinicia a mesa na vida inicial: zera veneno, contadores, dano de comandante e turno. */
-  protected setAllLife(value: number): void {
-    const reset = restartSeats(this.players(), value);
-    this.players.set(reset.seats);
-    this.turn.set(reset.turn);
-    this.persistSeats();
-    this.notify.info(`Vidas reiniciadas em ${value}.`, {
-      description: 'Veneno, contadores e dano de comandante zerados; turno 1.',
-    });
-  }
-
   /** Despacha o comando escolhido na rosca da mesa. */
-  protected onCommand(command: TableCommand, dialog: HlmDialog): void {
+  protected onCommand(command: TableCommand): void {
     switch (command.kind) {
-      case 'reset-life':
-        this.setAllLife(this.startingLife());
-        this.closeMenu();
-        return;
       case 'restart':
         this.closeMenu();
         this.restartAsk.set(restartCopy(this.startingLife()));
@@ -882,18 +806,13 @@ export class Match implements OnInit, OnDestroy {
       case 'turn-reset':
         this.changeTurn(1 - this.turn());
         return;
-      case 'commander-damage':
-        // Fica no anel −/+: um golpe de 7 são sete toques seguidos.
-        this.applyCommanderHit(command.victimId, command.sourceId, command.delta);
-        return;
       case 'arrange':
         this.closeMenu();
         this.startArranging();
         return;
       case 'finish':
         this.closeMenu();
-        if (this.mesa.ligada()) this.startEnding();
-        else this.openEndDialog(dialog);
+        this.startEnding();
         return;
       case 'save':
         this.saveTable(true);
@@ -1003,7 +922,6 @@ export class Match implements OnInit, OnDestroy {
   protected closeMenu(): void {
     this.menuOpen.set(false);
     this.diceResult.set(null);
-    this.releaseCommanderHits();
   }
 
   private roll(id: string): string {
@@ -1124,58 +1042,6 @@ export class Match implements OnInit, OnDestroy {
       return true;
     }
     return false;
-  }
-
-  protected openEndDialog(dialog: HlmDialog): void {
-    if (this.loading() || this.players().length === 0) return;
-    // Sugestão: pré-seleciona quem tem mais vida; a escolha final é manual.
-    this.selectedWinnerId.set(this.playersByLife()[0]!.userId);
-    dialog.open();
-  }
-
-  protected onWinnerChange(value: unknown): void {
-    this.selectedWinnerId.set(Number(value));
-  }
-
-  protected confirmFinish(dialog: HlmDialog): void {
-    const winnerId = this.selectedWinnerId();
-    if (this.matchId === null || winnerId === null || this.finishing()) return;
-
-    const winner = this.players().find(p => p.userId === winnerId);
-    this.finishing.set(true);
-    const payload: FinishMatchPayload = {
-      winnerId,
-      matchTimeInMinutes: this.getElapsedMinutes(),
-      table: toTableState(this.players(), this.startingLife(), this.turn()),
-    };
-    const userId = Number(localStorage.getItem('user-id'));
-
-    this.matchService.finishMatch(this.matchId, payload).pipe(timeout(FINISH_TIMEOUT_MS)).subscribe({
-      next: () => {
-        this.analytics.track('partida_encerrada', {
-          jogadores: this.players().length,
-          minutos: this.getElapsedMinutes(),
-          resultado: 'vencedor',
-        });
-        this.notify.success('Partida encerrada!', {
-          description: `Vencedor: ${winner?.name ?? ''}.`
-        });
-        this.clearMatchKeys();
-        dialog.close(null);
-        // A batida do vencedor: a mesa acende o assento dele e só depois sai.
-        // O dialog fecha em 200ms; o brilho toca por baixo do fim do fade.
-        this.crownedSeatId.set(winner?.id ?? null);
-        setTimeout(() => this.router.navigate(['/dashboard']), winner ? CROWN_MS : 0);
-      },
-      error: (error) => {
-        if (this.finishFailed(error, payload, winner ?? null, userId)) {
-          dialog.close(null);
-          return;
-        }
-        this.notify.apiError(error, { fallback: 'Não foi possível encerrar a partida.' });
-        this.finishing.set(false);
-      }
-    });
   }
 
   private getElapsedMinutes(): number {

@@ -7,19 +7,9 @@
 
 /** Total de um mesmo comandante que elimina. */
 export const COMMANDER_LETHAL = 21;
-/** A partir daqui o chip acende em aviso. */
-export const COMMANDER_WARN = 15;
 
 /** Dano recebido por um assento, por jogador de origem (userId → total). */
 export type CommanderDamage = Record<number, number>;
-
-export type DamageLevel = 'ok' | 'warn' | 'lethal';
-
-export interface DamageChip {
-  sourceId: number;
-  value: number;
-  level: DamageLevel;
-}
 
 /**
  * Lê o que veio do localStorage ou do servidor (lá as chaves são string).
@@ -64,22 +54,8 @@ export function applyCommanderDamage(
   return { damage: copy, applied };
 }
 
-export function damageLevel(value: number): DamageLevel {
-  if (value >= COMMANDER_LETHAL) return 'lethal';
-  if (value >= COMMANDER_WARN) return 'warn';
-  return 'ok';
-}
-
 export function isCommanderLethal(damage: CommanderDamage | null | undefined): boolean {
   return Object.values(damage ?? {}).some(value => value >= COMMANDER_LETHAL);
-}
-
-/** Um chip por fonte com dano, do mais perto dos 21 para o mais longe. */
-export function damageChips(damage: CommanderDamage | null | undefined): DamageChip[] {
-  return Object.entries(damage ?? {})
-    .map(([key, value]) => ({ sourceId: Number(key), value, level: damageLevel(value) }))
-    .filter(chip => chip.value > 0)
-    .sort((a, b) => b.value - a.value || a.sourceId - b.sourceId);
 }
 
 export function sameCommanderDamage(

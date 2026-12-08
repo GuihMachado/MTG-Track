@@ -34,18 +34,9 @@
   scale: 0.94;
 }
 
-:host(:not(.leitura)) .hub:focus-visible,
 :host-context([data-input='keyboard']) .hub:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
-}
-
-/* Tela de toque: segurar o dedo faz o Android casar :focus-visible e o anel
-   aparecia em volta da moeda. O anel fica para o teclado. */
-@media (pointer: coarse) {
-  :host(:not(.leitura)) .hub:focus-visible {
-    outline: none;
-  }
 }
 
 /* Pacote Mesa: sem a marca de teclado, nenhum anel (o foco volta ao centro

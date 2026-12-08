@@ -14,9 +14,6 @@ export type SeatOrientation = 'left' | 'right' | 'up' | 'down';
 
 export const MAX_SEATS = 6;
 
-/** Posição da zona de toque dentro da célula, na orientação da tela. */
-export type TapZone = 'zone-top' | 'zone-bottom' | 'zone-left' | 'zone-right';
-
 export interface SeatSlot {
   index: number;
   /** Ocupa as duas colunas: a última célula quando o total é ímpar. */
@@ -24,10 +21,6 @@ export interface SeatSlot {
   orientation: SeatOrientation;
   /** Rotação do conteúdo, em graus. */
   rotation: number;
-  /** Zona que subtrai vida — sempre à esquerda de quem está sentado ali. */
-  minusZone: TapZone;
-  /** Zona que soma vida — sempre à direita de quem está sentado ali. */
-  plusZone: TapZone;
 }
 
 const ROTATION: Record<SeatOrientation, number> = {
@@ -35,14 +28,6 @@ const ROTATION: Record<SeatOrientation, number> = {
   right: -90,
   up: 180,
   down: 0,
-};
-
-/** Zonas na ordem [menos, mais], já do ponto de vista de quem senta ali. */
-const ZONES: Record<SeatOrientation, [TapZone, TapZone]> = {
-  left: ['zone-top', 'zone-bottom'],
-  right: ['zone-bottom', 'zone-top'],
-  down: ['zone-left', 'zone-right'],
-  up: ['zone-right', 'zone-left'],
 };
 
 export function gridRows(count: number): number {
@@ -53,8 +38,7 @@ export function gridRows(count: number): number {
 }
 
 function makeSlot(index: number, wide: boolean, orientation: SeatOrientation): SeatSlot {
-  const [minusZone, plusZone] = ZONES[orientation];
-  return { index, wide, orientation, rotation: ROTATION[orientation], minusZone, plusZone };
+  return { index, wide, orientation, rotation: ROTATION[orientation] };
 }
 
 export function seatSlots(count: number): SeatSlot[] {

@@ -35,14 +35,13 @@ As duas saem no logout.
 
 ## Mesa centrada no assento
 
-A mesa nova (`/match`) deixa cada jogador registrar no próprio assento vida, contadores e dano de
+A mesa (`/match`) deixa cada jogador registrar no próprio assento vida, contadores e dano de
 comandante, e encerra escolhendo o vencedor no assento ou fechando sem vencedor. Fluxo, estados e
 textos em `docs/ux/journey-`, `states-` e `copy-mesa-assento.md`; plano em
 `.claude/plan/mesa-assento/`.
 
-- **Chave até a virada (H.4):** `environment.mesaAssento` (ligada em desenvolvimento, desligada em
-  produção). `?mesa=nova` ou `?mesa=antiga` na URL troca a mesa deste aparelho e fica guardada em
-  `localStorage['mesa-assento']`.
+- **Sem chave:** a mesa antiga e a chave `mesaAssento` saíram do código em 2026-12-08; `?mesa=` na
+  URL não faz mais nada.
 - **No assento:** toque soma ou tira 1, segurar aplica 5; deslize na direção do jogador passa pelos
   contadores, de lado pelos comandantes de origem (dano de comandante tira vida junto). Vida 0,
   10 de veneno ou 21 de um comandante põem o assento **fora**, com "Voltar ao jogo".

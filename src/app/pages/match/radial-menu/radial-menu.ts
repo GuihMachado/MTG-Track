@@ -21,14 +21,11 @@ import { MesaFocusTrap } from '../mesa-focus-trap';
 import { MTG_ICON_PATHS, MtgIconName } from '../../../shared/icons/mtg-icons';
 import { SEAT_COLORS, SeatColorCode } from '../seat-colors';
 import { clockTime, formatClock } from '../table-state';
-import { COMMANDER_LETHAL, CommanderDamage, shortCommander } from '../commander-damage';
 import { seatClockOrder } from '../life-grid/grid-layout';
-import { MesaAssentoFlag } from '../mesa-assento.flag';
 
 /** O que a rosca pede para a mesa fazer. */
 export type TableCommand =
-  | { kind: 'reset-life' }
-  /** Mesa nova: pede a confirmação de recomeçar (o diálogo é da partida). */
+  /** Pede a confirmação de recomeçar (o diálogo é da partida). */
   | { kind: 'restart' }
   | { kind: 'arrange' }
   | { kind: 'cycle-color'; seatId: number }
@@ -39,16 +36,12 @@ export type TableCommand =
   /** Pacote Mesa: abre o painel "Gestos da mesa" (o painel é da partida). */
   | { kind: 'gestures' }
   | { kind: 'turn'; delta: number }
-  | { kind: 'turn-reset' }
-  | { kind: 'commander-damage'; victimId: number; sourceId: number; delta: number };
+  | { kind: 'turn-reset' };
 
 export interface MenuSeat {
   id: number;
   name: string;
   seatColor: SeatColorCode;
-  commander?: string | null;
-  life: number;
-  commanderDamage?: CommanderDamage;
 }
 
 /** Estado do salvamento no servidor, para a fatia Salvar dizer a verdade. */
@@ -64,10 +57,7 @@ export interface SaveStatus {
   savedAt: Date | null;
 }
 
-type View =
-  | { name: 'root' | 'reset' | 'colors' | 'dice' | 'turn' | 'victim' | 'seats' }
-  | { name: 'source'; victim: number }
-  | { name: 'step'; victim: number; source: number };
+type View = { name: 'root' | 'colors' | 'dice' | 'turn' | 'seats' };
 
 interface Slice {
   key: string;
@@ -152,9 +142,7 @@ const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0,
  * Comandos da mesa em rosca, abertos pelo toque simples na moeda do centro.
  *
  * Os submenus trocam as fatias no lugar, sem fechar; o centro volta um nível
- * e, na raiz, fecha. O dano de comandante é um caminho de três vistas: quem
- * levou → de qual comandante → anel em duas metades −1/+1, com o total no
- * centro (cada ponto também sai da vida — quem desconta é a mesa).
+ * e, na raiz, fecha. O dano de comandante é lançado no próprio assento.
  */
 @Component({
   selector: 'app-radial-menu',
@@ -163,16 +151,13 @@ const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0,
   templateUrl: './radial-menu.html',
   styleUrl: './radial-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.leitura]': 'mesa.ligada()' },
+  host: { class: 'leitura' },
 })
 export class RadialMenu {
-  /** Mesa centrada no assento: fatias novas entram na fase 6. */
-  protected mesa = inject(MesaAssentoFlag);
   open = input(false);
   seats = input.required<MenuSeat[]>();
   /** Início da partida (ms): o cronômetro do centro. */
   startedAt = input.required<number>();
-  startingLife = input(40);
   turn = input(1);
   save = input.required<SaveStatus>();
   /** Resultado do último sorteio, mostrado no centro da vista de Dado. */
@@ -231,7 +216,7 @@ export class RadialMenu {
     const host = inject<ElementRef<HTMLElement>>(ElementRef);
     afterRenderEffect(() => {
       this.view();
-      if (!this.mesa.ligada() || !this.mounted() || untracked(this.closing)) return;
+      if (!this.mounted() || untracked(this.closing)) return;
       host.nativeElement.querySelector<SVGElement>('.wheel .slice, .wheel .center')?.focus();
     });
 
@@ -240,9 +225,9 @@ export class RadialMenu {
     const onFonts = () => this.fontsTick.update(n => n + 1);
     let fontsAsked = false;
     if (fonts) {
-      // O ouvinte só nasce na mesa nova, com a rosca montada.
+      // O ouvinte só nasce com a rosca montada.
       effect(() => {
-        if (fontsAsked || !this.mesa.ligada() || !this.mounted()) return;
+        if (fontsAsked || !this.mounted()) return;
         fontsAsked = true;
         fonts.addEventListener('loadingdone', onFonts);
         const sans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans') || 'sans-serif';
@@ -275,10 +260,6 @@ export class RadialMenu {
     };
   }
 
-  private seat(id: number): MenuSeat | undefined {
-    return this.seats().find(s => s.id === id);
-  }
-
   private go(view: View): void {
     this.view.set(view);
   }
@@ -291,27 +272,11 @@ export class RadialMenu {
     return `var(${SEAT_COLORS[color].rgbVarName})`;
   }
 
-  private commanderOf(seat: MenuSeat): string {
-    return shortCommander(seat.commander) || seat.name;
-  }
-
-  /** Outros assentos: as fontes possíveis de dano em `victimId`. */
-  private sourcesFor(victimId: number): MenuSeat[] {
-    return this.seats().filter(s => s.id !== victimId);
-  }
-
-  private saveSub(): string {
-    const status = this.save();
-    if (status.saving) return 'salvando…';
-    if (status.failed) return 'falhou';
-    return status.savedAt ? `às ${clockTime(status.savedAt)}` : 'não salva';
-  }
-
   /**
-   * Salvar na mesa nova: "salva às 21:40"; antes do primeiro salvamento, sem
+   * Salvar: "salva às 21:40"; antes do primeiro salvamento, sem
    * apoio (decisão de 2026-12-08 em docs/decisions.md).
    */
-  private saveSubNova(): string {
+  private saveSub(): string {
     const status = this.save();
     if (status.saving) return 'salvando…';
     if (status.failed) return 'falhou';
@@ -325,11 +290,11 @@ export class RadialMenu {
   }
 
   /**
-   * Mesa nova: só o que é da mesa inteira. Ordem do rascunho, no sentido do
+   * Só o que é da mesa inteira. Ordem do rascunho, no sentido do
    * relógio a partir do topo; Recomeçar e Encerrar longe um do outro.
    */
-  private novaRootSlices(): Slice[] {
-    const sub = this.saveSubNova();
+  private rootSlices(): Slice[] {
+    const sub = this.saveSub();
     const saved = this.save().savedAt;
     return [
       { key: 'turn', icon: 'turn', label: `Turno ${this.turn()}`, aria: `Corrigir o turno, agora no ${this.turn()}`, run: () => this.go({ name: 'turn' }) },
@@ -349,33 +314,9 @@ export class RadialMenu {
     ];
   }
 
-  private rootSlices(): Slice[] {
-    if (this.mesa.ligada()) return this.novaRootSlices();
-    return [
-      { key: 'life', icon: 'life', label: 'Vidas', aria: 'Vidas', run: () => this.go({ name: 'reset' }) },
-      { key: 'seats', icon: 'swap', label: 'Assentos', aria: 'Trocar assentos', run: () => this.emit({ kind: 'arrange' }) },
-      { key: 'colors', icon: 'colors', label: 'Cores', aria: 'Cores dos assentos', run: () => this.go({ name: 'colors' }) },
-      { key: 'dice', icon: 'dice', label: 'Dado', aria: 'Dado', run: () => this.go({ name: 'dice' }) },
-      {
-        key: 'commander', icon: 'commander', label: 'Comandante', aria: 'Dano de comandante',
-        rgb: 'var(--accent-rgb)', run: () => this.go({ name: 'victim' }),
-      },
-      {
-        key: 'save', icon: 'save', label: 'Salvar', sub: this.saveSub(),
-        aria: `Salvar mesa, ${this.saveSub()}`,
-        run: () => { if (!this.save().saving) this.emit({ kind: 'save' }); },
-      },
-      { key: 'turn', icon: 'turn', label: `Turno ${this.turn()}`, aria: 'Corrigir o turno', run: () => this.go({ name: 'turn' }) },
-      {
-        key: 'finish', icon: 'finish', label: 'Encerrar', aria: 'Encerrar partida', danger: true,
-        rgb: 'var(--danger-rgb)', run: () => this.emit({ kind: 'finish' }),
-      },
-    ];
-  }
-
   /** Fatias, rotação do anel e centro da vista atual. */
   protected wheel = computed<{ slices: SliceVM[]; center: Center }>(() => {
-    if (this.mesa.ligada()) this.fontsTick();
+    this.fontsTick();
     const view = this.view();
     const back = (to: View, caps?: string, mono?: string): Center =>
       ({ glyph: '←', aria: 'Voltar', run: () => this.go(to), caps, mono });
@@ -385,22 +326,8 @@ export class RadialMenu {
     let center: Center;
 
     switch (view.name) {
-      case 'reset': {
-        const life = this.startingLife();
-        offset = -90;
-        slices = [
-          { key: 'cancel', label: 'Cancelar', aria: 'Cancelar', run: () => this.go(root) },
-          {
-            key: 'confirm', label: `Todos a ${life}`, sub: 'zera dano e turno', danger: true,
-            rgb: 'var(--danger-rgb)', aria: `Voltar todos para ${life}, zerar veneno, contadores, dano de comandante e turno`,
-            run: () => this.emit({ kind: 'reset-life' }),
-          },
-        ];
-        center = back(root, 'Voltar todos?');
-        break;
-      }
       case 'seats':
-        // Mesa nova: Assentos junta o lugar (trocar) e a cor.
+        // Assentos junta o lugar (trocar) e a cor.
         slices = [
           { key: 'arrange', icon: 'swap', label: 'Lugar', aria: 'Trocar o lugar dos assentos', run: () => this.emit({ kind: 'arrange' }) },
           { key: 'colors', icon: 'colors', label: 'Cor', aria: 'Trocar a cor dos assentos', run: () => this.go({ name: 'colors' }) },
@@ -409,13 +336,13 @@ export class RadialMenu {
         center = back(root, 'Assentos');
         break;
       case 'colors':
-        // Mesa nova: na ordem dos lugares na tela, não da lista.
-        slices = (this.mesa.ligada() ? this.seatsByPlace() : this.seats()).map(seat => ({
+        // Na ordem dos lugares na tela, não da lista.
+        slices = this.seatsByPlace().map(seat => ({
           key: `color-${seat.id}`, label: seat.name, sub: seat.seatColor, tint: true,
           rgb: this.rgbOf(seat.seatColor), aria: `Trocar a cor de ${seat.name}`,
           run: () => this.emit({ kind: 'cycle-color', seatId: seat.id }),
         }));
-        center = back(this.mesa.ligada() ? { name: 'seats' } : root, 'Cores');
+        center = back({ name: 'seats' }, 'Cores');
         break;
       case 'dice': {
         slices = DICE.map(item => ({
@@ -425,7 +352,7 @@ export class RadialMenu {
         }));
         const result = this.diceResult();
         center = result
-          ? { value: result.value, valueKey: result.seq, aria: 'Limpar resultado', caps: this.mesa.ligada() ? 'Limpar' : 'Toque para limpar', run: () => this.emit({ kind: 'clear-roll' }) }
+          ? { value: result.value, valueKey: result.seq, aria: 'Limpar resultado', caps: 'Limpar', run: () => this.emit({ kind: 'clear-roll' }) }
           : back(root, 'Dado');
         break;
       }
@@ -435,80 +362,27 @@ export class RadialMenu {
           { key: 'minus', big: '−1', aria: 'Voltar um turno', run: () => this.emit({ kind: 'turn', delta: -1 }) },
           { key: 'plus', big: '+1', aria: 'Passar o turno', run: () => this.emit({ kind: 'turn', delta: 1 }) },
           {
-            key: 'restart', icon: 'refresh', label: this.mesa.ligada() ? 'Turno 1' : 'Recomeçar', aria: 'Voltar ao turno 1',
+            key: 'restart', icon: 'refresh', label: 'Turno 1', aria: 'Voltar ao turno 1',
             run: () => this.emit({ kind: 'turn-reset' }),
           },
         ];
         center = back(root, `Turno ${this.turn()}`);
         break;
-      case 'victim':
-        slices = this.seats().map(seat => ({
-          key: `victim-${seat.id}`, label: seat.name, sub: `${seat.life} de vida`, tint: true,
-          rgb: this.rgbOf(seat.seatColor), aria: `Dano em ${seat.name}`,
-          run: () => {
-            // Mesa de dois: só há um comandante possível, pula a escolha.
-            const sources = this.sourcesFor(seat.id);
-            if (sources.length === 1) this.go({ name: 'step', victim: seat.id, source: sources[0]!.id });
-            else this.go({ name: 'source', victim: seat.id });
-          },
-        }));
-        center = back(root, 'Quem levou?');
-        break;
-      case 'source': {
-        const victim = this.seat(view.victim);
-        if (!victim) return this.emptyWheel();
-        slices = this.sourcesFor(victim.id).map(source => {
-          const taken = victim.commanderDamage?.[source.id] ?? 0;
-          return {
-            key: `source-${source.id}`, label: this.commanderOf(source), sub: `${taken} / ${COMMANDER_LETHAL}`,
-            tint: true, rgb: this.rgbOf(source.seatColor),
-            aria: `Dano de ${this.commanderOf(source)} em ${victim.name}: ${taken}`,
-            run: () => this.go({ name: 'step', victim: victim.id, source: source.id }),
-          };
-        });
-        center = back({ name: 'victim' }, `Dano em ${victim.name}`, `${victim.life} de vida`);
-        break;
-      }
-      case 'step': {
-        const victim = this.seat(view.victim);
-        const source = this.seat(view.source);
-        if (!victim || !source) return this.emptyWheel();
-        const taken = victim.commanderDamage?.[source.id] ?? 0;
-        const name = this.commanderOf(source);
-        const hit = (delta: number) =>
-          this.emit({ kind: 'commander-damage', victimId: victim.id, sourceId: source.id, delta });
-        offset = -90;
-        slices = [
-          { key: 'minus', big: '−1', aria: `Tirar 1 de dano de ${name}`, run: () => hit(-1) },
-          { key: 'plus', big: '+1', aria: `Somar 1 de dano de ${name}`, rgb: this.rgbOf(source.seatColor), run: () => hit(1) },
-        ];
-        const to: View = this.sourcesFor(victim.id).length === 1 ? { name: 'victim' } : { name: 'source', victim: victim.id };
-        center = {
-          value: String(taken),
-          aria: `${taken} de dano de ${name} em ${victim.name}. Voltar`,
-          caps: `${name} → ${victim.name}`,
-          mono: taken >= COMMANDER_LETHAL ? 'fora' : `vida ${victim.life}`,
-          run: () => this.go(to),
-        };
-        break;
-      }
       default:
         slices = this.rootSlices();
         center = {
           glyph: '✕', aria: 'Fechar comandos', run: () => this.closed.emit(),
-          // Pacote Mesa: só o relógio, numa linha; o turno já está na fatia Turno.
-          caps: this.mesa.ligada()
-            ? formatClock(this.now() - this.startedAt())
-            : `Turno ${this.turn()} · ${formatClock(this.now() - this.startedAt())}`,
+          // Só o relógio, numa linha; o turno já está na fatia Turno.
+          caps: formatClock(this.now() - this.startedAt()),
         };
     }
 
     return { slices: this.layout(slices, offset), center: this.fitCenter(center) };
   });
 
-  /** Legenda e valor do centro: por contagem na mesa de hoje; pela largura no pacote Mesa. */
+  /** Legenda e valor do centro: pela largura (canvas); no SSR, por contagem. */
   private fitCenter(center: Center): Center {
-    const measurer = this.mesa.ligada() ? this.measurer : null;
+    const measurer = this.measurer;
     if (!measurer) return { ...center, caps: center.caps && cut(center.caps, MAX_CAPS) };
     const capsLines = center.caps ? this.capsLines(center.caps, measurer('sans', 500, LEITURA_TEXT)) : undefined;
     const value = center.value;
@@ -534,7 +408,7 @@ export class RadialMenu {
   private layout(slices: Slice[], offset: number): SliceVM[] {
     const count = slices.length;
     const scale = ICON_SIZE / 24;
-    const measurer = this.mesa.ligada() ? this.measurer : null;
+    const measurer = this.measurer;
     const measureLabel = measurer?.('sans', 600, LEITURA_TEXT);
     // O apoio vai em sans no pacote Mesa: em mono, "salva às 21:40" não cabe a 12px em 7 fatias.
     const measureSub = measurer?.('sans', 400, LEITURA_TEXT);
@@ -569,9 +443,7 @@ export class RadialMenu {
     if (!this.mounted() || this.closing()) return;
     const view = this.view();
     if (view.name === 'root') this.closed.emit();
-    else if (view.name === 'step') this.wheel().center.run();
-    else if (view.name === 'source') this.go({ name: 'victim' });
-    else if (view.name === 'colors' && this.mesa.ligada()) this.go({ name: 'seats' });
+    else if (view.name === 'colors') this.go({ name: 'seats' });
     else this.go({ name: 'root' });
   }
 

@@ -33,9 +33,6 @@ describe('grid-layout', () => {
     expect(slots.every(s => s.wide)).toBe(true);
     expect(slots.map(s => s.orientation)).toEqual(['up', 'down']);
     expect(slots.map(s => s.rotation)).toEqual([180, 0]);
-    // Cada um tem o − à sua própria esquerda: espelhado entre os dois.
-    expect(slots[0]!.minusZone).toBe('zone-right');
-    expect(slots[1]!.minusZone).toBe('zone-left');
   });
 
   it('cria uma célula por jogador, de 1 a 6', () => {
@@ -74,25 +71,6 @@ describe('grid-layout', () => {
     const wide = seatSlots(5).at(-1)!;
     expect(wide.orientation).toBe('down');
     expect(wide.rotation).toBe(0);
-  });
-
-  it('mantém o "−" à esquerda e o "+" à direita de quem senta na célula', () => {
-    // Mesa de 4: duas colunas de verdade (a de 2 é empilhada, caso próprio).
-    const [left, right] = seatSlots(4);
-    // Sentado à esquerda da tela: a sua esquerda é o topo do celular.
-    expect(left!.minusZone).toBe('zone-top');
-    expect(left!.plusZone).toBe('zone-bottom');
-    // Sentado à direita: tudo espelhado.
-    expect(right!.minusZone).toBe('zone-bottom');
-    expect(right!.plusZone).toBe('zone-top');
-  });
-
-  it('nunca coloca as duas zonas de toque no mesmo lugar', () => {
-    for (let n = 1; n <= MAX_SEATS; n++) {
-      for (const slot of seatSlots(n)) {
-        expect(slot.minusZone).not.toBe(slot.plusZone);
-      }
-    }
   });
 
   it('protege contra contagens fora da faixa', () => {

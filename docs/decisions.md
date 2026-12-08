@@ -354,3 +354,10 @@
 - Rejected: manter o texto; reescrever ("sozinha, a cada 10 min se mudar").
 - Rests on: src/app/pages/match/radial-menu/radial-menu.ts; plano mesa-leitura (removido depois da virada; recuperável por `git log --diff-filter=D -- .claude/plan/mesa-leitura`)
 - Status: active
+
+## 2026-12-08 · A mesa antiga saiu do código, com a chave mesaAssento
+- Decided by: Guilherme ("remova a chave mesaAssento e a mesa antiga também")
+- Why: a mesa centrada no assento está em produção desde 2026-12-07 e aprovada; manter as duas mesas dobrava template, CSS e testes. Saíram o diálogo antigo de encerrar, a rosca antiga (vida inicial, dano de comandante pela rosca), as zonas de toque −/+, os chips de comandante e os helpers que só a mesa antiga usava. `?mesa=` e `localStorage['mesa-assento']` não fazem mais nada.
+- Rejected: deixar a chave desligada como volta de emergência (a volta agora é reverter o commit).
+- Rests on: src/app/pages/match/ (match.ts, life-grid/, radial-menu/); src/environments/
+- Status: active
