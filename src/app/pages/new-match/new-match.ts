@@ -4,7 +4,7 @@ import { BrnSelectImports } from '@spartan-ng/brain/select';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { lucideCirclePlus, lucideDice5, lucidePlay, lucideTriangleAlert, lucideX } from '@ng-icons/lucide';
+import { lucideCirclePlus, lucideDice5, lucidePlay, lucideRotateCcw, lucideTriangleAlert, lucideX } from '@ng-icons/lucide';
 import { MatchService } from '../../services/match-service';
 import { DeckService } from '../../services/deck-service';
 import { Subject, catchError, forkJoin, of, takeUntil } from 'rxjs';
@@ -21,7 +21,7 @@ import { LendSheet } from './lend-sheet/lend-sheet';
 import { QuickDeckSheet } from './quick-deck-sheet/quick-deck-sheet';
 import { MontarMesaFlag } from './montar-mesa.flag';
 import { isClosedTableError, OPEN_TABLE_KEYS, pendingOpenTable } from './pending-open-table';
-import { LastTable, gapAnnouncement, gapText, lastTable, lastTableLabel } from './last-table';
+import { LastTable, gapAnnouncement, gapText, lastTable } from './last-table';
 import { issuesAnnouncement, seatIssues } from './seat-issues';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 
@@ -91,7 +91,7 @@ type SeatSheet = { kind: 'lend' | 'new'; seat: number } | null;
     QuickDeckSheet,
     RouterLink,
   ],
-  providers: [provideIcons({ lucideCirclePlus, lucideDice5, lucidePlay, lucideTriangleAlert, lucideX })],
+  providers: [provideIcons({ lucideCirclePlus, lucideDice5, lucidePlay, lucideRotateCcw, lucideTriangleAlert, lucideX })],
   templateUrl: './new-match.html',
   styleUrl: './new-match.css',
 })
@@ -140,10 +140,6 @@ export class NewMatch implements OnInit, OnDestroy {
   /** O cartão some depois de usado. */
   protected lastUsed = signal(false);
   protected showLast = computed(() => this.montar.ligada() && !!this.last() && !this.lastUsed());
-  protected lastLabel = computed(() => {
-    const table = this.last();
-    return table ? lastTableLabel(table) : '';
-  });
   /** Marcas por assento (`seat.key`). */
   protected marks = signal<Record<number, SeatMark>>({});
   /** Região viva: o que o leitor de tela anuncia. */
@@ -237,7 +233,7 @@ export class NewMatch implements OnInit, OnDestroy {
   /**
    * Montagem nova: jogadores, decks e a última partida numa carga só. A mesa
    * abre com o dono no assento 1 (nome e último deck) e um assento vazio; a
-   * última partida vira o cartão "Mesma mesa da última vez". Sem a última
+   * última partida vira o botão "Reutilizar mesa anterior". Sem a última
    * partida (erro ou primeira vez), a tela abre sem o cartão.
    */
   protected loadMontagem(): void {
@@ -288,7 +284,7 @@ export class NewMatch implements OnInit, OnDestroy {
     this.router.navigate(['/match']);
   }
 
-  /* ─── Mesma mesa da última vez ─────────────────────────────── */
+  /* ─── Reutilizar mesa anterior ─────────────────────────────── */
 
   /**
    * Repõe jogadores, decks, ordem e vida da última partida e rola até
@@ -336,7 +332,7 @@ export class NewMatch implements OnInit, OnDestroy {
     }
   }
 
-  /** Desfazer: a montagem volta exatamente como estava, com o cartão de volta. */
+  /** Desfazer: a montagem volta exatamente como estava, com o botão de volta. */
   private restore(before: Montagem): void {
     this.seats.set(before.seats);
     this.startingLife.set(before.life);

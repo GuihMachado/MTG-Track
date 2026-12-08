@@ -3,7 +3,6 @@ import { DeckOption } from '../../models/collection.models';
 import { PlayerOption } from '../../models/user.models';
 
 const DEFAULT_LIFE = 40;
-const NAME_MAX = 14;
 
 /** Por que um assento da última mesa não volta pronto. */
 export type LastSeatGap =
@@ -17,26 +16,10 @@ export interface LastSeat {
   gap?: LastSeatGap;
 }
 
-/** Uma linha do cartão: "Atraxa · Bruno"; quem saiu vem riscado. */
-export interface LastTableLine {
-  commander: string;
-  player: string;
-  /** Nome inteiro, para o leitor de tela. */
-  fullCommander: string;
-  fullPlayer: string;
-  left: boolean;
-}
-
 export interface LastTable {
   matchId: number;
   seats: LastSeat[];
   startingLife: number;
-  lines: LastTableLine[];
-}
-
-function cut(text: string): string {
-  const clean = text.trim();
-  return clean.length > NAME_MAX ? `${clean.slice(0, NAME_MAX - 1).trimEnd()}…` : clean;
 }
 
 function head(name: string): string {
@@ -68,19 +51,9 @@ export function lastTable(
   const deckIds = new Set(decks.map(deck => deck.id));
 
   const seats: LastSeat[] = [];
-  const lines: LastTableLine[] = [];
   for (const player of players) {
     const commander = player.commander || player.deck?.name || '';
-    const left = !memberIds.has(player.user.id);
-    lines.push({
-      commander: cut(head(commander)),
-      player: cut(player.user.name),
-      fullCommander: head(commander),
-      fullPlayer: player.user.name,
-      left,
-    });
-
-    if (left) {
+    if (!memberIds.has(player.user.id)) {
       seats.push({ userId: null, deckId: null, gap: { kind: 'saiu', name: player.user.name } });
       continue;
     }
@@ -98,17 +71,7 @@ export function lastTable(
     matchId: match.id,
     seats,
     startingLife: Number.isFinite(life) && life > 0 ? life : DEFAULT_LIFE,
-    lines,
   };
-}
-
-/** Nome acessível do cartão: "Repetir a última mesa: Atraxa de Bruno, … e The Ur-Dragon de Guilherme, com 40 de vida". */
-export function lastTableLabel(table: LastTable): string {
-  const parts = table.lines.map(line =>
-    line.left ? `${line.fullPlayer} não está mais no playgroup` : `${line.fullCommander} de ${line.fullPlayer}`,
-  );
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : parts[0] ?? '';
-  return `Repetir a última mesa: ${list}, com ${table.startingLife} de vida`;
 }
 
 /** O que a linha do assento diz quando a última mesa não voltou pronta. */

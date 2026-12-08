@@ -19,7 +19,7 @@
     <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
 
     @if (loadingAll()) {
-      <!-- Esqueleto: assentos e cartão da última mesa chegam juntos. -->
+      <!-- Esqueleto: assentos e botão Reutilizar mesa anterior chegam juntos. -->
       <div class="mt-5 flex flex-col gap-3" aria-busy="true" aria-label="Carregando a mesa">
         <div class="skeleton-plate h-[132px]"></div>
         <div class="skeleton-plate h-[132px]"></div>
@@ -43,25 +43,10 @@
     } @else {
     <form (submit)="$event.preventDefault(); onSubmit()" class="mt-5">
       @if (showLast()) {
-        @if (last(); as table) {
-          <button type="button" class="last-table" [attr.aria-label]="lastLabel()" (click)="repeatLast()">
-            <span class="flex items-baseline justify-between gap-3">
-              <span class="text-[15px] font-semibold">Mesma mesa da última vez</span>
-              <span class="shrink-0 text-xs text-foreground-muted tabular-nums">{{ table.startingLife }} de vida</span>
-            </span>
-            <span class="mt-2 flex flex-col gap-0.5" aria-hidden="true">
-              @for (line of table.lines; track $index) {
-                <span class="last-line" [class.left]="line.left">
-                  @if (line.left) {
-                    <s>{{ line.player }}</s>
-                  } @else {
-                    {{ line.commander }} · {{ line.player }}
-                  }
-                </span>
-              }
-            </span>
-          </button>
-        }
+        <button type="button" class="reuse-table" (click)="repeatLast()">
+          <ng-icon name="lucideRotateCcw" size="16" aria-hidden="true" />
+          Reutilizar mesa anterior
+        </button>
       }
       <div class="flex flex-col gap-3">
         @for (seat of seats(); track seat.key; let i = $index) {

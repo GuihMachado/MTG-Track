@@ -27,7 +27,7 @@ Valem os termos da mesa ([copy-mesa-assento.md](copy-mesa-assento.md#terminology
 | Nova partida | Montar uma mesa e começar a jogar | novo jogo, criar partida |
 | Mesa aberta | Partida começada que ninguém encerrou | partida em andamento (no cartão), sessão ativa |
 | Voltar à mesa | Abrir de novo a mesa aberta | retomar, continuar partida, "Voltar" sozinho |
-| Mesma mesa da última vez | Os jogadores, os decks e a vida da última partida da pessoa no playgroup | repetir partida, clonar, template |
+| Reutilizar mesa anterior | Os jogadores, os decks e a vida da última partida da pessoa no playgroup | repetir partida, clonar, template, mesma mesa da última vez |
 | Lugar | Um dos 2 a 6 lugares da mesa, na contagem ("4 de 6 lugares") | vaga, slot |
 | Assento N | O lugar numerado na montagem; na mesa, o assento é identificado pelo comandante | posição, jogador N |
 | Vida inicial | A vida com que todos começam | vida máxima, HP inicial |
@@ -56,14 +56,13 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 | Título | Nova partida | — |
 | Subtítulo | 4 de 6 lugares na mesa ⇄ | — |
 
-### Mesma mesa da última vez
+### Reutilizar mesa anterior
+Só um botão acima dos assentos (decisão de Guilherme em 2026-12-07: sem cartão com as linhas da última mesa).
+
 | Elemento | Texto visível | Leitor de tela |
 |---|---|---|
-| Título | Mesma mesa da última vez | — |
-| Linha por assento | Atraxa · Bruno ⇄ | — |
-| Vida | 40 de vida ⇄ | — |
-| Botão (o cartão inteiro) | — | "Repetir a última mesa: Atraxa de Bruno, Krenko de Ana, Edgar Markov de Carla e The Ur-Dragon de Guilherme, com 40 de vida" ⇄ |
-| Assento de quem saiu | ~~Bruno~~ ⇄ | "Bruno não está mais no playgroup" ⇄ |
+| Botão | Reutilizar mesa anterior | o mesmo |
+| Assento de quem saiu (depois de reutilizar) | linha do assento: "Bruno não está mais no playgroup" ⇄ | o mesmo |
 | Depois de repor | — | "Mesa repetida. 4 assentos prontos." ⇄ |
 | Aviso, se a montagem já tinha começado | Mesa trocada pela da última vez. | o mesmo |
 | Ação do aviso | Desfazer | "Desfazer e voltar à montagem anterior" (hoje lido como "Desfazer": resíduo R4) |
@@ -149,8 +148,8 @@ O leitor de tela lê o anúncio indicado em cada linha; a tela mostra só o text
 ## Content Model
 | Campo | Onde aparece | Limite e corte |
 |---|---|---|
-| Nome curto do comandante | Cartão da mesa aberta, cartão da última mesa | Texto antes da primeira vírgula; até 14 caracteres, depois reticências. Até 6 nomes separados por " · ". O leitor de tela recebe os nomes inteiros. |
-| Nome do jogador | Assento, cartão da última mesa, avisos | Nome de exibição; inteiro nos avisos, até 14 caracteres no cartão |
+| Nome curto do comandante | Cartão da mesa aberta | Texto antes da primeira vírgula; até 14 caracteres, depois reticências. Até 6 nomes separados por " · ". O leitor de tela recebe os nomes inteiros. |
+| Nome do jogador | Assento, avisos | Nome de exibição; inteiro nos avisos |
 | Nome do playgroup | Playgroup só com você, jogador que saiu | Inteiro; o título quebra em duas linhas se precisar |
 | Tempo da mesa aberta | Cartão da mesa aberta | "há N min" até 59; depois, "há N h M min"; a partir de 24 h, "desde ontem" ou "desde 3 dez" |
 | Número de jogadores | Cartão, subtítulo, anúncios | "1 jogador" e "N jogadores"; "Mais 1 mesa aberta" e "Mais N mesas abertas" (com o plural certo, #40) |

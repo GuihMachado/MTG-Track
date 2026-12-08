@@ -1,6 +1,6 @@
 import { MatchDto } from '../../models/match.models';
 import { DeckOption } from '../../models/collection.models';
-import { gapAnnouncement, gapText, lastTable, lastTableLabel } from './last-table';
+import { gapAnnouncement, gapText, lastTable } from './last-table';
 
 const users = [
   { id: 1, name: 'Ana', avatar: null },
@@ -56,7 +56,6 @@ describe('lastTable', () => {
     expect(table.seats.map(s => s.userId)).toEqual([2, 1, 3, 4]);
     expect(table.seats.map(s => s.deckId)).toEqual(['d2', 'd1', 'd3', 'd4']);
     expect(table.startingLife).toBe(30);
-    expect(table.lines[0]).toMatchObject({ commander: 'Atraxa', player: 'Bruno', left: false });
   });
 
   it('sem tableState, vale a ordem dos ids (a de criação) e vida 40', () => {
@@ -75,10 +74,9 @@ describe('lastTable', () => {
     expect(table.seats[3]).toEqual({ userId: 4, deckId: 'd2' });
   });
 
-  it('jogador que saiu do playgroup volta como assento vazio marcado, e riscado no cartão', () => {
+  it('jogador que saiu do playgroup volta como assento vazio marcado', () => {
     const table = lastTable(match(), users.filter(u => u.id !== 2), decks)!;
     expect(table.seats[1]).toEqual({ userId: null, deckId: null, gap: { kind: 'saiu', name: 'Bruno' } });
-    expect(table.lines[1]!.left).toBe(true);
   });
 
   it('deck que não existe mais volta com o jogador e a marca', () => {
@@ -95,22 +93,10 @@ describe('lastTable', () => {
     expect(table.seats).toHaveLength(4);
   });
 
-  it('textos: nome acessível, linha do assento e anúncio', () => {
-    const table = lastTable(match(), users.filter(u => u.id !== 2), decks)!;
-    expect(lastTableLabel(table)).toBe(
-      'Repetir a última mesa: Krenko de Ana, Bruno não está mais no playgroup, Edgar Markov de Carla e The Ur-Dragon de Guilherme, com 40 de vida',
-    );
+  it('textos: linha do assento e anúncio', () => {
     expect(gapText({ kind: 'saiu', name: 'Bruno' }, 'Magicria')).toBe('Bruno não está mais no Magicria');
     expect(gapText({ kind: 'deck', deckName: 'Krenko' }, 'Magicria')).toBe('O deck Krenko não existe mais. Escolha outro.');
     expect(gapAnnouncement({ kind: 'saiu', name: 'Bruno' }, 2, 'Magicria')).toBe('Assento 2: Bruno não está mais no Magicria. Escolha outro jogador.');
   });
 
-  it('nomes longos cortam com reticências no cartão', () => {
-    const long = match();
-    long.playersConnection[2] = { ...player(13, 3, 'd3', 'Maximiliano Bartolomeu de Albuquerque'), user: { id: 3, name: 'Maximiliano Bartolomeu de Albuquerque QA' } };
-    const line = lastTable(long, users, decks)!.lines[2]!;
-    expect(line.player.length).toBeLessThanOrEqual(14);
-    expect(line.player.endsWith('…')).toBe(true);
-    expect(line.fullPlayer).toBe('Maximiliano Bartolomeu de Albuquerque QA');
-  });
 });

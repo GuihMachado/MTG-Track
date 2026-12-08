@@ -189,6 +189,14 @@
       "decision": "Antes de começar outra partida o app sempre envia a mesa aberta guardada (PUT /match/:id/table), mesmo com syncedAt ≥ updatedAt.",
       "rationale": "syncedAt local não prova que o servidor tem a última versão; um PUT a mais é barato.",
       "rejected": "Confiar em syncedAt para pular o envio."
+    },
+    {
+      "id": "reutilizar-so-botao",
+      "scope": "fase5",
+      "source": "human",
+      "decision": "A Nova partida mostra só o botão \"Reutilizar mesa anterior\" (sem o cartão \"Mesma mesa da última vez\" com as linhas e a vida); o toque repõe jogadores, decks, ordem e vida da última partida, com as marcas de quem saiu e o Desfazer de antes.",
+      "rationale": "Pedido de Guilherme em 2026-12-07, depois do PR de revisão.",
+      "rejected": "Cartão com as linhas da última mesa (rascunho aprovado antes)."
     }
   ],
   "phases": [

@@ -45,10 +45,9 @@ Saídas:
 ### 3. Nova partida
 A tela abre já com **você no assento 1**, com o seu nome e o deck que você levou por último, e um assento 2 vazio.
 
-Se você já jogou neste playgroup, um cartão **Mesma mesa da última vez** aparece acima dos assentos:
-- **O que mostra:** os comandantes e os jogadores da sua última partida, em ordem, e a vida inicial dela ("40 de vida").
-- **Ao tocar:** ele repõe os assentos, os decks e a vida inicial, e a tela rola até Começar partida.
-- **Depois de usado:** o cartão some. Daí para frente, a mesa se ajusta assento a assento como de costume.
+Se você já jogou neste playgroup, o botão **Reutilizar mesa anterior** aparece acima dos assentos (só o botão, sem prévia da mesa):
+- **Ao tocar:** ele repõe os jogadores, os decks, a ordem e a vida inicial da sua última partida, e a tela rola até Começar partida.
+- **Depois de usado:** o botão some. Daí para frente, a mesa se ajusta assento a assento como de costume.
 
 Cada assento é um grupo com o rótulo "Assento N" e tem dois seletores: jogador e deck. O X remove o assento.
 
@@ -91,8 +90,8 @@ Saídas:
 |---|---|---|---|
 | Cartão da mesa aberta | Toque em Voltar à mesa | Abre a mesa daquela partida | Grava a partida como a mesa deste celular, como o Voltar de hoje |
 | Cartão da mesa aberta | Toque fora do botão | Abre o detalhe da partida | Igual à linha de hoje |
-| Mesma mesa da última vez | Toque | Repõe assentos, decks e vida inicial; rola até Começar partida | Jogador que saiu do playgroup ou deck apagado → o assento vem vazio e marcado como em 4 |
-| Mesma mesa da última vez | Deck já em outro assento | Não acontece: a última mesa não repetia deck | — |
+| Reutilizar mesa anterior | Toque | Repõe assentos, decks e vida inicial; rola até Começar partida | Jogador que saiu do playgroup ou deck apagado → o assento vem vazio e marcado como em 4 |
+| Reutilizar mesa anterior | Deck já em outro assento | Não acontece: a última mesa não repetia deck | — |
 | Vida inicial | Toque num valor | Seleciona; o anterior se desmarca | Grupo de rádio para o leitor de tela |
 | Começar partida | Toque com assento incompleto | Rola, foca e marca o primeiro incompleto | O botão nunca fica cinza por assento incompleto, só com menos de 2 assentos |
 | Remover assento | Toque no X | Remove o assento | Nome acessível: "Remover Ana do assento 2" |
