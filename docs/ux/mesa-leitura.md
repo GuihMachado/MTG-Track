@@ -64,7 +64,7 @@ Antes do primeiro salvamento, a fatia Salvar fica sem apoio (decisão salvar-sem
 | Selo de excesso | +3 |
 
 ## Como ficou no app (2026-12-08)
-Construído atrás da chave `mesaLeitura` (ligada no dev, desligada em produção até a virada). As decisões de implementação estão em `.claude/plan/mesa-leitura/plan.json`.
+Em produção desde 2026-12-08 (chave `mesaLeitura` ligada). As decisões duradouras estão em `docs/decisions.md`; as de implementação ficaram no plano, removido (recuperável por `git log --diff-filter=D -- .claude/plan/mesa-leitura`).
 - **Piso medido na tela.** A rosca é desenhada a 360 px num viewBox de 400; o texto vai a 13,4 unidades para dar 12 px na tela. O apoio das fatias e a legenda do centro passam a sans, sem maiúsculas espaçadas: em mono, "salva às 21:40" não cabe nas 7 fatias.
 - **Nome no centro.** Uma linha se couber; senão encolhe ao piso e vai a 2 linhas com reticências. Um nome em que cada palavra é maior que o furo fica com as duas linhas cortadas (resíduo).
 - **Numeral.** Encolhe a partir de 3 caracteres, para não encostar no − e no + na mesa de 6. Vida negativa não aparece: vida 0 ou menos continua mostrando FORA.

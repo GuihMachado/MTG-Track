@@ -141,7 +141,7 @@ Conferido no código com as duas chaves ligadas, como em produção.
 - **Para medir:** #26 (CLS) e #30 (LCP).
 
 ## Pacote Mesa: leitura e acessibilidade (2026-12-08)
-Construído atrás da chave `mesaLeitura` ([mesa-leitura.md](mesa-leitura.md), plano em `.claude/plan/mesa-leitura/`). Vale quando a chave for ligada em produção (a virada, H.4). Os resíduos do pacote estão no `plan.json` e vão para a inspeção de Guilherme.
+Em produção desde 2026-12-08 (chave `mesaLeitura` ligada, 569b2d9; [mesa-leitura.md](mesa-leitura.md)). Os resíduos foram decididos por Guilherme no H.2; o plano foi removido (recuperável por `git log --diff-filter=D -- .claude/plan/mesa-leitura`).
 - **Resolvidos com a chave:**
   - #7: a subvista Cor segue o lugar de cada assento, no sentido do relógio.
   - #13: a rosca e os painéis do centro (Gestos, Recomeçar, Quem venceu?, Fechar sem vencedor) levam o foco, prendem o Tab e devolvem o foco ao centro da mesa.
