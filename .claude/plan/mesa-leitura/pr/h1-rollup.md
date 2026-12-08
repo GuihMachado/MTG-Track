@@ -14,7 +14,7 @@ Commits na master do MTG-ui, todos pushados:
 | 4 | 12b94bc | Texto legível: piso de 12px, corte pela largura, numeral e selos |
 | 5 | 44eb1ae | Foco pelo teclado (armadilha CDK, anel só com teclado) e afundar ao toque |
 | doc | 021f82a | mesa-leitura.md, copy, journey, states, backlog e roteiro |
-| revisão | (este commit) | Correções da revisão: quebra com hífen, refazer cortes quando a fonte chega, "a cada N min" vindo de AUTOSAVE_MS |
+| revisão | 4ab90ca | Correções da revisão: quebra com hífen, refazer cortes quando a fonte chega, "a cada N min" vindo de AUTOSAVE_MS |
 
 ## H.1: prints contra os rascunhos
 
@@ -56,6 +56,9 @@ Itens que ficaram para você decidir: aceitar, consertar agora ou mandar para o 
 | dica-lugar-9px | doc | A dica "Tocar para trocar" do modo Lugar continua em 9px; ficou fora das vistas medidas no C4.1 | Consertar: uma regra de 12px em `seat-leitura.css` |
 | nome-no-assento | doc | O #9 também cita o nome cortado no assento; o pacote só mudou "Quem começa" e Cor, como o doc pedia | Backlog |
 | legenda-turno-quebra | revisão | Na rosca raiz a legenda do centro quebra em "Turno 1" / "· 01:36", com o ponto no começo da segunda linha | Consertar: quebrar antes do "·" sem levá-lo, ou tirar o ponto quando quebra |
+| hifen-deixa-um-caractere | revisão | A quebra com hífen pode deixar 1 caractere sozinho na linha de baixo, ou partir um emoji de nome | Aceitar |
+| listener-fontes-sem-chave | revisão | O aviso de fonte carregada fica ligado mesmo com a chave desligada (inofensivo) | Aceitar; some na limpeza depois da virada |
+| autosave-abaixo-de-30s | revisão | "a cada N min" arredonda; um intervalo abaixo de 30 s daria "0 min" | Aceitar |
 
 **Resposta de Guilherme:** ☐
 
