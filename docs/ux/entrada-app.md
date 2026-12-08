@@ -7,20 +7,26 @@ Pacote da Fase 4 com o que sobrou da entrada e do app inteiro no [backlog](backl
 - **Não há cuidado específico com leitor de tela, nem fora da mesa (#28, #39).** O PIN e os erros continuam como hoje para o leitor de tela.
 - **O app instalado não ganha puxar-para-atualizar (#41).**
 
+## Situação (2026-12-08)
+Construído por inteiro atrás da chave `entradaApp` (plano em `.claude/plan/entrada-app/`). Em produção a chave está desligada até a virada (H.4); `?entrada=nova` liga e `?entrada=antiga` desliga neste aparelho. Fora da chave, já em produção: o cabeçalho que nasce certo (1) e a carga mais leve (5). As diferenças que sobraram do rascunho estão listadas em "Ficou para decidir", no fim.
+
 ## O que muda
 
 ### 1. O cabeçalho não pisca na carga (#26)
 Em toda carga fria, o cabeçalho aparece e some, e a tela pula 56 px. Nas telas de entrada isso dá um CLS de até 0,14.
 - O cabeçalho já nasce certo para a rota da primeira tela, como o fundo do painel já nasce.
 - Nada muda depois da primeira navegação.
+- A primeira tela supõe que o playgroup não está vazio. Para quem ainda não tem playgroup, o painel ganha um pulo pequeno (CLS 0,06) quando a lista chega. Hoje esse caso é raro.
 
 ### 2. O erro da API fica escrito na tela de entrada (#28)
 Vale para Entrar, Criar conta, Recuperar PIN e Criar PIN.
-- O erro devolvido pela API aparece numa linha logo acima do botão principal, com o mesmo texto que hoje vai ao aviso.
+- O erro devolvido pela API aparece numa linha logo acima do botão principal, com o mesmo texto que hoje vai ao aviso. Quando a API não responde, a linha mostra o texto de "sem resposta" da tela (ver Textos).
+- No Entrar, o PIN recusado (401) diz sempre "E-mail ou PIN inválidos.", com a ajuda do PIN embaixo. As outras telas não têm segunda frase.
 - Quando há uma segunda frase de ajuda, ela vem embaixo.
 - Nessas telas, o aviso de erro sai.
 - A linha some quando a pessoa mexe num campo ou toca no botão de novo.
 - Os erros de campo continuam como estão: ao lado do campo, depois que a pessoa passou por ele.
+- Não muda: sessão vencida no Criar PIN continua no aviso, porque leva a pessoa de volta ao Entrar.
 
 ### 3. Textos (#37, #42)
 - A assinatura do Entrar deixa "uso pessoal · sem anúncios" e passa a "grátis · sem anúncios". Sobe de 10 px para 12 px.
@@ -28,19 +34,21 @@ Vale para Entrar, Criar conta, Recuperar PIN e Criar PIN.
 - O app escreve "E-mail", com hífen, em rótulos e frases. Hoje o Perfil diz "Email" e algumas frases dizem "email".
 
 ### 4. Botões respondem ao toque (#27)
-- Todo botão do app afunda de leve enquanto o dedo está nele, como as fatias da rosca. Hoje só o mouse vê resposta.
-- Com movimento reduzido, só a cor muda.
+- Todo botão do app afunda de leve (para 97%) enquanto o dedo está nele, como as fatias da rosca. Hoje só o mouse vê resposta. "Botão" aqui quer dizer os botões do sistema (as seis variantes) e a pílula escura dos formulários.
+- A pílula fixa da Nova partida continua com o afundar próprio, que já existia. A mesa não muda: só o "Concluir" do arranjo de assentos é um botão do sistema.
+- Com movimento reduzido, só a cor muda: o botão escurece um pouco.
 
 ### 5. As telas de entrada abrem mais rápido (#30)
 - **Meta:** LCP abaixo de 2,5 s nas telas de entrada (hoje 3,2 a 3,8 s), medido como na linha de base.
+- **Resultado (2026-12-08):** o JavaScript inicial caiu de 1,36 MB para 736 kB, e o não usado na entrada de 105 KiB para 39 KiB. Na Vercel, pelo PageSpeed Insights, o LCP ficou em 0,8 s no Entrar e no Criar conta. O Lighthouse 12 da linha de base não rodou na Vercel, por causa do desafio de segurança dela. Os números estão em [baseline-2026-12.md](baseline-2026-12.md).
 - **Como:** tirar da carga inicial o JavaScript que a entrada não usa (hoje 120 KiB).
 - Nada muda na tela.
 
 ### 6. Sensação de app instalado (#38, #41)
-- Com uma folha aberta (Nova partida, PIN), o dedo rola só a folha, e a página de trás fica parada.
+- Com uma folha aberta, o dedo rola só a folha, e a página de trás fica parada. Isso vale para as folhas de emprestar deck, deck rápido, trocar PIN, filtros da coleção, criar playgroup e colar convite. Ao fechar, a página volta para onde estava.
 - Segurar o dedo numa linha de partida não seleciona o texto.
-- O teclado mostra "Próximo" e "Entrar" (ou "Enviar") nos campos de Entrar, Criar conta e Recuperar PIN.
-- A confirmação de apagar o playgroup não corrige nem põe maiúscula no que a pessoa digita.
+- O teclado mostra "Próximo" e "Entrar" (ou "Enviar") nos campos de Entrar, Criar conta e Recuperar PIN. No Entrar: Próximo no e-mail e Ir no PIN. No Criar conta: Próximo no nome e Enviar no e-mail. No Recuperar PIN: Enviar.
+- A confirmação de apagar o playgroup não corrige nem põe maiúscula no que a pessoa digita. Isso vale com ou sem a chave, porque não muda nada que se veja.
 
 ## Estados
 | Estado | Onde | O que a pessoa vê | Severidade |
@@ -61,6 +69,8 @@ Vale para Entrar, Criar conta, Recuperar PIN e Criar PIN.
 | Ajuda do PIN recusado | Recebeu o PIN por e-mail? Ele vale 24 horas e só uma vez. |
 | Cadastro sem resposta | Não foi possível concluir o cadastro. |
 | Entrar sem resposta | Não foi possível entrar agora. |
+| Recuperar PIN sem resposta | Não foi possível enviar o PIN agora. |
+| Criar PIN sem resposta | Não foi possível criar o PIN agora. |
 
 ## Fora deste pacote
 - **Confirmações em painel (#28):** decidido que não.
@@ -68,3 +78,10 @@ Vale para Entrar, Criar conta, Recuperar PIN e Criar PIN.
 - **Puxar-para-atualizar (#41):** decidido que não.
 - **Chips de contador abaixo de 24 px e remover de 28 px (#39):** ficam para o redesign, junto com o tamanho de alvo do sistema visual.
 - **Diálogo de encerrar em Partidas (#42), seletor de deck (#33), painel vazio (#36), iniciais com emoji e plurais (#40), carga de listas (#29):** vão no pacote Painel, Partidas e Coleção.
+
+## Ficou para decidir (H.2)
+Construído como descrito acima. Estas diferenças ficaram de fora, com o motivo, no `residuos` do plano:
+- **Ajuda no cadastro sem resposta:** o rascunho mostra "Tente de novo em instantes." embaixo do erro do cadastro. A tabela Textos não pede essa frase, então ela não entrou (R3).
+- **Assinatura e ajuda do e-mail no Criar conta:** o rascunho põe "grátis · sem anúncios" também no cadastro e escreve "O PIN chega neste e-mail.". O app manteve o texto de hoje (R5).
+- **"Email" nas mensagens da API:** a API ainda escreve "Email" em algumas mensagens. Isso fica fora deste pacote, que não mexe na API (R4).
+- **Painel com mesa aberta:** o cartão "Mesa aberta" ainda empurra o painel na carga fria. Esse pulo é o #29, do pacote Painel, Partidas e Coleção (R1).

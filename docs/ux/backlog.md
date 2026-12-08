@@ -155,6 +155,24 @@ Em produção desde 2026-12-08 (virada 569b2d9; a chave `mesaLeitura` e o caminh
   - #39: o anel de foco aparece com teclado também no celular. O PIN, o remover de 28px e a alternativa ao toque duplo ficam de fora.
 - **Decididos que não (Guilherme, 2026-12-08):** #6 (a rosca não vira para quem tocou), #10 (sem indicação de vez), #11 e #12 (sem anúncios para leitor de tela).
 
+## Pacote Entrada e app inteiro (2026-12-08)
+Construído atrás da chave `entradaApp`, desligada em produção até a virada (H.4). O desenho está em [entrada-app.md](entrada-app.md) e o plano em `.claude/plan/entrada-app/`. O cabeçalho (#26) e a carga (#30) ficaram fora da chave e já estão em produção.
+- **Resolvidos:**
+  - #26: o cabeçalho nasce certo para a rota da primeira tela. O CLS caiu de 0,069 para 0,000 no Entrar e no Criar conta (build de produção local, 375x812, sem cache).
+  - #30: a carga inicial ficou só com a entrada. O JavaScript inicial caiu de 1,36 MB para 736 kB. O LCP na Vercel, pelo PageSpeed Insights, ficou em 0,8 s no Entrar e no Criar conta ([baseline-2026-12.md](baseline-2026-12.md)).
+  - #37: a assinatura diz "grátis · sem anúncios", e o exemplo do nome diz "Como te chamam na mesa" (com a chave).
+  - #38: as seis folhas (emprestar deck, deck rápido, trocar PIN, filtros, criar playgroup, colar convite) travam a página de trás e devolvem a posição ao fechar. A linha de partida não seleciona texto (com a chave).
+- **Parciais:**
+  - #27: os botões do sistema (as seis variantes de `hlmBtn`) e a pílula escura dos formulários afundam ao toque. Com movimento reduzido, só escurecem (com a chave). Os controles próprios fora da mesa e os dois hovers que escaparam não foram revistos.
+  - #28: o erro da API fica escrito acima do botão em Entrar, Criar conta, Recuperar PIN e Criar PIN (com a chave). As confirmações continuam no aviso e não há cuidado com leitor de tela, como decidido.
+  - #41: há dica de Enter em Entrar, Criar conta e Recuperar PIN (com a chave). A confirmação de apagar o playgroup ficou sem corretor, também sem a chave. O puxar-para-atualizar foi decidido que não.
+  - #42: o app escreve "E-mail" com hífen em rótulos e frases (com a chave). Algumas mensagens da API ainda dizem "Email", o que vai para o H.2. O diálogo de encerrar em Partidas fica para o pacote Painel, Partidas e Coleção.
+- **Decididos que não (Guilherme, 2026-12-08):**
+  - #28: confirmações em painel e leitor de tela nos erros.
+  - #39: o PIN para leitor de tela. Os chips abaixo de 24 px e o remover de 28 px ficam para o redesign.
+  - #41: puxar-para-atualizar.
+- **Resto na entrada:** #29, o cartão "Mesa aberta" que ainda empurra o painel na carga fria (CLS 0,23), entra no pacote Painel, Partidas e Coleção.
+
 ## O que proteger
 - O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.
 - O cadastro pede só nome e e-mail e explica o PIN antes de pedir.

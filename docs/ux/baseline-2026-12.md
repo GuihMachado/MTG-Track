@@ -14,6 +14,40 @@ Meta: LCP < 2,5 s e CLS < 0,1 [metrics-mtg-track.md, cadeia 7]. As três telas p
 
 As telas logadas não entram nesta tabela: o Lighthouse não chega a elas sem sessão. Os números delas vêm dos eventos `web_vital` de campo depois que a medição entrar em produção.
 
+## Depois do pacote Entrada (2026-12-08)
+
+O cabeçalho passou a nascer certo, e a carga inicial ficou só com a entrada (#26 e #30, [entrada-app.md](entrada-app.md)). As medidas são de 2026-12-08.
+
+**Na Vercel, pelo PageSpeed Insights** (Lighthouse 13.7, celular), às 17:00:
+
+| Tela | Desempenho | LCP | CLS |
+|---|---|---|---|
+| Login (`/`) | 100 | 0,8 s | 0 |
+| Cadastro (`/register`) | 100 | 0,8 s | 0 |
+
+O Lighthouse 12 desta linha de base não chegou a rodar na Vercel. O desafio de segurança dela passou a responder 403 ao navegador sem tela, e eu não o contornei. Por isso a comparação exata com a tabela acima ainda está pendente: falta rodar o Lighthouse 12 de um navegador comum, o que ficou no H.2 do plano.
+
+**No build de produção local, com o mesmo método antes e depois.** Foi usado o Lighthouse 12, celular simulado, servido com brotli. O servidor local mede cerca de 0,9 s pior que a Vercel: a base deu 4,7 s aqui e 3,8 s lá.
+
+| Tela | LCP antes | LCP depois | CLS antes | CLS depois |
+|---|---|---|---|---|
+| Login (`/`) | 4,7 s | 3,2 s | 0,068 | 0 |
+| Cadastro (`/register`) | 4,7 s | 2,8 a 3,2 s | 0,068 | 0 |
+
+- **JavaScript inicial:** 1,36 MB (324 kB comprimido) antes, 736 kB (169 kB) depois.
+- **JavaScript sem uso no Login:** 105 KiB antes, 39 KiB depois.
+
+**CLS da carga fria em cada rota.** Medido com `PerformanceObserver` no Edge sem tela, em 375x812, com cache desligado, rede de 1,6 Mb/s e CPU 4x mais lenta:
+
+| Rota | Antes | Depois |
+|---|---|---|
+| `/` | 0,0694 | 0,0004 |
+| `/register` | 0,0692 | 0,0002 |
+| `/matchs` | 0,0007 | 0,0007 |
+| `/dashboard` | 0,2838 | 0,2252 |
+
+O que sobra no painel é o cartão "Mesa aberta", que chega com a lista de partidas (#29). Ele fica para o pacote Painel, Partidas e Coleção. Quem ainda não tem playgroup passou a ver 0,059 no painel, que antes era 0. Isso acontece porque a primeira tela supõe um playgroup com gente.
+
 ## Problemas encontrados
 
 ### Contraste abaixo do mínimo nos dois textos mais apagados
