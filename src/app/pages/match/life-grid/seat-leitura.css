@@ -11,19 +11,21 @@
   font-size: max(12px, calc(var(--nv-num) * 0.11));
 }
 
-/* Numeral de 3 caracteres ou mais (4 dígitos, negativo): encolhe para
-   ocupar o mesmo comprimento de dois algarismos, que é o vão entre o − e o +
-   (medido na mesa de 6 deitada: "40" já enche o vão). */
-:host(.leitura) .nv-num:is([data-len='3'], [data-len='3n']) {
-  font-size: calc(var(--nv-num) * 0.6);
+/* Numeral de 3 caracteres ou mais (4 dígitos, negativo): encolhe só o
+   necessário para caber no vão entre o − e o +. O vão é o comprimento da
+   placa (o assento é o container) menos 68px: 14 de margem e 16 de sinal de
+   cada lado, mais 4 de folga. Cada algarismo mede até 0,55em. Nunca passa do
+   tamanho normal (--nv-num). Placa girada de lado: o comprimento é a altura. */
+:host(.leitura) .nv-num:is([data-len='3'], [data-len='3n']) { --nv-chars: 3; }
+:host(.leitura) .nv-num:is([data-len='4'], [data-len='4n']) { --nv-chars: 4; }
+:host(.leitura) .nv-num:is([data-len='5'], [data-len='5n']) { --nv-chars: 5; }
+
+:host(.leitura) .nv-num:is([data-len^='3'], [data-len^='4'], [data-len^='5']) {
+  font-size: min(var(--nv-num), calc((100cqw - 68px) / (var(--nv-chars) * 0.55)));
 }
 
-:host(.leitura) .nv-num:is([data-len='4'], [data-len='4n']) {
-  font-size: calc(var(--nv-num) * 0.46);
-}
-
-:host(.leitura) .nv-num:is([data-len='5'], [data-len='5n']) {
-  font-size: calc(var(--nv-num) * 0.37);
+:host(.leitura) .seat.turned .nv-num:is([data-len^='3'], [data-len^='4'], [data-len^='5']) {
+  font-size: min(var(--nv-num), calc((100cqh - 68px) / (var(--nv-chars) * 0.55)));
 }
 
 /* Selos em até 2 linhas; o que não cabe vira "+N" (contado em life-grid.ts). */

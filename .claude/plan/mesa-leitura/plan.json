@@ -140,7 +140,9 @@
       "source": "inferred",
       "decision": "O numeral encolhe a partir de 3 caracteres (fatores 0,6 / 0,46 / 0,37 para 3, 4, 5).",
       "rationale": "Com 0,7 o 1240 batia no − e no +. Os fatores foram medidos para deixar folga até os controles na placa mais estreita (mesa de 6): 1,6px com 1240 e 2,1px com 120.",
-      "rejected": "Encolher só a partir de 4."
+      "rejected": "Encolher só a partir de 4.",
+      "status": "superseded",
+      "supersededBy": "numeral-cabe-no-vao"
     },
     {
       "id": "vida-negativa-fora",
@@ -189,6 +191,22 @@
       "decision": "Nos painéis o foco vai ao primeiro botão, como pede o plano; em Recomeçar e Fechar sem vencedor isso é a ação de confirmar.",
       "rationale": "Segue o critério C5.2 ao pé da letra.",
       "rejected": "Focar o botão de cancelar (registrado como resíduo para H.2)."
+    },
+    {
+      "id": "mesa-so-em-pe",
+      "scope": "feature",
+      "source": "human",
+      "decision": "A mesa só é aceita no layout original, com o celular em pé sobre a mesa (375x812): cada placa fica na horizontal para quem senta ali. O layout que aparece com o celular em paisagem (812x375), com as placas lidas de lado, é rejeitado; os prints e as medidas da mesa valem só em pé.",
+      "rationale": "Guilherme no H.1 (2026-12-08), sobre app-seis-1240.png: \"esse layout deve ser abominado, somente o layout do card na horizontal é aceito\"; e \"o layout deve seguir o original, do jeito que está\".",
+      "rejected": "Mudar a grade (3×2 do rascunho) ou aceitar a mesa em paisagem."
+    },
+    {
+      "id": "numeral-cabe-no-vao",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "Com a chave, numeral de 3 a 5 caracteres usa min(--nv-num, (comprimento da placa − 68px) / (caracteres × 0,55em)), com o comprimento em 100cqh na placa girada e 100cqw na deitada. Substitui os fatores fixos de numeral-encolhe-com-3.",
+      "rationale": "Com a mesa só em pé (mesa-so-em-pe), os fatores calibrados na paisagem encolhiam o 1240 à toa; o vão medido dá o tamanho cheio quando cabe.",
+      "rejected": "Fatores fixos por quantidade de caracteres."
     }
   ],
   "phases": [
@@ -254,7 +272,7 @@
           "visual": true,
           "expectedEvidence": "Mesa QA de 4 e de 6 na horizontal: a sequência de fatias de Cor, a partir do topo no sentido do relógio, bate com a sequência dos assentos na tela em volta do centro; prints pr/images/app-cor-4.png e app-cor-6.png com o veredito do sub-agent",
           "met": true,
-          "evidence": "Partidas QA 126 (4) e 127 (6), chave ligada, Assentos → Cor: mesa de 4 → Ana U, Bruno R, Eduardo W, Carla G (a partir do topo, sentido do relógio), igual à volta dos assentos na tela; mesa de 6 → Ana U, Bruno R, Maximiliano … W, Fábio C, Eduardo B, Carla G, igual à volta [0,1,3,5,4,2]. Todos os rótulos dentro da fatia (isPointInFill nos 4 cantos do getBBox do .label). Prints pr/images/app-cor-4.png e app-cor-6.png (mesa em cima, rosca embaixo). Veredito do sub-agent de contexto limpo: APROVADO nas duas mesas, sem divergência a corrigir."
+          "evidence": "Partidas QA 126 (4) e 127 (6), chave ligada, Assentos → Cor: mesa de 4 → Ana U, Bruno R, Eduardo W, Carla G (a partir do topo, sentido do relógio), igual à volta dos assentos na tela; mesa de 6 → Ana U, Bruno R, Maximiliano … W, Fábio C, Eduardo B, Carla G, igual à volta [0,1,3,5,4,2]. Todos os rótulos dentro da fatia (isPointInFill nos 4 cantos do getBBox do .label). Prints pr/images/app-cor-4.png e app-cor-6.png (mesa em cima, rosca embaixo). Veredito do sub-agent de contexto limpo: APROVADO nas duas mesas, sem divergência a corrigir. | REFEITO EM PÉ (375x812, decisão mesa-so-em-pe): mesa de 6 → Ana U (topo), Bruno R, Maximiliano… W, Fábio C, Eduardo B, Carla G, igual à volta dos assentos em pé; mesa de 4 → Ana, Bruno, Eduardo, Carla; rótulos dentro da fatia. Prints app-cor-6.png e app-cor-4.png refeitos (mesa à esquerda, rosca à direita). Sub-agent: APROVADO nas duas."
         },
         {
           "id": "C2.3",
@@ -340,7 +358,7 @@
           "visual": false,
           "expectedEvidence": "Script no navegador que percorre os nós de texto visíveis de app-match (incluindo SVG da rosca) e lista os de font-size computado < 12px, nas vistas: mesa de 4 e de 6, rosca raiz, Assentos, Cor, Dado, Turno, e o painel Gestos. Resultado: lista vazia (o \"TURNO\" do centro deixa os 7px)",
           "met": true,
-          "evidence": "Script de nós de texto visíveis de app-match (SVG pelo getScreenCTM), chave ligada, 812x375: mesa QA de 4 e de 6 (127), rosca raiz, Assentos, Cor, Dado, Quem começa, Turno e painel Gestos: lista vazia em todas as vistas. Antes (chave desligada) o mesmo script listava 'TURNO' 7px, fatias 10,8px (12 unidades), apoio 9,0px e legenda do centro 8,6px. Com a chave: fatias e apoio 12,1px (13,4 unidades × 0,9), TURNO 12px, comandante dos assentos ≥12px."
+          "evidence": "Script de nós de texto visíveis de app-match (SVG pelo getScreenCTM), chave ligada, 812x375: mesa QA de 4 e de 6 (127), rosca raiz, Assentos, Cor, Dado, Quem começa, Turno e painel Gestos: lista vazia em todas as vistas. Antes (chave desligada) o mesmo script listava 'TURNO' 7px, fatias 10,8px (12 unidades), apoio 9,0px e legenda do centro 8,6px. Com a chave: fatias e apoio 12,1px (13,4 unidades × 0,9), TURNO 12px, comandante dos assentos ≥12px. | Em pé (375x812), mesa de 6 e rosca raiz: lista vazia."
         },
         {
           "id": "C4.2",
@@ -350,7 +368,7 @@
           "visual": true,
           "expectedEvidence": "Jogador QA com nome de 30+ letras: na fatia de Cor o texto termina em \"…\" e cabe na fatia (getBBox); Dado → Quem começa sorteado nele: o nome ocupa até 2 linhas no centro e termina em \"…\" sem passar do círculo; nome curto (\"Ana\") sem reticências; print pr/images/app-nome-longo.png",
           "met": true,
-          "evidence": "Jogador QA 'Maximiliano Bartolomeu de Albuquerque QA' na mesa de 6: na Cor a fatia mostra 'Maximiliano…' com os 4 cantos do getBBox dentro da fatia (isPointInFill). Dado → Quem começa com Math.random fixo nele: centro em 2 linhas 'Maximili…' / 'Bartolo…' a 13,4 unidades (12,1px na tela), canto mais distante do getBBox a 38,7 do centro, círculo de raio 40. Com 'Ana QA': uma linha a 17 unidades, sem reticências. Print pr/images/app-nome-longo.png. Sub-agent de contexto limpo: APROVADO (sugestões de contraste da legenda e nome completo foram para resíduos). Uma correção antes do veredito: a primeira versão cortava em 'Maxi…' a 17 unidades; agora encolhe ao piso antes de cortar, como pede o doc."
+          "evidence": "Jogador QA 'Maximiliano Bartolomeu de Albuquerque QA' na mesa de 6: na Cor a fatia mostra 'Maximiliano…' com os 4 cantos do getBBox dentro da fatia (isPointInFill). Dado → Quem começa com Math.random fixo nele: centro em 2 linhas 'Maximili…' / 'Bartolo…' a 13,4 unidades (12,1px na tela), canto mais distante do getBBox a 38,7 do centro, círculo de raio 40. Com 'Ana QA': uma linha a 17 unidades, sem reticências. Print pr/images/app-nome-longo.png. Sub-agent de contexto limpo: APROVADO (sugestões de contraste da legenda e nome completo foram para resíduos). Uma correção antes do veredito: a primeira versão cortava em 'Maxi…' a 17 unidades; agora encolhe ao piso antes de cortar, como pede o doc. | REFEITO EM PÉ: tspans [Maximilia-, no Barto…]; print app-nome-longo.png refeito. Sub-agent: APROVADO."
         },
         {
           "id": "C4.3",
@@ -360,7 +378,7 @@
           "visual": true,
           "expectedEvidence": "Mesa de 6 com um assento em 1240 e outro em −12: o retângulo do numeral fica dentro da placa e não encosta no − e no + (getBoundingClientRect); com 40 o tamanho é o de hoje; print pr/images/app-seis-1240.png comparado com a tela da mesa de 6 dos rascunhos",
           "met": true,
-          "evidence": "Mesa de 6 com Ana em 1240 e Eduardo em 120 (localStorage match-seats): 1240 len=4 a 23,2px, retângulo dentro da placa, folga de 1,6px até − e +; 120 a 30,3px, folga 2,1px; os 40 seguem em 50,4px (igual à chave desligada). Vida −12 não aparece como numeral: vida ≤ 0 mostra FORA (regra existente), então o caso negativo só vale para o fator data-len 'n' (decisão vida-negativa-fora). Print pr/images/app-seis-1240.png vs tela 'mesa de 6' dos rascunhos. Sub-agent: APROVADO (folga mínima e 120 encolhido foram para resíduos)."
+          "evidence": "Mesa de 6 com Ana em 1240 e Eduardo em 120 (localStorage match-seats): 1240 len=4 a 23,2px, retângulo dentro da placa, folga de 1,6px até − e +; 120 a 30,3px, folga 2,1px; os 40 seguem em 50,4px (igual à chave desligada). Vida −12 não aparece como numeral: vida ≤ 0 mostra FORA (regra existente), então o caso negativo só vale para o fator data-len 'n' (decisão vida-negativa-fora). Print pr/images/app-seis-1240.png vs tela 'mesa de 6' dos rascunhos. Sub-agent: APROVADO (folga mínima e 120 encolhido foram para resíduos). | REFEITO EM PÉ (375x812): o fator fixo (calibrado na placa estreita da paisagem) encolhia o 1240 sem precisar. Trocado por um tamanho tirado do vão entre − e + (container units, decisão numeral-cabe-no-vao). Em pé: 1240 a 75px (= tamanho de 40) com folga 23/22px; 120 e 999 a 75px; pior caso 88888 a 68,1px com folga 13/12px. Print app-seis-1240.png refeito. Sub-agent: APROVADO."
         },
         {
           "id": "C4.4",
@@ -370,7 +388,7 @@
           "visual": true,
           "expectedEvidence": "Mesa de 6, um assento com os 5 contadores acima de zero e dano de comandante de 2 fontes: selos em no máximo 2 linhas, o último \"+N\" com N igual ao número de selos escondidos; nenhum selo cobre o numeral; print pr/images/app-selos-mais.png",
           "met": true,
-          "evidence": "Assento de Ana com veneno 3, energia 2, experiência 1, tesouro 4, rad 2 e dano de comandante de 2 fontes: o assento tem 5 selos (a mesma lista da chave desligada); com a chave, 2 linhas (medidas por offsetTop), visíveis '3','2','1','+2' e 2 escondidos em .over, N=2 = escondidos; nenhum selo cobre o numeral (retângulos sem interseção). Print pr/images/app-selos-mais.png (recorte 3x). Sub-agent: APROVADO com ressalva (o '+2' com pouco fundo pode ler como +2 de vida → resíduo)."
+          "evidence": "Assento de Ana com veneno 3, energia 2, experiência 1, tesouro 4, rad 2 e dano de comandante de 2 fontes: o assento tem 5 selos (a mesma lista da chave desligada); com a chave, 2 linhas (medidas por offsetTop), visíveis '3','2','1','+2' e 2 escondidos em .over, N=2 = escondidos; nenhum selo cobre o numeral (retângulos sem interseção). Print pr/images/app-selos-mais.png (recorte 3x). Sub-agent: APROVADO com ressalva (o '+2' com pouco fundo pode ler como +2 de vida → resíduo). | REFEITO EM PÉ: com o numeral cheio sobra 1 linha de selos: visíveis 3, 2, 1, 4 e +1 (1 escondido, N=1), nenhum selo cobre o numeral. Print app-selos-mais.png (placa recortada e girada como o jogador a vê). Sub-agent: APROVADO."
         },
         {
           "id": "C4.5",
@@ -638,7 +656,9 @@
       "fase": "fase4",
       "descricao": "Os rascunhos desenham a mesa de 6 em 3 colunas × 2 linhas na horizontal; o app usa 2 × 3. O pacote não planejou mudar a grade.",
       "origem": "comparação com wf-seis",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "superado",
+      "nota": "Vinha da mesa em paisagem, rejeitada no H.1 (mesa-so-em-pe)."
     },
     {
       "id": "selo-mais-fundo",
@@ -652,7 +672,9 @@
       "fase": "fase4",
       "descricao": "A folga do 1240 até o − e o + é de ~1,6px de layout (≈5px no recorte): não encosta, mas é apertada. Avaliar uma folga mínima fixa.",
       "origem": "sub-agent C4.3",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "superado",
+      "nota": "Vinha da mesa em paisagem, rejeitada no H.1 (mesa-so-em-pe)."
     },
     {
       "id": "legenda-centro-contraste",
@@ -673,7 +695,9 @@
       "fase": "fase4",
       "descricao": "No assento girado da mesa de 6 cabem só 2 selos por linha (5 numa linha nos rascunhos).",
       "origem": "sub-agent C4.4",
-      "destino": "H.2"
+      "destino": "H.2",
+      "status": "superado",
+      "nota": "Vinha da mesa em paisagem, rejeitada no H.1 (mesa-so-em-pe)."
     },
     {
       "id": "foco-na-acao-destrutiva",
@@ -750,6 +774,27 @@
       "fase": "correcao-pos-review-1",
       "descricao": "autosaveLabel arredonda para minutos: um intervalo abaixo de 30 s daria \"a cada 0 min\". Não acontece com AUTOSAVE_MS de 10 min.",
       "origem": "re-revisão (ciclo 1)",
+      "destino": "H.2"
+    },
+    {
+      "id": "nome-sob-o-centro",
+      "fase": "H.1",
+      "descricao": "Em pé, na mesa de 6, a ficha do centro (TURNO) cobre o meio do nome do comandante do assento do meio à direita (\"KENRITH, …TURNED KING\"). Conferir se já acontece com a chave desligada (o piso de 12px pode ter feito o nome quebrar em 2 linhas).",
+      "origem": "prints em pé (sub-agent)",
+      "destino": "H.2"
+    },
+    {
+      "id": "legenda-centro-encosta",
+      "fase": "H.1",
+      "descricao": "\"Toque para limpar\" e a linha do relógio (\"Turno 1 · 1:33:53\") encostam no anel do centro da rosca.",
+      "origem": "prints em pé (sub-agent)",
+      "destino": "H.2"
+    },
+    {
+      "id": "selos-uma-linha-com-mais",
+      "fase": "H.1",
+      "descricao": "Em pé, com o numeral cheio, sobra 1 linha de selos: o 5º vira \"+1\" mesmo havendo espaço lateral para uma segunda linha só se o numeral encolhesse.",
+      "origem": "prints em pé (sub-agent)",
       "destino": "H.2"
     }
   ]
