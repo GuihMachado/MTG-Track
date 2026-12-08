@@ -688,7 +688,7 @@
           "visual": false,
           "expectedEvidence": "environment.prod.ts com mesaLeitura: true, commit e push; bundle da Vercel com a chave ligada; Guilherme abre a rosca no celular e vê Gestos",
           "met": false,
-          "evidence": "Guilherme autorizou a virada em 2026-12-08 (\"pode ligar\"). environment.prod.ts com mesaLeitura: true; build de produção local com mesaLeitura:!0 no bundle. Falta: conferir o bundle da Vercel e Guilherme abrir a rosca no celular."
+          "evidence": "Guilherme autorizou em 2026-12-08 (\"pode ligar\"). 569b2d9 pushado; a Vercel publicou: main-2CBUUH4I.js do site igual ao do build local e chunk-ZB3XG44U.js com mesaLeitura:!0 (conferido com curl). Falta Guilherme abrir a rosca no celular e ver Gestos (e o aperto com o dedo)."
         },
         {
           "id": "H.5",
@@ -697,8 +697,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "docs/decisions.md com anel-por-modalidade (status active)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "docs/decisions.md: anel-por-modalidade promovida (active), junto com as decisões de Guilherme que precisam sobreviver à remoção do plano: sem contorno quadrado, mesa só em pé, sem selo +N, Salvar sem apoio."
         },
         {
           "id": "H.6",

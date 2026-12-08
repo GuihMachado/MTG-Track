@@ -319,3 +319,38 @@
 - Rejected: —
 - Rests on: docs/ux/mesa-leitura.md; docs/ux/wireframes-mesa-leitura.html
 - Status: active
+
+## 2026-12-08 · O anel de foco da mesa segue a última entrada (teclado), não o tipo de ponteiro
+- Decided by: Claude (inferred), promovida no H.5 do plano mesa-leitura
+- Why: segurar o dedo no Android casa :focus-visible, e por isso o anel tinha sido escondido em telas de toque, o que também o escondia de quem usa teclado no celular ou tablet. O atributo data-input="keyboard" no <html> liga num keydown de navegação (Tab, setas, Enter, Espaço) e desliga num pointerdown.
+- Rejected: só :focus-visible (o anel volta no toque longo); @media (pointer: fine) (sem anel no tablet com teclado).
+- Rests on: src/app/pages/match/input-modality.ts; plano mesa-leitura (removido depois da virada; recuperável por `git log --diff-filter=D -- .claude/plan/mesa-leitura`)
+- Status: active
+
+## 2026-12-08 · Nada na mesa mostra o contorno quadrado de foco do navegador
+- Decided by: Guilherme
+- Why: "esses quadrados nos botões são extremamente abominados". O Chrome desenha o retângulo da caixa de um path/g de SVG focado mesmo fora de :focus-visible. Fatias e centro da rosca e a moeda zeram outline em :focus; o anel do teclado é traço (stroke) de 2,5.
+- Rejected: contorno padrão do navegador em qualquer estado.
+- Rests on: radial-menu.css; table-hub.css; plano mesa-leitura (removido depois da virada; recuperável por `git log --diff-filter=D -- .claude/plan/mesa-leitura`)
+- Status: active
+
+## 2026-12-08 · A mesa só vale com o celular em pé
+- Decided by: Guilherme
+- Why: no H.1, a mesa em paisagem com as placas de lado foi rejeitada ("esse layout deve ser abominado"). O layout é o original, com cada placa na horizontal para quem senta ali; prints e medidas se fazem em 375x812.
+- Rejected: paisagem com placas de lado.
+- Rests on: plano mesa-leitura (removido depois da virada; recuperável por `git log --diff-filter=D -- .claude/plan/mesa-leitura`)
+- Status: active
+
+## 2026-12-08 · O assento não tem selo "+N": todos os contadores aparecem
+- Decided by: Guilherme
+- Why: no H.3.2 a primeira resposta foi o "+N" abrir a vista de contadores; depois: "na vdd não deve ter esse +N". Os selos quebram em linhas.
+- Rejected: "+N" só informativo; "+N" que abre os contadores; selos escondidos.
+- Rests on: src/app/pages/match/life-grid/seat-leitura.css; plano mesa-leitura (removido depois da virada; recuperável por `git log --diff-filter=D -- .claude/plan/mesa-leitura`)
+- Status: active
+
+## 2026-12-08 · Salvar fica sem apoio antes do primeiro salvamento
+- Decided by: Guilherme
+- Why: "a cada 10 min" prometia um salvamento periódico, mas o automático só sai se a mesa mudou. Resposta no H.3.1: "somente remova o texto". Substitui o "a cada 10 min" do pacote aprovado.
+- Rejected: manter o texto; reescrever ("sozinha, a cada 10 min se mudar").
+- Rests on: src/app/pages/match/radial-menu/radial-menu.ts; plano mesa-leitura (removido depois da virada; recuperável por `git log --diff-filter=D -- .claude/plan/mesa-leitura`)
+- Status: active
