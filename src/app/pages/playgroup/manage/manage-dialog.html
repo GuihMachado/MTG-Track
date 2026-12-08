@@ -69,7 +69,7 @@
         <div class="grid gap-[7px]">
           <label class="label-caps" for="delete-name">Digite {{ ctx.name }} para confirmar</label>
           <div class="field-well">
-            <input id="delete-name" class="field-input" type="text" autocomplete="off" [value]="typed()" (input)="typed.set($any($event.target).value)" />
+            <input id="delete-name" class="field-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" [value]="typed()" (input)="typed.set($any($event.target).value)" />
           </div>
         </div>
         <div class="actions">

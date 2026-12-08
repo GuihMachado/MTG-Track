@@ -44,6 +44,8 @@ export class PinField {
   /** Mostra o botão "Mostrar": o PIN do email é código, o próprio é senha. */
   revealable = input(true);
   autofocus = input(false);
+  /** Rótulo da tecla Enter do teclado do celular (`go` no último campo). */
+  enterKeyHint = input<string | null>(null);
 
   /** As 6 casas preenchidas, digitadas ou coladas. */
   completed = output<string>();
@@ -69,6 +71,9 @@ export class PinField {
       const describedBy = this.describedBy();
       if (describedBy) el.setAttribute('aria-describedby', describedBy);
       else el.removeAttribute('aria-describedby');
+      const hint = this.enterKeyHint();
+      if (hint) el.setAttribute('enterkeyhint', hint);
+      else el.removeAttribute('enterkeyhint');
     });
 
     // Teclado de computador aceita letra: ela sai antes de virar casa.

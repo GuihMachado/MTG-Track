@@ -13,6 +13,7 @@ import { lucideSearch, lucideX } from '@ng-icons/lucide';
 import { ManaSymbolPipe } from '../../../shared/pipes/mana-symbol-pipe';
 import { DeckOption } from '../../../models/collection.models';
 import { colorsToSymbols, deckArt, lendGroups } from '../../../shared/deck-choice';
+import { lockScrollWhileOpen } from '../../../shared/screen/scroll-lock';
 
 /**
  * "Emprestar deck para Ana": os decks das outras contas, agrupados por dono.
@@ -30,6 +31,9 @@ import { colorsToSymbols, deckArt, lendGroups } from '../../../shared/deck-choic
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LendSheet {
+  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  private readonly scrollLocked = lockScrollWhileOpen();
+
   decks = input.required<DeckOption[]>();
   playerId = input.required<number>();
   playerName = input('');

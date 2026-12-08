@@ -110,3 +110,8 @@
   font-size: 13px;
   color: var(--foreground-muted);
 }
+
+/* Rolar a lista até o fim não arrasta a página de trás (chave entradaApp). */
+:host-context(html.entrada-nova) .groups {
+  overscroll-behavior: contain;
+}

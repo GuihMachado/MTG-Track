@@ -25,6 +25,7 @@
           <input
             class="field-input"
             id="recover-email"
+            [attr.enterkeyhint]="entrada.ligada() ? 'send' : null"
             type="email"
             inputmode="email"
             autocomplete="email"

@@ -16,6 +16,7 @@ import {
   fold,
   isChipOn,
 } from '../collection-filters';
+import { lockScrollWhileOpen } from '../../../shared/screen/scroll-lock';
 
 /** Acima disso a nuvem de habilidades ganha campo de busca e altura máxima. */
 const KEYWORD_SEARCH_FROM = 10;
@@ -52,6 +53,9 @@ const KEYWORD_SEARCH_FROM = 10;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FiltersSheet {
+  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  private readonly scrollLocked = lockScrollWhileOpen(() => !this.docked());
+
   filters = input.required<CollectionFilters>();
   /** Habilidades da estante, da mais comum para a mais rara. */
   facets = input.required<{ keyword: string; count: number }[]>();

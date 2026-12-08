@@ -42,6 +42,7 @@
         <input
           class="field-input"
           id="email"
+          [attr.enterkeyhint]="entrada.ligada() ? 'next' : null"
           type="email"
           inputmode="email"
           autocomplete="email"
@@ -68,6 +69,7 @@
         [invalid]="!!pinError()"
         [describedBy]="pinError() ? 'pin-error' : null"
         [autofocus]="!!arrival()"
+        [enterKeyHint]="entrada.ligada() ? 'go' : null"
         (completed)="onPinCompleted()" />
       @if (pinError(); as message) {
         <p id="pin-error" class="mx-0.5 mt-[7px] text-[12.5px] leading-[1.45] text-danger">

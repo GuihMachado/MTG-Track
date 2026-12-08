@@ -1599,3 +1599,31 @@ body [data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-bu
 hlm-dialog-content:has(.no-dialog-x) > button[hlmDialogClose] {
   display: none;
 }
+
+/* ─── Toque (entradaApp) ──────────────────────────────────────
+   O botão afunda enquanto o dedo está nele: é o que diz "isso foi apertado"
+   antes da resposta chegar. Fica fora de camada de propósito: o hlmBtn traz
+   `transition-all` como utilitário, e só uma regra sem camada troca a curva.
+   `scale` e não `transform`, para conviver com o `translate` do hover.
+   A pílula fixa (`.cta-pill`) já tem o próprio :active e fica como está. */
+html.entrada-nova :is([data-slot='button'], .btn-primary) {
+  transition-property: scale, color, background-color, background-image, border-color, box-shadow, opacity, translate;
+  transition-duration: 120ms;
+  transition-timing-function: var(--motion-ease-out);
+}
+
+html.entrada-nova :is([data-slot='button'], .btn-primary):active:not(:disabled):not([aria-busy='true']) {
+  scale: 0.97;
+}
+
+/* Movimento reduzido: nada encolhe, só a cor escurece um pouco. */
+@media (prefers-reduced-motion: reduce) {
+  html.entrada-nova :is([data-slot='button'], .btn-primary) {
+    transition-property: color, background-color, background-image, border-color, box-shadow, opacity, filter;
+  }
+
+  html.entrada-nova :is([data-slot='button'], .btn-primary):active:not(:disabled):not([aria-busy='true']) {
+    scale: 1;
+    filter: brightness(0.88);
+  }
+}

@@ -17,6 +17,7 @@ import { DeckService } from '../../../services/deck-service';
 import { DeckOption } from '../../../models/collection.models';
 import { orderWubrg } from '../../../shared/deck-choice';
 import { PlayerOption } from '../../../models/user.models';
+import { lockScrollWhileOpen } from '../../../shared/screen/scroll-lock';
 
 /**
  * "+ Novo deck" dentro da partida: a versão curta do formulário (nome,
@@ -36,6 +37,9 @@ import { PlayerOption } from '../../../models/user.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuickDeckSheet {
+  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  private readonly scrollLocked = lockScrollWhileOpen();
+
   player = input.required<PlayerOption>();
   seatNumber = input.required<number>();
 

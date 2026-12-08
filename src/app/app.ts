@@ -63,7 +63,14 @@ export class App {
     void this.playgroups.load();
     this.finishQueue.flush();
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
-      effect(() => this.document.documentElement.classList.toggle('entrada-nova', this.entrada.ligada()));
+      effect(() => {
+        const on = this.entrada.ligada();
+        this.document.documentElement.classList.toggle('entrada-nova', on);
+        // O Safari do iPhone só aplica :active (o botão afundando) se a página
+        // escuta toque; um ouvinte vazio e passivo basta.
+        if (on) this.document.addEventListener('touchstart', noop, { passive: true });
+        else this.document.removeEventListener('touchstart', noop);
+      });
     }
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
@@ -76,3 +83,5 @@ export class App {
     });
   } 
 }
+
+function noop(): void {}

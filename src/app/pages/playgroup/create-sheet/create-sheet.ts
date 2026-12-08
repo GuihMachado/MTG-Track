@@ -11,6 +11,7 @@ import { PlaygroupApiService } from '../../../services/playgroup-api.service';
 import { PlaygroupService } from '../../../shared/playgroup/playgroup.service';
 import { NotificationService } from '../../../shared/notification/notification.service';
 import { AnalyticsService } from '../../../shared/analytics/analytics.service';
+import { lockScrollWhileOpen } from '../../../shared/screen/scroll-lock';
 
 export const PLAYGROUP_NAME_MAX = 40;
 const NAME_MESSAGE = 'O nome precisa ter de 3 a 40 caracteres.';
@@ -39,6 +40,9 @@ export function inviteLink(origin: string, token: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreatePlaygroupSheet {
+  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  private readonly scrollLocked = lockScrollWhileOpen();
+
   private ref = inject(BrnDialogRef);
   private api = inject(PlaygroupApiService);
   private playgroups = inject(PlaygroupService);

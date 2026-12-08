@@ -10,6 +10,7 @@ import { NotificationService } from '../../../shared/notification/notification.s
 import { isValidPin, isWeakPin } from '../../../shared/forms/pin-rules';
 import { fieldMessage, PIN_MISMATCH_MESSAGE } from '../../../shared/forms/validation-messages';
 import { PinField } from '../../../shared/pin-field/pin-field';
+import { lockScrollWhileOpen } from '../../../shared/screen/scroll-lock';
 
 type Step = 'current' | 'new' | 'confirm';
 
@@ -32,6 +33,9 @@ const STEPS: Record<Step, { index: number; title: string; hint: string; label: s
   styleUrls: ['../../new-match/seat-sheet.css', './change-pin-sheet.css'],
 })
 export class ChangePinSheet {
+  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  private readonly scrollLocked = lockScrollWhileOpen();
+
   closed = output<void>();
   /** "Esqueci o PIN atual": a página leva ao fluxo de recuperação. */
   forgot = output<void>();

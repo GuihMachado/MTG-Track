@@ -5,6 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { lucideLink, lucideTriangleAlert } from '@ng-icons/lucide';
 import { inviteTokenFrom } from './playgroup-choice';
+import { lockScrollWhileOpen } from '../screen/scroll-lock';
 
 /**
  * "Tenho um link de convite" (decisão colar-link-no-vazio): cola o link (ou
@@ -50,6 +51,9 @@ import { inviteTokenFrom } from './playgroup-choice';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PasteInviteSheet {
+  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  private readonly scrollLocked = lockScrollWhileOpen();
+
   private ref = inject(BrnDialogRef);
   private router = inject(Router);
   protected readonly error = signal<string | null>(null);
