@@ -161,6 +161,54 @@
           "docs/ux/wireframes-montar-mesa.html"
         ],
         "createdAt": "2026-12-07T22:03:50.697Z"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-leitura.html"
+        ],
+        "createdAt": "2026-12-08T03:45:50.765Z"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-leitura.html"
+        ],
+        "createdAt": "2026-12-08T03:45:51.428Z"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-leitura.html"
+        ],
+        "createdAt": "2026-12-08T03:45:52.018Z"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-leitura.html"
+        ],
+        "createdAt": "2026-12-08T03:45:52.601Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-leitura.html"
+        ],
+        "createdAt": "2026-12-08T03:45:53.505Z"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "docs/ux/wireframes-mesa-leitura.html"
+        ],
+        "createdAt": "2026-12-08T03:45:54.113Z"
       }
     ]
   }

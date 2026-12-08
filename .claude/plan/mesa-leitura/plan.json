@@ -1,0 +1,482 @@
+{
+  "name": "mesa-leitura",
+  "title": "Mesa: leitura e acessibilidade",
+  "createdAt": "2026-12-08",
+  "status": "pending",
+  "architecture": "00-contexto-e-arquitetura.md",
+  "summary": "Levar ao código as seis mudanças aprovadas da mesa, atrás da chave mesaLeitura: Cor na ordem dos lugares, texto legível, foco pelo teclado, resposta ao toque nas fatias, a fatia Gestos com o painel \"Gestos da mesa\" e Salvar dizendo \"a cada 10 min\". Só front; sem API e sem SQL.",
+  "decisions": [
+    {
+      "id": "pacote-aprovado",
+      "scope": "feature",
+      "source": "human",
+      "decision": "O pacote tem seis mudanças: (1) submenu Cor na ordem dos lugares; (2) texto legível — piso de 12 px, nomes cortados pela largura, numeral de 4 dígitos ou negativo que encolhe, selos em até 2 linhas e \"+N\"; (3) foco pelo teclado preso na rosca e nos painéis do centro, devolvido ao centro, com anel visível também em celular; (4) fatias e centro afundam no toque; (5) fatia Gestos entre Dado e Salvar, com o painel \"Gestos da mesa\"; (6) Salvar diz \"a cada 10 min\" antes do primeiro salvamento.",
+      "rationale": "Desenho e rascunhos aprovados por Guilherme em 2026-12-08 (docs/ux/mesa-leitura.md, wireframes-mesa-leitura.html).",
+      "rejected": "Orientar a rosca para quem tocou (#6); anúncios para leitor de tela (#11, #12); mostrar de quem é a vez (#10)."
+    },
+    {
+      "id": "sem-vez",
+      "scope": "feature",
+      "source": "human",
+      "decision": "A mesa não mostra de quem é a vez; continua só o número do turno.",
+      "rationale": "O grupo controla a vez de cabeça (docs/decisions.md, 2026-12-08).",
+      "rejected": "Assento da vez aceso; nome de quem joga no centro."
+    },
+    {
+      "id": "gestos-so-no-menu",
+      "scope": "feature",
+      "source": "human",
+      "decision": "O painel Gestos só abre pela fatia Gestos; nada aparece sozinho, nem na primeira mesa.",
+      "rationale": "docs/decisions.md, 2026-12-08.",
+      "rejected": "Camada de dica na primeira mesa; dicas durante o uso."
+    },
+    {
+      "id": "rosca-nao-vira",
+      "scope": "feature",
+      "source": "human",
+      "decision": "A rosca e os painéis do centro (inclusive o novo painel Gestos) mantêm a orientação de hoje.",
+      "rationale": "O app não sabe quem tocou no centro (docs/decisions.md, 2026-12-08).",
+      "rejected": "Orientar pelo assento mais perto do dedo."
+    },
+    {
+      "id": "sem-leitor-de-tela",
+      "scope": "feature",
+      "source": "human",
+      "decision": "Nenhuma região viva nova: dado, troca de turno e quem saiu não são anunciados. O que já existe (rótulos aria das fatias, sr-only de hoje) fica como está.",
+      "rationale": "docs/decisions.md, 2026-12-08.",
+      "rejected": "Anunciar dado, turno e \"fora\"."
+    },
+    {
+      "id": "chave-mesa-leitura",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Chave no front no molde de pages/match/mesa-assento.flag.ts: environment.mesaLeitura (true em desenvolvimento, false em produção), ?leitura=nova|antiga gravado em localStorage[\"mesa-leitura\"]. Vale só dentro da mesa nova (mesaAssento ligada); com a chave desligada a mesa fica exatamente como hoje.",
+      "rationale": "Decisão de projeto: feature de várias fases sobe na master atrás de uma chave desligada.",
+      "rejected": "Sem chave (cada fase publicaria meia mudança na mesa em produção)."
+    },
+    {
+      "id": "ordem-pelo-grid",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "A ordem dos lugares no sentido do relógio sai de uma função pura sobre seatSlots(count) (grid-layout.ts), começando no assento 1; a direção é conferida contra a tela renderizada na horizontal antes de fechar C2.1. Para a grade de 2 colunas a hipótese é 4 → [0,1,3,2], 5 → [0,1,3,4,2], 6 → [0,1,3,5,4,2], 3 → [0,1,2], 2 → [0,1].",
+      "rationale": "A posição de cada assento já vem de seatSlots; derivar dela evita uma segunda fonte de verdade para o lugar.",
+      "rejected": "Guardar a posição no assento; ler a posição do DOM."
+    },
+    {
+      "id": "anel-por-modalidade",
+      "scope": "project",
+      "source": "inferred",
+      "decision": "O anel de foco da mesa aparece quando o último gesto foi de teclado (atributo no <html>, ligado num keydown de navegação e desligado num pointerdown), e não por @media (pointer: fine). As regras @media (pointer: coarse) que escondem o anel na mesa saem, com a chave ligada.",
+      "rationale": "Segurar o dedo no Android casa :focus-visible; por isso o anel foi escondido em telas de toque, o que também o escondia de quem usa teclado no celular ou tablet.",
+      "rejected": "Só :focus-visible (volta o quadrado no toque longo); manter @media (pointer: fine) (sem anel no tablet com teclado)."
+    },
+    {
+      "id": "foco-preso-com-cdk",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Prender o foco com o FocusTrap do @angular/cdk/a11y (já é dependência, ^20.2.14) na rosca e nos painéis do centro; ao fechar, o foco volta ao botão do centro da mesa (.hub do app-table-hub).",
+      "rationale": "Reusa o que o projeto já traz, em vez de um laço de Tab escrito à mão.",
+      "rejected": "Laço de Tab manual em cada painel."
+    },
+    {
+      "id": "painel-gestos-no-match",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "O painel \"Gestos da mesa\" mora em match.html, no mesmo molde de restartAsk (véu .restore-veil + section.restore.plate-high, role=dialog); a fatia emite um TableCommand { kind: 'gestures' }. Toque no véu, Entendi e Escape fecham.",
+      "rationale": "É o molde dos outros painéis do centro, que já têm a orientação e o vidro certos.",
+      "rejected": "Uma vista nova dentro da rosca (texto longo não cabe no disco)."
+    },
+    {
+      "id": "pictogramas-gestos",
+      "scope": "feature",
+      "source": "inferred",
+      "decision": "Um ícone novo 'gestures' em shared/icons/mtg-icons.ts para a fatia, e seis pictogramas simples (toque, segurar, deslize para você, deslize de lado, desfazer, toque duplo) em SVG de traço único, no mesmo estilo dos ícones da rosca.",
+      "rationale": "Não existe ícone de gesto no conjunto atual.",
+      "rejected": "Emoji ou ícone de biblioteca externa."
+    }
+  ],
+  "phases": [
+    {
+      "id": "fase1",
+      "title": "Chave mesaLeitura",
+      "file": "fase01-chave.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C1.1",
+          "criterion": "Com a chave desligada, a mesa fica exatamente como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Build de produção (environment.prod com mesaLeitura: false) servido localmente com a API local, partida QA de 4 assentos na horizontal: rosca com 6 fatias (Turno, Dado, Salvar, Encerrar, Assentos, Recomeçar), Salvar \"não salvo\" antes do primeiro salvamento, \"TURNO\" do centro em 7px (getComputedStyle); print pr/images/app-mesa-chave-desligada.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C1.2",
+          "criterion": "?leitura=nova liga só no aparelho e sobrevive à recarga; ?leitura=antiga desliga",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "No navegador: /match?leitura=antiga → localStorage[\"mesa-leitura\"]=\"antiga\" e a chave lida como desligada; recarga sem parâmetro mantém; ?leitura=nova → \"nova\", ligada",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C1.3",
+          "criterion": "Spec do leitor da chave cobre parâmetro, localStorage e environment",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "ng test --watch=false com o preview parado: mesa-leitura.flag.spec.ts verde (nova liga e grava; antiga desliga e grava; sem parâmetro vale o guardado; sem nada vale o environment; valor desconhecido não grava; ?mesa= e ?montar= não mexem nesta chave)",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase2",
+      "title": "Rosca: Cor na ordem dos lugares, Salvar e a fatia Gestos",
+      "file": "fase02-rosca.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C2.1",
+          "criterion": "A ordem dos lugares no sentido do relógio é função pura sobre seatSlots, com spec para 2 a 6 assentos, conferida contra a tela",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec verde com a ordem de 2, 3, 4, 5 e 6 assentos; nota no evidence dizendo como a direção foi conferida na mesa renderizada na horizontal (posição de cada assento por getBoundingClientRect, em volta do centro)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.2",
+          "criterion": "Com a chave ligada, Assentos → Cor mostra as fatias na ordem dos lugares na tela (mesa de 4 e de 6)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Mesa QA de 4 e de 6 na horizontal: a sequência de fatias de Cor, a partir do topo no sentido do relógio, bate com a sequência dos assentos na tela em volta do centro; prints pr/images/app-cor-4.png e app-cor-6.png com o veredito do sub-agent",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.3",
+          "criterion": "Salvar diz \"a cada 10 min\" antes do primeiro salvamento e \"salva às HH:MM\" depois",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Partida nova, rosca aberta: apoio da fatia Salvar = \"a cada 10 min\"; tocar Salvar → PUT /match/:id/table 200 e o apoio vira \"salva às HH:MM\"; salvando e falhou seguem \"salvando…\" e \"falhou\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.4",
+          "criterion": "A rosca tem sete fatias, com Gestos (apoio \"como usar\") entre Dado e Salvar, e os rótulos cabem nas fatias",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Rosca aberta com a chave ligada: ordem Turno, Dado, Gestos, Salvar, Encerrar, Assentos, Recomeçar; nenhum rótulo, ícone ou apoio sai da sua fatia (getBBox do grupo .label dentro do path); print pr/images/app-rosca-gestos.png comparado com a tela \"Rosca com Gestos\" dos rascunhos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.5",
+          "criterion": "Com a chave desligada, Cor segue a ordem da lista, a rosca tem 6 fatias e Salvar diz \"não salvo\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Mesmo roteiro com ?leitura=antiga: Cor na ordem de players(), 6 fatias, \"não salvo\"",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase3",
+      "title": "Painel Gestos da mesa",
+      "file": "fase03-painel-gestos.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C3.1",
+          "criterion": "A fatia Gestos fecha a rosca e abre o painel \"Gestos da mesa\" com as seis linhas do copy, um pictograma por linha e o botão Entendi",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Mesa de 4 na horizontal: painel no centro com título \"Gestos da mesa\", as seis linhas com o texto exato da tabela Textos de docs/ux/mesa-leitura.md, cada uma com pictograma, e Entendi; nada cortado; print pr/images/app-gestos.png comparado com a tela \"Gestos da mesa\" dos rascunhos; também em 375x812 retrato sem rolagem horizontal",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.2",
+          "criterion": "Entendi, toque no véu e Escape fecham o painel e devolvem a mesa como estava",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Três rodadas (Entendi, véu, Escape): painel some, rosca fechada, vidas e turno iguais, nenhuma requisição de rede; o toque no véu não chega ao assento atrás (vida não muda)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.3",
+          "criterion": "O painel nunca abre sozinho",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "localStorage limpo (fora a sessão) e partida nova: mesa aberta sem painel; recarregar a mesa: sem painel; não existe chave de \"já viu\" no localStorage",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase4",
+      "title": "Texto legível na mesa",
+      "file": "fase04-texto-legivel.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C4.1",
+          "criterion": "Com a chave ligada, nenhum texto da mesa fica abaixo de 12 px",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Script no navegador que percorre os nós de texto visíveis de app-match (incluindo SVG da rosca) e lista os de font-size computado < 12px, nas vistas: mesa de 4 e de 6, rosca raiz, Assentos, Cor, Dado, Turno, e o painel Gestos. Resultado: lista vazia (o \"TURNO\" do centro deixa os 7px)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.2",
+          "criterion": "Nomes longos são cortados pela largura, com reticências, em Cor e em Quem começa; no centro da rosca o nome vai em até 2 linhas antes de cortar",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Jogador QA com nome de 30+ letras: na fatia de Cor o texto termina em \"…\" e cabe na fatia (getBBox); Dado → Quem começa sorteado nele: o nome ocupa até 2 linhas no centro e termina em \"…\" sem passar do círculo; nome curto (\"Ana\") sem reticências; print pr/images/app-nome-longo.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.3",
+          "criterion": "Vida de 4 dígitos e vida negativa encolhem para caber na placa, sem cortar",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Mesa de 6 com um assento em 1240 e outro em −12: o retângulo do numeral fica dentro da placa e não encosta no − e no + (getBoundingClientRect); com 40 o tamanho é o de hoje; print pr/images/app-seis-1240.png comparado com a tela da mesa de 6 dos rascunhos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.4",
+          "criterion": "Selos de contador quebram em até 2 linhas e o que não couber vira \"+N\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Mesa de 6, um assento com os 5 contadores acima de zero e dano de comandante de 2 fontes: selos em no máximo 2 linhas, o último \"+N\" com N igual ao número de selos escondidos; nenhum selo cobre o numeral; print pr/images/app-selos-mais.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.5",
+          "criterion": "Com a chave desligada, tamanhos, cortes e selos ficam como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "?leitura=antiga: o mesmo script de C4.1 lista os textos pequenos de hoje (ex.: \"TURNO\" 7px, apoio das fatias 10px); corte de nome por contagem (MAX_LABEL 13)",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "fase5",
+      "title": "Foco pelo teclado e resposta ao toque",
+      "file": "fase05-foco-e-toque.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "C5.1",
+          "criterion": "Abrir a rosca pelo teclado põe o foco na primeira fatia; Tab e Shift+Tab ficam dentro da rosca; fechar devolve o foco ao centro da mesa",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Teclado real no navegador: Tab até o centro da mesa, Enter → document.activeElement é a fatia Turno; 9 Tabs passam só por fatias e centro da rosca; Escape fecha e activeElement é o botão .hub; o mesmo ao trocar de vista (Assentos → Cor) e voltar",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.2",
+          "criterion": "Os painéis do centro (Gestos, Recomeçar, Quem venceu?, Fechar sem vencedor) prendem o foco e o devolvem ao centro ao fechar",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Para cada painel, aberto pelo teclado: foco no primeiro botão, Tab não sai do painel, fechar → activeElement é o .hub. Quem venceu?: o foco pode ir aos assentos com \"Venceu?\" (que fazem parte da escolha) e não vai a nada fora da mesa",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.3",
+          "criterion": "O anel de foco aparece com teclado também em tela de toque, e não aparece depois de toque ou toque longo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Emulação de celular (pointer: coarse) com teclado: fatia e centro focados mostram o anel (outline/stroke computado com a cor --ring); depois de um pointerdown longo na fatia, sem anel. Print pr/images/app-foco-teclado.png",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.4",
+          "criterion": "Fatias e centro da rosca afundam enquanto o dedo está neles; com movimento reduzido, só a cor muda",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Com o ponteiro pressionado na fatia (pointerdown sem pointerup): scale/transform computado diferente de 1 e fill mais claro; ao soltar volta; com prefers-reduced-motion: reduce emulado, transform 1 e só o fill muda; o mesmo no centro da rosca",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.5",
+          "criterion": "Com a chave desligada, foco e anel ficam como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "?leitura=antiga: abrir a rosca pelo teclado não move o foco; em pointer: coarse o anel continua escondido",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "doc",
+      "title": "Documentação",
+      "file": "fase06-doc.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "CD.1",
+          "criterion": "mesa-leitura.md e os documentos da mesa (journey-, states-, copy-mesa-assento.md) refletem o construído",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff de docs/ux com cada divergência resolvida ou listada em residuos; copy-mesa-assento.md com a fatia Gestos, o painel e o novo apoio de Salvar",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "CD.2",
+          "criterion": "Backlog marca o que este pacote resolve",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff de docs/ux/backlog.md: #7, #8, #9, #13, #27, #31, #34, #35, #39 marcados (resolvido ou parcial, com o porquê); #6, #10, #11, #12 marcados como decididos que não",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "CD.3",
+          "criterion": "Andamento do roteiro atualizado",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff de .claude/plan/ux-e-redesign/00-roteiro.md",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "revisao",
+      "title": "Revisão por contexto novo (loop review→correção)",
+      "file": "fase07-revisao.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "R.1",
+          "criterion": "Diff da feature revisado por sub-agent de contexto limpo, sem achado técnico aberto",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase7.M) ou escalados ao H.2 após 2 ciclos",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "inspecao-humana",
+      "title": "Inspeção humana e virada",
+      "file": "fase08-inspecao-humana.md",
+      "status": "pending",
+      "acceptanceCriteria": [
+        {
+          "id": "H.1",
+          "criterion": "Prints conferidos contra os rascunhos: C2.2, C2.4, C3.1, C4.2, C4.3, C4.4, C5.3",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-mesa-leitura.html (roll-up em pr/h1-rollup.md)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.2",
+          "criterion": "Resíduos escalados resolvidos",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme a cada item de residuos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.3",
+          "criterion": "Decisões de negócio levantadas na revisão resolvidas",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme registrada em decisions",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.4",
+          "criterion": "Virada: mesaLeitura ligada em produção e conferida",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "environment.prod.ts com mesaLeitura: true, commit e push; bundle da Vercel com a chave ligada; Guilherme abre a rosca no celular e vê Gestos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.5",
+          "criterion": "Decisões de projeto promovidas ao ledger",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "docs/decisions.md com anel-por-modalidade (status active)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.6",
+          "criterion": "Pasta do plano removida à mão depois da virada",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Commit Chore: removendo .claude/plan/mesa-leitura/",
+          "met": false,
+          "evidence": ""
+        }
+      ]
+    }
+  ],
+  "globalValidation": [
+    "Com a chave desligada, a mesa é a de hoje (6 fatias, \"não salvo\", tamanhos e anel de hoje)",
+    "ng test verde; npm run build sem aviso de orçamento novo (a folha da life-grid está perto do teto por componente)",
+    "Nenhuma região viva (aria-live, role=status) nova na mesa",
+    "Nenhum texto da mesa abaixo de 12 px com a chave ligada",
+    "Todo critério visual tem print em pr/images/ e veredito escrito de sub-agent de contexto limpo contra os rascunhos"
+  ],
+  "residuos": []
+}

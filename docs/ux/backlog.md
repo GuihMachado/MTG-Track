@@ -121,6 +121,25 @@ A montagem nova (Onda 4) está em produção e os prints foram aprovados. Estes 
 | 60 | O Primeiro turno ainda é o mini-cartão que alterna Sortear/Eu escolho a cada toque; o copy deck pede o grupo de opções "Sortear · Eu escolho" | menor | fase 8 (R11) |
 | 61 | Nota de QA, sem efeito no produto: a API local de QA roda sem `PLAYGROUPS_ENFORCED`, e os testes de playgroup precisaram de uma segunda API local (porta 3002) com a chave ligada | cosmético | C7.1 (R10) |
 
+## Situação em 2026-12-07, depois da mesa nova e da montagem nova
+Conferido no código com as duas chaves ligadas, como em produção.
+- **Resolvidos:** #1–5, #14, #15, #17, #18, #19, #20, #32 e #43 (a Onda 1 e a Onda 4 inteiras, menos o primeiro turno).
+- **Parciais:**
+  - #6: o encerrar já gira com o assento; a rosca e os painéis do centro não.
+  - #7: só o submenu Cor segue a ordem da lista.
+  - #8: "TURNO" em 7px, legendas da rosca em 9,5–10px, 11px na mesa de 5–6.
+  - #9: "Quem começa" e fatias de Cor cortam por contagem.
+  - #12: a troca de turno e o "fora" não são anunciados.
+  - #16: o primeiro turno ainda é um ciclo; é o #60.
+  - #30: Regras e Proxies já carregam sob demanda; o resto, não.
+  - #34: o numeral não encolhe com 4 dígitos, e os selos não quebram linha.
+  - #35: "não salvo" antes do primeiro salvamento.
+  - #36: "Win rate" em inglês, 0% e "0V · 0D" no painel.
+  - #39: o PIN aparece em texto, o anel de foco some no toque, e o remover tem 28px.
+  - #42: diálogo de encerrar em Partidas; "email" e "E-mail".
+- **Abertos:** #10, #11, #13, #26, #27, #28, #29, #31, #33, #37, #38, #40 e #41.
+- **Para medir:** #26 (CLS) e #30 (LCP).
+
 ## O que proteger
 - O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.
 - O cadastro pede só nome e e-mail e explica o PIN antes de pedir.

@@ -284,3 +284,38 @@
 - Rejected: cartão "Mesma mesa da última vez" com os comandantes, os jogadores e a vida (rascunho aprovado antes).
 - Rests on: src/app/pages/new-match/new-match.html; src/app/pages/new-match/last-table.ts; docs/ux/copy-montar-mesa.md
 - Status: active
+
+## 2026-12-08 · A mesa não mostra de quem é a vez
+- Decided by: Guilherme
+- Why: o grupo controla a vez de cabeça; a mesa continua só com o número do turno.
+- Rejected: assento da vez aceso, passando no sentido horário; nome de quem joga no centro.
+- Rests on: docs/ux/mesa-leitura.md
+- Status: active
+
+## 2026-12-08 · Os gestos da mesa são ensinados só por uma opção "Gestos" no menu da mesa
+- Decided by: Guilherme
+- Why: nada aparece sozinho na mesa; quem quiser aprender abre o painel pelo menu.
+- Rejected: camada de dica na primeira mesa; dicas que aparecem durante o uso.
+- Rests on: docs/ux/mesa-leitura.md
+- Status: active
+
+## 2026-12-08 · A rosca e os painéis do centro não viram para quem tocou
+- Decided by: Guilherme
+- Why: o app não tem como saber quem tocou no centro da mesa.
+- Rejected: orientar a rosca pelo assento mais perto do dedo.
+- Rests on: docs/ux/mesa-leitura.md
+- Status: active
+
+## 2026-12-08 · A mesa não ganha anúncios para leitor de tela
+- Decided by: Guilherme
+- Why: decisão de escopo; o resultado do dado, a troca de turno e quem saiu não são anunciados.
+- Rejected: anunciar dado, turno e "fora" na região viva da mesa (#11, #12).
+- Rests on: docs/ux/mesa-leitura.md
+- Status: active
+
+## 2026-12-08 · O pacote "Mesa: leitura e acessibilidade" está aprovado para virar código
+- Decided by: Guilherme
+- Why: o portão da Fase 3 exige o aval do desenho e dos rascunhos antes do código. Entram seis mudanças: Cor na ordem dos lugares, texto legível, foco pelo teclado, resposta ao toque, a fatia Gestos e Salvar "a cada 10 min".
+- Rejected: —
+- Rests on: docs/ux/mesa-leitura.md; docs/ux/wireframes-mesa-leitura.html
+- Status: active

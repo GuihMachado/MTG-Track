@@ -253,7 +253,7 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
   - plano encerrado em `9390d58`.
 - **Resíduos guardados** para depois: `docs/ux/backlog.md`, itens 44 a 50.
 - **Backlog:** a mesa atacou a Onda 1 inteira (#1–5, #20) e partes das Ondas 2, 3 e 6 (#8, #12, #14, #32, #35, #43, #42). A confirmação item a item fica para o `/evaluate` da validação da fase.
-- **Próxima:** Onda 4, montar e sair da mesa (#16–19): Nova partida e painel com mesa aberta. Começa pelo fluxo (`/journey`).
+- **Depois:** a Onda 4 (montar a mesa), na seção seguinte.
 
 ### Fase 3 — Onda 4, montar a mesa e voltar a ela (2026-12-07)
 
@@ -265,4 +265,10 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
 - **Risco crítico achado:** começar partida nova sobrescreve a mesa aberta do celular sem salvá-la. O desenho salva a mesa aberta antes de criar a nova.
 - **Rascunhos aprovados por Guilherme em 2026-12-07.** Implementado atrás da chave `montarMesa` e **em produção desde 2026-12-07** (chave ligada em 85b63ff). O plano foi removido e fica recuperável por `git log --diff-filter=D -- .claude/plan/montar-mesa`; os resíduos estão em `docs/ux/backlog.md` (#51–61).
 - **Implementação (2026-12-07):** fases 1 a 7 do plano feitas, verificadas e pushadas atrás da chave `montarMesa` (ligada em desenvolvimento, desligada em produção): salvar a mesa aberta antes da nova, `?limit` no histórico (API), cartão "Mesa aberta" no painel, "Mesma mesa da última vez", vida à vista e avisos no assento, playgroup só com você, sem rede e erros. Docs de UX atualizados ao construído; resíduos R1–R11 em `plan.json`.
-- **Próxima:** revisão do código (fase revisao) e inspeção humana com a virada da chave em produção (H.4), que fica com Guilherme.
+- **Revisão, inspeção e virada feitas;** plano removido em `276441d`.
+
+### Fase 4 — o que sobrou do backlog (2026-12-07)
+
+- Situação conferida no código em `docs/ux/backlog.md`, seção "Situação em 2026-12-07": 13 resolvidos, 12 parciais, 13 abertos (Onda 5 fora, fica para o redesign).
+- **Pacote Mesa: leitura e acessibilidade (2026-12-08):** escolhido primeiro. Desenho em `docs/ux/mesa-leitura.md` e rascunhos em `docs/ux/wireframes-mesa-leitura.html`. Guilherme decidiu: a mesa não mostra de quem é a vez (#10); os gestos ficam só no menu (#31); a rosca não vira para quem tocou (#6); sem anúncios para leitor de tela (#11, #12). **Aprovado em 2026-12-08**; plano em `.claude/plan/mesa-leitura/`.
+- **Depois:** Entrada e app inteiro; Painel, Partidas e Coleção.
