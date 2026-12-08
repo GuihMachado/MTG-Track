@@ -688,7 +688,7 @@
           "visual": false,
           "expectedEvidence": "environment.prod.ts com mesaLeitura: true, commit e push; bundle da Vercel com a chave ligada; Guilherme abre a rosca no celular e vê Gestos",
           "met": false,
-          "evidence": ""
+          "evidence": "Guilherme autorizou a virada em 2026-12-08 (\"pode ligar\"). environment.prod.ts com mesaLeitura: true; build de produção local com mesaLeitura:!0 no bundle. Falta: conferir o bundle da Vercel e Guilherme abrir a rosca no celular."
         },
         {
           "id": "H.5",
