@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, inject, PLATFORM_ID, signal } from '@a
 import { isPlatformBrowser } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideMail } from '@ng-icons/lucide';
 import { HlmIcon } from '@spartan-ng/helm/icon';
@@ -12,6 +13,8 @@ import { NotificationService } from '../../shared/notification/notification.serv
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { fieldMessage } from '../../shared/forms/validation-messages';
 import type { LoginArrival } from '../login/login';
+import { FormError } from '../../shared/forms/form-error';
+import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 
 /** O mesmo intervalo do backend entre dois envios para a mesma conta. */
 const RESEND_SECONDS = 120;
@@ -23,7 +26,7 @@ const RESEND_SECONDS = 120;
  */
 @Component({
   selector: 'app-recover-pin',
-  imports: [ReactiveFormsModule, NgIcon, HlmIcon, HlmSpinnerImports, BackButton],
+  imports: [ReactiveFormsModule, NgIcon, HlmIcon, HlmSpinnerImports, BackButton, FormError],
   providers: [provideIcons({ lucideMail, lucideCheck })],
   templateUrl: './recover-pin.html',
 })
@@ -42,6 +45,11 @@ export class RecoverPin {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   });
 
+  /** Chave entradaApp: o erro da API fica escrito acima do botão, sem o aviso. */
+  protected entrada = inject(EntradaAppFlag);
+  /** Erro da última tentativa; some quando a pessoa mexe num campo ou envia de novo. */
+  protected apiError = signal<string | null>(null);
+
   private authService = inject(AuthService);
   private notify = inject(NotificationService);
   private analytics = inject(AnalyticsService);
@@ -54,6 +62,7 @@ export class RecoverPin {
     const email = fromNav?.email ?? fromHistory?.email;
     if (email) this.email.setValue(email);
 
+    this.email.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.apiError.set(null));
     inject(DestroyRef).onDestroy(() => this.stopTimer());
   }
 
@@ -63,6 +72,7 @@ export class RecoverPin {
 
   protected send(): void {
     if (this.loading() || this.secondsLeft() > 0) return;
+    this.apiError.set(null);
 
     if (this.email.invalid) {
       this.email.markAsTouched();
@@ -81,7 +91,12 @@ export class RecoverPin {
       },
       error: error => {
         this.loading.set(false);
-        this.notify.apiError(error, { fallback: 'Não foi possível enviar o PIN agora.' });
+        const fallback = 'Não foi possível enviar o PIN agora.';
+        if (this.entrada.ligada()) {
+          this.apiError.set(this.notify.inlineMessage(error, { fallback }));
+          return;
+        }
+        this.notify.apiError(error, { fallback });
       },
     });
   }

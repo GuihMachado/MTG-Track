@@ -101,6 +101,19 @@ export class NotificationService {
   }
 
   /**
+   * O mesmo texto do `apiError`, para escrever na tela em vez do toast (linha de
+   * erro das telas de entrada). `null` quando a sessão caiu: o interceptor já avisou.
+   */
+  inlineMessage(error: unknown, options: Pick<ApiErrorOptions, 'fallback' | 'byStatus'> = {}): string | null {
+    const { fallback = DEFAULT_FALLBACK, byStatus = {} } = options;
+    if (isSessionExpired(error)) {
+      return null;
+    }
+    this.analytics.track('erro_mostrado', { status: error instanceof HttpErrorResponse ? error.status : -1 });
+    return this.resolveMessage(error, byStatus, fallback);
+  }
+
+  /**
    * Um toast que reusa o mesmo `id` herda tudo que não for sobrescrito, então as
    * chaves opcionais vão sempre explícitas para não arrastar o conteúdo anterior.
    */

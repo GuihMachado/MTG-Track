@@ -13,6 +13,8 @@ import { NotificationService } from '../../shared/notification/notification.serv
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { FieldName, fieldMessage } from '../../shared/forms/validation-messages';
 import type { LoginArrival } from '../login/login';
+import { FormError } from '../../shared/forms/form-error';
+import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 
 /** O backend exige 3 letras no nome (`User.alterarNome`); aqui só adianta o aviso. */
 const MIN_NAME_LENGTH = 3;
@@ -25,7 +27,8 @@ const MIN_NAME_LENGTH = 3;
     HlmSpinnerImports,
     RouterLink,
     ReactiveFormsModule,
-    BackButton
+    BackButton,
+    FormError,
   ],
   providers: [provideIcons({ lucideUser, lucideMail })],
   templateUrl: './register.html',
@@ -49,11 +52,20 @@ export class Register {
   /** Email que a API disse já ter conta — o erro fica no campo, com o atalho. */
   protected takenEmail = signal<string | null>(null);
 
+  /** Chave entradaApp: o erro da API fica escrito acima do botão, sem o aviso. */
+  protected entrada = inject(EntradaAppFlag);
+  /** Erro da última tentativa; some quando a pessoa mexe num campo ou envia de novo. */
+  protected apiError = signal<string | null>(null);
+
   private authService = inject(AuthService);
   private notify = inject(NotificationService);
   private analytics = inject(AnalyticsService);
   private router = inject(Router);
   private readonly destroy = new Subject<void>();
+
+  constructor() {
+    this.mainForm.valueChanges.pipe(takeUntil(this.destroy)).subscribe(() => this.apiError.set(null));
+  }
 
   ngOnDestroy() {
     this.destroy.next();
@@ -80,6 +92,7 @@ export class Register {
 
   protected signUp() {
     if (this.loading()) return;
+    this.apiError.set(null);
 
     if (this.mainForm.invalid) {
       // Sem toast: o erro de validação é resolvido no campo, e as duas camadas
@@ -109,7 +122,12 @@ export class Register {
           return;
         }
 
-        this.notify.apiError(error, { fallback: 'Não foi possível concluir o cadastro.' });
+        const fallback = 'Não foi possível concluir o cadastro.';
+        if (this.entrada.ligada()) {
+          this.apiError.set(this.notify.inlineMessage(error, { fallback }));
+          return;
+        }
+        this.notify.apiError(error, { fallback });
       }
     });
   }

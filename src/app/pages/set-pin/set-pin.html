@@ -55,6 +55,9 @@
     </div>
 
     <footer class="mt-auto flex flex-col items-center gap-3 px-6 pt-10 pb-[26px]">
+      @if (apiError(); as message) {
+        <app-form-error class="block self-stretch" [title]="message" />
+      }
       <button
         class="btn-primary flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full text-base font-semibold"
         type="submit"

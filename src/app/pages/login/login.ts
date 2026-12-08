@@ -15,6 +15,8 @@ import { FinishQueue } from '../match/finish-queue';
 import { FieldName, fieldMessage } from '../../shared/forms/validation-messages';
 import { pinValidator } from '../../shared/forms/pin-rules';
 import { PinField } from '../../shared/pin-field/pin-field';
+import { FormError } from '../../shared/forms/form-error';
+import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 
 /**
  * O que as telas de cadastro e de "Esqueci meu PIN" deixam para o login: o
@@ -28,7 +30,7 @@ export interface LoginArrival {
 
 @Component({
   selector: 'app-login',
-  imports: [NgIcon, HlmIcon, HlmSpinnerImports, RouterLink, ReactiveFormsModule, PinField],
+  imports: [NgIcon, HlmIcon, HlmSpinnerImports, RouterLink, ReactiveFormsModule, PinField, FormError],
   providers: [provideIcons({ lucideMail, lucideArrowRight })],
   templateUrl: './login.html',
   styleUrl: './login.css',
@@ -42,6 +44,11 @@ export class Login {
   protected loading = signal(false);
   /** Aviso de quem chega do cadastro ou do "Esqueci meu PIN". */
   protected arrival = signal<LoginArrival | null>(null);
+
+  /** Chave entradaApp: o erro da API fica escrito acima do botão, sem o aviso. */
+  protected entrada = inject(EntradaAppFlag);
+  /** Erro da última tentativa; some quando a pessoa mexe num campo ou envia de novo. */
+  protected apiError = signal<{ title: string; help?: string } | null>(null);
 
   private pinField = viewChild(PinField);
 
@@ -67,6 +74,8 @@ export class Login {
     if (arrival?.notice && arrival.email) {
       this.arrival.set(arrival);
     }
+
+    this.mainForm.valueChanges.pipe(takeUntil(this.destroy)).subscribe(() => this.apiError.set(null));
   }
 
   ngOnDestroy() {
@@ -98,6 +107,7 @@ export class Login {
 
   protected login() {
     if (this.loading()) return;
+    this.apiError.set(null);
 
     if (this.mainForm.invalid) {
       // Sem toast: o erro de validação é resolvido no campo, e as duas camadas
@@ -142,6 +152,20 @@ export class Login {
         this.pinField()?.reset();
         this.mainForm.controls.pin.markAsUntouched();
         // 429 (conta travada ou limite do servidor) já vem com o texto certo da API.
+        if (this.entrada.ligada()) {
+          // Depois do reset: limpar as casas dispara valueChanges, que apagaria a linha.
+          const title = this.notify.inlineMessage(error, {
+            fallback: 'Não foi possível entrar agora.',
+            byStatus: { 401: 'E-mail ou PIN inválidos.' },
+          });
+          if (title) {
+            this.apiError.set({
+              title,
+              help: error?.status === 401 ? 'Recebeu o PIN por e-mail? Ele vale 24 horas e só uma vez.' : undefined,
+            });
+          }
+          return;
+        }
         this.notify.apiError(error, {
           fallback: 'Não foi possível entrar agora.',
           byStatus: { 401: 'E-mail ou PIN inválidos.' },

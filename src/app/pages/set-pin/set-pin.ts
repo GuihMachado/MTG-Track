@@ -11,6 +11,10 @@ import { INVALID_INVITE, PlaygroupService } from '../../shared/playgroup/playgro
 import { isValidPin, isWeakPin } from '../../shared/forms/pin-rules';
 import { fieldMessage, PIN_MISMATCH_MESSAGE } from '../../shared/forms/validation-messages';
 import { PinField } from '../../shared/pin-field/pin-field';
+import { FormError } from '../../shared/forms/form-error';
+import { EntradaAppFlag } from '../../shared/entrada-app.flag';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { merge } from 'rxjs';
 
 /**
  * Criar o PIN próprio, logo depois de entrar com o PIN do email. Dois passos
@@ -20,7 +24,7 @@ import { PinField } from '../../shared/pin-field/pin-field';
  */
 @Component({
   selector: 'app-set-pin',
-  imports: [ReactiveFormsModule, HlmSpinnerImports, PinField],
+  imports: [ReactiveFormsModule, HlmSpinnerImports, PinField, FormError],
   templateUrl: './set-pin.html',
   styleUrl: './set-pin.css',
 })
@@ -34,6 +38,11 @@ export class SetPin {
 
   private field = viewChild(PinField);
 
+  /** Chave entradaApp: o erro da API fica escrito acima do botão, sem o aviso. */
+  protected entrada = inject(EntradaAppFlag);
+  /** Erro da última tentativa; some quando a pessoa mexe num campo ou envia de novo. */
+  protected apiError = signal<string | null>(null);
+
   private authService = inject(AuthService);
   private notify = inject(NotificationService);
   private analytics = inject(AnalyticsService);
@@ -43,6 +52,12 @@ export class SetPin {
 
   /** O guard da rota garante o passe; o nome só cumprimenta. */
   protected readonly name = this.session.pinSetup()?.name ?? '';
+
+  constructor() {
+    merge(this.pin.valueChanges, this.confirm.valueChanges)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.apiError.set(null));
+  }
 
   protected next(): void {
     if (this.step() === 1) this.choose();
@@ -89,6 +104,7 @@ export class SetPin {
     }
 
     this.error.set(null);
+    this.apiError.set(null);
     this.saving.set(true);
 
     this.authService.setPin(this.pin.value, setup.token).subscribe({
@@ -121,7 +137,12 @@ export class SetPin {
           return;
         }
 
-        this.notify.apiError(error, { fallback: 'Não foi possível criar o PIN agora.' });
+        const fallback = 'Não foi possível criar o PIN agora.';
+        if (this.entrada.ligada()) {
+          this.apiError.set(this.notify.inlineMessage(error, { fallback }));
+          return;
+        }
+        this.notify.apiError(error, { fallback });
       },
     });
   }
