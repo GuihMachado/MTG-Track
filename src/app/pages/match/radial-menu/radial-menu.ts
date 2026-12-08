@@ -20,7 +20,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { MesaFocusTrap } from '../mesa-focus-trap';
 import { MTG_ICON_PATHS, MtgIconName } from '../../../shared/icons/mtg-icons';
 import { SEAT_COLORS, SeatColorCode } from '../seat-colors';
-import { clockTime, formatClock } from '../table-state';
+import { autosaveLabel, clockTime, formatClock } from '../table-state';
 import { COMMANDER_LETHAL, CommanderDamage, shortCommander } from '../commander-damage';
 import { seatClockOrder } from '../life-grid/grid-layout';
 import { MesaAssentoFlag } from '../mesa-assento.flag';
@@ -196,6 +196,12 @@ export class RadialMenu {
   private readonly measurer = isPlatformBrowser(inject(PLATFORM_ID)) ? this.makeMeasurer() : null;
 
   /**
+   * Sobe quando uma fonte termina de carregar: o canvas mede com a fonte de
+   * reserva enquanto o peso do Inter não chegou, e a rosca refaz os cortes.
+   */
+  private readonly fontsTick = signal(0);
+
+  /**
    * Presença no DOM. Não é o mesmo que `open()`: ao fechar, a rosca fica
    * montada por mais 180ms para a animação de saída rodar.
    */
@@ -232,9 +238,26 @@ export class RadialMenu {
       host.nativeElement.querySelector<SVGElement>('.wheel .slice, .wheel .center')?.focus();
     });
 
+    // Pacote Mesa: pede os pesos da rosca e refaz os cortes quando chegam.
+    const fonts = this.measurer && typeof document !== 'undefined' ? document.fonts : undefined;
+    const onFonts = () => this.fontsTick.update(n => n + 1);
+    let fontsAsked = false;
+    if (fonts) {
+      fonts.addEventListener('loadingdone', onFonts);
+      effect(() => {
+        if (fontsAsked || !this.leitura.ligada() || !this.mounted()) return;
+        fontsAsked = true;
+        const sans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans') || 'sans-serif';
+        Promise.all([400, 500, 600, 700].map(w => fonts.load(`${w} 16px ${sans}`)))
+          .catch(() => undefined)
+          .then(onFonts);
+      });
+    }
+
     // O relógio só tem leitor com a rosca aberta; fechada, o set não acorda nada.
     const timer = setInterval(() => this.now.set(Date.now()), 1000);
     inject(DestroyRef).onDestroy(() => {
+      fonts?.removeEventListener('loadingdone', onFonts);
       clearInterval(timer);
       if (this.exitTimer) clearTimeout(this.exitTimer);
     });
@@ -289,14 +312,14 @@ export class RadialMenu {
   /**
    * Salvar no texto do copy deck da mesa nova: "salva às 21:40" ou "não salvo".
    * Com o pacote Mesa (leitura), antes do primeiro salvamento diz que a mesa
-   * se salva sozinha: "a cada 10 min".
+   * se salva sozinha: "a cada 10 min" (tirado de AUTOSAVE_MS).
    */
   private saveSubNova(): string {
     const status = this.save();
     if (status.saving) return 'salvando…';
     if (status.failed) return 'falhou';
     if (status.savedAt) return `salva às ${clockTime(status.savedAt)}`;
-    return this.leitura.ligada() ? 'a cada 10 min' : 'não salvo';
+    return this.leitura.ligada() ? autosaveLabel() : 'não salvo';
   }
 
   /** Assentos na ordem dos lugares na tela, no sentido do relógio (pacote Mesa). */
@@ -360,6 +383,7 @@ export class RadialMenu {
 
   /** Fatias, rotação do anel e centro da vista atual. */
   protected wheel = computed<{ slices: SliceVM[]; center: Center }>(() => {
+    if (this.leitura.ligada()) this.fontsTick();
     const view = this.view();
     const back = (to: View, caps?: string, mono?: string): Center =>
       ({ glyph: '←', aria: 'Voltar', run: () => this.go(to), caps, mono });

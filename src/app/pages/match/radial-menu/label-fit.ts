@@ -21,7 +21,8 @@ export function fitText(text: string, max: number, measure: Measure): string {
 /**
  * Quebra em até `widths.length` linhas, cada uma com a sua largura máxima.
  * Quebra entre palavras; a última linha leva o resto, cortada com "…" se não
- * couber. Uma palavra maior que a linha também é cortada.
+ * couber. Uma palavra maior que uma linha do meio quebra com hífen e continua
+ * na linha seguinte; as reticências só aparecem na última.
  */
 export function wrapText(text: string, widths: readonly number[], measure: Measure): string[] {
   const words = text.split(/\s+/).filter(Boolean);
@@ -33,6 +34,22 @@ export function wrapText(text: string, widths: readonly number[], measure: Measu
       lines.push(fitText(words.slice(i).join(' '), max, measure));
       i = words.length;
       break;
+    }
+    // Palavra maior que uma linha que não é a última: quebra com hífen e o
+    // resto desce. O "…" só aparece na última linha.
+    if (measure(words[i]!) > max) {
+      const word = words[i]!;
+      let k = word.length - 1;
+      while (k > 1 && measure(`${word.slice(0, k)}-`) > max) k--;
+      // Linha estreita demais até para "X-": corta a palavra ali, sem estourar.
+      if (k < 1 || measure(`${word.slice(0, k)}-`) > max) {
+        lines.push(fitText(word, max, measure));
+        i++;
+        continue;
+      }
+      lines.push(`${word.slice(0, k)}-`);
+      words[i] = word.slice(k);
+      continue;
     }
     let current = words[i]!;
     i++;

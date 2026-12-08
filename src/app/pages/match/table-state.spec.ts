@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockTime, describeDiff, formatClock, isOut, lifeLine, sameTable, SeatSnapshot, toTableState } from './table-state';
+import { AUTOSAVE_MS, autosaveLabel, clockTime, describeDiff, formatClock, isOut, lifeLine, sameTable, SeatSnapshot, toTableState } from './table-state';
 import { emptyCounters } from './counters';
 
 function seat(userId: number, life: number, extra: Partial<SeatSnapshot> = {}): SeatSnapshot {
@@ -100,5 +100,13 @@ describe('mesa salva', () => {
 
   it('hora do salvamento com dois dígitos', () => {
     expect(clockTime(new Date(2026, 8, 28, 9, 5))).toBe('09:05');
+  });
+});
+
+describe('autosaveLabel', () => {
+  it('sai do intervalo do salvamento automático', () => {
+    expect(autosaveLabel()).toBe('a cada 10 min');
+    expect(autosaveLabel(AUTOSAVE_MS)).toBe('a cada 10 min');
+    expect(autosaveLabel(5 * 60 * 1000)).toBe('a cada 5 min');
   });
 });

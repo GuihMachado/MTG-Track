@@ -34,7 +34,23 @@ describe('label-fit', () => {
     expect(lines).toEqual(['Toque', 'para limpar']);
   });
 
-  it('wrapText corta uma palavra maior que a linha', () => {
-    expect(wrapText('Abcdefghijkl', [50, 50], measure)).toEqual(['Abcd…']);
+  it('wrapText quebra uma palavra maior que a linha e usa as duas linhas', () => {
+    expect(wrapText('Abcdefghijkl', [50, 50], measure)).toEqual(['Abcd-', 'efgh…']);
+  });
+
+  it('wrapText não põe reticências no meio quando a palavra longa vem antes de outra', () => {
+    const lines = wrapText('Maximiliano Souza', [60, 60], measure);
+    expect(lines).toEqual(['Maxim-', 'ilian…']);
+    expect(lines[0]).not.toContain('…');
+    expect(lines.every(l => measure(l) <= 60)).toBe(true);
+  });
+
+  it('wrapText leva o resto da palavra quebrada para a segunda linha quando cabe', () => {
+    expect(wrapText('Abcdefg Hi', [50, 90], measure)).toEqual(['Abcd-', 'efg Hi']);
+  });
+
+  it('wrapText com linha estreita demais para o hífen não estoura a largura', () => {
+    const lines = wrapText('Abc Def', [15, 50], measure);
+    expect(lines).toEqual(['…', 'Def']);
   });
 });

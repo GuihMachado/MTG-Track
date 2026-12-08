@@ -5,6 +5,11 @@ import { CommanderDamage, isCommanderLethal, sameCommanderDamage } from './comma
 /** Salvamento automático no servidor: a cada 10 minutos, se algo mudou. */
 export const AUTOSAVE_MS = 10 * 60 * 1000;
 
+/** Apoio de Salvar antes do primeiro salvamento (pacote Mesa), tirado do intervalo. */
+export function autosaveLabel(ms: number = AUTOSAVE_MS): string {
+  return `a cada ${Math.round(ms / 60000)} min`;
+}
+
 /** Veneno que elimina (mesmo número da mesa de vidas). */
 export const POISON_OUT = 10;
 

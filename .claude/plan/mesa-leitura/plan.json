@@ -2,7 +2,7 @@
   "name": "mesa-leitura",
   "title": "Mesa: leitura e acessibilidade",
   "createdAt": "2026-12-08",
-  "status": "in-progress",
+  "status": "awaiting-human",
   "architecture": "00-contexto-e-arquitetura.md",
   "summary": "Levar ao código as seis mudanças aprovadas da mesa, atrás da chave mesaLeitura: Cor na ordem dos lugares, texto legível, foco pelo teclado, resposta ao toque nas fatias, a fatia Gestos com o painel \"Gestos da mesa\" e Salvar dizendo \"a cada 10 min\". Só front; sem API e sem SQL.",
   "decisions": [
@@ -484,7 +484,7 @@
       "id": "revisao",
       "title": "Revisão por contexto novo (loop review→correção)",
       "file": "fase07-revisao.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "R.1",
@@ -493,8 +493,46 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase7.M) ou escalados ao H.2 após 2 ciclos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Sub-agent de contexto limpo rodou pr-review-guiado --as-phase em e1b235e..021f82a (46 arquivos): sem bug bloqueante; 3 achados técnicos baixos viraram a fase correcao-pos-review-1 (quebra com \"…\" no meio, cortes medidos antes da fonte, \"a cada 10 min\" fixo) e 2 de UX foram ao H.3 (H.3.1, H.3.2). Ciclo 1 corrigido com evidência de runtime; um sub-agent novo re-revisou: os 3 RESOLVIDOS. Dos novos baixos, a guarda de linha estreita no wrapText foi aplicada; os outros foram para residuos. Nenhum achado técnico aberto."
+        }
+      ]
+    },
+    {
+      "id": "correcao-pos-review-1",
+      "title": "Correção pós-review (ciclo 1)",
+      "file": "fase07.1-correcao-pos-review.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "CR.1",
+          "criterion": "O nome longo no centro da rosca usa as duas linhas antes de cortar: o \"…\" só aparece no fim da última linha, nunca no meio do texto",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec de label-fit: wrapText('Abcdefghijkl', [50,50]) devolve duas linhas com '…' só na segunda; palavra longa seguida de outra não gera '…' na primeira linha. No navegador, chave ligada, Dado → Quem começa com um jogador de primeiro nome longo (ex.: 'Maximiliano Bartolomeu'): os <tspan> do centro não têm '…' na primeira linha",
+          "met": true,
+          "evidence": "Spec label-fit (10 testes, verdes): wrapText('Abcdefghijkl',[50,50]) = ['Abcd-','efgh…'] (\"…\" só na segunda); 'Maximiliano Souza' em [60,60] = ['Maxim-','ilian…'], sem \"…\" na primeira; linha estreita demais para o hífen cai no corte da palavra sem estourar (guarda pedida pela re-revisão). No navegador, chave ligada, mesa de 6, Dado → Quem começa em Maximiliano Bartolomeu de Albuquerque QA: tspans ['Maximilia-','no Barto…'], canto mais distante do getBBox a 39,3 do centro (raio 40). Print pr/images/app-nome-longo.png refeito."
+        },
+        {
+          "id": "CR.2",
+          "criterion": "O corte pela largura da rosca é refeito quando as fontes Inter terminam de carregar, e não fica preso à medida com a fonte de reserva",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "No navegador, chave ligada, com cache desligado e rede lenta: abrir a rosca antes do Inter 600/700 carregar e anotar os rótulos; quando document.fonts dispara loadingdone (ou fonts.ready resolve), os rótulos e o nome do centro são recalculados sem fechar a rosca, e os textos batem com os de uma abertura com as fontes já carregadas",
+          "met": true,
+          "evidence": "Recarga fria (dev, chave ligada): antes de abrir a rosca, document.fonts tinha Inter 600 latino \"unloaded\". Toque no centro: a rosca abriu (~280ms, depois da janela do toque duplo), loadingdone disparou aos 294ms com o 600 \"loaded\", e as chamadas a measureText foram de 30 para 60 sem fechar a rosca (cortes refeitos). Rótulos depois do recálculo: Turno 1, Dado, Gestos, Salvar, Encerrar, Assentos, Recomeçar, iguais aos de uma reabertura com as fontes já carregadas; Cor da mesa de 6 igual ('Maximiliano…'). Não houve rede lenta emulada: a ferramenta não tem estrangulamento, mas o peso realmente faltava na abertura."
+        },
+        {
+          "id": "CR.3",
+          "criterion": "O apoio de Salvar antes do primeiro salvamento sai de AUTOSAVE_MS e não de um texto fixo",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "No navegador, chave ligada, mesa nova sem salvamento: a fatia Salvar mostra 'a cada 10 min'; num teste ou spec, com AUTOSAVE_MS trocado (ex.: 5 min), o apoio passa a 'a cada 5 min'; ng test verde",
+          "met": true,
+          "evidence": "Mesa QA 130 sem salvamento (tableSavedAt zerado no banco local e syncedAt tirado do localStorage): a fatia Salvar mostra 'a cada 10 min' (aria 'Salvar a mesa. Ainda não salva'). Spec table-state: autosaveLabel() = 'a cada 10 min', autosaveLabel(5*60*1000) = 'a cada 5 min'. ng test: 40 arquivos, 464 testes verdes; ng build de produção sem erro, os mesmos 10 avisos de estilo."
         }
       ]
     },
@@ -502,7 +540,7 @@
       "id": "inspecao-humana",
       "title": "Inspeção humana e virada",
       "file": "fase08-inspecao-humana.md",
-      "status": "pending",
+      "status": "awaiting-human",
       "acceptanceCriteria": [
         {
           "id": "H.1",
@@ -527,6 +565,26 @@
         {
           "id": "H.3",
           "criterion": "Decisões de negócio levantadas na revisão resolvidas",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme registrada em decisions",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.3.1",
+          "criterion": "Revisão (ciclo 1): o apoio 'a cada 10 min' de Salvar promete um salvamento periódico, mas o automático só sai se a mesa mudou (dirty) desde o último salvamento. Manter o texto, trocar (ex.: 'sozinha, a cada 10 min se mudar') ou aceitar",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme registrada em decisions",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.3.2",
+          "criterion": "Revisão (ciclo 1): o selo '+N' do assento é só informativo. Os contadores escondidos só aparecem deslizando na sua direção. Aceitar assim ou fazer o '+N' levar à vista de contadores",
           "kind": "structural",
           "needsHuman": true,
           "visual": false,
@@ -664,6 +722,34 @@
       "fase": "doc",
       "descricao": "O #9 do backlog também cita o nome cortado sem reticências no assento; o pacote só mudou \"Quem começa\" e as fatias de Cor, como o doc pedia.",
       "origem": "releitura da fase doc",
+      "destino": "H.2"
+    },
+    {
+      "id": "legenda-turno-quebra",
+      "fase": "revisao",
+      "descricao": "Na rosca raiz, a legenda do centro quebra em \"Turno 1\" / \"· 01:36\", com o ponto no começo da segunda linha (wrapText quebra por espaço e o separador vai junto).",
+      "origem": "print refeito na revisão",
+      "destino": "H.2"
+    },
+    {
+      "id": "hifen-deixa-um-caractere",
+      "fase": "correcao-pos-review-1",
+      "descricao": "A quebra com hífen pode deixar 1 caractere sozinho na linha de baixo e pode partir um par substituto (emoji em nome), risco que o fitText já tinha.",
+      "origem": "re-revisão (ciclo 1)",
+      "destino": "H.2"
+    },
+    {
+      "id": "listener-fontes-sem-chave",
+      "fase": "correcao-pos-review-1",
+      "descricao": "O listener de loadingdone da rosca é registrado mesmo com mesaLeitura desligado; só sobe um signal que ninguém lê.",
+      "origem": "re-revisão (ciclo 1)",
+      "destino": "H.2"
+    },
+    {
+      "id": "autosave-abaixo-de-30s",
+      "fase": "correcao-pos-review-1",
+      "descricao": "autosaveLabel arredonda para minutos: um intervalo abaixo de 30 s daria \"a cada 0 min\". Não acontece com AUTOSAVE_MS de 10 min.",
+      "origem": "re-revisão (ciclo 1)",
       "destino": "H.2"
     }
   ]
