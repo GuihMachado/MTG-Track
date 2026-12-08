@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, output, signal, untracked } from '@angular/core';
 import { MesaAssentoFlag } from '../mesa-assento.flag';
-import { MesaLeituraFlag } from '../mesa-leitura.flag';
 import { NgClass } from '@angular/common';
 import { SeatColorCode, SeatPaint, paintSeats, seatPaint } from '../seat-colors';
 import { SeatSlot, TapZone, gridRows, HubSide, hubSide, lifeFontSize, seatSlots } from './grid-layout';
@@ -153,12 +152,10 @@ interface SwipeStart {
   templateUrl: './life-grid.html',
   styleUrls: ['./life-grid.css', './float-deltas.css', './seat-nova.css', './seat-leitura.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.data-mesa]': "mesa.ligada() ? 'nova' : 'antiga'", '[class.leitura]': 'leitura.ligada()' },
+  host: { '[attr.data-mesa]': "mesa.ligada() ? 'nova' : 'antiga'", '[class.leitura]': 'mesa.ligada()' },
 })
 export class LifeGrid implements OnDestroy {
   protected mesa = inject(MesaAssentoFlag);
-  /** Pacote Mesa (leitura e acessibilidade): CSS novo só sob .leitura. */
-  protected leitura = inject(MesaLeituraFlag);
   players = input.required<SeatPlayer[]>();
   /** Modo de troca de assentos: as zonas de vida dão lugar ao toque de seleção. */
   arranging = input(false);
@@ -315,8 +312,7 @@ export class LifeGrid implements OnDestroy {
   });
 
   /** Pacote Mesa: comprimento do numeral para encolher ("4", "3n" = negativo de 3 caracteres). */
-  protected numLen(value: number): string | null {
-    if (!this.leitura.ligada()) return null;
+  protected numLen(value: number): string {
     const len = Math.min(String(value).length, 5);
     return value < 0 ? `${len}n` : String(len);
   }

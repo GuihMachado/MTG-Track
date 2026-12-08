@@ -1,4 +1,5 @@
-/* Pacote Mesa (leitura e acessibilidade), só sob :host(.leitura). Folha
+/* Pacote Mesa (leitura e acessibilidade), só sob :host(.leitura), classe que
+   acompanha a mesa nova (mesaAssento); a chave própria saiu em 2026-12-08. Folha
    própria: life-grid.css e seat-nova.css já estão perto do teto por componente. */
 
 /* Piso de 12px na mesa de 5 e 6. */
@@ -36,7 +37,7 @@
   row-gap: 4px;
 }
 
-/* Dica do modo Lugar: 12px, como o resto da mesa com a chave. */
+/* Dica do modo Lugar: 12px, como o resto da mesa. */
 :host(.leitura) .arrange-hint {
   font-size: 12px;
 }

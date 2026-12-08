@@ -24,7 +24,6 @@ import { clockTime, formatClock } from '../table-state';
 import { COMMANDER_LETHAL, CommanderDamage, shortCommander } from '../commander-damage';
 import { seatClockOrder } from '../life-grid/grid-layout';
 import { MesaAssentoFlag } from '../mesa-assento.flag';
-import { MesaLeituraFlag } from '../mesa-leitura.flag';
 
 /** O que a rosca pede para a mesa fazer. */
 export type TableCommand =
@@ -37,7 +36,7 @@ export type TableCommand =
   | { kind: 'clear-roll' }
   | { kind: 'finish' }
   | { kind: 'save' }
-  /** Pacote Mesa (leitura): abre o painel "Gestos da mesa" (o painel é da partida). */
+  /** Pacote Mesa: abre o painel "Gestos da mesa" (o painel é da partida). */
   | { kind: 'gestures' }
   | { kind: 'turn'; delta: number }
   | { kind: 'turn-reset' }
@@ -134,7 +133,7 @@ const DICE: { die: 'd20' | 'd6' | 'coin' | 'first'; label: string }[] = [
 ];
 
 /**
- * Pacote Mesa (leitura): tamanhos em unidades do viewBox. A rosca é desenhada
+ * Pacote Mesa: tamanhos em unidades do viewBox. A rosca é desenhada
  * a 360px para 400 unidades (0,9), então 13,4 unidades dão 12px na tela.
  * Têm de casar com radial-menu.css (:host(.leitura)).
  */
@@ -164,13 +163,11 @@ const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0,
   templateUrl: './radial-menu.html',
   styleUrl: './radial-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.leitura]': 'leitura.ligada()' },
+  host: { '[class.leitura]': 'mesa.ligada()' },
 })
 export class RadialMenu {
   /** Mesa centrada no assento: fatias novas entram na fase 6. */
   protected mesa = inject(MesaAssentoFlag);
-  /** Pacote Mesa (leitura e acessibilidade). */
-  protected leitura = inject(MesaLeituraFlag);
   open = input(false);
   seats = input.required<MenuSeat[]>();
   /** Início da partida (ms): o cronômetro do centro. */
@@ -234,7 +231,7 @@ export class RadialMenu {
     const host = inject<ElementRef<HTMLElement>>(ElementRef);
     afterRenderEffect(() => {
       this.view();
-      if (!this.leitura.ligada() || !this.mounted() || untracked(this.closing)) return;
+      if (!this.mesa.ligada() || !this.mounted() || untracked(this.closing)) return;
       host.nativeElement.querySelector<SVGElement>('.wheel .slice, .wheel .center')?.focus();
     });
 
@@ -243,9 +240,9 @@ export class RadialMenu {
     const onFonts = () => this.fontsTick.update(n => n + 1);
     let fontsAsked = false;
     if (fonts) {
-      // O ouvinte só nasce com a chave ligada (e a rosca montada).
+      // O ouvinte só nasce na mesa nova, com a rosca montada.
       effect(() => {
-        if (fontsAsked || !this.leitura.ligada() || !this.mounted()) return;
+        if (fontsAsked || !this.mesa.ligada() || !this.mounted()) return;
         fontsAsked = true;
         fonts.addEventListener('loadingdone', onFonts);
         const sans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans') || 'sans-serif';
@@ -311,16 +308,14 @@ export class RadialMenu {
   }
 
   /**
-   * Salvar no texto do copy deck da mesa nova: "salva às 21:40" ou "não salvo".
-   * Com o pacote Mesa (leitura), antes do primeiro salvamento fica sem apoio
-   * (decisão salvar-sem-apoio).
+   * Salvar na mesa nova: "salva às 21:40"; antes do primeiro salvamento, sem
+   * apoio (decisão de 2026-12-08 em docs/decisions.md).
    */
   private saveSubNova(): string {
     const status = this.save();
     if (status.saving) return 'salvando…';
     if (status.failed) return 'falhou';
-    if (status.savedAt) return `salva às ${clockTime(status.savedAt)}`;
-    return this.leitura.ligada() ? '' : 'não salvo';
+    return status.savedAt ? `salva às ${clockTime(status.savedAt)}` : '';
   }
 
   /** Assentos na ordem dos lugares na tela, no sentido do relógio (pacote Mesa). */
@@ -336,14 +331,10 @@ export class RadialMenu {
   private novaRootSlices(): Slice[] {
     const sub = this.saveSubNova();
     const saved = this.save().savedAt;
-    // Pacote Mesa (leitura): a sétima fatia, entre Dado e Salvar.
-    const gestures: Slice[] = this.leitura.ligada()
-      ? [{ key: 'gestures', icon: 'gestures', label: 'Gestos', sub: 'como usar', aria: 'Gestos da mesa: como usar', run: () => this.emit({ kind: 'gestures' }) }]
-      : [];
     return [
       { key: 'turn', icon: 'turn', label: `Turno ${this.turn()}`, aria: `Corrigir o turno, agora no ${this.turn()}`, run: () => this.go({ name: 'turn' }) },
       { key: 'dice', icon: 'dice', label: 'Dado', aria: 'Dado e quem começa', run: () => this.go({ name: 'dice' }) },
-      ...gestures,
+      { key: 'gestures', icon: 'gestures', label: 'Gestos', sub: 'como usar', aria: 'Gestos da mesa: como usar', run: () => this.emit({ kind: 'gestures' }) },
       {
         key: 'save', icon: 'save', label: 'Salvar', sub,
         aria: saved ? `Salvar a mesa. Última vez às ${clockTime(saved)}` : 'Salvar a mesa. Ainda não salva',
@@ -384,7 +375,7 @@ export class RadialMenu {
 
   /** Fatias, rotação do anel e centro da vista atual. */
   protected wheel = computed<{ slices: SliceVM[]; center: Center }>(() => {
-    if (this.leitura.ligada()) this.fontsTick();
+    if (this.mesa.ligada()) this.fontsTick();
     const view = this.view();
     const back = (to: View, caps?: string, mono?: string): Center =>
       ({ glyph: '←', aria: 'Voltar', run: () => this.go(to), caps, mono });
@@ -418,8 +409,8 @@ export class RadialMenu {
         center = back(root, 'Assentos');
         break;
       case 'colors':
-        // Pacote Mesa (leitura): na ordem dos lugares na tela, não da lista.
-        slices = (this.leitura.ligada() ? this.seatsByPlace() : this.seats()).map(seat => ({
+        // Mesa nova: na ordem dos lugares na tela, não da lista.
+        slices = (this.mesa.ligada() ? this.seatsByPlace() : this.seats()).map(seat => ({
           key: `color-${seat.id}`, label: seat.name, sub: seat.seatColor, tint: true,
           rgb: this.rgbOf(seat.seatColor), aria: `Trocar a cor de ${seat.name}`,
           run: () => this.emit({ kind: 'cycle-color', seatId: seat.id }),
@@ -434,7 +425,7 @@ export class RadialMenu {
         }));
         const result = this.diceResult();
         center = result
-          ? { value: result.value, valueKey: result.seq, aria: 'Limpar resultado', caps: this.leitura.ligada() ? 'Limpar' : 'Toque para limpar', run: () => this.emit({ kind: 'clear-roll' }) }
+          ? { value: result.value, valueKey: result.seq, aria: 'Limpar resultado', caps: this.mesa.ligada() ? 'Limpar' : 'Toque para limpar', run: () => this.emit({ kind: 'clear-roll' }) }
           : back(root, 'Dado');
         break;
       }
@@ -506,7 +497,7 @@ export class RadialMenu {
         center = {
           glyph: '✕', aria: 'Fechar comandos', run: () => this.closed.emit(),
           // Pacote Mesa: só o relógio, numa linha; o turno já está na fatia Turno.
-          caps: this.leitura.ligada()
+          caps: this.mesa.ligada()
             ? formatClock(this.now() - this.startedAt())
             : `Turno ${this.turn()} · ${formatClock(this.now() - this.startedAt())}`,
         };
@@ -517,7 +508,7 @@ export class RadialMenu {
 
   /** Legenda e valor do centro: por contagem na mesa de hoje; pela largura no pacote Mesa. */
   private fitCenter(center: Center): Center {
-    const measurer = this.leitura.ligada() ? this.measurer : null;
+    const measurer = this.mesa.ligada() ? this.measurer : null;
     if (!measurer) return { ...center, caps: center.caps && cut(center.caps, MAX_CAPS) };
     const capsLines = center.caps ? this.capsLines(center.caps, measurer('sans', 500, LEITURA_TEXT)) : undefined;
     const value = center.value;
@@ -543,7 +534,7 @@ export class RadialMenu {
   private layout(slices: Slice[], offset: number): SliceVM[] {
     const count = slices.length;
     const scale = ICON_SIZE / 24;
-    const measurer = this.leitura.ligada() ? this.measurer : null;
+    const measurer = this.mesa.ligada() ? this.measurer : null;
     const measureLabel = measurer?.('sans', 600, LEITURA_TEXT);
     // O apoio vai em sans no pacote Mesa: em mono, "salva às 21:40" não cabe a 12px em 7 fatias.
     const measureSub = measurer?.('sans', 400, LEITURA_TEXT);

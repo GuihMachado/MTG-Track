@@ -14,7 +14,7 @@ export function focusTableHub(doc: Document = document): void {
  */
 @Directive({ selector: '[appMesaTrap]', standalone: true })
 export class MesaFocusTrap implements OnDestroy {
-  /** A chave do pacote: desligada, a diretiva não faz nada. */
+  /** Desligada (mesa antiga), a diretiva não faz nada. */
   readonly enabled = input(false, { alias: 'appMesaTrap' });
 
   private host = inject<ElementRef<Element>>(ElementRef);

@@ -24,7 +24,6 @@ import { MatchDto, TableState } from '../../models/match.models';
 import { AUTOSAVE_MS, clockTime, describeDiff, lifeLine, sameTable, toTableState } from './table-state';
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { MesaAssentoFlag } from './mesa-assento.flag';
-import { MesaLeituraFlag } from './mesa-leitura.flag';
 import { GESTURE_LINES, GESTURES_TITLE } from './gestures';
 import { watchInputModality } from './input-modality';
 import { MesaFocusTrap, focusTableHub } from './mesa-focus-trap';
@@ -122,7 +121,7 @@ interface RestoreChoice {
   providers: [provideIcons({ mtgPoison: MTG_ICONS['mtgPoison']! })],
   templateUrl: './match.html',
   styleUrls: ['./match.css', './match-leitura.css'],
-  host: { '[class.leitura]': 'leitura.ligada()' },
+  host: { '[class.leitura]': 'mesa.ligada()' },
 })
 export class Match implements OnInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
@@ -135,8 +134,6 @@ export class Match implements OnInit, OnDestroy {
   private finishQueue = inject(FinishQueue);
   /** Mesa centrada no assento (chave do plano mesa-assento). */
   protected mesa = inject(MesaAssentoFlag);
-  /** Pacote Mesa (leitura e acessibilidade): chave do plano mesa-leitura. */
-  protected leitura = inject(MesaLeituraFlag);
 
   protected players = signal<MatchSeat[]>([]);
   protected loading = signal(true);
@@ -183,7 +180,7 @@ export class Match implements OnInit, OnDestroy {
   /** Pacote Mesa: Quem venceu? prende o foco na mesa inteira (decisão foco-quem-venceu). */
   private endTrapOn = computed(() => {
     const end = this.ending();
-    return this.leitura.ligada() && end !== null && !end.noWinner;
+    return this.mesa.ligada() && end !== null && !end.noWinner;
   });
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private focusTraps = inject(FocusTrapFactory);
@@ -191,7 +188,7 @@ export class Match implements OnInit, OnDestroy {
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     effect(onCleanup => {
-      if (this.leitura.ligada()) onCleanup(watchInputModality(this.document));
+      if (this.mesa.ligada()) onCleanup(watchInputModality(this.document));
     });
     afterRenderEffect(onCleanup => {
       if (!this.endTrapOn()) return;
