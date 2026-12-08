@@ -7,8 +7,6 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { Cards } from './pages/cards/cards';
 import { Matches } from './pages/matches/matches';
 import { Ranking } from './pages/ranking/ranking';
-import { Proxies } from './pages/proxies/proxies';
-import { Rules } from './pages/house-rules/house-rules';
 import { Collection } from './pages/collection/collection';
 import { DeckDetail } from './pages/decks/deck-detail/deck-detail';
 import { Stats } from './pages/stats/stats';
@@ -172,12 +170,13 @@ export const routes: Routes = [
     },
     {
         path: 'rules',
-        component: Rules,
+        // Sob demanda: telas de consulta, fora do bundle inicial (no limite de 1,5 MB).
+        loadComponent: () => import('./pages/house-rules/house-rules').then(m => m.Rules),
         canActivate: [authGuard]
     },
     {
         path: 'proxies',
-        component: Proxies,
+        loadComponent: () => import('./pages/proxies/proxies').then(m => m.Proxies),
         canActivate: [authGuard]
     },
     // Gestão do playgroup ativo: tela de uso raro, sob demanda.
