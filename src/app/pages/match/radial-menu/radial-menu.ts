@@ -17,6 +17,7 @@ import { SEAT_COLORS, SeatColorCode } from '../seat-colors';
 import { clockTime, formatClock } from '../table-state';
 import { COMMANDER_LETHAL, CommanderDamage, shortCommander } from '../commander-damage';
 import { MesaAssentoFlag } from '../mesa-assento.flag';
+import { MesaLeituraFlag } from '../mesa-leitura.flag';
 
 /** O que a rosca pede para a mesa fazer. */
 export type TableCommand =
@@ -131,10 +132,13 @@ const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0,
   templateUrl: './radial-menu.html',
   styleUrl: './radial-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.leitura]': 'leitura.ligada()' },
 })
 export class RadialMenu {
   /** Mesa centrada no assento: fatias novas entram na fase 6. */
   protected mesa = inject(MesaAssentoFlag);
+  /** Pacote Mesa (leitura e acessibilidade). */
+  protected leitura = inject(MesaLeituraFlag);
   open = input(false);
   seats = input.required<MenuSeat[]>();
   /** Início da partida (ms): o cronômetro do centro. */

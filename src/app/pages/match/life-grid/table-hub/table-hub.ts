@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { TapClassifier } from './tap-gesture';
+import { MesaLeituraFlag } from '../../mesa-leitura.flag';
 
 /**
  * Moeda do centro da mesa. Um toque abre a rosca de comandos (depois da
@@ -36,8 +37,11 @@ import { TapClassifier } from './tap-gesture';
   `,
   styleUrl: './table-hub.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.leitura]': 'leitura.ligada()' },
 })
 export class TableHub {
+  /** Pacote Mesa (leitura e acessibilidade). */
+  protected leitura = inject(MesaLeituraFlag);
   turn = input(1);
   /** Salvamento falhou (sem rede): ponto discreto na borda da moeda. */
   unsaved = input(false);

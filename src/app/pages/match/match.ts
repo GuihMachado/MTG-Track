@@ -23,6 +23,7 @@ import { MatchDto, TableState } from '../../models/match.models';
 import { AUTOSAVE_MS, clockTime, describeDiff, lifeLine, sameTable, toTableState } from './table-state';
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { MesaAssentoFlag } from './mesa-assento.flag';
+import { MesaLeituraFlag } from './mesa-leitura.flag';
 import { isOpen } from '../../shared/match-status';
 import { revived } from './life-grid/seat-out';
 import { restartCopy, RestartCopy, restartSeats } from './restart';
@@ -116,6 +117,7 @@ interface RestoreChoice {
   providers: [provideIcons({ mtgPoison: MTG_ICONS['mtgPoison']! })],
   templateUrl: './match.html',
   styleUrls: ['./match.css'],
+  host: { '[class.leitura]': 'leitura.ligada()' },
 })
 export class Match implements OnInit, OnDestroy {
   private platformId = inject(PLATFORM_ID);
@@ -128,6 +130,8 @@ export class Match implements OnInit, OnDestroy {
   private finishQueue = inject(FinishQueue);
   /** Mesa centrada no assento (chave do plano mesa-assento). */
   protected mesa = inject(MesaAssentoFlag);
+  /** Pacote Mesa (leitura e acessibilidade): chave do plano mesa-leitura. */
+  protected leitura = inject(MesaLeituraFlag);
 
   protected players = signal<MatchSeat[]>([]);
   protected loading = signal(true);

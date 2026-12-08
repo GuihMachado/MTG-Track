@@ -5,4 +5,6 @@ export const environment = {
   mesaAssento: true,
   /** Montagem nova da mesa (Onda 4): ligada na virada de 2026-12-07 (H.4 do plano montar-mesa). */
   montarMesa: true,
+  /** Mesa: leitura e acessibilidade (plano mesa-leitura): desligada até a virada (H.4). */
+  mesaLeitura: false,
 };

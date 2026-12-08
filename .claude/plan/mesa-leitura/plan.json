@@ -2,7 +2,7 @@
   "name": "mesa-leitura",
   "title": "Mesa: leitura e acessibilidade",
   "createdAt": "2026-12-08",
-  "status": "pending",
+  "status": "in-progress",
   "architecture": "00-contexto-e-arquitetura.md",
   "summary": "Levar ao código as seis mudanças aprovadas da mesa, atrás da chave mesaLeitura: Cor na ordem dos lugares, texto legível, foco pelo teclado, resposta ao toque nas fatias, a fatia Gestos com o painel \"Gestos da mesa\" e Salvar dizendo \"a cada 10 min\". Só front; sem API e sem SQL.",
   "decisions": [
@@ -100,7 +100,7 @@
       "id": "fase1",
       "title": "Chave mesaLeitura",
       "file": "fase01-chave.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C1.1",
@@ -109,8 +109,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Build de produção (environment.prod com mesaLeitura: false) servido localmente com a API local, partida QA de 4 assentos na horizontal: rosca com 6 fatias (Turno, Dado, Salvar, Encerrar, Assentos, Recomeçar), Salvar \"não salvo\" antes do primeiro salvamento, \"TURNO\" do centro em 7px (getComputedStyle); print pr/images/app-mesa-chave-desligada.png",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Build de produção (ng build --configuration production, environment.prod com mesaLeitura: false) servido em localhost:4510 com a apiUrl trocada só na cópia do bundle para a API local; partida QA 126 (4 assentos, usuário 90 por JWT) em 812x375. Rosca aberta: 6 fatias na ordem Turno 1, Dado, Salvar / não salvo, Encerrar, Assentos / lugar e cor, Recomeçar; getComputedStyle do .caps do .hub = 7px; .sub 10px e .caps da rosca 9.5px; nenhum host com .leitura (0). Print pr/images/app-mesa-chave-desligada.png."
         },
         {
           "id": "C1.2",
@@ -119,8 +119,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "No navegador: /match?leitura=antiga → localStorage[\"mesa-leitura\"]=\"antiga\" e a chave lida como desligada; recarga sem parâmetro mantém; ?leitura=nova → \"nova\", ligada",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "No build de produção (padrão desligado): /match?leitura=nova → localStorage mesa-leitura=nova e .leitura em app-match, app-life-grid, app-table-hub e app-radial-menu; recarga em /match sem parâmetro → continua nova, 4 hosts; /match?leitura=antiga → antiga, 0 hosts; recarga sem parâmetro → antiga, 0 hosts, mesa renderizada."
         },
         {
           "id": "C1.3",
@@ -129,8 +129,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "ng test --watch=false com o preview parado: mesa-leitura.flag.spec.ts verde (nova liga e grava; antiga desliga e grava; sem parâmetro vale o guardado; sem nada vale o environment; valor desconhecido não grava; ?mesa= e ?montar= não mexem nesta chave)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng test --watch=false com nenhum servidor rodando: 37 arquivos, 440 testes verdes; mesa-leitura.flag.spec.ts 6 testes (nova liga e grava; antiga desliga e grava; sem parâmetro vale o guardado; sem nada vale o environment; valor desconhecido não grava; ?mesa= e ?montar= não mexem nesta chave)."
         }
       ]
     },
