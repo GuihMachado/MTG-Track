@@ -567,8 +567,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-mesa-leitura.html (roll-up em pr/h1-rollup.md)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Guilherme aprovou os prints em 2026-12-08, depois de rejeitar a mesa em paisagem (decisão mesa-so-em-pe). Aprovados, todos em pé (375x812): app-cor-4/app-cor-6 (C2.2), app-rosca-gestos (C2.4), app-gestos-retrato (C3.1), app-nome-longo (C4.2), app-seis-1240 (C4.3), app-selos-mais (C4.4), app-foco-teclado (C5.3). Roll-up em pr/h1-rollup.md."
         },
         {
           "id": "H.2",

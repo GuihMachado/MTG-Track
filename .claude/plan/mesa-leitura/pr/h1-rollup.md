@@ -35,7 +35,7 @@ Outros prints, de contexto:
 - `app-mesa-chave-desligada.png`: a rosca com a chave desligada (em paisagem, só de referência dos textos de hoje).
 - `app-gestos.png` é o painel em paisagem; o de referência agora é `app-gestos-retrato.png`.
 
-**Resposta de Guilherme:** aprova cada print? ☐
+**Resposta de Guilherme:** ☑ aprovados em 2026-12-08 (todos em pé).
 
 ## H.2: resíduos
 
