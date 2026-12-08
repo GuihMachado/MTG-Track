@@ -1,0 +1,41 @@
+/* Pacote Mesa (leitura e acessibilidade). Folha própria para a de match.css
+   continuar abaixo do orçamento por componente. */
+
+/* Painel "Gestos da mesa": mesmo vidro e orientação dos outros painéis do
+   centro, mais largo para cada gesto caber numa linha com o celular deitado. */
+.gestures {
+  max-width: 540px;
+  padding: 16px 18px 14px;
+}
+
+.gestures-list {
+  display: grid;
+  gap: 9px;
+  margin: 12px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.gestures-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+.gesture-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gestures .restore-btn {
+  margin-top: 10px;
+}

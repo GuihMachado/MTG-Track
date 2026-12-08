@@ -204,7 +204,7 @@
       "id": "fase3",
       "title": "Painel Gestos da mesa",
       "file": "fase03-painel-gestos.md",
-      "status": "in-progress",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C3.1",
@@ -213,8 +213,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Mesa de 4 na horizontal: painel no centro com título \"Gestos da mesa\", as seis linhas com o texto exato da tabela Textos de docs/ux/mesa-leitura.md, cada uma com pictograma, e Entendi; nada cortado; print pr/images/app-gestos.png comparado com a tela \"Gestos da mesa\" dos rascunhos; também em 375x812 retrato sem rolagem horizontal",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Mesa QA de 4 em 812x375, chave ligada: tocar a fatia Gestos fecha a rosca (veil 0) e abre section.gestures no centro (540x314, dentro da altura de 375): título 'Gestos da mesa', as seis linhas com o texto exato da tabela Textos (conferido por textContent), cada uma com svg path, botão Entendi; cada linha cabe numa linha só (24px), fonte 13px. Em 375x812: painel 343 de largura, scrollWidth 375 = innerWidth (sem rolagem horizontal), linhas longas quebram em 2 sem corte. Prints pr/images/app-gestos.png e app-gestos-retrato.png. Sub-agent de contexto limpo: APROVADO; uma rodada de correção para as duas sugestões dele (mais espaço entre linhas, − e + maiores no pictograma do toque), prints refeitos."
         },
         {
           "id": "C3.2",
@@ -223,8 +223,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Três rodadas (Entendi, véu, Escape): painel some, rosca fechada, vidas e turno iguais, nenhuma requisição de rede; o toque no véu não chega ao assento atrás (vida não muda)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Três rodadas na partida 128: Entendi, toque no véu (elementFromPoint(60,60) sobre o assento de cima à esquerda devolve o .restore-veil, e o clique cai nele) e Escape — nas três o painel some, a rosca continua fechada, vidas e turno idênticos ao antes (comparação de aria-label dos assentos e do turno) e nenhuma requisição nova à API (performance resource entries para :3000 vazias)."
         },
         {
           "id": "C3.3",
@@ -233,8 +233,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "localStorage limpo (fora a sessão) e partida nova: mesa aberta sem painel; recarregar a mesa: sem painel; não existe chave de \"já viu\" no localStorage",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "localStorage limpo (ficaram só auth-token, user-id e a partida nova 129): mesa aberta com 4 assentos e sem section.gestures; recarga: sem painel; chaves do localStorage depois: user-name, theme, matchId, user-id, match-start, auth-token, match-snapshot — nenhuma de 'já viu'. O código não tem abertura automática: gesturesOpen só vira true em onCommand({kind:'gestures'})."
         }
       ]
     },

@@ -1,4 +1,4 @@
-import { ApplicationRef, Component, OnDestroy, OnInit, computed, inject, PLATFORM_ID, signal } from '@angular/core';
+import { ApplicationRef, Component, HostListener, OnDestroy, OnInit, computed, inject, PLATFORM_ID, signal } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { BrnSheetImports } from '@spartan-ng/brain/sheet';
@@ -24,6 +24,7 @@ import { AUTOSAVE_MS, clockTime, describeDiff, lifeLine, sameTable, toTableState
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { MesaAssentoFlag } from './mesa-assento.flag';
 import { MesaLeituraFlag } from './mesa-leitura.flag';
+import { GESTURE_LINES, GESTURES_TITLE } from './gestures';
 import { isOpen } from '../../shared/match-status';
 import { revived } from './life-grid/seat-out';
 import { restartCopy, RestartCopy, restartSeats } from './restart';
@@ -116,7 +117,7 @@ interface RestoreChoice {
   ],
   providers: [provideIcons({ mtgPoison: MTG_ICONS['mtgPoison']! })],
   templateUrl: './match.html',
-  styleUrls: ['./match.css'],
+  styleUrls: ['./match.css', './match-leitura.css'],
   host: { '[class.leitura]': 'leitura.ligada()' },
 })
 export class Match implements OnInit, OnDestroy {
@@ -166,6 +167,10 @@ export class Match implements OnInit, OnDestroy {
   protected restartAsk = signal<RestartCopy | null>(null);
   /** Recomeçar em curso: descartando a partida e abrindo a nova. */
   protected restarting = signal(false);
+  /** Painel "Gestos da mesa" (pacote Mesa): só abre pela fatia Gestos. */
+  protected gesturesOpen = signal(false);
+  protected readonly gesturesTitle = GESTURES_TITLE;
+  protected readonly gestureLines = GESTURE_LINES;
   /**
    * Mesa nova, encerrando: null = jogando. `picked` é o assento com a
    * confirmação aberta; `noWinner` é a confirmação de fechar sem vencedor.
@@ -867,6 +872,7 @@ export class Match implements OnInit, OnDestroy {
         return;
       case 'gestures':
         this.closeMenu();
+        this.gesturesOpen.set(true);
         return;
     }
   }
@@ -954,6 +960,16 @@ export class Match implements OnInit, OnDestroy {
         this.notify.apiError(error, { fallback: 'Não foi possível recomeçar a partida.' });
       },
     });
+  }
+
+  /** Fecha o painel Gestos: Entendi, toque no véu ou Escape. */
+  protected closeGestures(): void {
+    this.gesturesOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.gesturesOpen()) this.closeGestures();
   }
 
   protected closeMenu(): void {

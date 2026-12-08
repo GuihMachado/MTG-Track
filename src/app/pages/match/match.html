@@ -122,6 +122,23 @@
   </section>
 }
 
+<!-- Pacote Mesa: os gestos da mesa, abertos só pela fatia Gestos da rosca. -->
+@if (gesturesOpen()) {
+  <div class="restore-veil" aria-hidden="true" (click)="closeGestures()"></div>
+  <section class="restore gestures plate-high" role="dialog" aria-modal="true" aria-labelledby="gestures-title">
+    <h2 id="gestures-title" class="text-[17px] font-semibold">{{ gesturesTitle }}</h2>
+    <ul class="gestures-list">
+      @for (line of gestureLines; track line.key) {
+        <li>
+          <svg class="gesture-icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="line.icon" /></svg>
+          <span>{{ line.text }}</span>
+        </li>
+      }
+    </ul>
+    <button type="button" class="restore-btn primary" (click)="closeGestures()">Entendi</button>
+  </section>
+}
+
 @if (arranging()) {
   <div class="fixed inset-x-3 top-[max(0.75rem,var(--safe-top))] z-50 flex items-center justify-between gap-3 rounded-lg plate px-4 py-3 backdrop-blur-[12px]">
     <p class="text-sm text-foreground-muted">
