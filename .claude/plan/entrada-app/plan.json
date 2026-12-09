@@ -125,6 +125,22 @@
       "decision": "ScrollLock trava com overflow hidden no <html> e um contador; as duas folhas que abrem como diálogo do CDK também chamam a trava, mas ela lê a posição no top negativo que o bloqueio do CDK põe no <html> e, se o CDK ainda estiver bloqueando ao destravar, deixa a devolução da posição com ele. A filters-sheet encaixada (desktop) não trava.",
       "rationale": "A primeira versão guardava scrollY 0 sob o CDK e devolvia a página ao topo ao fechar criar playgroup/colar convite.",
       "rejected": "Deixar as folhas de diálogo de fora (o plano pede as seis e o contador precisa contá-las para folhas empilhadas)."
+    },
+    {
+      "id": "h31-texto-sem-conexao",
+      "scope": "inspecao-humana",
+      "source": "human",
+      "decision": "Quando a API não responde (status 0), o texto passa a ser \"Sem conexão com o servidor. Tente de novo em instantes.\" — na linha da entrada e no aviso do resto do app.",
+      "rationale": "Guilherme (2026-12-09), H.3.1: \"Servidor fora do ar. Verifique se a API está rodando.\" é texto de desenvolvedor e agora fica fixo na tela pública.",
+      "rejected": "Manter o texto antigo."
+    },
+    {
+      "id": "h2-respostas-residuos",
+      "scope": "inspecao-humana",
+      "source": "human",
+      "decision": "Respostas de Guilherme aos resíduos (2026-12-09): R1 corrigir antes da virada; R2 aceita o PSI e o desafio da Vercel fica ligado de propósito; R3 ajuda \"Tente de novo em instantes.\" nas três telas; R4 trocar \"Email\" na API; R5 só a ajuda do e-mail muda (\"O PIN chega neste e-mail.\"), sem assinatura no cadastro.",
+      "rationale": "H.2 respondido pelo dono do produto; as correções R1, R3, R4, R5 e H.3.1 entram antes da virada.",
+      "rejected": "Levar R1 para o pacote Painel, Partidas e Coleção; assinatura no rodapé do cadastro."
     }
   ],
   "phases": [
@@ -259,7 +275,8 @@
       "evidence": "PerformanceObserver no build de produção local, 375x812, cache desligado: antes 0,2838 (0,0586 do main pelo header + 0,2176 do cartão); depois 0,2252 (só o cartão e o esqueleto das estatísticas). Com qa1, qa2 e qa3: 0,232, 0,226 e 0,257, mesma origem.",
       "proposal": "É o item #29 (carga de listas), que docs/ux/entrada-app.md põe no pacote Painel, Partidas e Coleção: reservar o lugar do cartão ou só mostrar o herói quando a lista de partidas chegar. Fora deste pacote.",
       "escalatedTo": "H.2",
-      "status": "open"
+      "resolution": "Guilherme (2026-12-09): corrigir antes da virada — o cartão \"Mesa aberta\" não pode empurrar o painel na carga fria.",
+      "status": "decided"
     },
     {
       "id": "R2",
@@ -269,7 +286,8 @@
       "evidence": "lh-vercel1-login.json: runtimeError ERRORED_DOCUMENT_REQUEST (Status code: 403); PSI mobile em 2026-12-08 17:00: / LCP 0,8 s, /register LCP 0,8 s, CLS 0.",
       "proposal": "Guilherme roda o Lighthouse 12 do celular contra https://mtg-track.vercel.app/ e /register do navegador dele (DevTools passa pelo checkpoint) para fechar a comparação com docs/ux/baseline-2026-12.md; e confere se o modo de desafio da Vercel ficou ligado de propósito.",
       "escalatedTo": "H.2",
-      "status": "open"
+      "resolution": "Guilherme (2026-12-09): aceita o PageSpeed Insights (LH 13.7, LCP 0,8 s, CLS 0) como medida \"depois\" na Vercel; o modo de desafio da Vercel está ligado de propósito — medições futuras passam pelo PSI ou pelo navegador dele.",
+      "status": "decided"
     },
     {
       "id": "R3",
@@ -279,7 +297,8 @@
       "evidence": "Veredito do sub-agent de contexto limpo sobre pr/images/app-cadastro-erro.png: APROVADO, com essa diferença apontada como menor.",
       "proposal": "Guilherme decide se o cadastro (e Recuperar PIN / Criar PIN) ganha a ajuda \"Tente de novo em instantes.\" nas falhas sem resposta; se sim, é um help opcional no app-form-error, uma linha por tela.",
       "escalatedTo": "H.2",
-      "status": "open"
+      "resolution": "Guilherme (2026-12-09): a ajuda \"Tente de novo em instantes.\" entra sob o erro de falha sem resposta em Criar conta, Recuperar PIN e Criar PIN.",
+      "status": "decided"
     },
     {
       "id": "R4",
@@ -289,7 +308,8 @@
       "evidence": "grep em MTG/src: user-repository.ts:63,70; auth-service.ts:29,75,78,93,165; mail-service.ts:32-33 (texto do e-mail enviado).",
       "proposal": "Trocar os textos na API num commit pequeno do MTG (sem SQL), fora deste plano, ou aceitar como está.",
       "escalatedTo": "H.2",
-      "status": "open"
+      "resolution": "Guilherme (2026-12-09): trocar \"Email\"/\"email\" por \"E-mail\"/\"e-mail\" nas mensagens da API (commit pequeno no MTG, sem SQL).",
+      "status": "decided"
     },
     {
       "id": "R5",
@@ -299,7 +319,8 @@
       "evidence": "Veredito do sub-agent de contexto limpo sobre pr/images/app-cadastro.png e app-cadastro-erro.png: APROVADO nos pontos pedidos, com essas duas diferenças apontadas.",
       "proposal": "Guilherme decide se o cadastro ganha a assinatura e se a ajuda do e-mail muda; o desenho (entrada-app.md) só pede a assinatura no Entrar.",
       "escalatedTo": "H.2",
-      "status": "open"
+      "resolution": "Guilherme (2026-12-09): a ajuda do e-mail no Criar conta vira \"O PIN chega neste e-mail.\"; o cadastro NÃO ganha a assinatura no rodapé.",
+      "status": "decided"
     }
   ]
 }
