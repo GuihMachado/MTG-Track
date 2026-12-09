@@ -449,3 +449,34 @@
 - Rejected: —
 - Rests on: docs/ux/painel-partidas-colecao.md; docs/ux/wireframes-painel-partidas-colecao.html
 - Status: active
+
+## 2026-12-09 · O histórico da pessoa aceita página e filtros, e continua respondendo uma lista
+- Decided by: Claude (inferred)
+- Why:
+  - `GET /match/user/:userId` ganhou parâmetros novos:
+    - `?offset`: inteiro ≥ 0; inválido vale 0.
+    - `?result=wins|losses|fun|open`: do ponto de vista de `:userId`; inválido é ignorado.
+    - `?commander=<nome>`: comparado sem acento, sem caixa e sem espaços nas pontas.
+  - O `?limit` (1–50) continua igual. Sem parâmetros, a resposta é a de antes, ordenada por id decrescente.
+  - Partidas pede 21 para mostrar 20: a 21ª só indica que há mais.
+  - O filtro de comandante roda no Node, porque a normalização é a mesma do `deckKey` do front. `offset` e `limit` valem depois desse filtro.
+- Rejected:
+  - Responder `{ items, total }`: quebraria quem lê a lista.
+  - Filtrar o comandante em SQL com `unaccent`: exige uma extensão no banco de produção.
+- Rests on: MTG/src/services/match-service.ts; MTG/test/historico-pagina.test.ts; MTG/README.md
+- Status: active
+
+## 2026-12-09 · Só o que muda a tela fica atrás da chave painelPartidas
+- Decided by: Claude (inferred)
+- Why:
+  - Atrás da chave ficam Partidas com "Mostrar mais", o Painel vazio, o placar por extenso, o seletor de deck, a linha de partida e o Encerrar.
+  - Ficam fora da chave e sobem a cada push:
+    - a API, que é compatível com a versão anterior;
+    - o Painel pedindo só o que mostra, com a mesma tela;
+    - a grade da Coleção por lotes;
+    - o plural e as iniciais com emoji;
+    - o diálogo de encerrar, que passou a caber em 375 px.
+  - Os itens de fora da chave são defeitos ou ganhos que a pessoa não vê.
+- Rejected: pôr tudo atrás da chave, o que manteria os defeitos em produção até a virada.
+- Rests on: src/app/shared/painel-partidas.flag.ts; docs/ux/painel-partidas-colecao.md
+- Status: active

@@ -472,7 +472,7 @@
       "id": "doc",
       "title": "Documentação",
       "file": "fase09-doc.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "CD.1",
@@ -481,8 +481,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git diff do documento com cada divergência resolvida ou em residuos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "O docs/ux/painel-partidas-colecao.md foi relido contra o app, e as divergências foram corrigidas no próprio documento: (1) nota \"Construído em 2026-12-09\", dizendo o que fica atrás da chave e o que já está em produção; (2) o Painel faz três pedidos (6 recentes, mesas abertas e comandante do Deck da vez), a Sequência tem um caminho extra e há esqueleto; (3) \"Essas são todas as partidas.\" só depois de mais de uma página, também na tabela Estados; (4) a grade em lotes de 60 volta ao topo quando a busca muda; (5) a frase sem partida fica abaixo do medidor, e o Deck da vez só com mesa aberta não tem placar; (6) o plural nas telas que foram corrigidas; (7) nomes de deck em 2 linhas e corte com reticências; (8) o diálogo cabe em 375 px. As divergências do rascunho que ficaram fora do documento estão em R2 a R4."
         },
         {
           "id": "CD.2",
@@ -491,8 +491,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "git diff de docs/ux/backlog.md (#29, #33, #36, #40, #42), MTG/README.md (offset, result, commander) e .claude/plan/ux-e-redesign/00-roteiro.md",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "docs/ux/backlog.md ganhou a seção \"Pacote Painel, Partidas e Coleção (2026-12-09)\": #29, #33, #36 e #40 resolvidos com a chave (#40 fora dela); #42 parcial, porque o \"Email\" da API segue pendente. MTG/README.md documenta offset, result e commander desde 6aca96a (linhas 87–92). .claude/plan/ux-e-redesign/00-roteiro.md registra o pacote construído, com a validação da Fase 4 como próxima etapa. docs/decisions.md ganhou duas entradas: o contrato do histórico e o que fica atrás da chave."
         }
       ]
     },

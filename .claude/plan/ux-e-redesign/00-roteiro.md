@@ -273,4 +273,16 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
 - **Pacote Mesa: leitura e acessibilidade (2026-12-08):** escolhido primeiro. Desenho em `docs/ux/mesa-leitura.md` e rascunhos em `docs/ux/wireframes-mesa-leitura.html`. Guilherme decidiu: a mesa não mostra de quem é a vez (#10); os gestos ficam só no menu (#31); a rosca não vira para quem tocou (#6); sem anúncios para leitor de tela (#11, #12). **Aprovado em 2026-12-08**; plano em `.claude/plan/mesa-leitura/`. **Construído em 2026-12-08** atrás de `mesaLeitura` (fases 1–5 pushadas: chave, rosca, painel Gestos, texto legível, foco e toque; docs e backlog atualizados). **Em produção desde 2026-12-08** (inspeção de Guilherme feita, virada 569b2d9, conferida no celular); plano removido.
 - **Pacote Entrada e app inteiro (2026-12-08):** desenho em `docs/ux/entrada-app.md` e rascunhos em `docs/ux/wireframes-entrada-app.html`. Guilherme decidiu: as confirmações de apagar e sair ficam no aviso de 10 s; sem cuidado específico com leitor de tela no app inteiro; sem puxar-para-atualizar. **Aprovado em 2026-12-08**; plano em `.claude/plan/entrada-app/`. **Construído em 2026-12-08** atrás de `entradaApp`, com as fases 1 a 6 pushadas: chave, cabeçalho, carga, erro na tela, textos, toque e nativo. O cabeçalho e a carga ficaram fora da chave e já estão em produção. Na Vercel, o LCP foi de 3,8 s para 0,8 s (PSI) e o CLS de 0,068 para 0. Docs, backlog e linha de base foram atualizados. A revisão ficou sem achado aberto. Guilherme respondeu o H.2 e o H.3 em 2026-12-09, e as correções (R1, R3, R4, R5, H.3.1) foram feitas antes da virada. **Em produção desde 2026-12-09** (virada f73b0cc, conferida no celular); plano removido. A chave `entradaApp` e o caminho antigo saíram do código no mesmo dia.
 - **Pacote Painel, Partidas e Coleção (2026-12-09):** desenho em `docs/ux/painel-partidas-colecao.md` e rascunhos em `docs/ux/wireframes-painel-partidas-colecao.html`. Guilherme decidiu: Partidas cresce por "Mostrar mais", 20 de cada vez, com os filtros na API; o Painel sem partida encerrada mostra "—" e uma frase. **Aprovado em 2026-12-09**; plano em `.claude/plan/painel-partidas/`.
-- **Depois:** validação da Fase 4 (`/evaluate`, segunda rodada com usuários, `/measure`).
+  - **Construído em 2026-12-09** atrás de `painelPartidas`, com as fases 1 a 8 pushadas:
+    - a chave;
+    - a API com `offset`, `result` e `commander`;
+    - a carga do Painel;
+    - Partidas com "Mostrar mais";
+    - a grade da Coleção por lotes;
+    - o Painel vazio;
+    - o plural e as iniciais;
+    - o seletor de deck, a linha de partida e o Encerrar.
+  - Ficaram fora da chave e já estão em produção: a API, a carga do Painel, a grade, o plural, as iniciais e o diálogo de encerrar, que cabe na tela.
+  - Docs e backlog foram atualizados.
+  - Falta a inspeção de Guilherme e a virada (H.1–H.6).
+- **Próxima:** validação da Fase 4 (`/evaluate`, segunda rodada com usuários, `/measure`).
