@@ -388,3 +388,43 @@
 - Rejected: —
 - Rests on: docs/ux/entrada-app.md; docs/ux/wireframes-entrada-app.html
 - Status: active
+
+## 2026-12-09 · Sem conexão, o app diz "Sem conexão com o servidor. Tente de novo em instantes."
+- Decided by: Guilherme
+- Why: H.3.1 do pacote Entrada e app inteiro. O texto antigo ("Servidor fora do ar. Verifique se a API está rodando.") era de desenvolvedor e passou a ficar escrito na tela de entrada. O texto novo vale para a linha de erro e para o aviso do app inteiro.
+- Rejected: manter o texto antigo.
+- Rests on: src/app/shared/notification/notification.service.ts (STATUS_MESSAGES)
+- Status: active
+
+## 2026-12-09 · Erro sem explicação da API ganha "Tente de novo em instantes." na entrada
+- Decided by: Guilherme
+- Why: R3 do pacote Entrada e app inteiro. Vale em Criar conta, Recuperar PIN e Criar PIN quando a API não explica a falha e o título ainda não pede para tentar de novo.
+- Rejected: título sozinho; ajuda só no Criar conta.
+- Rests on: src/app/shared/notification/notification.service.ts (inlineError)
+- Status: active
+
+## 2026-12-09 · O painel espera a lista de partidas antes de desenhar
+- Decided by: Guilherme
+- Why: R1 do pacote Entrada e app inteiro, corrigido antes da virada. Enquanto não se sabe se há "Mesa aberta", só o esqueleto do herói aparece, e o cartão não empurra a tela (CLS da carga fria de 0,225 para 0).
+- Rejected: deixar para o pacote Painel, Partidas e Coleção.
+- Rests on: src/app/pages/dashboard/dashboard.ts (holdForTables)
+- Status: active
+
+## 2026-12-09 · "e-mail" com hífen também nas mensagens da API
+- Decided by: Guilherme
+- Why: R4 do pacote Entrada e app inteiro. As mensagens da API chegam à linha de erro da entrada.
+- Rejected: aceitar "Email" vindo da API.
+- Rests on: MTG/src/services/auth-service.ts; MTG/src/repositories/user-repository.ts; MTG/src/services/mail-service.ts
+- Status: active
+
+## 2026-12-09 · O Criar conta fica sem a assinatura, e a ajuda do e-mail vira "O PIN chega neste e-mail."
+- Decided by: Guilherme
+- Why: R5 do pacote Entrada e app inteiro. A assinatura "grátis · sem anúncios" fica só no Entrar.
+- Rejected: assinatura também no rodapé do cadastro.
+- Status: active
+
+## 2026-12-09 · O pacote "Entrada e app inteiro" está em produção
+- Decided by: Guilherme
+- Why: aprovou os prints (H.1) e a virada (H.4). A chave `entradaApp` está ligada em environment.prod.ts (f73b0cc).
+- Rests on: src/environments/environment.prod.ts
+- Status: active
