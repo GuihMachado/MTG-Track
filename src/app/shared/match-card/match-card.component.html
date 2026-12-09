@@ -14,6 +14,21 @@
         <span class="animate-pip size-1.5 rounded-full bg-warning"></span>
         Em andamento · {{ elapsedMinutes }} min
       </p>
+    } @else if (novo()) {
+      <!-- Chave painelPartidas (#33): comandante e duração sempre à vista; o
+           "de {dono}" vai por último e é o primeiro a ser cortado. -->
+      <p class="meta-line mt-[3px] flex items-center gap-1.5 text-xs text-foreground-muted">
+        @if (manaColors) {
+          <span class="flex flex-none gap-1" [innerHTML]="manaColors | manaSymbol"></span>
+        }
+        <span class="commander-cell truncate">{{ commanderName }}</span>
+        @if (match.matchTime > 0) {
+          <span class="shrink-0 font-data">· {{ match.matchTime }} min</span>
+        }
+        @if (lentBy) {
+          <span class="lent lent-last">de {{ lentBy }}</span>
+        }
+      </p>
     } @else {
       <p class="mt-[3px] flex items-center gap-1.5 truncate text-xs text-foreground-muted">
         @if (manaColors) {
@@ -55,23 +70,24 @@
       </p>
     </hlm-dialog-header>
 
-    <hlm-radio-group class="my-2" [value]="selectedWinnerId()" (valueChange)="onWinnerChange($event)">
+    <hlm-radio-group class="my-2 min-w-0" [value]="selectedWinnerId()" (valueChange)="onWinnerChange($event)">
       @for (player of match.playersConnection; track player.user.id) {
-        <label class="plate-quiet flex cursor-pointer items-center justify-between rounded-sm px-4 py-3 transition-colors hover:border-primary"
+        <label class="plate-quiet flex min-w-0 cursor-pointer [&>hlm-radio]:max-w-[65%] [&>hlm-radio]:shrink-0 items-center justify-between rounded-sm px-4 py-3 transition-colors hover:border-primary"
                [class.border-primary]="selectedWinnerId() === player.user.id">
           <hlm-radio [value]="player.user.id">
             <hlm-radio-indicator indicator />
             <span class="ml-2 font-semibold">{{ player.user.name }}</span>
           </hlm-radio>
           @if (player.commander) {
-            <span class="ml-3 truncate text-sm text-foreground-muted">{{ player.commander }}</span>
+            <span class="ml-3 min-w-0 truncate text-sm text-foreground-muted">{{ player.commander }}</span>
           }
         </label>
       }
     </hlm-radio-group>
 
     <hlm-dialog-footer class="gap-2">
-      <button hlmBtn variant="outline" type="button"
+      <!-- Chave painelPartidas (#42): confirmar é a pílula escura, Cancelar discreto. -->
+      <button hlmBtn [variant]="novo() ? 'ghost' : 'outline'" type="button"
               [disabled]="finishing()"
               (click)="ctx.close()">
         Cancelar
@@ -79,7 +95,11 @@
       <button hlmBtn type="button"
               [disabled]="finishing() || selectedWinnerId() === null"
               (click)="confirmFinish(endDialog)">
-        {{ finishing() ? 'Encerrando...' : 'Encerrar Partida' }}
+        @if (novo()) {
+          {{ finishing() ? 'Encerrando…' : 'Encerrar partida' }}
+        } @else {
+          {{ finishing() ? 'Encerrando...' : 'Encerrar Partida' }}
+        }
       </button>
     </hlm-dialog-footer>
   </hlm-dialog-content>

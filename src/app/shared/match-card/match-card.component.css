@@ -164,3 +164,22 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* Chave painelPartidas (#33): na falta de espaço, o "de {dono}" encolhe muito
+   antes do comandante, e a duração nunca encolhe. */
+.meta-line {
+  min-width: 0;
+}
+
+.commander-cell {
+  min-width: 3em;
+  flex: 0 1 auto;
+}
+
+.lent.lent-last {
+  flex: 0 1000 auto;
+  min-width: 3.5em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

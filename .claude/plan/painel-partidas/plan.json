@@ -133,6 +133,14 @@
       "decision": "Sem partida encerrada, a frase \"Termine uma partida para ver\" fica embaixo do medidor vazio (como o passo da fase pede). O cartão fica 36 px mais alto nesse estado (130 × 94 px em 375) e volta ao normal depois da primeira partida encerrada.",
       "rationale": "A frase não cabe no lugar do medidor sem quebrar linha em 375 px; a mudança acontece uma vez, entre visitas, e não é um pulo durante a carga.",
       "rejected": "Trocar o medidor pela frase (altura ainda diferente e o medidor some)."
+    },
+    {
+      "id": "encerrar-dialogo-cabe-na-tela",
+      "scope": "fase8",
+      "source": "inferred",
+      "decision": "As linhas do diálogo Encerrar partida passavam da largura de 375px, também com a chave desligada. A correção (min-w-0, nome até 65% da linha, comandante truncado) vale fora da chave.",
+      "rationale": "É um defeito, não uma mudança de desenho: com a chave desligada, o botão Cancelar e os comandantes ficavam cortados pela borda da tela.",
+      "rejected": "Corrigir só atrás da chave, o que manteria o defeito em produção até a virada."
     }
   ],
   "phases": [
@@ -416,7 +424,7 @@
       "id": "fase8",
       "title": "Seletor de deck, linha de partida e Encerrar partida",
       "file": "fase08-deck-linha-encerrar.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C8.1",
@@ -425,8 +433,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Chave ligada, Nova partida, deck de 4 cores com nome de 30 letras: o nome não divide linha com os símbolos (getBoundingClientRect); print pr/images/app-seletor-deck.png comparado com a tela \"Seletor de deck na Nova partida\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Chave ligada, Nova partida em 375x812 (puppeteer + Edge headless, dev 4300). O deck \"Atraxa Superfriends Proliferate\" (31 letras, 4 cores) foi renomeado só no banco local e restaurado depois. Na opção, o nome quebra em 2 linhas e os pips ficam embaixo (getBoundingClientRect: sameLine:false); a linha 2 é pips + \"Atraxa, Praetors' …\". No gatilho com deck emprestado, \"Kenrith\" fica sozinho na linha 1 e a linha 2 tem 5 pips + a pílula \"de {dono}\" com reticências. O texto da pílula ganhou um span próprio, porque sem ele quebrava palavra por palavra. Print pr/images/app-seletor-deck.png contra rascunho-deck.png: o sub-agente de contexto limpo deu APROVADO, sem divergência bloqueante."
         },
         {
           "id": "C8.2",
@@ -435,8 +443,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Partida com deck emprestado e comandante longo em 375px: a duração inteira visível, \"de {dono}\" com reticências antes do comandante; sem empréstimo, como hoje",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Chave ligada, Partidas em 375px, deck emprestado de \"Maximiliano Bartolomeu de Albuquerque QA\": mana 15px; \"Kenrith\" inteiro (40 de 40px); \"· 61 min\" inteiro (58 de 58px); \"de Maximiliano…\" com reticências (131 de 267px). Empréstimo curto: \"de Eduardo QA\" inteiro. Sem empréstimo: \"Atraxa · 40 min\", como antes. Com a chave desligada, o comandante ficava com 0px. O sub-agente deu APROVADO (pr/images/app-linha-partida.png)."
         },
         {
           "id": "C8.3",
@@ -445,8 +453,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Chave ligada, partida aberta na lista → Encerrar: botão de confirmar com a pílula escura e o texto \"Encerrar partida\", Cancelar em variante discreta; durante o envio \"Encerrando…\"; print pr/images/app-encerrar-partidas.png comparado com a tela \"Encerrar partida em Partidas\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Chave ligada, partida aberta em Partidas → Encerrar. O confirmar diz \"Encerrar partida\" e usa btn-primary (gradiente escuro). Cancelar é hlmBtn ghost, sem fundo e sem borda. Com a requisição segurada, o botão mostra \"Encerrando…\" e fica desabilitado. Correção à parte: as linhas do diálogo passavam da largura de 375px (também com a chave desligada), porque um filho de grid não encolhia. Agora têm min-w-0, o nome vai até 65% e o comandante trunca. Print pr/images/app-encerrar-partidas.png contra rascunho-encerrar.png: o sub-agente de contexto limpo deu APROVADO."
         },
         {
           "id": "C8.4",
@@ -455,8 +463,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "?painel=antiga: símbolos ao lado do nome, ordem de hoje na linha, \"Encerrar Partida\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "?painel=antiga: no seletor, os símbolos ficam à direita do nome, na mesma linha (sameLine:true). A linha de partida segue a ordem de antes (mana, comandante, de {dono}, duração). O diálogo mostra \"Encerrar Partida\" e Cancelar outline; durante o envio, \"Encerrando...\". Só mudou a largura do diálogo, que agora cabe na tela (decisão encerrar-dialogo-cabe-na-tela)."
         }
       ]
     },
@@ -594,6 +602,20 @@
       "id": "R2",
       "fase": "fase6",
       "item": "Lista vazia do Painel: o rascunho scr-painel-vazio mostra \"As partidas aparecem aqui quando a primeira mesa terminar\" numa caixa, mas a tabela Textos não tem essa linha; ficou o texto de hoje (\"Nenhuma partida ainda. Que tal começar uma?\"). Guilherme decide se a tabela ganha a frase.",
+      "severidade": "menor",
+      "h2": true
+    },
+    {
+      "id": "R3",
+      "fase": "fase8",
+      "item": "Com um nome de dono extremo (43 letras), a pílula \"de {dono}\" no gatilho do seletor mostra só \"DE M…\", porque sobra pouco espaço ao lado de 5 pips. O corte é o comportamento pedido. Guilherme decide se a pílula desce para uma linha própria.",
+      "severidade": "menor",
+      "h2": true
+    },
+    {
+      "id": "R4",
+      "fase": "fase8",
+      "item": "O confirmar do diálogo Encerrar usa btn-primary com raio de 14px, o mesmo dos botões de diálogo de hoje, e não a pílula de raio cheio de \"Começar partida\". Conferir em H.1 se a \"pílula escura\" do #42 pede o raio cheio.",
       "severidade": "menor",
       "h2": true
     }

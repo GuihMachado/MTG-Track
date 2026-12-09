@@ -12,8 +12,24 @@
       }
     }
     <span class="text">
-      <span class="name">{{ deck.name }}</span>
-      @if (borrowed()) {
+      <span class="name" [class.name-full]="novo()">{{ deck.name }}</span>
+      <!-- Chave painelPartidas (#33): o nome fica sozinho na primeira linha; mana
+           e comandante (ou "de {dono}") descem para a segunda. -->
+      @if (novo()) {
+        <span class="meta">
+          @if (symbolsOf(deck)) {
+            <span class="pips" [innerHTML]="symbolsOf(deck) | manaSymbol"></span>
+          }
+          @if (borrowed()) {
+            <span class="lent">
+              <ng-icon hlm name="lucideArrowLeftRight" class="!size-[10px] flex-none" />
+              <span class="lent-text">de {{ deck.owner.name }}</span>
+            </span>
+          } @else if (deck.commanderName && deck.commanderName !== deck.name) {
+            <span class="sub">{{ deck.commanderName }}</span>
+          }
+        </span>
+      } @else if (borrowed()) {
         <span class="lent">
           <ng-icon hlm name="lucideArrowLeftRight" class="!size-[10px]" />
           de {{ deck.owner.name }}
@@ -22,7 +38,7 @@
         <span class="sub">{{ deck.commanderName }}</span>
       }
     </span>
-    @if (symbolsOf(deck)) {
+    @if (!novo() && symbolsOf(deck)) {
       <span class="pips" [innerHTML]="symbolsOf(deck) | manaSymbol"></span>
     }
   } @else {
@@ -51,14 +67,25 @@
           }
         }
         <span class="text">
-          <span class="name">{{ deck.name }}</span>
-          @if (seat && selected()?.id !== deck.id) {
+          <span class="name" [class.name-full]="novo()">{{ deck.name }}</span>
+          @if (novo()) {
+            <span class="meta">
+              @if (symbolsOf(deck)) {
+                <span class="pips" [innerHTML]="symbolsOf(deck) | manaSymbol"></span>
+              }
+              @if (seat && selected()?.id !== deck.id) {
+                <span class="sub warn">na mesa, assento {{ seat }}</span>
+              } @else if (deck.commanderName && deck.commanderName !== deck.name) {
+                <span class="sub">{{ deck.commanderName }}</span>
+              }
+            </span>
+          } @else if (seat && selected()?.id !== deck.id) {
             <span class="sub warn">na mesa, assento {{ seat }}</span>
           } @else if (deck.commanderName && deck.commanderName !== deck.name) {
             <span class="sub">{{ deck.commanderName }}</span>
           }
         </span>
-        @if (symbolsOf(deck)) {
+        @if (!novo() && symbolsOf(deck)) {
           <span class="pips" [innerHTML]="symbolsOf(deck) | manaSymbol"></span>
         }
         @if (selected()?.id === deck.id) {

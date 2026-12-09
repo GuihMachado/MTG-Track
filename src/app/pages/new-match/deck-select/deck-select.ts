@@ -15,6 +15,7 @@ import { lucideArrowLeftRight, lucideCheck, lucideChevronDown, lucidePlus } from
 import { ManaSymbolPipe } from '../../../shared/pipes/mana-symbol-pipe';
 import { DeckOption } from '../../../models/collection.models';
 import { colorsToSymbols, deckArt } from '../../../shared/deck-choice';
+import { PainelPartidasFlag } from '../../../shared/painel-partidas.flag';
 
 /**
  * O select de deck do assento. Não é o `brn-select` do jogador porque a linha
@@ -56,6 +57,8 @@ export class DeckSelect {
   create = output<void>();
 
   private host = inject(ElementRef<HTMLElement>);
+  /** Chave painelPartidas: nome sozinho na primeira linha (#33). */
+  protected novo = inject(PainelPartidasFlag).ligada;
 
   protected open = signal(false);
 
