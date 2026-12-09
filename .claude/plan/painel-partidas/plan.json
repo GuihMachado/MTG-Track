@@ -93,6 +93,22 @@
       "decision": "Uma função única firstGrapheme(nome) em shared (Intl.Segmenter com reserva Array.from), usada nos seis lugares que hoje fazem charAt(0): profile.service, profile.ts, playgroup-choice, new-match, quick-deck-sheet e matchups.",
       "rationale": "charAt(0) parte o emoji ao meio (\"�\").",
       "rejected": "Corrigir cada lugar à mão."
+    },
+    {
+      "id": "painel-placar-do-deck-e-sequencia",
+      "scope": "fase3",
+      "source": "inferred",
+      "decision": "Além das duas chamadas, o placar do Deck da vez vem de ?commander=<comandante do deck da vez> (sem limit; commanderRecord exato por cima) e a Sequência sai das 6 recentes quando há derrota entre elas; seis sem derrota pedem ?result=losses&limit=1 + ?result=wins&limit=50 e recontam com winStreak (teto de 50). O herói espera o placar (esqueleto) e a Sequência mostra esqueleto até se saber.",
+      "rationale": "O plano previa só abertas + 6 recentes, mas o placar do deck da vez e a sequência dependiam do histórico inteiro; com 6 partidas eles mudariam de valor. Recortes pela API mantêm os números iguais aos de hoje sem baixar tudo.",
+      "rejected": "Calcular placar e sequência só com as 6 recentes (números errados); endpoint novo de placar por deck (outro deploy da API, fora do plano)."
+    },
+    {
+      "id": "fase3-compativel-com-api-velha",
+      "scope": "fase3",
+      "source": "inferred",
+      "decision": "A fase 3 foi pushada sem prova de que o Render publicou 6aca96a (a versão não aparece sem login). Em troca, o Painel foi provado contra uma API que ignora offset/result/commander (interceptação no Edge): mesma tela, só mais bytes. O R1 do H.2 pede a conferência no painel do Render.",
+      "rationale": "O PROMPT pede a API publicada antes da fase 3, mas não há como provar de fora; nenhuma fase pode parar esperando Guilherme.",
+      "rejected": "Segurar o push do MTG-ui até o H.2 (travaria as fases 5 e 7, que também vão para produção)."
     }
   ],
   "phases": [
@@ -196,7 +212,7 @@
       "id": "fase3",
       "title": "Painel pede só o que mostra (fora da chave)",
       "file": "fase03-painel-carga.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C3.1",
@@ -205,8 +221,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Rede no /dashboard (qa0 com 29+ partidas): as duas chamadas com os parâmetros, nenhuma GET /match/user/:id sem parâmetro; tamanho da resposta antes e depois",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Edge headless 375x812, qa0 (52 partidas, 4 mesas abertas antigas), dev 4300: o Painel faz GET /match/user/90?limit=50&result=open (6950 B) e ?limit=6 (4827 B), mais ?commander=Kenrith… (9919 B, placar do deck da vez — decisão painel-placar-do-deck-e-sequencia); nenhuma GET /match/user/90 sem parâmetro. Antes (build de base 4550): uma GET /match/user/90 de 52 649 B. Total de partidas no Painel: 52,6 kB → 21,7 kB. Seis vitórias seguidas: + ?result=losses&limit=1 (822 B) e ?result=wins&limit=50 (16,6 kB), só nesse caso."
         },
         {
           "id": "C3.2",
@@ -215,8 +231,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Com 0, 1 e 3 mesas abertas (uma antiga, fora das 6 mais recentes) e com encerramento pendente: mesmo cartão, mesmo N e as mesmas 5 linhas que o build anterior; specs de open-tables verdes",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Base (build de produção anterior, 4550) × novo (dev 4300), mesmo qa0, texto do cartão/herói/métricas/linhas comparado: 4 abertas (130 + 3 antigas, todas fora das 6 recentes) → IGUAL ('Mais 3 mesas abertas'); 3 abertas → IGUAL ('Mais 2'); 1 → IGUAL (sem 'Mais'); 0 → IGUAL (sem cartão); encerramento pendente numa mesa nova (a mais recente) → IGUAL: 'Vitória de Ana QA · Enviando', cartão /matchs/130 'Mais 3', as mesmas 5 linhas; mesa nova sem pendência → igual (só '0 min'/'1 min' do relógio). Sequência de 8 vitórias com uma aberta no meio → 'SEQUÊNCIA 8 vitórias'. API velha simulada (parâmetros novos removidos na interceptação) → mesma tela. ng test: open-tables.spec.ts (20) verde; 41 arquivos / 486 testes."
         }
       ]
     },

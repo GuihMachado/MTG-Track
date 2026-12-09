@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
@@ -13,6 +13,14 @@ import {
     UserStats
 } from '../models/match.models';
 import { environment } from '../../environments/environment';
+
+/** Recorte do histórico em `GET /match/user/:userId`; tudo opcional. */
+export interface MatchHistoryQuery {
+    limit?: number;
+    offset?: number;
+    result?: 'wins' | 'losses' | 'fun' | 'open';
+    commander?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class MatchService {
@@ -36,10 +44,19 @@ export class MatchService {
         return this.http.get<MatchDto>(`${this.API_URL}/${matchId}`);
     }
 
-    /** Partidas da pessoa, da mais recente para trás; `limit` (1–50) pede só as N primeiras. */
-    getMatchesByUser(userId: number, opts?: { limit?: number }): Observable<MatchDto[]> {
-        const query = opts?.limit ? `?limit=${opts.limit}` : '';
-        return this.http.get<MatchDto[]>(`${this.API_URL}/user/${userId}${query}`);
+    /**
+     * Partidas da pessoa, da mais recente para trás. Sem opções, o histórico
+     * inteiro. `limit` (1–50) e `offset` recortam; `result` (do ponto de vista
+     * dela) e `commander` (comparado sem acento e sem caixa) filtram na API,
+     * antes do recorte.
+     */
+    getMatchesByUser(userId: number, opts: MatchHistoryQuery = {}): Observable<MatchDto[]> {
+        let params = new HttpParams();
+        if (opts.limit) params = params.set('limit', opts.limit);
+        if (opts.offset) params = params.set('offset', opts.offset);
+        if (opts.result) params = params.set('result', opts.result);
+        if (opts.commander) params = params.set('commander', opts.commander);
+        return this.http.get<MatchDto[]>(`${this.API_URL}/user/${userId}`, { params });
     }
 
     getUserStats(userId: number): Observable<UserStats> {

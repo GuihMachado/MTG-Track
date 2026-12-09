@@ -21,6 +21,7 @@ import { MatchDto, RecentDeck, UserStats } from '../../models/match.models';
 import { colorsToManaSymbols, commanderArtUrl, manaRgbVar } from '../../shared/match-utils';
 import { commanderRecord, winStreak } from '../../shared/match-status';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin } from 'rxjs';
 import { FinishQueue } from '../match/finish-queue';
 import { MontarMesaFlag } from '../new-match/montar-mesa.flag';
 import { PainelPartidasFlag } from '../../shared/painel-partidas.flag';
@@ -82,7 +83,10 @@ export class Dashboard implements OnInit {
 
   /** A mesa aberta guardada neste celular: o cartão aparece sem esperar o servidor. */
   private localTable = signal<OpenTableCard | null>(null);
-  /** Lista do servidor; `null` até chegar (ou sem rede), e aí vale só a mesa do celular. */
+  /**
+   * Mesas abertas do servidor (`?result=open`); `null` até chegar (ou sem
+   * rede), e aí vale só a mesa do celular.
+   */
   private serverMatches = signal<MatchDto[] | null>(null);
   /** Relógio do "há N min": anda de minuto em minuto. */
   private now = signal(Date.now());
@@ -157,17 +161,29 @@ export class Dashboard implements OnInit {
   protected currentUserId = signal(0);
   protected stats = signal<UserStats | null>(null);
   protected decks = signal<RecentDeck[]>([]);
-  /** Histórico completo: alimenta as métricas do deck e a sequência. */
-  protected allMatches = signal<MatchDto[]>([]);
+  /**
+   * As seis mais recentes: a lista mostra cinco, e a do encerramento pendente
+   * sai antes do corte. O Painel não baixa mais o histórico inteiro (#29).
+   */
+  private recentMatches = signal<MatchDto[]>([]);
+  /** Todas as partidas do deck da vez (`?commander=`): o placar dele. `null` sem resposta. */
+  private heroMatches = signal<MatchDto[] | null>(null);
+  /** Vitórias seguidas; `null` até se saber. */
+  protected streak = signal<number | null>(null);
   protected loadingStats = signal(true);
   protected loadingDecks = signal(true);
-  protected loadingMatches = signal(true);
+  private loadingOpen = signal(true);
+  private loadingRecent = signal(true);
+  private loadingHero = signal(true);
+  protected loadingMatches = computed(() => this.loadingOpen() || this.loadingRecent());
+  /** O herói espera o placar do deck: a linha não chega depois, sozinha. */
+  protected loadingHeroBlock = computed(() => this.loadingDecks() || this.loadingHero());
   private artFailed = signal(false);
 
   /** As cinco últimas, que é o que a lista da home mostra. */
   protected matches = computed(() => {
     const pendingId = this.pendingFinish()?.matchId;
-    return this.allMatches().filter(m => m.id !== pendingId).slice(0, 5);
+    return this.recentMatches().filter(m => m.id !== pendingId).slice(0, 5);
   });
 
   /** O deck da vez: o mais recente. É a manchete da tela. */
@@ -186,17 +202,15 @@ export class Dashboard implements OnInit {
 
   /**
    * Vitórias e derrotas com o deck da vez. A API só devolve o placar geral do
-   * jogador, então o recorte por commander sai do próprio histórico.
+   * jogador, então o recorte sai das partidas desse comandante.
    */
   protected heroRecord = computed(() => {
     const commander = this.hero()?.commander;
-    if (!commander) return null;
+    const matches = this.heroMatches();
+    if (!commander || !matches) return null;
 
-    return commanderRecord(this.allMatches(), this.currentUserId(), commander);
+    return commanderRecord(matches, this.currentUserId(), commander);
   });
-
-  /** Vitórias seguidas, da mais recente para trás. */
-  protected streak = computed(() => winStreak(this.allMatches(), this.currentUserId()));
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -271,22 +285,79 @@ export class Dashboard implements OnInit {
         this.artFailed.set(false);
         this.decks.set(decks);
         this.loadingDecks.set(false);
+        this.loadHeroRecord(userId, decks[0]?.commander);
       },
       error: () => {
         this.loadingDecks.set(false);
+        this.loadingHero.set(false);
       }
     });
 
-    this.matchService.getMatchesByUser(userId).subscribe({
-      next: (matches) => {
-        this.allMatches.set(matches);
-        this.serverMatches.set(matches);
-        this.loadingMatches.set(false);
+    // Duas chamadas no lugar do histórico inteiro: as mesas abertas (cartão e
+    // "Mais N") e as seis mais recentes (a lista e a sequência).
+    this.matchService.getMatchesByUser(userId, { result: 'open', limit: 50 }).subscribe({
+      next: (open) => {
+        this.serverMatches.set(open);
+        this.loadingOpen.set(false);
         this.settleLocalTable();
       },
       error: () => {
-        this.loadingMatches.set(false);
+        this.loadingOpen.set(false);
       }
+    });
+
+    this.matchService.getMatchesByUser(userId, { limit: 6 }).subscribe({
+      next: (recent) => {
+        this.recentMatches.set(recent);
+        this.loadingRecent.set(false);
+        this.resolveStreak(userId, recent);
+      },
+      error: () => {
+        this.loadingRecent.set(false);
+        this.streak.set(0);
+      }
+    });
+  }
+
+  private loadHeroRecord(userId: number, commander: string | undefined): void {
+    if (!commander) {
+      this.heroMatches.set([]);
+      this.loadingHero.set(false);
+      return;
+    }
+    this.matchService.getMatchesByUser(userId, { commander }).subscribe({
+      next: (matches) => {
+        this.heroMatches.set(matches);
+        this.loadingHero.set(false);
+      },
+      error: () => {
+        this.heroMatches.set(null);
+        this.loadingHero.set(false);
+      }
+    });
+  }
+
+  /**
+   * A sequência sai das recentes quando há uma derrota entre elas (ou quando
+   * elas são o histórico todo). Seis sem derrota: junta a última derrota e as
+   * vitórias (até 50, o teto da API) e conta de novo — a conta vale mesmo se a
+   * API ignorar o filtro, porque `winStreak` para na primeira derrota que vê.
+   */
+  private resolveStreak(userId: number, recent: MatchDto[]): void {
+    const settled = recent.length < 6 || recent.some(m => m.winner && m.winner.id !== userId);
+    if (settled) {
+      this.streak.set(winStreak(recent, userId));
+      return;
+    }
+    forkJoin([
+      this.matchService.getMatchesByUser(userId, { result: 'losses', limit: 1 }),
+      this.matchService.getMatchesByUser(userId, { result: 'wins', limit: 50 }),
+    ]).subscribe({
+      next: ([losses, wins]) => {
+        const byId = new Map([...losses, ...wins].map(m => [m.id, m]));
+        this.streak.set(winStreak([...byId.values()].sort((a, b) => b.id - a.id), userId));
+      },
+      error: () => this.streak.set(winStreak(recent, userId)),
     });
   }
 }
