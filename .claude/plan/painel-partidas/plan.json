@@ -2,7 +2,7 @@
   "name": "painel-partidas",
   "title": "Painel, Partidas e Coleção",
   "createdAt": "2026-12-09",
-  "status": "in-progress",
+  "status": "awaiting-human",
   "architecture": "00-contexto-e-arquitetura.md",
   "summary": "Levar ao código as cinco mudanças aprovadas: a API do histórico ganha página e filtros; o Painel pede só o que mostra e a grade da Coleção é desenhada por lotes (fora da chave); Partidas com \"Mostrar mais\", Painel sem partida com \"—\", placar por extenso, seletor de deck, linha de partida e Encerrar partida (atrás da chave painelPartidas); plural e iniciais corrigidos para todos. Sem SQL.",
   "decisions": [
@@ -500,7 +500,7 @@
       "id": "revisao",
       "title": "Revisão por contexto novo (loop review→correção)",
       "file": "fase10-revisao.md",
-      "status": "in-progress",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "R.1",
@@ -509,8 +509,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase10.M) ou escalados ao H.2 após 2 ciclos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ciclo 1: um sub-agente de contexto limpo rodou o pr-review-guiado --as-phase sobre o diff MTG 621cbe5..HEAD (6aca96a) e MTG-ui fe1ee55..df71ae4. A API não teve achado. No front, 2 achados técnicos de severidade baixa: RV1.1, a folga da grade sem root, e RV1.2, a rolagem velha no desktop. Os dois viraram fase10.1-correcao-pos-review.md (fase correcao-pos-review-1) e foram corrigidos em 09d1021, com prova de antes e depois. Ciclo 2: um sub-agente novo revisou o 09d1021 e não achou nada técnico. Os 3 itens de negócio ou UX foram para o H.3, em pr/h1-rollup.md: encerrar recarrega só a 1ª página, a Sequência tem teto de 50, e o placar do Deck da vez compara o comandante pela grafia exata (já existia antes)."
         }
       ]
     },
@@ -546,7 +546,7 @@
       "id": "inspecao-humana",
       "title": "Inspeção humana e virada",
       "file": "fase11-inspecao-humana.md",
-      "status": "pending",
+      "status": "awaiting-human",
       "acceptanceCriteria": [
         {
           "id": "H.1",
