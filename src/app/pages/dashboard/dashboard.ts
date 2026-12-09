@@ -26,6 +26,7 @@ import { FinishQueue } from '../match/finish-queue';
 import { MontarMesaFlag } from '../new-match/montar-mesa.flag';
 import { PainelPartidasFlag } from '../../shared/painel-partidas.flag';
 import { rememberOpenTable } from '../../shared/resume-match';
+import { scoreLine } from '../../shared/plural';
 import {
   OpenTableCard,
   clearLocalTable,
@@ -144,6 +145,16 @@ export class Dashboard implements OnInit {
   }
 
   protected readonly streakSlots = STREAK_SLOTS;
+  protected readonly scoreLine = scoreLine;
+
+  /**
+   * Chave ligada e nenhuma partida encerrada no placar: as métricas mostram
+   * "—" e "Termine uma partida para ver" no lugar de 0% e 0 (#36).
+   */
+  protected noClosedMatch = computed(() => {
+    const stats = this.stats();
+    return this.painel.ligada() && !this.loadingStats() && !!stats && stats.wins + stats.losses === 0;
+  });
 
   /**
    * Coluna da direita no desktop: o resto do app a um clique, sem dado próprio

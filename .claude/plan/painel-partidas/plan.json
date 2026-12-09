@@ -117,6 +117,22 @@
       "decision": "\"Essas são todas as partidas.\" só aparece quando a lista já cresceu além da primeira página (mais de 20 linhas e sem mais nada no servidor). Histórico curto (até 20) termina sem a frase.",
       "rationale": "O desenho diz que o botão some e a lista termina na frase; numa lista de 3 partidas a frase seria ruído.",
       "rejected": "Frase em toda lista sem mais páginas."
+    },
+    {
+      "id": "deck-sem-encerrada-sem-placar",
+      "scope": "fase6",
+      "source": "inferred",
+      "decision": "Com a chave ligada, o Deck da vez que ainda não tem partida encerrada (só mesa aberta) não mostra a linha de placar, em vez de \"0 vitórias · 0 derrotas · 0%\".",
+      "rationale": "É o mesmo resultado ruim falso que o #36 tira das métricas; o desenho não cobria o herói nesse caso.",
+      "rejected": "Mostrar o placar zerado; mostrar \"—\" no herói."
+    },
+    {
+      "id": "frase-sem-partida-abaixo-do-medidor",
+      "scope": "fase6",
+      "source": "inferred",
+      "decision": "Sem partida encerrada, a frase \"Termine uma partida para ver\" fica embaixo do medidor vazio (como o passo da fase pede). O cartão fica 36 px mais alto nesse estado (130 × 94 px em 375) e volta ao normal depois da primeira partida encerrada.",
+      "rationale": "A frase não cabe no lugar do medidor sem quebrar linha em 375 px; a mudança acontece uma vez, entre visitas, e não é um pulo durante a carga.",
+      "rejected": "Trocar o medidor pela frase (altura ainda diferente e o medidor some)."
     }
   ],
   "phases": [
@@ -334,7 +350,7 @@
       "id": "fase6",
       "title": "Painel sem partida e placar por extenso",
       "file": "fase06-painel-vazio.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C6.1",
@@ -343,8 +359,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Chave ligada, usuário QA sem partida encerrada (só aberta ou nenhuma): textos de docs/ux/painel-partidas-colecao.md; medidor vazio; print pr/images/app-painel-vazio.png (375x812) comparado com a tela \"Painel sem partida encerrada\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Chave ligada (dev 4300), Edge: Eva QA (id 89) sem nenhuma partida, 375x812 → 'APROVEITAMENTO — Termine uma partida para ver' e 'SEQUÊNCIA — Termine uma partida para ver', medidor com width 0%, nenhum segmento aceso, frase em --foreground-subtle (rgb(107,100,131)); 1280x800 → o cartão PARTIDAS também com '— Termine uma partida para ver'. Eva só com uma mesa aberta (partida 189, apagada depois) → o mesmo estado, e o Deck da vez sem placar zerado (decisão deck-sem-encerrada-sem-placar). Prints: pr/images/app-painel-vazio.png, app-painel-so-aberta.png, app-painel-vazio-desktop.png; rascunho pr/images/rascunho-painel-vazio.png. Veredito do sub-agent de contexto limpo: APROVADO; das observações, a quebra 'para / ver' foi corrigida com text-wrap: balance (print refeito), o link 'tudo' com a lista vazia é o de hoje, e a frase da lista vazia diferente do rascunho foi para o H.2 (R2)."
         },
         {
           "id": "C6.2",
@@ -353,8 +369,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "qa0: rótulo \"Aproveitamento\" com o mesmo %; Deck da vez com \"N vitórias · N derrotas · N%\" (\"1 vitória\" e \"1 derrota\" no singular); cartão Partidas do desktop (1280x800) idem",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "qa0 (375): rótulo 'APROVEITAMENTO' com o mesmo 29%; Deck da vez 'Atraxa, Praetors' Voice 12 vitórias · 5 derrotas · 71%'; 1280x800: cartão 'PARTIDAS 49 · 14 vitórias · 35 derrotas · 29%'. Singular: Eva com 1 vitória e 1 derrota no mesmo deck (partidas 187/188, apagadas depois) → herói '1 vitória · 1 derrota · 50%' e cartão 'PARTIDAS 2 · 1 vitória · 1 derrota · 50%'. scoreLine/plural em shared/plural.ts com spec."
         },
         {
           "id": "C6.3",
@@ -363,8 +379,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "?painel=antiga: \"Win rate\", 0% e \"0V · 0D\"",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "?painel=antiga (Edge 375): Eva → 'WIN RATE 0%' e 'SEQUÊNCIA 0 vitórias', sem frase; qa0 → 'WIN RATE 29%' e herói '12V · 5D · 71%'. No build de produção da fase 1 (chave false) o Painel era 'WIN RATE 29%' e 'NV · ND · N%'."
         }
       ]
     },
@@ -572,6 +588,13 @@
       "fase": "fase2",
       "item": "Conferir no painel do Render que o deploy do MTG 6aca96a (offset/result/commander no histórico) está Live. De fora só dá para ver o 401 da rota; a versão não aparece sem login.",
       "severidade": "maior",
+      "h2": true
+    },
+    {
+      "id": "R2",
+      "fase": "fase6",
+      "item": "Lista vazia do Painel: o rascunho scr-painel-vazio mostra \"As partidas aparecem aqui quando a primeira mesa terminar\" numa caixa, mas a tabela Textos não tem essa linha; ficou o texto de hoje (\"Nenhuma partida ainda. Que tal começar uma?\"). Guilherme decide se a tabela ganha a frase.",
+      "severidade": "menor",
       "h2": true
     }
   ]

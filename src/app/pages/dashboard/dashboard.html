@@ -61,11 +61,18 @@
         </h1>
         <div class="mt-3 flex flex-wrap items-center gap-2.5">
           <span class="flex gap-1.5 text-[17px]" [innerHTML]="heroSymbols() | manaSymbol"></span>
+          <!-- Com a chave, deck sem partida encerrada não mostra placar zerado (#36). -->
           @if (heroRecord(); as record) {
+            @if (!painel.ligada() || record.wins + record.losses > 0) {
             <span class="size-1 rounded-full bg-ink-500"></span>
             <span class="font-data text-[13px] text-ink-200">
-              {{ record.wins }}V · {{ record.losses }}D · {{ record.rate }}%
+              @if (painel.ligada()) {
+                {{ scoreLine(record.wins, record.losses, record.rate) }}
+              } @else {
+                {{ record.wins }}V · {{ record.losses }}D · {{ record.rate }}%
+              }
             </span>
+            }
           }
           <!-- Desktop: o caminho do deck da vez para o detalhe dele. -->
           <a routerLink="/estatisticas" class="hero-link ml-auto hidden lg:inline-flex">
@@ -86,23 +93,30 @@
   <!-- ── Métricas em vidro (três no desktop: cabe o total de partidas) ── -->
   <div class="container-page relative mt-6 flex gap-2.5 lg:mt-8 lg:gap-4">
     <div class="glass flex-1 rounded-lg p-3.5">
-      <p class="label-caps">Win rate</p>
+      <p class="label-caps">{{ painel.ligada() ? 'Aproveitamento' : 'Win rate' }}</p>
       @if (loadingStats()) {
         <hlm-skeleton class="mt-2 h-7 w-16 rounded-md" />
+      } @else if (noClosedMatch()) {
+        <p class="mt-2 text-[28px] leading-none font-bold text-foreground-muted">—</p>
       } @else {
         <p class="mt-2 text-[28px] leading-none font-bold text-success">
           {{ stats()?.winRate ?? 0 }}%
         </p>
       }
       <div class="meter mt-2.5">
-        <span class="meter-fill" [style.width.%]="stats()?.winRate ?? 0"></span>
+        <span class="meter-fill" [style.width.%]="noClosedMatch() ? 0 : (stats()?.winRate ?? 0)"></span>
       </div>
+      @if (noClosedMatch()) {
+        <p class="metric-hint">Termine uma partida para ver</p>
+      }
     </div>
 
     <div class="glass flex-1 rounded-lg p-3.5">
       <p class="label-caps">Sequência</p>
       @if (streak() === null) {
         <hlm-skeleton class="mt-2 h-7 w-16 rounded-md" />
+      } @else if (noClosedMatch()) {
+        <p class="mt-2 text-[28px] leading-none font-bold text-foreground-muted">—</p>
       } @else {
         <p class="mt-2 text-[28px] leading-none font-bold">
           {{ streak() }}<span class="text-sm font-medium text-foreground-muted">
@@ -114,14 +128,27 @@
           <span class="streak-seg" [class.on]="slot < (streak() ?? 0)"></span>
         }
       </div>
+      @if (noClosedMatch()) {
+        <p class="metric-hint">Termine uma partida para ver</p>
+      }
     </div>
 
     <div class="glass hidden flex-1 rounded-lg p-3.5 lg:block">
       <p class="label-caps">Partidas</p>
-      <p class="mt-2 text-[28px] leading-none font-bold">{{ stats()?.total ?? 0 }}</p>
-      <p class="mt-2.5 font-data text-[11px] text-foreground-subtle">
-        {{ stats()?.wins ?? 0 }}V · {{ stats()?.losses ?? 0 }}D
-      </p>
+      @if (noClosedMatch()) {
+        <p class="mt-2 text-[28px] leading-none font-bold text-foreground-muted">—</p>
+        <p class="metric-hint">Termine uma partida para ver</p>
+      } @else if (painel.ligada()) {
+        <p class="mt-2 text-[28px] leading-none font-bold">{{ stats()?.total ?? 0 }}</p>
+        <p class="mt-2.5 font-data text-[11px] text-foreground-subtle">
+          {{ scoreLine(stats()?.wins ?? 0, stats()?.losses ?? 0, stats()?.winRate ?? 0) }}
+        </p>
+      } @else {
+        <p class="mt-2 text-[28px] leading-none font-bold">{{ stats()?.total ?? 0 }}</p>
+        <p class="mt-2.5 font-data text-[11px] text-foreground-subtle">
+          {{ stats()?.wins ?? 0 }}V · {{ stats()?.losses ?? 0 }}D
+        </p>
+      }
     </div>
   </div>
 

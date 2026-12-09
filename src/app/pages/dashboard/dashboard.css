@@ -246,3 +246,14 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* Métrica sem partida encerrada (chave painelPartidas): a frase fica no
+   lugar, embaixo do "—", e o cartão não muda de forma depois (#36). */
+.metric-hint {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--foreground-subtle);
+  /* Sem "ver" sozinho na segunda linha. */
+  text-wrap: balance;
+}
