@@ -26,8 +26,17 @@ export interface ConfirmOptions extends NotificationOptions {
   onCancel?: () => void;
 }
 
+/** Erro escrito na tela: título e, se houver, uma frase de ajuda embaixo. */
+export interface InlineError {
+  title: string;
+  help?: string;
+}
+
+/** Ajuda das falhas em que a API não respondeu nada que explique o erro. */
+const RETRY_HELP = 'Tente de novo em instantes.';
+
 const STATUS_MESSAGES: Record<number, string> = {
-  0: 'Servidor fora do ar. Verifique se a API está rodando.',
+  0: 'Sem conexão com o servidor. Tente de novo em instantes.',
   400: 'Dados inválidos. Revise os campos e tente novamente.',
   401: 'Sessão expirada. Faça login novamente.',
   403: 'Você não tem permissão para fazer isso.',
@@ -111,6 +120,19 @@ export class NotificationService {
     }
     this.analytics.track('erro_mostrado', { status: error instanceof HttpErrorResponse ? error.status : -1 });
     return this.resolveMessage(error, byStatus, fallback);
+  }
+
+  /**
+   * A linha de erro inteira: o texto do `inlineMessage` e, quando a API não
+   * explicou nada (sem rede, servidor caído, resposta vazia), a ajuda "Tente de
+   * novo em instantes." embaixo — a não ser que o título já diga isso.
+   */
+  inlineError(error: unknown, options: Pick<ApiErrorOptions, 'fallback' | 'byStatus'> = {}): InlineError | null {
+    const title = this.inlineMessage(error, options);
+    if (title === null) return null;
+    const apiExplained = error instanceof HttpErrorResponse && this.readBodyMessage(error.error) !== null;
+    const asksRetry = /tente (de novo|novamente)/i.test(title);
+    return apiExplained || asksRetry ? { title } : { title, help: RETRY_HELP };
   }
 
   /**

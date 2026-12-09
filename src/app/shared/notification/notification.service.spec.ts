@@ -33,7 +33,28 @@ describe('NotificationService.inlineMessage', () => {
 
   it('sem rede (status 0): o texto de sempre para falta de conexão', () => {
     expect(service.inlineMessage(http(0), { fallback: 'Não foi possível concluir o cadastro.' }))
-      .toBe('Servidor fora do ar. Verifique se a API está rodando.');
+      .toBe('Sem conexão com o servidor. Tente de novo em instantes.');
+  });
+
+  it('inlineError: sem rede, o título já pede para tentar de novo e não ganha ajuda', () => {
+    expect(service.inlineError(http(0), { fallback: 'x' }))
+      .toEqual({ title: 'Sem conexão com o servidor. Tente de novo em instantes.' });
+  });
+
+  it('inlineError: falha sem corpo e sem texto conhecido ganha a ajuda', () => {
+    expect(service.inlineError(http(504), { fallback: 'Não foi possível concluir o cadastro.' }))
+      .toEqual({ title: 'Não foi possível concluir o cadastro.', help: 'Tente de novo em instantes.' });
+  });
+
+  it('inlineError: quando a API explicou, só o texto dela', () => {
+    expect(service.inlineError(http(400, { message: 'E-mail inválido.' }), { fallback: 'x' }))
+      .toEqual({ title: 'E-mail inválido.' });
+  });
+
+  it('inlineError: sessão derrubada pelo interceptor, nada a escrever', () => {
+    const error = http(401);
+    markSessionExpired(error);
+    expect(service.inlineError(error, { fallback: 'x' })).toBeNull();
   });
 
   it('status sem texto conhecido e sem corpo: o fallback da tela', () => {

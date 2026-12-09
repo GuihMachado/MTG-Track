@@ -46,7 +46,7 @@ O Lighthouse 12 desta linha de base não chegou a rodar na Vercel. O desafio de 
 | `/matchs` | 0,0007 | 0,0007 |
 | `/dashboard` | 0,2838 | 0,2252 |
 
-O que sobra no painel é o cartão "Mesa aberta", que chega com a lista de partidas (#29). Ele fica para o pacote Painel, Partidas e Coleção. Quem ainda não tem playgroup passou a ver 0,059 no painel, que antes era 0. Isso acontece porque a primeira tela supõe um playgroup com gente.
+O que sobra no painel é o cartão "Mesa aberta", que chega com a lista de partidas (#29). Guilherme pediu para corrigir antes da virada (H.2, 2026-12-09). Com a chave ligada, o painel espera a lista. O CLS da carga fria ficou em 0,0000 nas contas qa0, qa1 e qa2, contra 0,225 com a chave desligada (servidor de desenvolvimento, mesmo método). Quem ainda não tem playgroup passou a ver 0,059 no painel, que antes era 0. Isso acontece porque a primeira tela supõe um playgroup com gente.
 
 ## Problemas encontrados
 

@@ -9,7 +9,7 @@ import { HlmIcon } from '@spartan-ng/helm/icon';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { AuthService } from '../../services/auth-service';
 import { BackButton } from '../../shared/back-button/back-button';
-import { NotificationService } from '../../shared/notification/notification.service';
+import { InlineError, NotificationService } from '../../shared/notification/notification.service';
 import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { fieldMessage } from '../../shared/forms/validation-messages';
 import type { LoginArrival } from '../login/login';
@@ -48,7 +48,7 @@ export class RecoverPin {
   /** Chave entradaApp: o erro da API fica escrito acima do botão, sem o aviso. */
   protected entrada = inject(EntradaAppFlag);
   /** Erro da última tentativa; some quando a pessoa mexe num campo ou envia de novo. */
-  protected apiError = signal<string | null>(null);
+  protected apiError = signal<InlineError | null>(null);
 
   private authService = inject(AuthService);
   private notify = inject(NotificationService);
@@ -93,7 +93,7 @@ export class RecoverPin {
         this.loading.set(false);
         const fallback = 'Não foi possível enviar o PIN agora.';
         if (this.entrada.ligada()) {
-          this.apiError.set(this.notify.inlineMessage(error, { fallback }));
+          this.apiError.set(this.notify.inlineError(error, { fallback }));
           return;
         }
         this.notify.apiError(error, { fallback });

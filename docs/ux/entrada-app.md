@@ -21,7 +21,8 @@ Em toda carga fria, o cabeçalho aparece e some, e a tela pula 56 px. Nas telas 
 ### 2. O erro da API fica escrito na tela de entrada (#28)
 Vale para Entrar, Criar conta, Recuperar PIN e Criar PIN.
 - O erro devolvido pela API aparece numa linha logo acima do botão principal, com o mesmo texto que hoje vai ao aviso. Quando a API não responde, a linha mostra o texto de "sem resposta" da tela (ver Textos).
-- No Entrar, o PIN recusado (401) diz sempre "E-mail ou PIN inválidos.", com a ajuda do PIN embaixo. As outras telas não têm segunda frase.
+- No Entrar, o PIN recusado (401) diz sempre "E-mail ou PIN inválidos.", com a ajuda do PIN embaixo.
+- Quando a API não explica o erro (servidor caído, resposta vazia), a linha ganha a ajuda "Tente de novo em instantes." embaixo, a não ser que o título já peça isso.
 - Quando há uma segunda frase de ajuda, ela vem embaixo.
 - Nessas telas, o aviso de erro sai.
 - A linha some quando a pessoa mexe num campo ou toca no botão de novo.
@@ -70,6 +71,9 @@ Vale para Entrar, Criar conta, Recuperar PIN e Criar PIN.
 | Cadastro sem resposta | Não foi possível concluir o cadastro. |
 | Entrar sem resposta | Não foi possível entrar agora. |
 | Recuperar PIN sem resposta | Não foi possível enviar o PIN agora. |
+| Ajuda das falhas sem resposta | Tente de novo em instantes. |
+| Sem conexão (linha e aviso, com ou sem a chave) | Sem conexão com o servidor. Tente de novo em instantes. |
+| Ajuda do e-mail no Criar conta | O PIN chega neste e-mail. |
 | Criar PIN sem resposta | Não foi possível criar o PIN agora. |
 
 ## Fora deste pacote
@@ -79,9 +83,10 @@ Vale para Entrar, Criar conta, Recuperar PIN e Criar PIN.
 - **Chips de contador abaixo de 24 px e remover de 28 px (#39):** ficam para o redesign, junto com o tamanho de alvo do sistema visual.
 - **Diálogo de encerrar em Partidas (#42), seletor de deck (#33), painel vazio (#36), iniciais com emoji e plurais (#40), carga de listas (#29):** vão no pacote Painel, Partidas e Coleção.
 
-## Ficou para decidir (H.2)
-Construído como descrito acima. Estas diferenças ficaram de fora, com o motivo, no `residuos` do plano:
-- **Ajuda no cadastro sem resposta:** o rascunho mostra "Tente de novo em instantes." embaixo do erro do cadastro. A tabela Textos não pede essa frase, então ela não entrou (R3).
-- **Assinatura e ajuda do e-mail no Criar conta:** o rascunho põe "grátis · sem anúncios" também no cadastro e escreve "O PIN chega neste e-mail.". O app manteve o texto de hoje (R5).
-- **"Email" nas mensagens da API:** a API ainda escreve "Email" em algumas mensagens. Isso fica fora deste pacote, que não mexe na API (R4).
-- **Painel com mesa aberta:** o cartão "Mesa aberta" ainda empurra o painel na carga fria. Esse pulo é o #29, do pacote Painel, Partidas e Coleção (R1).
+## Decidido por Guilherme no H.2 (2026-12-09)
+- **Painel com mesa aberta (R1):** foi corrigido antes da virada. Com a chave ligada, enquanto a lista de partidas não chega, o painel mostra só o esqueleto do herói. Depois entram juntos o cartão, o deck da vez, os números e a lista. O CLS da carga fria do painel foi de 0,225 para 0.
+- **Lighthouse na Vercel (R2):** vale o PageSpeed Insights. O desafio de segurança da Vercel continua ligado de propósito.
+- **Ajuda no erro sem resposta (R3):** "Tente de novo em instantes." aparece em Criar conta, Recuperar PIN e Criar PIN.
+- **"Email" na API (R4):** a API passou a escrever "e-mail" com hífen.
+- **Criar conta (R5):** a ajuda do e-mail virou "O PIN chega neste e-mail.". O cadastro não ganha a assinatura.
+- **Sem conexão (H.3.1):** o texto virou "Sem conexão com o servidor. Tente de novo em instantes.", na linha e no aviso do app inteiro.

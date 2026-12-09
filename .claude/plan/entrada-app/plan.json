@@ -250,9 +250,9 @@
       "status": "awaiting-human",
       "acceptanceCriteria": [
         { "id": "H.1", "criterion": "Prints conferidos contra os rascunhos: C4.1, C4.3, C5.1, C6.1", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-entrada-app.html (roll-up em pr/h1-rollup.md)", "met": false, "evidence": "" },
-        { "id": "H.2", "criterion": "Resíduos escalados resolvidos", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Resposta de Guilherme a cada item de residuos", "met": false, "evidence": "" },
-        { "id": "H.3", "criterion": "Decisões de negócio levantadas na revisão resolvidas", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Resposta de Guilherme registrada em decisions", "met": false, "evidence": "" },
-        { "id": "H.3.1", "criterion": "Texto da falta de conexão na linha de erro da entrada (levantado na revisão, negócio/UX)", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Guilherme decide se \"Servidor fora do ar. Verifique se a API está rodando.\" (status 0, NotificationService) — que com a chave ligada fica escrito, sem sumir, acima do botão de Entrar, Criar conta, Recuperar PIN e Criar PIN, para o público — troca por um texto de usuário (ex.: \"Sem conexão com o servidor. Tente de novo em instantes.\") ou fica como está; resposta registrada em decisions", "met": false, "evidence": "" },
+        { "id": "H.2", "criterion": "Resíduos escalados resolvidos", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Resposta de Guilherme a cada item de residuos", "met": true, "evidence": "Guilherme respondeu R1–R5 em 2026-12-09 (resolution em cada resíduo; decisão h2-respostas-residuos). R1, R3, R4 e R5 construídos e provados antes da virada; R2 sem código. Suíte 486/486; build de produção ok." },
+        { "id": "H.3", "criterion": "Decisões de negócio levantadas na revisão resolvidas", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Resposta de Guilherme registrada em decisions", "met": true, "evidence": "A única decisão de negócio da revisão é o H.3.1, respondido e feito (decisão h31-texto-sem-conexao)." },
+        { "id": "H.3.1", "criterion": "Texto da falta de conexão na linha de erro da entrada (levantado na revisão, negócio/UX)", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Guilherme decide se \"Servidor fora do ar. Verifique se a API está rodando.\" (status 0, NotificationService) — que com a chave ligada fica escrito, sem sumir, acima do botão de Entrar, Criar conta, Recuperar PIN e Criar PIN, para o público — troca por um texto de usuário (ex.: \"Sem conexão com o servidor. Tente de novo em instantes.\") ou fica como está; resposta registrada em decisions", "met": true, "evidence": "Guilherme (2026-12-09): texto de usuário. STATUS_MESSAGES[0] = \"Sem conexão com o servidor. Tente de novo em instantes.\" (linha e aviso, com ou sem a chave). Runtime com rede derrubada: a linha mostra esse texto em Criar conta, Recuperar PIN e Criar PIN com a chave (0 avisos); sem a chave, o aviso mostra o mesmo texto. Spec notification.service com 10 testes." },
         { "id": "H.4", "criterion": "Virada: entradaApp ligada em produção e conferida", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "environment.prod.ts com entradaApp: true, commit e push; bundle da Vercel com a chave ligada; Guilherme erra o PIN no celular e vê a linha acima do botão", "met": false, "evidence": "" },
         { "id": "H.5", "criterion": "Decisões de projeto conferidas no ledger", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "docs/decisions.md com as três decisões de 2026-12-08 deste pacote (confirmações, leitor de tela, puxar-para-atualizar) e a aprovação, status active", "met": false, "evidence": "" },
         { "id": "H.6", "criterion": "Pasta do plano removida à mão depois da virada", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Commit Chore: removendo .claude/plan/entrada-app/", "met": false, "evidence": "" }
@@ -275,8 +275,8 @@
       "evidence": "PerformanceObserver no build de produção local, 375x812, cache desligado: antes 0,2838 (0,0586 do main pelo header + 0,2176 do cartão); depois 0,2252 (só o cartão e o esqueleto das estatísticas). Com qa1, qa2 e qa3: 0,232, 0,226 e 0,257, mesma origem.",
       "proposal": "É o item #29 (carga de listas), que docs/ux/entrada-app.md põe no pacote Painel, Partidas e Coleção: reservar o lugar do cartão ou só mostrar o herói quando a lista de partidas chegar. Fora deste pacote.",
       "escalatedTo": "H.2",
-      "resolution": "Guilherme (2026-12-09): corrigir antes da virada — o cartão \"Mesa aberta\" não pode empurrar o painel na carga fria.",
-      "status": "decided"
+      "resolution": "Guilherme (2026-12-09): corrigir antes da virada — o cartão \"Mesa aberta\" não pode empurrar o painel na carga fria. Feito (2026-12-09): com a chave, holdForTables segura o painel no esqueleto do herói até a lista chegar (a mesa deste celular não espera). CLS da carga fria /dashboard 0,0000 com a chave contra 0,225 sem ela (qa0, qa1, qa2; dev server, PerformanceObserver, 375x812, rede lenta e CPU 4x); com a lista atrasada 2,5 s: só 3 esqueletos, sem cartão, números ou lista; depois \"Mesa aberta\", deck da vez, números e 5 partidas juntos.",
+      "status": "resolved"
     },
     {
       "id": "R2",
@@ -286,8 +286,8 @@
       "evidence": "lh-vercel1-login.json: runtimeError ERRORED_DOCUMENT_REQUEST (Status code: 403); PSI mobile em 2026-12-08 17:00: / LCP 0,8 s, /register LCP 0,8 s, CLS 0.",
       "proposal": "Guilherme roda o Lighthouse 12 do celular contra https://mtg-track.vercel.app/ e /register do navegador dele (DevTools passa pelo checkpoint) para fechar a comparação com docs/ux/baseline-2026-12.md; e confere se o modo de desafio da Vercel ficou ligado de propósito.",
       "escalatedTo": "H.2",
-      "resolution": "Guilherme (2026-12-09): aceita o PageSpeed Insights (LH 13.7, LCP 0,8 s, CLS 0) como medida \"depois\" na Vercel; o modo de desafio da Vercel está ligado de propósito — medições futuras passam pelo PSI ou pelo navegador dele.",
-      "status": "decided"
+      "resolution": "Guilherme (2026-12-09): aceita o PageSpeed Insights (LH 13.7, LCP 0,8 s, CLS 0) como medida \"depois\" na Vercel; o modo de desafio da Vercel está ligado de propósito — medições futuras passam pelo PSI ou pelo navegador dele. Nada a construir; registrado em baseline-2026-12.md.",
+      "status": "resolved"
     },
     {
       "id": "R3",
@@ -297,8 +297,8 @@
       "evidence": "Veredito do sub-agent de contexto limpo sobre pr/images/app-cadastro-erro.png: APROVADO, com essa diferença apontada como menor.",
       "proposal": "Guilherme decide se o cadastro (e Recuperar PIN / Criar PIN) ganha a ajuda \"Tente de novo em instantes.\" nas falhas sem resposta; se sim, é um help opcional no app-form-error, uma linha por tela.",
       "escalatedTo": "H.2",
-      "resolution": "Guilherme (2026-12-09): a ajuda \"Tente de novo em instantes.\" entra sob o erro de falha sem resposta em Criar conta, Recuperar PIN e Criar PIN.",
-      "status": "decided"
+      "resolution": "Guilherme (2026-12-09): a ajuda \"Tente de novo em instantes.\" entra sob o erro de falha sem resposta em Criar conta, Recuperar PIN e Criar PIN. Feito (2026-12-09): NotificationService.inlineError devolve a ajuda quando a API não explicou e o título não pede para tentar de novo. Runtime com falha forçada: 504 vazio → \"Não foi possível concluir o cadastro. | Tente de novo em instantes.\" (idem \"enviar o PIN agora\" e \"criar o PIN agora\"); 400 com texto → só o texto da API; sem rede → só \"Sem conexão…\"; 0 avisos. Print app-cadastro-erro.png refeito; veredito de contexto limpo APROVADO.",
+      "status": "resolved"
     },
     {
       "id": "R4",
@@ -308,8 +308,8 @@
       "evidence": "grep em MTG/src: user-repository.ts:63,70; auth-service.ts:29,75,78,93,165; mail-service.ts:32-33 (texto do e-mail enviado).",
       "proposal": "Trocar os textos na API num commit pequeno do MTG (sem SQL), fora deste plano, ou aceitar como está.",
       "escalatedTo": "H.2",
-      "resolution": "Guilherme (2026-12-09): trocar \"Email\"/\"email\" por \"E-mail\"/\"e-mail\" nas mensagens da API (commit pequeno no MTG, sem SQL).",
-      "status": "decided"
+      "resolution": "Guilherme (2026-12-09): trocar \"Email\"/\"email\" por \"E-mail\"/\"e-mail\" nas mensagens da API (commit pequeno no MTG, sem SQL). Feito (2026-12-09): MTG 621cbe5 (11 textos, sem SQL). API local: POST /auth/register com e-mail mal formado → 400 \"E-mail inválido.\"; com qa0@local.test → 409 \"Este e-mail já está cadastrado.\".",
+      "status": "resolved"
     },
     {
       "id": "R5",
@@ -319,8 +319,8 @@
       "evidence": "Veredito do sub-agent de contexto limpo sobre pr/images/app-cadastro.png e app-cadastro-erro.png: APROVADO nos pontos pedidos, com essas duas diferenças apontadas.",
       "proposal": "Guilherme decide se o cadastro ganha a assinatura e se a ajuda do e-mail muda; o desenho (entrada-app.md) só pede a assinatura no Entrar.",
       "escalatedTo": "H.2",
-      "resolution": "Guilherme (2026-12-09): a ajuda do e-mail no Criar conta vira \"O PIN chega neste e-mail.\"; o cadastro NÃO ganha a assinatura no rodapé.",
-      "status": "decided"
+      "resolution": "Guilherme (2026-12-09): a ajuda do e-mail no Criar conta vira \"O PIN chega neste e-mail.\"; o cadastro NÃO ganha a assinatura no rodapé. Feito (2026-12-09): com a chave, #email-help diz \"O PIN chega neste e-mail.\"; sem a chave, o texto antigo. Print app-cadastro.png refeito; veredito APROVADO.",
+      "status": "resolved"
     }
   ]
 }

@@ -171,7 +171,7 @@ Construído atrás da chave `entradaApp`, desligada em produção até a virada 
   - #28: confirmações em painel e leitor de tela nos erros.
   - #39: o PIN para leitor de tela. Os chips abaixo de 24 px e o remover de 28 px ficam para o redesign.
   - #41: puxar-para-atualizar.
-- **Resto na entrada:** #29, o cartão "Mesa aberta" que ainda empurra o painel na carga fria (CLS 0,23), entra no pacote Painel, Partidas e Coleção.
+- **#29, parcial (H.2, 2026-12-09):** com a chave, o painel espera a lista de partidas antes de desenhar, e o cartão "Mesa aberta" não empurra mais nada. O CLS foi de 0,23 para 0. A carga das listas, que ainda vêm inteiras, fica no pacote Painel, Partidas e Coleção.
 
 ## O que proteger
 - O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.

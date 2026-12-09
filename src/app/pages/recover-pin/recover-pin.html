@@ -53,8 +53,8 @@
     </div>
 
     <footer class="mt-auto flex flex-col gap-4 px-6 pt-10 pb-[26px]">
-      @if (apiError(); as message) {
-        <app-form-error class="block self-stretch" [title]="message" />
+      @if (apiError(); as err) {
+        <app-form-error class="block self-stretch" [title]="err.title" [help]="err.help" />
       }
       @if (sentTo()) {
         <button

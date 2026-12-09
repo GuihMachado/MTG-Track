@@ -80,7 +80,11 @@
           </p>
         } @else {
           <p id="email-help" class="mx-0.5 mt-[7px] text-[12px] leading-[1.45] text-faint">
-            É para ele que o PIN vai. Use um <span class="whitespace-nowrap">{{ entrada.ligada() ? 'e-mail' : 'email' }}</span> que você abre.
+            @if (entrada.ligada()) {
+              O PIN chega neste <span class="whitespace-nowrap">e-mail</span>.
+            } @else {
+              É para ele que o PIN vai. Use um email que você abre.
+            }
           </p>
         }
       </div>
@@ -88,8 +92,8 @@
 
     <!-- ── Rodapé: uma tela, um botão — o resto é link ─────────────── -->
     <footer class="mt-auto flex flex-col gap-4 px-6 pt-10 pb-[26px]">
-      @if (apiError(); as message) {
-        <app-form-error class="block self-stretch" [title]="message" />
+      @if (apiError(); as err) {
+        <app-form-error class="block self-stretch" [title]="err.title" [help]="err.help" />
       }
       <button
         class="btn-primary flex h-[54px] items-center justify-center gap-2.5 rounded-full text-base font-semibold"
