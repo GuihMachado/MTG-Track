@@ -8,7 +8,7 @@ Pacote da Fase 4 com o que sobrou da entrada e do app inteiro no [backlog](backl
 - **O app instalado não ganha puxar-para-atualizar (#41).**
 
 ## Situação (2026-12-08)
-Construído por inteiro atrás da chave `entradaApp` (plano em `.claude/plan/entrada-app/`). Em produção a chave está desligada até a virada (H.4); `?entrada=nova` liga e `?entrada=antiga` desliga neste aparelho. Fora da chave, já em produção: o cabeçalho que nasce certo (1) e a carga mais leve (5). As diferenças que sobraram do rascunho estão listadas em "Ficou para decidir", no fim.
+Está em produção desde 2026-12-09, com a chave `entradaApp` ligada na virada f73b0cc e conferida no celular. `?entrada=antiga` ainda volta ao caminho antigo neste aparelho, até a chave sair do código. O plano foi removido e pode ser recuperado com `git log --diff-filter=D -- .claude/plan/entrada-app`. Fora da chave, já em produção: o cabeçalho que nasce certo (1) e a carga mais leve (5). As diferenças que sobraram do rascunho estão listadas em "Ficou para decidir", no fim.
 
 ## O que muda
 

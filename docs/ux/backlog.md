@@ -156,7 +156,7 @@ Em produção desde 2026-12-08 (virada 569b2d9; a chave `mesaLeitura` e o caminh
 - **Decididos que não (Guilherme, 2026-12-08):** #6 (a rosca não vira para quem tocou), #10 (sem indicação de vez), #11 e #12 (sem anúncios para leitor de tela).
 
 ## Pacote Entrada e app inteiro (2026-12-08)
-Construído atrás da chave `entradaApp`, desligada em produção até a virada (H.4). O desenho está em [entrada-app.md](entrada-app.md) e o plano em `.claude/plan/entrada-app/`. O cabeçalho (#26) e a carga (#30) ficaram fora da chave e já estão em produção.
+Está em produção desde 2026-12-09 (virada f73b0cc, conferida no celular). O desenho está em [entrada-app.md](entrada-app.md). O plano foi removido e pode ser recuperado com `git log --diff-filter=D -- .claude/plan/entrada-app`. O cabeçalho (#26) e a carga (#30) ficaram fora da chave e já estão em produção.
 - **Resolvidos:**
   - #26: o cabeçalho nasce certo para a rota da primeira tela. O CLS caiu de 0,069 para 0,000 no Entrar e no Criar conta (build de produção local, 375x812, sem cache).
   - #30: a carga inicial ficou só com a entrada. O JavaScript inicial caiu de 1,36 MB para 736 kB. O LCP na Vercel, pelo PageSpeed Insights, ficou em 0,8 s no Entrar e no Criar conta ([baseline-2026-12.md](baseline-2026-12.md)).
