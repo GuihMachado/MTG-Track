@@ -109,6 +109,14 @@
       "decision": "A fase 3 foi pushada sem prova de que o Render publicou 6aca96a (a versão não aparece sem login). Em troca, o Painel foi provado contra uma API que ignora offset/result/commander (interceptação no Edge): mesma tela, só mais bytes. O R1 do H.2 pede a conferência no painel do Render.",
       "rationale": "O PROMPT pede a API publicada antes da fase 3, mas não há como provar de fora; nenhuma fase pode parar esperando Guilherme.",
       "rejected": "Segurar o push do MTG-ui até o H.2 (travaria as fases 5 e 7, que também vão para produção)."
+    },
+    {
+      "id": "fim-da-lista-depois-de-paginar",
+      "scope": "fase4",
+      "source": "inferred",
+      "decision": "\"Essas são todas as partidas.\" só aparece quando a lista já cresceu além da primeira página (mais de 20 linhas e sem mais nada no servidor). Histórico curto (até 20) termina sem a frase.",
+      "rationale": "O desenho diz que o botão some e a lista termina na frase; numa lista de 3 partidas a frase seria ruído.",
+      "rejected": "Frase em toda lista sem mais páginas."
     }
   ],
   "phases": [
@@ -240,7 +248,7 @@
       "id": "fase4",
       "title": "Partidas com Mostrar mais",
       "file": "fase04-partidas.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C4.1",
@@ -249,8 +257,8 @@
           "needsHuman": false,
           "visual": true,
           "expectedEvidence": "Chave ligada, qa0 com 45+ partidas: rede limit=21&offset=0 → 20 linhas e o botão; toque → \"Carregando…\" desabilitado, offset=20 → 40 linhas; toque → 45 linhas, botão some, \"Essas são todas as partidas.\"; print pr/images/app-partidas-mais.png (375x812) comparado com a tela \"Partidas com Mostrar mais\" dos rascunhos",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Chave ligada (dev 4300), Edge headless 375x812, qa0 com 53 partidas: rede GET /match/user/90?limit=21&offset=0 → 20 linhas e 'Mostrar mais'; toque (resposta atrasada 1,5 s) → botão 'Carregando…' disabled=true; chega offset=20 → 40 linhas e 'Mostrar mais'; toque → offset=40 → 53 linhas, botão some, 'Essas são todas as partidas.'. Mesmo resultado em 1280x800. Prints: pr/images/app-partidas-mais.png, app-partidas-carregando.png, app-partidas-fim.png, app-partidas-topo.png; rascunho em pr/images/rascunho-partidas.png. Veredito do sub-agent de contexto limpo: APROVADO (botão secundário na largura da lista, textos exatos, fim apagado e centrado). Os dois alertas dele foram conferidos: o aviso de erro no primeiro print do fim era a falha forjada do C4.4 (print refeito sem ela); a ordem por id (e não por data) é a da API desde sempre (decisão api-pagina-e-filtros) e as datas fora de ordem vêm do seed de QA, que criou partidas com data no passado e id novo."
         },
         {
           "id": "C4.2",
@@ -259,8 +267,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Vitórias → result=wins&offset=0; Mostrar mais continua no filtro; /matchs?commander=atraxa → commander=atraxa; trocar o filtro volta à primeira página; filtro sem resultado mostra o vazio de hoje",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Edge, qa0: Vitórias → GET ?limit=21&offset=0&result=wins (14 linhas, sem botão); Derrotas → result=losses&offset=0 (20 + botão); Mostrar mais → result=losses&offset=20 (34, fim); Todas → volta a offset=0 sem result (20 + botão); /matchs?commander=atraxa, praetors' voice (chave do deckKey, como Estatísticas manda) → commander=atraxa,%20praetors%27%20voice (20 + botão, recorte 'Deck Atraxa, Praetors' Voice'); /matchs?commander=krenko → commander=krenko, 0 linhas e o vazio de hoje 'Nada neste filtro'; 4Fun → result=fun (6). Trocar o chip sempre pede offset=0."
         },
         {
           "id": "C4.3",
@@ -269,8 +277,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "375x812 e 1280x800: abrir a partida da 3ª página, voltar → mesmas 60 linhas (sem nova rede de lista) e scrollY igual ao de antes (±8px)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Edge, 375x812 e 1280x800: depois das 3 páginas (52 linhas), abrir a 45ª (da 3ª página, /matchs/100) e voltar (history.back): 52 linhas, nenhuma GET de lista na rede, scrollY 3148 → 3148 (celular) e 3155 → 3155 (desktop). A rolagem é guardada no NavigationStart e devolvida com afterNextRender quando a rota filha fecha."
         },
         {
           "id": "C4.4",
@@ -279,8 +287,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Próxima página forçada a falhar: botão volta a \"Mostrar mais\", aviso \"Não foi possível carregar as partidas.\", as linhas já mostradas ficam",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Edge, 375 e 1280: GET offset=40 respondida 500 (interceptação): o botão volta a 'Mostrar mais' habilitado, as 40 linhas ficam, e aparece o aviso do mesmo notify.apiError de hoje (fallback 'Não foi possível carregar as partidas.'; para 500 o serviço mostra 'Erro interno no servidor. Tente novamente em instantes.', igual à lista antiga). Novo toque sem falha → 52 linhas."
         },
         {
           "id": "C4.5",
@@ -289,8 +297,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Encerrar pela linha → lista volta a offset=0 com a partida encerrada e stats atualizado",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Edge, qa0: mesa aberta nova (186) no topo de Todas → Encerrar → diálogo → vencedor escolhido → PATCH /match/finish/186 200, depois GET /match/user/90/stats e GET ?limit=21&offset=0; placar 48/14/34 → 49/14/35 e a primeira linha virou 'Derrota vs. Bruno QA · Atraxa · 40 min'."
         }
       ]
     },

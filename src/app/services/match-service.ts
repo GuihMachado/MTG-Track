@@ -53,7 +53,7 @@ export class MatchService {
     getMatchesByUser(userId: number, opts: MatchHistoryQuery = {}): Observable<MatchDto[]> {
         let params = new HttpParams();
         if (opts.limit) params = params.set('limit', opts.limit);
-        if (opts.offset) params = params.set('offset', opts.offset);
+        if (opts.offset !== undefined) params = params.set('offset', opts.offset);
         if (opts.result) params = params.set('result', opts.result);
         if (opts.commander) params = params.set('commander', opts.commander);
         return this.http.get<MatchDto[]>(`${this.API_URL}/user/${userId}`, { params });

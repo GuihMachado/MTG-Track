@@ -41,7 +41,7 @@
     @for (option of filters; track option.id) {
       <button type="button" class="chip-filter" [class.on]="filter() === option.id"
               [attr.aria-pressed]="filter() === option.id"
-              (click)="filter.set(option.id)">
+              (click)="setFilter(option.id)">
         {{ option.label }}
       </button>
     }
@@ -57,13 +57,13 @@
     <hlm-empty class="plate mt-4 rounded-lg py-10">
       <hlm-empty-header>
         <h3 hlmEmptyTitle class="title-section">
-          {{ matches().length === 0 ? 'Nenhuma partida ainda' : 'Nada neste filtro' }}
+          {{ noHistory() ? 'Nenhuma partida ainda' : 'Nada neste filtro' }}
         </h3>
         <p hlmEmptyDescription class="text-foreground-muted">
-          {{ matches().length === 0 ? 'Que tal começar uma?' : 'Tente outro recorte do histórico.' }}
+          {{ noHistory() ? 'Que tal começar uma?' : 'Tente outro recorte do histórico.' }}
         </p>
       </hlm-empty-header>
-      @if (matches().length === 0) {
+      @if (noHistory()) {
         <hlm-empty-content>
           <a hlmBtn routerLink="/play">Nova partida</a>
         </hlm-empty-content>
@@ -77,6 +77,15 @@
                         (finished)="onFinished()" />
       }
     </div>
+    <!-- Chave painelPartidas: a lista cresce de 20 em 20 pelo botão (#29). -->
+    @if (hasMore()) {
+      <button hlmBtn variant="secondary" type="button" class="mt-3 w-full"
+              [disabled]="loadingMore()" (click)="showMore()">
+        {{ loadingMore() ? 'Carregando…' : 'Mostrar mais' }}
+      </button>
+    } @else if (listEnded()) {
+      <p class="mt-4 text-center text-[13px] text-foreground-muted">Essas são todas as partidas.</p>
+    }
   }
  </div>
 
