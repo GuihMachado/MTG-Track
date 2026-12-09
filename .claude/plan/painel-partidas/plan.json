@@ -138,7 +138,7 @@
       "id": "fase2",
       "title": "API: página e filtros no histórico (fora da chave)",
       "file": "fase02-api.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C2.1",
@@ -147,8 +147,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "npm test (MTG), teste novo com 53 partidas: limit=21&offset=0, 20, 40 → ids contíguos em ordem decrescente, sem repetição, e a união das páginas de 20 = histórico inteiro; offset inválido (-1, abc) vale 0; offset além do fim → []",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "npm test (MTG): test/historico-pagina.test.ts com 53 partidas (43 visíveis; 10 fechadas sem vencedor ficam fora) — limit=21&offset=0/20/40 → ids iguais ao gabarito em ordem decrescente; a união das páginas de limit=20 = GET sem parâmetro = gabarito, sem repetição; offset -1, abc, 1.5 e vazio → igual a offset 0; offset=43 e offset=999 → []. Todos ✔."
         },
         {
           "id": "C2.2",
@@ -157,8 +157,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Mesmo teste: wins → só winner = userId; losses → winner não nulo e diferente; fun → só isFun; open → só closed_at nulo; valor inválido → como sem filtro; combinado com limit/offset",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Mesmo teste: result=wins/losses/fun/open → exatamente o gabarito de cada (vitória de Ana, vitória de Bia, isFun, closed_at nulo); do lado de Bia, wins = derrotas de Ana; vitorias/WINS/vazio → como sem filtro; result=wins&limit=3&offset=3 → wins[3..6]. ✔"
         },
         {
           "id": "C2.3",
@@ -167,8 +167,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Mesmo teste: partidas com \"Édgar Markov\" e \"edgar markov \" no assento de Ana casam com commander=edgar markov; a mesma carta no assento de Bia não casa; combinado com result e página",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Mesmo teste: 'Édgar Markov' e 'edgar markov ' no assento de Ana casam com commander=edgar markov, Édgar Markov e '  EDGAR MARKOV  '; partidas com Edgar Markov só no assento de Bia não entram; commander+result=wins&limit=2&offset=2 → fatia certa, offset no fim → []; krenko → []; commander em branco é ignorado. ✔"
         },
         {
           "id": "C2.4",
@@ -177,8 +177,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "historico-limit.test.ts continua verde sem mudança; suíte inteira verde",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "historico-limit.test.ts sem mudança continua verde; npm test inteiro: 75 tests, 75 pass, 0 fail. Local (qa0): sem parâmetro 52716 B / 52 partidas, como antes."
         },
         {
           "id": "C2.5",
@@ -187,8 +187,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Commit e push do MTG; de fora, a rota sem login responde 401 (não 404); README com os parâmetros novos; se não houver como provar a versão publicada, resíduo para o H.2 pedindo a Guilherme conferir o deploy no painel do Render",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "MTG 6aca96a pushado na master (05:32 UTC) com README (offset, result, commander). De fora: GET https://mtg-0r86.onrender.com/match/user/1 sem login → 401 (não 404), x-render-origin-server: Render, primeira resposta em 22 s (instância acordando). A versão publicada não dá para provar sem login (os parâmetros só mudam a resposta autenticada): resíduo R1 no H.2 pedindo a Guilherme conferir no painel do Render que o deploy de 6aca96a está Live."
         }
       ]
     },
@@ -542,5 +542,13 @@
     "Nenhum layout-shift novo no Painel e em Partidas",
     "Todo critério visual tem print em pr/images/ (375x812) e veredito escrito de sub-agent de contexto limpo contra os rascunhos"
   ],
-  "residuos": []
+  "residuos": [
+    {
+      "id": "R1",
+      "fase": "fase2",
+      "item": "Conferir no painel do Render que o deploy do MTG 6aca96a (offset/result/commander no histórico) está Live. De fora só dá para ver o 401 da rota; a versão não aparece sem login.",
+      "severidade": "maior",
+      "h2": true
+    }
+  ]
 }
