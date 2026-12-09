@@ -566,7 +566,7 @@
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme a cada item de residuos",
           "met": false,
-          "evidence": ""
+          "evidence": "Respostas de Guilherme em 2026-12-09: R2, R3 e R4 ficam como estão, sem código novo. O R1 (conferir o Render) continua pendente."
         },
         {
           "id": "H.3",
@@ -624,28 +624,36 @@
       "fase": "fase2",
       "item": "Conferir no painel do Render que o deploy do MTG 6aca96a (offset/result/commander no histórico) está Live. De fora só dá para ver o 401 da rota; a versão não aparece sem login.",
       "severidade": "maior",
-      "h2": true
+      "h2": true,
+      "resposta": "Guilherme (2026-12-09): ainda não conferiu o Render. Continua pendente e bloqueia a virada.",
+      "resolvido": false
     },
     {
       "id": "R2",
       "fase": "fase6",
       "item": "Lista vazia do Painel: o rascunho scr-painel-vazio mostra \"As partidas aparecem aqui quando a primeira mesa terminar\" numa caixa, mas a tabela Textos não tem essa linha; ficou o texto de hoje (\"Nenhuma partida ainda. Que tal começar uma?\"). Guilherme decide se a tabela ganha a frase.",
       "severidade": "menor",
-      "h2": true
+      "h2": true,
+      "resposta": "Guilherme (2026-12-09): manter a frase de hoje, \"Nenhuma partida ainda. Que tal começar uma?\". A tabela Textos não muda.",
+      "resolvido": true
     },
     {
       "id": "R3",
       "fase": "fase8",
       "item": "Com um nome de dono extremo (43 letras), a pílula \"de {dono}\" no gatilho do seletor mostra só \"DE M…\", porque sobra pouco espaço ao lado de 5 pips. O corte é o comportamento pedido. Guilherme decide se a pílula desce para uma linha própria.",
       "severidade": "menor",
-      "h2": true
+      "h2": true,
+      "resposta": "Guilherme (2026-12-09): deixar como está. A pílula corta com reticências.",
+      "resolvido": true
     },
     {
       "id": "R4",
       "fase": "fase8",
       "item": "O confirmar do diálogo Encerrar usa btn-primary com raio de 14px, o mesmo dos botões de diálogo de hoje, e não a pílula de raio cheio de \"Começar partida\". Conferir em H.1 se a \"pílula escura\" do #42 pede o raio cheio.",
       "severidade": "menor",
-      "h2": true
+      "h2": true,
+      "resposta": "Guilherme (2026-12-09): manter o raio de 14px, igual aos outros botões de diálogo.",
+      "resolvido": true
     }
   ]
 }

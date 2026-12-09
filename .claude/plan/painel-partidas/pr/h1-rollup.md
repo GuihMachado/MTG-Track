@@ -32,6 +32,10 @@ Os rascunhos estão em `docs/ux/wireframes-painel-partidas-colecao.html`, com um
 Prints extras: `app-linha-partida.png` (C8.2, "de {dono}" cortado primeiro), `app-ranking-1-jogo.png` e `app-inicial-emoji-perfil.png` (C7).
 
 ## H.2: resíduos
+**Respostas de Guilherme (2026-12-09):**
+- R2, R3 e R4 ficam como estão, sem mudança de código.
+- **O R1 continua pendente:** falta conferir no Render que o 6aca96a está Live, antes da virada.
+
 - **R1: confirmar o deploy da API no Render.** Confira no painel do Render que o deploy do MTG **6aca96a** está *Live*.
   - De fora só se vê o 401 da rota, que já existia antes.
   - O Painel (fase 3) foi provado igual contra uma API que ignora os parâmetros novos, então funciona com qualquer uma das duas.
