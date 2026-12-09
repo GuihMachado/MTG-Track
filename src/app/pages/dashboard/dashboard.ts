@@ -23,7 +23,6 @@ import { commanderRecord, winStreak } from '../../shared/match-status';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FinishQueue } from '../match/finish-queue';
 import { MontarMesaFlag } from '../new-match/montar-mesa.flag';
-import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 import { rememberOpenTable } from '../../shared/resume-match';
 import {
   OpenTableCard,
@@ -76,7 +75,6 @@ export class Dashboard implements OnInit {
   private destroyRef = inject(DestroyRef);
   /** Chave da Onda 4: cartão da mesa aberta no topo. */
   protected montar = inject(MontarMesaFlag);
-  private entrada = inject(EntradaAppFlag);
   private router = inject(Router);
 
   /** A mesa aberta guardada neste celular: o cartão aparece sem esperar o servidor. */
@@ -93,13 +91,13 @@ export class Dashboard implements OnInit {
   /** O cartão "Mesa aberta", só com a chave ligada. */
   protected openCard = computed(() => (this.montar.ligada() ? this.openView().card : null));
   /**
-   * Chave entradaApp: enquanto a lista do servidor não chega, ainda não se sabe
+   * Enquanto a lista do servidor não chega, ainda não se sabe
    * se há "Mesa aberta" acima do deck da vez. O painel fica só no esqueleto do
    * herói, e cartão, deck, números e lista entram juntos — sem o cartão chegar
    * depois e empurrar a tela 230 px (R1). A mesa deste celular já se sabe no
    * primeiro quadro, e aí não há o que esperar.
    */
-  protected holdForTables = computed(() => this.entrada.ligada() && this.loadingMatches() && !this.openCard());
+  protected holdForTables = computed(() => this.loadingMatches() && !this.openCard());
   protected openOthers = computed(() => this.openView().others);
   protected openSupport = computed(() => {
     const card = this.openCard();

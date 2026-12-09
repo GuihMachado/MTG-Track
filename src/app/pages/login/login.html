@@ -42,7 +42,7 @@
         <input
           class="field-input"
           id="email"
-          [attr.enterkeyhint]="entrada.ligada() ? 'next' : null"
+          enterkeyhint="next"
           type="email"
           inputmode="email"
           autocomplete="email"
@@ -69,7 +69,7 @@
         [invalid]="!!pinError()"
         [describedBy]="pinError() ? 'pin-error' : null"
         [autofocus]="!!arrival()"
-        [enterKeyHint]="entrada.ligada() ? 'go' : null"
+        enterKeyHint="go"
         (completed)="onPinCompleted()" />
       @if (pinError(); as message) {
         <p id="pin-error" class="mx-0.5 mt-[7px] text-[12.5px] leading-[1.45] text-danger">
@@ -115,10 +115,6 @@
         Criar conta
       </a>
     }
-    @if (entrada.ligada()) {
-      <span class="signature font-data text-[12px]">grátis · sem anúncios</span>
-    } @else {
-      <span class="signature font-data text-[10px]">uso pessoal · sem anúncios</span>
-    }
+    <span class="signature font-data text-[12px]">grátis · sem anúncios</span>
   </footer>
 </div>

@@ -158,8 +158,8 @@
 }
 
 /* Segurar o dedo na linha (para rolar ou abrir) não seleciona o nome nem abre
-   o balão de copiar do iOS. Só com a chave entradaApp. */
-:host-context(html.entrada-nova) .row {
+   o balão de copiar do iOS. */
+.row {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;

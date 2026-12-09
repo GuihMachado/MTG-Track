@@ -425,6 +425,6 @@
 
 ## 2026-12-09 · O pacote "Entrada e app inteiro" está em produção
 - Decided by: Guilherme
-- Why: aprovou os prints (H.1) e a virada (H.4). A chave `entradaApp` está ligada em environment.prod.ts (f73b0cc).
+- Why: aprovou os prints (H.1) e a virada (H.4). A chave `entradaApp` foi ligada em f73b0cc e removida do código no mesmo dia.
 - Rests on: src/environments/environment.prod.ts
 - Status: active

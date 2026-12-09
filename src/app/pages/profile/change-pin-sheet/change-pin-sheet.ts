@@ -33,7 +33,7 @@ const STEPS: Record<Step, { index: number; title: string; hint: string; label: s
   styleUrls: ['../../new-match/seat-sheet.css', './change-pin-sheet.css'],
 })
 export class ChangePinSheet {
-  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  /** A página de trás não rola com a folha aberta. */
   private readonly scrollLocked = lockScrollWhileOpen();
 
   closed = output<void>();

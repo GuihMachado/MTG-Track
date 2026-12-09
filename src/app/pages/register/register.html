@@ -15,7 +15,7 @@
     <div>
       <h1 class="text-[26px] leading-[1.1] font-bold tracking-[-0.02em]">Criar conta</h1>
       <p class="mt-[5px] text-[13.5px] leading-[1.5] text-foreground-muted">
-        Sem senha para inventar: mandamos um PIN de 6 números para o seu <span class="whitespace-nowrap">{{ entrada.ligada() ? 'e-mail' : 'email' }}</span>, e no primeiro
+        Sem senha para inventar: mandamos um PIN de 6 números para o seu <span class="whitespace-nowrap">e-mail</span>, e no primeiro
         acesso você troca por um seu.
       </p>
     </div>
@@ -33,10 +33,10 @@
           <input
             class="field-input"
             id="name"
-            [attr.enterkeyhint]="entrada.ligada() ? 'next' : null"
+            enterkeyhint="next"
             type="text"
             autocomplete="nickname"
-            [placeholder]="entrada.ligada() ? 'Como te chamam na mesa' : 'Machadao'"
+            placeholder="Como te chamam na mesa"
             formControlName="name"
             [attr.aria-invalid]="!!nameError()"
             [attr.aria-describedby]="nameError() ? 'name-error' : 'name-help'" />
@@ -60,7 +60,7 @@
           <input
             class="field-input"
             id="email"
-            [attr.enterkeyhint]="entrada.ligada() ? 'send' : null"
+            enterkeyhint="send"
             type="email"
             inputmode="email"
             autocomplete="email"
@@ -75,16 +75,12 @@
           </p>
         } @else if (emailTaken()) {
           <p id="email-error" class="mx-0.5 mt-[7px] text-[12.5px] leading-[1.45] text-danger">
-            Esse <span class="whitespace-nowrap">{{ entrada.ligada() ? 'e-mail' : 'email' }}</span> já tem conta.
+            Esse <span class="whitespace-nowrap">e-mail</span> já tem conta.
             <button type="button" class="inline-link" (click)="forgotPin()">Receber um PIN para entrar</button>
           </p>
         } @else {
           <p id="email-help" class="mx-0.5 mt-[7px] text-[12px] leading-[1.45] text-faint">
-            @if (entrada.ligada()) {
-              O PIN chega neste <span class="whitespace-nowrap">e-mail</span>.
-            } @else {
-              É para ele que o PIN vai. Use um email que você abre.
-            }
+            O PIN chega neste <span class="whitespace-nowrap">e-mail</span>.
           </p>
         }
       </div>

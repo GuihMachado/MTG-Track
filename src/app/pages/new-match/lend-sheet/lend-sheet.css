@@ -111,7 +111,7 @@
   color: var(--foreground-muted);
 }
 
-/* Rolar a lista até o fim não arrasta a página de trás (chave entradaApp). */
-:host-context(html.entrada-nova) .groups {
+/* Rolar a lista até o fim não arrasta a página de trás. */
+.groups {
   overscroll-behavior: contain;
 }

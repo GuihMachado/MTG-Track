@@ -51,7 +51,7 @@ import { lockScrollWhileOpen } from '../screen/scroll-lock';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PasteInviteSheet {
-  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  /** A página de trás não rola com a folha aberta. */
   private readonly scrollLocked = lockScrollWhileOpen();
 
   private ref = inject(BrnDialogRef);

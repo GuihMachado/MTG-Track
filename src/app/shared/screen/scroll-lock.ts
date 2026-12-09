@@ -1,6 +1,5 @@
 import { afterNextRender, DestroyRef, inject, Injectable } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { EntradaAppFlag } from '../entrada-app.flag';
 
 /**
  * Trava a rolagem da página enquanto uma folha está aberta, para o dedo que
@@ -82,15 +81,14 @@ export class ScrollLock {
 
 /**
  * Para chamar no construtor de uma folha: trava ao aparecer, destrava ao
- * sumir. Só com a chave `entradaApp` ligada. `when` deixa uma folha que às
+ * sumir. `when` deixa uma folha que às
  * vezes não é folha (os filtros encaixados ao lado, no desktop) de fora.
  */
 export function lockScrollWhileOpen(when: () => boolean = () => true): ScrollLock {
   const scrollLock = inject(ScrollLock);
-  const flag = inject(EntradaAppFlag);
   let held = false;
   afterNextRender(() => {
-    if (!flag.ligada() || !when()) return;
+    if (!when()) return;
     scrollLock.lock();
     held = true;
   });

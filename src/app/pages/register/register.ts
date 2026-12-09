@@ -14,7 +14,6 @@ import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { FieldName, fieldMessage } from '../../shared/forms/validation-messages';
 import type { LoginArrival } from '../login/login';
 import { FormError } from '../../shared/forms/form-error';
-import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 
 /** O backend exige 3 letras no nome (`User.alterarNome`); aqui só adianta o aviso. */
 const MIN_NAME_LENGTH = 3;
@@ -52,8 +51,6 @@ export class Register {
   /** Email que a API disse já ter conta — o erro fica no campo, com o atalho. */
   protected takenEmail = signal<string | null>(null);
 
-  /** Chave entradaApp: o erro da API fica escrito acima do botão, sem o aviso. */
-  protected entrada = inject(EntradaAppFlag);
   /** Erro da última tentativa; some quando a pessoa mexe num campo ou envia de novo. */
   protected apiError = signal<InlineError | null>(null);
 
@@ -123,11 +120,7 @@ export class Register {
         }
 
         const fallback = 'Não foi possível concluir o cadastro.';
-        if (this.entrada.ligada()) {
-          this.apiError.set(this.notify.inlineError(error, { fallback }));
-          return;
-        }
-        this.notify.apiError(error, { fallback });
+        this.apiError.set(this.notify.inlineError(error, { fallback }));
       }
     });
   }

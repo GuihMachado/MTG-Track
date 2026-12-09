@@ -1,4 +1,4 @@
-import { Component, PLATFORM_ID, effect, inject, signal } from '@angular/core';
+import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
 import { DOCUMENT, PlatformLocation, isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -11,7 +11,6 @@ import { PlaygroupService } from './shared/playgroup/playgroup.service';
 import { PlaygroupDialogs } from './shared/playgroup/playgroup-dialogs';
 import { filter } from 'rxjs';
 import { FinishQueue } from './pages/match/finish-queue';
-import { EntradaAppFlag } from './shared/entrada-app.flag';
 import { chromeFor } from './app-chrome';
 
 @Component({
@@ -40,9 +39,6 @@ export class App {
   protected playgroups = inject(PlaygroupService);
   // Encerramento que ficou guardado sem rede: o app aberto tenta mandar.
   private finishQueue = inject(FinishQueue);
-  // Pacote Entrada e app inteiro: com a chave ligada, o <html> ganha a classe
-  // entrada-nova, e o CSS global (botões, folhas, linha de partida) se pendura nela.
-  private entrada = inject(EntradaAppFlag);
   private document = inject(DOCUMENT);
   
   // Semeados com a URL da carga (PlatformLocation vale antes do router ter
@@ -63,14 +59,9 @@ export class App {
     void this.playgroups.load();
     this.finishQueue.flush();
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
-      effect(() => {
-        const on = this.entrada.ligada();
-        this.document.documentElement.classList.toggle('entrada-nova', on);
-        // O Safari do iPhone só aplica :active (o botão afundando) se a página
-        // escuta toque; um ouvinte vazio e passivo basta.
-        if (on) this.document.addEventListener('touchstart', noop, { passive: true });
-        else this.document.removeEventListener('touchstart', noop);
-      });
+      // O Safari do iPhone só aplica :active (o botão afundando) se a página
+      // escuta toque; um ouvinte vazio e passivo basta.
+      this.document.addEventListener('touchstart', noop, { passive: true });
     }
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)

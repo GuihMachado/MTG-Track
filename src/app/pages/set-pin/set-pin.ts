@@ -12,7 +12,6 @@ import { isValidPin, isWeakPin } from '../../shared/forms/pin-rules';
 import { fieldMessage, PIN_MISMATCH_MESSAGE } from '../../shared/forms/validation-messages';
 import { PinField } from '../../shared/pin-field/pin-field';
 import { FormError } from '../../shared/forms/form-error';
-import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { merge } from 'rxjs';
 
@@ -38,8 +37,6 @@ export class SetPin {
 
   private field = viewChild(PinField);
 
-  /** Chave entradaApp: o erro da API fica escrito acima do botão, sem o aviso. */
-  protected entrada = inject(EntradaAppFlag);
   /** Erro da última tentativa; some quando a pessoa mexe num campo ou envia de novo. */
   protected apiError = signal<InlineError | null>(null);
 
@@ -124,7 +121,7 @@ export class SetPin {
         if (error instanceof HttpErrorResponse && error.status === 401) {
           this.session.clearPinSetup();
           this.notify.warning('O tempo para criar o PIN acabou.', {
-            description: `Entre de novo com o PIN do ${this.entrada.ligada() ? 'e-mail' : 'email'}.`,
+            description: `Entre de novo com o PIN do e-mail.`,
           });
           this.router.navigate(['/']);
           return;
@@ -138,11 +135,7 @@ export class SetPin {
         }
 
         const fallback = 'Não foi possível criar o PIN agora.';
-        if (this.entrada.ligada()) {
-          this.apiError.set(this.notify.inlineError(error, { fallback }));
-          return;
-        }
-        this.notify.apiError(error, { fallback });
+        this.apiError.set(this.notify.inlineError(error, { fallback }));
       },
     });
   }

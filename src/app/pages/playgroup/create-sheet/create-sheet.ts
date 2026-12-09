@@ -40,7 +40,7 @@ export function inviteLink(origin: string, token: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreatePlaygroupSheet {
-  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  /** A página de trás não rola com a folha aberta. */
   private readonly scrollLocked = lockScrollWhileOpen();
 
   private ref = inject(BrnDialogRef);

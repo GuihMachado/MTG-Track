@@ -83,7 +83,7 @@
   outline-offset: 2px;
 }
 
-/* Rolar o formulário até o fim não arrasta a página de trás (chave entradaApp). */
-:host-context(html.entrada-nova) .body {
+/* Rolar o formulário até o fim não arrasta a página de trás. */
+.body {
   overscroll-behavior: contain;
 }

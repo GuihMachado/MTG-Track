@@ -31,7 +31,7 @@ import { lockScrollWhileOpen } from '../../../shared/screen/scroll-lock';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LendSheet {
-  /** A página de trás não rola com a folha aberta (só com a chave entradaApp). */
+  /** A página de trás não rola com a folha aberta. */
   private readonly scrollLocked = lockScrollWhileOpen();
 
   decks = input.required<DeckOption[]>();

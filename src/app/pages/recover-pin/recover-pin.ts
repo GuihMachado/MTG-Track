@@ -14,7 +14,6 @@ import { AnalyticsService } from '../../shared/analytics/analytics.service';
 import { fieldMessage } from '../../shared/forms/validation-messages';
 import type { LoginArrival } from '../login/login';
 import { FormError } from '../../shared/forms/form-error';
-import { EntradaAppFlag } from '../../shared/entrada-app.flag';
 
 /** O mesmo intervalo do backend entre dois envios para a mesma conta. */
 const RESEND_SECONDS = 120;
@@ -45,8 +44,6 @@ export class RecoverPin {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   });
 
-  /** Chave entradaApp: o erro da API fica escrito acima do botão, sem o aviso. */
-  protected entrada = inject(EntradaAppFlag);
   /** Erro da última tentativa; some quando a pessoa mexe num campo ou envia de novo. */
   protected apiError = signal<InlineError | null>(null);
 
@@ -92,11 +89,7 @@ export class RecoverPin {
       error: error => {
         this.loading.set(false);
         const fallback = 'Não foi possível enviar o PIN agora.';
-        if (this.entrada.ligada()) {
-          this.apiError.set(this.notify.inlineError(error, { fallback }));
-          return;
-        }
-        this.notify.apiError(error, { fallback });
+        this.apiError.set(this.notify.inlineError(error, { fallback }));
       },
     });
   }
