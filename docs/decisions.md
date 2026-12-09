@@ -506,3 +506,12 @@
   - Contar a Sequência sem teto.
 - Rests on: src/app/pages/matches/matches.ts; src/app/pages/dashboard/dashboard.ts (resolveStreak)
 - Status: active
+
+## 2026-12-09 · O pacote "Painel, Partidas e Coleção" está em produção
+- Decided by: Guilherme
+- Why:
+  - A chave `painelPartidas` foi ligada em `environment.prod.ts` pelo PR #13 (merge afe150c), depois de Guilherme confirmar que a API (6aca96a e 7c0f9b3) estava Live no Render.
+  - O bundle da Vercel foi conferido com a chave ligada.
+- Rejected: —
+- Rests on: docs/ux/painel-partidas-colecao.md; .claude/plan/painel-partidas/pr/h1-rollup.md
+- Status: active

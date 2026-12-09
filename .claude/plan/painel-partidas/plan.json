@@ -643,8 +643,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-painel-partidas-colecao.html (roll-up em pr/h1-rollup.md)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Os 4 prints (C4.1, C6.1, C8.1, C8.3) foram para a descrição do PR GuihMachado/MTG-Track#13, ao lado dos rascunhos. Em 2026-12-09, Guilherme leu o PR e mandou fazer o merge."
         },
         {
           "id": "H.2",
@@ -674,7 +674,7 @@
           "visual": false,
           "expectedEvidence": "environment.prod.ts com painelPartidas: true, commit e push; bundle da Vercel com a chave ligada; Guilherme abre Partidas no celular e toca em Mostrar mais",
           "met": false,
-          "evidence": ""
+          "evidence": "PR #13 (877719f, painelPartidas: true) mesclado na master em afe150c, em 2026-12-09, depois de Guilherme confirmar que o 6aca96a e o 7c0f9b3 estavam Live no Render. No bundle publicado na Vercel (chunk-NG2SNLIB.js), o objeto do environment tem \"montarMesa:!0,painelPartidas:!0\" (antes, !1). Falta Guilherme tocar em \"Mostrar mais\" no celular."
         },
         {
           "id": "H.5",
@@ -683,8 +683,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "docs/decisions.md com as duas decisões de 2026-12-09 e a aprovação, status active",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "docs/decisions.md tem as duas decisões de Guilherme de 2026-12-09, a aprovação do pacote, as decisões do H.3 (placar pelo deck; encerrar volta às 20 e Sequência com teto de 50) e a entrada da virada, todas active."
         },
         {
           "id": "H.6",

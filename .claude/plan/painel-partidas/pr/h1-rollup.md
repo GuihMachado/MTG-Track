@@ -93,6 +93,11 @@ A resposta 3 virou a fase `placar-por-deck`. A API ficou em MTG **7c0f9b3** e o 
 3. **O placar do Deck da vez compara o comandante pela grafia exata.** "Édgar Markov" e "edgar markov" não somam juntos, enquanto as Estatísticas e a API ignoram acento e caixa. Isso já existia antes do pacote. Vira follow-up no backlog?
 
 ## H.4: virada (script)
+**Feita em 2026-12-09:**
+- O PR #13 foi mesclado em afe150c.
+- O bundle da Vercel já sai com `painelPartidas:!0`.
+- Falta o toque em "Mostrar mais" no celular.
+
 1. Confirme no Render que o MTG **7c0f9b3** (placar por deck) está *Live*. O 6aca96a já foi confirmado.
 2. Em `MTG-ui/src/environments/environment.prod.ts`, troque `painelPartidas: false` por `painelPartidas: true` e atualize o comentário: "ligada na virada de AAAA-MM-DD (H.4 do plano painel-partidas)".
 3. Na pasta MTG-ui: `git commit -am "Feat: liga painelPartidas em produção (virada do plano painel-partidas)"` e `git push origin master`.
