@@ -185,6 +185,8 @@ export class Dashboard implements OnInit {
    * `undefined`: pelo comandante, como antes (chave desligada ou API velha).
    */
   private heroDeckId = signal<string | null | undefined>(undefined);
+  /** Número do pedido mais novo do placar do deck: resposta atrasada é ignorada. */
+  private heroRequest = 0;
   /** Vitórias seguidas; `null` até se saber. */
   protected streak = signal<number | null>(null);
   protected loadingStats = signal(true);
@@ -342,7 +344,11 @@ export class Dashboard implements OnInit {
     // Com a chave, pelo deck (H.3.3); sem o campo na resposta (API velha) ou
     // sem a chave, pelo comandante.
     const deckId = this.painel.ligada() ? deck?.deckId : undefined;
+    // Releitura (troca de playgroup, encerramento na fila): a lista do deck
+    // anterior sai na hora, e só a resposta do pedido mais novo vale.
+    const request = ++this.heroRequest;
     this.heroDeckId.set(deckId);
+    this.heroMatches.set(null);
     if (!deck?.commander || deckId === null) {
       this.heroMatches.set([]);
       this.loadingHero.set(false);
@@ -351,10 +357,12 @@ export class Dashboard implements OnInit {
     const query = deckId !== undefined ? { deck: deckId } : { commander: deck.commander };
     this.matchService.getMatchesByUser(userId, query).subscribe({
       next: (matches) => {
+        if (request !== this.heroRequest) return;
         this.heroMatches.set(matches);
         this.loadingHero.set(false);
       },
       error: () => {
+        if (request !== this.heroRequest) return;
         this.heroMatches.set(null);
         this.loadingHero.set(false);
       }

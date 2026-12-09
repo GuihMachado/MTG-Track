@@ -19,7 +19,7 @@ Para ver a versão nova no seu celular antes da virada, abra o app com `?painel=
 | MTG-ui | f70ef97 | Documentação, backlog, roteiro e decisões. |
 | MTG-ui | 09d1021 | Correção pós-review: a folga da grade e a rolagem de Partidas no desktop. |
 | MTG | 7c0f9b3 | H.3.3: `?deck=<uuid>` no histórico e `deckId` em `recent-decks`. |
-| MTG-ui | (fase 12) | H.3.3: o placar do Deck da vez conta pelo deck (atrás da chave). |
+| MTG-ui | 4bc7a6f + seguinte | H.3.3: o placar do Deck da vez conta pelo deck (atrás da chave); o pedido mais novo do placar vence (revisão). |
 
 ## H.1: prints contra os rascunhos (375x812)
 Os rascunhos estão em `docs/ux/wireframes-painel-partidas-colecao.html`, com uma cópia em `pr/images/rascunho-*.png`. Em todos os casos, o veredito é de um sub-agente de contexto limpo.
