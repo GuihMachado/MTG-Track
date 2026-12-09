@@ -146,13 +146,18 @@ export class Matches implements OnInit {
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
     // Guarda a rolagem da lista antes de o detalhe abrir e devolve ao voltar.
+    // Só no celular: no desktop a lista fica à vista ao lado do detalhe e
+    // continua rolando, então não há posição a devolver.
+    const celular = () => window.matchMedia('(max-width: 1023px)').matches;
     this.router.events.pipe(filter(e => e instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
-      if (this.paged() && !this.childActive()) this.listScroll = window.scrollY;
+      if (this.paged() && !this.childActive() && celular()) this.listScroll = window.scrollY;
     });
     effect(() => {
       if (this.childActive()) return;
       const y = untracked(() => this.listScroll);
       if (y === null) return;
+      this.listScroll = null;
+      if (!celular()) return;
       afterNextRender(() => window.scrollTo(0, y), { injector: this.injector });
     });
   }

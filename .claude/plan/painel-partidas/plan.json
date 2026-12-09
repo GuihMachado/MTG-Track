@@ -500,7 +500,7 @@
       "id": "revisao",
       "title": "Revisão por contexto novo (loop review→correção)",
       "file": "fase10-revisao.md",
-      "status": "pending",
+      "status": "in-progress",
       "acceptanceCriteria": [
         {
           "id": "R.1",
@@ -511,6 +511,34 @@
           "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase10.M) ou escalados ao H.2 após 2 ciclos",
           "met": false,
           "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "correcao-pos-review-1",
+      "title": "Correção pós-review (ciclo 1)",
+      "file": "fase10.1-correcao-pos-review.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "RV1.1",
+          "criterion": "A grade da Coleção pede o próximo lote antes de a sentinela chegar à vista (folga de 600px dentro da grade que rola)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Coleção QA com 300+ entradas em modo grade (375x812): rolando a grade por dentro, a contagem de app-entry-tile passa de 60 para 120 quando a sentinela ainda está até 600px abaixo da borda da grade (medido por getBoundingClientRect da sentinela × da grade no momento do salto), e não só ao bater no fim; busca nova continua voltando a 60",
+          "met": true,
+          "evidence": "collection.ts: o observador agora usa a grade (.viewport.tiles) como root, com rootMargin de 600px, e é recriado quando a grade muda. Teste no Edge em 375x812, qa0 com 320 cartas, modo grade, rolando a grade até parar a 400px da sentinela (scratchpad rv.mjs). Antes da correção (git stash): 60 → 60 → 60, porque o lote só crescia ao encostar no fim. Depois: 60 → 120 → 180 → 240, com o lote crescendo 400px antes do fim, sem parar a rolagem. ng test 43/494 verde."
+        },
+        {
+          "id": "RV1.2",
+          "criterion": "No desktop, fechar o detalhe não move a rolagem da lista; no celular, a posição da lista volta como antes",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Chave ligada, 1280x800: abrir A com scrollY=500, rolar para 1500, abrir B, fechar o detalhe → scrollY continua 1500. Em 375x812: rolar para 1200, abrir uma partida, voltar → scrollY≈1200",
+          "met": true,
+          "evidence": "matches.ts: a rolagem só é gravada e devolvida no celular (matchMedia max-width 1023px, o mesmo corte do CSS), e o valor é zerado depois de devolvido. Teste no Edge em 1280x800: lista em 500 → abre /matchs/159 → rola a 1500 → abre /matchs/137 → fecha. Antes (git stash): scrollY 500, um salto para a posição velha. Depois: scrollY 1500, a lista fica onde estava. Em 375x812: lista em 500 → abre /matchs/159 → fecha → scrollY 500, como antes. ng test 43/494 verde."
         }
       ]
     },

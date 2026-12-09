@@ -245,22 +245,33 @@ export class Collection implements OnInit {
     });
 
     if (!this.isBrowser || typeof IntersectionObserver === 'undefined') return;
-    // A sentinela entra na tela (com folga de 600px): mais um lote. Observar de
-    // novo a cada lote faz o observador reavaliar quando ela continua visível.
-    const observer = new IntersectionObserver(
-      entries => {
-        if (entries.some(entry => entry.isIntersecting) && this.gridHasMore()) {
-          this.gridWindow.update(size => size + GRID_BATCH);
-        }
-      },
-      { rootMargin: '600px 0px' },
-    );
-    inject(DestroyRef).onDestroy(() => observer.disconnect());
+    // A sentinela chega a 600px do fim da grade: mais um lote. A grade rola por
+    // dentro, então a raiz do observador é ela (com a janela como raiz, a folga
+    // não valeria). Observar de novo a cada lote faz o observador reavaliar
+    // quando a sentinela continua perto.
+    let observer: IntersectionObserver | null = null;
+    let root: HTMLElement | null = null;
+    inject(DestroyRef).onDestroy(() => observer?.disconnect());
     effect(() => {
+      const tiles = this.gridTiles()?.nativeElement ?? null;
       const sentinel = this.gridSentinel()?.nativeElement;
       this.gridWindow();
-      observer.disconnect();
-      if (sentinel) observer.observe(sentinel);
+      if (tiles !== root) {
+        observer?.disconnect();
+        root = tiles;
+        observer = tiles
+          ? new IntersectionObserver(
+              entries => {
+                if (entries.some(entry => entry.isIntersecting) && this.gridHasMore()) {
+                  this.gridWindow.update(size => size + GRID_BATCH);
+                }
+              },
+              { root: tiles, rootMargin: '600px 0px' },
+            )
+          : null;
+      }
+      observer?.disconnect();
+      if (observer && sentinel) observer.observe(sentinel);
     });
   }
 
