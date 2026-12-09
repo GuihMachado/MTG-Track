@@ -23,6 +23,7 @@ import { commanderRecord, winStreak } from '../../shared/match-status';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FinishQueue } from '../match/finish-queue';
 import { MontarMesaFlag } from '../new-match/montar-mesa.flag';
+import { PainelPartidasFlag } from '../../shared/painel-partidas.flag';
 import { rememberOpenTable } from '../../shared/resume-match';
 import {
   OpenTableCard,
@@ -75,6 +76,8 @@ export class Dashboard implements OnInit {
   private destroyRef = inject(DestroyRef);
   /** Chave da Onda 4: cartão da mesa aberta no topo. */
   protected montar = inject(MontarMesaFlag);
+  /** Chave do pacote Painel, Partidas e Coleção (`?painel=`). */
+  protected painel = inject(PainelPartidasFlag);
   private router = inject(Router);
 
   /** A mesa aberta guardada neste celular: o cartão aparece sem esperar o servidor. */

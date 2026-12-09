@@ -2,7 +2,7 @@
   "name": "painel-partidas",
   "title": "Painel, Partidas e Coleção",
   "createdAt": "2026-12-09",
-  "status": "pending",
+  "status": "in-progress",
   "architecture": "00-contexto-e-arquitetura.md",
   "summary": "Levar ao código as cinco mudanças aprovadas: a API do histórico ganha página e filtros; o Painel pede só o que mostra e a grade da Coleção é desenhada por lotes (fora da chave); Partidas com \"Mostrar mais\", Painel sem partida com \"—\", placar por extenso, seletor de deck, linha de partida e Encerrar partida (atrás da chave painelPartidas); plural e iniciais corrigidos para todos. Sem SQL.",
   "decisions": [
@@ -100,11 +100,38 @@
       "id": "fase1",
       "title": "Chave painelPartidas",
       "file": "fase01-chave.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
-        { "id": "C1.1", "criterion": "Com a chave desligada, Painel, Partidas e Nova partida ficam como hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Build de produção (painelPartidas: false) servido localmente, qa0: Painel com \"Win rate\" e \"NV · ND\", Partidas com a lista inteira e sem \"Mostrar mais\", diálogo com \"Encerrar Partida\"", "met": false, "evidence": "" },
-        { "id": "C1.2", "criterion": "?painel=nova liga só no aparelho e sobrevive à recarga; ?painel=antiga desliga", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "/dashboard?painel=antiga → localStorage[\"painel-partidas\"]=\"antiga\", desligada; recarga mantém; ?painel=nova → \"nova\", ligada", "met": false, "evidence": "" },
-        { "id": "C1.3", "criterion": "Spec do leitor da chave", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "ng test com o preview parado: painel-partidas.flag.spec.ts verde (nova, antiga, guardado, environment, valor desconhecido, ?montar= não mexe)", "met": false, "evidence": "" }
+        {
+          "id": "C1.1",
+          "criterion": "Com a chave desligada, Painel, Partidas e Nova partida ficam como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Build de produção (painelPartidas: false) servido localmente, qa0: Painel com \"Win rate\" e \"NV · ND\", Partidas com a lista inteira e sem \"Mostrar mais\", diálogo com \"Encerrar Partida\"",
+          "met": true,
+          "evidence": "Build de produção (painelPartidas: !1 no chunk) servido em localhost:4550 com a API local, Edge headless 375x812, qa0 (52 partidas, 4 mesas abertas): Painel com 'WIN RATE 29%' e 'Kenrith… 0V · 12D · 0%', rede GET /match/user/90 sem parâmetro (52716 B); Partidas com as 52 linhas e nenhum botão 'Mostrar mais'; Encerrar numa partida aberta → diálogo com 'Cancelar' e 'Encerrar Partida'. Nada lê a chave ainda além do Painel (injeção sem uso no template)."
+        },
+        {
+          "id": "C1.2",
+          "criterion": "?painel=nova liga só no aparelho e sobrevive à recarga; ?painel=antiga desliga",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "/dashboard?painel=antiga → localStorage[\"painel-partidas\"]=\"antiga\", desligada; recarga mantém; ?painel=nova → \"nova\", ligada",
+          "met": true,
+          "evidence": "ng serve (4300) + Edge headless, qa0: /dashboard sem parâmetro → localStorage['painel-partidas']=null; ?painel=antiga → 'antiga'; recarga → 'antiga'; nova carga de /dashboard sem parâmetro → 'antiga'; ?painel=nova → 'nova'; ?painel=talvez → continua 'nova'. O leitor roda ao abrir o Painel (PainelPartidasFlag injetada em dashboard.ts); o valor 'ligada' segue readPainelPartidas, coberto pelo spec."
+        },
+        {
+          "id": "C1.3",
+          "criterion": "Spec do leitor da chave",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "ng test com o preview parado: painel-partidas.flag.spec.ts verde (nova, antiga, guardado, environment, valor desconhecido, ?montar= não mexe)",
+          "met": true,
+          "evidence": "ng test --watch=false com o preview parado: src/app/shared/painel-partidas.flag.spec.ts (6 tests) verde — nova, antiga, guardado, environment, valor desconhecido, ?montar= não mexe; suíte 41 arquivos / 486 testes verdes."
+        }
       ]
     },
     {
@@ -113,11 +140,56 @@
       "file": "fase02-api.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "C2.1", "criterion": "?offset pagina o histórico sem repetir nem pular partidas", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "npm test (MTG), teste novo com 53 partidas: limit=21&offset=0, 20, 40 → ids contíguos em ordem decrescente, sem repetição, e a união das páginas de 20 = histórico inteiro; offset inválido (-1, abc) vale 0; offset além do fim → []", "met": false, "evidence": "" },
-        { "id": "C2.2", "criterion": "?result filtra do ponto de vista de :userId", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Mesmo teste: wins → só winner = userId; losses → winner não nulo e diferente; fun → só isFun; open → só closed_at nulo; valor inválido → como sem filtro; combinado com limit/offset", "met": false, "evidence": "" },
-        { "id": "C2.3", "criterion": "?commander filtra pelo comandante do assento de :userId, sem acento e sem caixa", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Mesmo teste: partidas com \"Édgar Markov\" e \"edgar markov \" no assento de Ana casam com commander=edgar markov; a mesma carta no assento de Bia não casa; combinado com result e página", "met": false, "evidence": "" },
-        { "id": "C2.4", "criterion": "Sem parâmetros e com só ?limit a resposta é a de hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "historico-limit.test.ts continua verde sem mudança; suíte inteira verde", "met": false, "evidence": "" },
-        { "id": "C2.5", "criterion": "API pushada e publicada no Render", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "Commit e push do MTG; de fora, a rota sem login responde 401 (não 404); README com os parâmetros novos; se não houver como provar a versão publicada, resíduo para o H.2 pedindo a Guilherme conferir o deploy no painel do Render", "met": false, "evidence": "" }
+        {
+          "id": "C2.1",
+          "criterion": "?offset pagina o histórico sem repetir nem pular partidas",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "npm test (MTG), teste novo com 53 partidas: limit=21&offset=0, 20, 40 → ids contíguos em ordem decrescente, sem repetição, e a união das páginas de 20 = histórico inteiro; offset inválido (-1, abc) vale 0; offset além do fim → []",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.2",
+          "criterion": "?result filtra do ponto de vista de :userId",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Mesmo teste: wins → só winner = userId; losses → winner não nulo e diferente; fun → só isFun; open → só closed_at nulo; valor inválido → como sem filtro; combinado com limit/offset",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.3",
+          "criterion": "?commander filtra pelo comandante do assento de :userId, sem acento e sem caixa",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Mesmo teste: partidas com \"Édgar Markov\" e \"edgar markov \" no assento de Ana casam com commander=edgar markov; a mesma carta no assento de Bia não casa; combinado com result e página",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.4",
+          "criterion": "Sem parâmetros e com só ?limit a resposta é a de hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "historico-limit.test.ts continua verde sem mudança; suíte inteira verde",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C2.5",
+          "criterion": "API pushada e publicada no Render",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Commit e push do MTG; de fora, a rota sem login responde 401 (não 404); README com os parâmetros novos; se não houver como provar a versão publicada, resíduo para o H.2 pedindo a Guilherme conferir o deploy no painel do Render",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -126,8 +198,26 @@
       "file": "fase03-painel-carga.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "C3.1", "criterion": "O Painel faz ?result=open&limit=50 e ?limit=6 em vez do histórico inteiro", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Rede no /dashboard (qa0 com 29+ partidas): as duas chamadas com os parâmetros, nenhuma GET /match/user/:id sem parâmetro; tamanho da resposta antes e depois", "met": false, "evidence": "" },
-        { "id": "C3.2", "criterion": "Cartão Mesa aberta, \"Mais N mesas abertas\" e Últimas partidas iguais aos de antes", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Com 0, 1 e 3 mesas abertas (uma antiga, fora das 6 mais recentes) e com encerramento pendente: mesmo cartão, mesmo N e as mesmas 5 linhas que o build anterior; specs de open-tables verdes", "met": false, "evidence": "" }
+        {
+          "id": "C3.1",
+          "criterion": "O Painel faz ?result=open&limit=50 e ?limit=6 em vez do histórico inteiro",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Rede no /dashboard (qa0 com 29+ partidas): as duas chamadas com os parâmetros, nenhuma GET /match/user/:id sem parâmetro; tamanho da resposta antes e depois",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C3.2",
+          "criterion": "Cartão Mesa aberta, \"Mais N mesas abertas\" e Últimas partidas iguais aos de antes",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Com 0, 1 e 3 mesas abertas (uma antiga, fora das 6 mais recentes) e com encerramento pendente: mesmo cartão, mesmo N e as mesmas 5 linhas que o build anterior; specs de open-tables verdes",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -136,11 +226,56 @@
       "file": "fase04-partidas.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "C4.1", "criterion": "Partidas abre com 20 e \"Mostrar mais\" traz mais 20, até \"Essas são todas as partidas.\"", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Chave ligada, qa0 com 45+ partidas: rede limit=21&offset=0 → 20 linhas e o botão; toque → \"Carregando…\" desabilitado, offset=20 → 40 linhas; toque → 45 linhas, botão some, \"Essas são todas as partidas.\"; print pr/images/app-partidas-mais.png (375x812) comparado com a tela \"Partidas com Mostrar mais\" dos rascunhos", "met": false, "evidence": "" },
-        { "id": "C4.2", "criterion": "Os filtros e o recorte por comandante pedem à API e paginam", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Vitórias → result=wins&offset=0; Mostrar mais continua no filtro; /matchs?commander=atraxa → commander=atraxa; trocar o filtro volta à primeira página; filtro sem resultado mostra o vazio de hoje", "met": false, "evidence": "" },
-        { "id": "C4.3", "criterion": "Voltar do detalhe mantém páginas e posição", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "375x812 e 1280x800: abrir a partida da 3ª página, voltar → mesmas 60 linhas (sem nova rede de lista) e scrollY igual ao de antes (±8px)", "met": false, "evidence": "" },
-        { "id": "C4.4", "criterion": "Falha ao carregar mais devolve o botão e mostra o aviso de hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Próxima página forçada a falhar: botão volta a \"Mostrar mais\", aviso \"Não foi possível carregar as partidas.\", as linhas já mostradas ficam", "met": false, "evidence": "" },
-        { "id": "C4.5", "criterion": "Encerrar uma partida aberta na lista recarrega a primeira página e o placar", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Encerrar pela linha → lista volta a offset=0 com a partida encerrada e stats atualizado", "met": false, "evidence": "" }
+        {
+          "id": "C4.1",
+          "criterion": "Partidas abre com 20 e \"Mostrar mais\" traz mais 20, até \"Essas são todas as partidas.\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Chave ligada, qa0 com 45+ partidas: rede limit=21&offset=0 → 20 linhas e o botão; toque → \"Carregando…\" desabilitado, offset=20 → 40 linhas; toque → 45 linhas, botão some, \"Essas são todas as partidas.\"; print pr/images/app-partidas-mais.png (375x812) comparado com a tela \"Partidas com Mostrar mais\" dos rascunhos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.2",
+          "criterion": "Os filtros e o recorte por comandante pedem à API e paginam",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Vitórias → result=wins&offset=0; Mostrar mais continua no filtro; /matchs?commander=atraxa → commander=atraxa; trocar o filtro volta à primeira página; filtro sem resultado mostra o vazio de hoje",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.3",
+          "criterion": "Voltar do detalhe mantém páginas e posição",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "375x812 e 1280x800: abrir a partida da 3ª página, voltar → mesmas 60 linhas (sem nova rede de lista) e scrollY igual ao de antes (±8px)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.4",
+          "criterion": "Falha ao carregar mais devolve o botão e mostra o aviso de hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Próxima página forçada a falhar: botão volta a \"Mostrar mais\", aviso \"Não foi possível carregar as partidas.\", as linhas já mostradas ficam",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C4.5",
+          "criterion": "Encerrar uma partida aberta na lista recarrega a primeira página e o placar",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Encerrar pela linha → lista volta a offset=0 com a partida encerrada e stats atualizado",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -149,8 +284,26 @@
       "file": "fase05-colecao.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "C5.1", "criterion": "A grade desenha 60 cartas e acrescenta 60 ao rolar até o fim", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Coleção QA com 300+ entradas em modo grade: 60 itens no DOM ao abrir; rolar até o fim → 120, depois 180…; tempo de desenho inicial antes e depois (Performance)", "met": false, "evidence": "" },
-        { "id": "C5.2", "criterion": "Busca, filtro e ordem recomeçam do primeiro lote, e a tela é a de antes", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Trocar a busca → 60 itens do resultado; print da grade antes e depois iguais; modo lista sem mudança", "met": false, "evidence": "" }
+        {
+          "id": "C5.1",
+          "criterion": "A grade desenha 60 cartas e acrescenta 60 ao rolar até o fim",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Coleção QA com 300+ entradas em modo grade: 60 itens no DOM ao abrir; rolar até o fim → 120, depois 180…; tempo de desenho inicial antes e depois (Performance)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C5.2",
+          "criterion": "Busca, filtro e ordem recomeçam do primeiro lote, e a tela é a de antes",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Trocar a busca → 60 itens do resultado; print da grade antes e depois iguais; modo lista sem mudança",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -159,9 +312,36 @@
       "file": "fase06-painel-vazio.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "C6.1", "criterion": "Sem partida encerrada: \"—\" e \"Termine uma partida para ver\" em Aproveitamento e Sequência (e Partidas no desktop)", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Chave ligada, usuário QA sem partida encerrada (só aberta ou nenhuma): textos de docs/ux/painel-partidas-colecao.md; medidor vazio; print pr/images/app-painel-vazio.png (375x812) comparado com a tela \"Painel sem partida encerrada\"", "met": false, "evidence": "" },
-        { "id": "C6.2", "criterion": "Com partidas, \"Aproveitamento\" e o placar por extenso", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "qa0: rótulo \"Aproveitamento\" com o mesmo %; Deck da vez com \"N vitórias · N derrotas · N%\" (\"1 vitória\" e \"1 derrota\" no singular); cartão Partidas do desktop (1280x800) idem", "met": false, "evidence": "" },
-        { "id": "C6.3", "criterion": "Chave desligada: Painel como hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "?painel=antiga: \"Win rate\", 0% e \"0V · 0D\"", "met": false, "evidence": "" }
+        {
+          "id": "C6.1",
+          "criterion": "Sem partida encerrada: \"—\" e \"Termine uma partida para ver\" em Aproveitamento e Sequência (e Partidas no desktop)",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Chave ligada, usuário QA sem partida encerrada (só aberta ou nenhuma): textos de docs/ux/painel-partidas-colecao.md; medidor vazio; print pr/images/app-painel-vazio.png (375x812) comparado com a tela \"Painel sem partida encerrada\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.2",
+          "criterion": "Com partidas, \"Aproveitamento\" e o placar por extenso",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "qa0: rótulo \"Aproveitamento\" com o mesmo %; Deck da vez com \"N vitórias · N derrotas · N%\" (\"1 vitória\" e \"1 derrota\" no singular); cartão Partidas do desktop (1280x800) idem",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C6.3",
+          "criterion": "Chave desligada: Painel como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "?painel=antiga: \"Win rate\", 0% e \"0V · 0D\"",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -170,8 +350,26 @@
       "file": "fase07-plural-iniciais.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "C7.1", "criterion": "Ranking diz \"1 jogo\" e \"N jogos\"; nenhum outro \"1 <plural>\" visível", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Ranking com um jogador de 1 partida: \"1 jogo\" no pódio e na lista; varredura dos templates por número seguido de substantivo fixo no plural, com a lista do que foi corrigido", "met": false, "evidence": "" },
-        { "id": "C7.2", "criterion": "Nome que começa por emoji mostra o emoji inteiro na inicial, nos seis lugares", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Spec de firstGrapheme (\"🐉 Dragão\" → \"🐉\", \"👨‍👩‍👧 Família\" → \"👨‍👩‍👧\", \"ana\" → \"A\", \"\" → \"?\"); usuário QA renomeado \"🐉 Teste\": inicial certa no header, Perfil, Nova partida, deck rápido e confrontos; nenhum charAt(0) de nome sobrando (grep)", "met": false, "evidence": "" }
+        {
+          "id": "C7.1",
+          "criterion": "Ranking diz \"1 jogo\" e \"N jogos\"; nenhum outro \"1 <plural>\" visível",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Ranking com um jogador de 1 partida: \"1 jogo\" no pódio e na lista; varredura dos templates por número seguido de substantivo fixo no plural, com a lista do que foi corrigido",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C7.2",
+          "criterion": "Nome que começa por emoji mostra o emoji inteiro na inicial, nos seis lugares",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Spec de firstGrapheme (\"🐉 Dragão\" → \"🐉\", \"👨‍👩‍👧 Família\" → \"👨‍👩‍👧\", \"ana\" → \"A\", \"\" → \"?\"); usuário QA renomeado \"🐉 Teste\": inicial certa no header, Perfil, Nova partida, deck rápido e confrontos; nenhum charAt(0) de nome sobrando (grep)",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -180,10 +378,46 @@
       "file": "fase08-deck-linha-encerrar.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "C8.1", "criterion": "Seletor de deck: nome inteiro na primeira linha, mana e comandante ou \"de {dono}\" na segunda", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Chave ligada, Nova partida, deck de 4 cores com nome de 30 letras: o nome não divide linha com os símbolos (getBoundingClientRect); print pr/images/app-seletor-deck.png comparado com a tela \"Seletor de deck na Nova partida\"", "met": false, "evidence": "" },
-        { "id": "C8.2", "criterion": "Linha de partida: comandante e duração sempre à vista; \"de {dono}\" cortado primeiro", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "Partida com deck emprestado e comandante longo em 375px: a duração inteira visível, \"de {dono}\" com reticências antes do comandante; sem empréstimo, como hoje", "met": false, "evidence": "" },
-        { "id": "C8.3", "criterion": "Encerrar partida em Partidas: botão principal \"Encerrar partida\", Cancelar discreto, \"Encerrando…\"", "kind": "behavioral", "needsHuman": false, "visual": true, "expectedEvidence": "Chave ligada, partida aberta na lista → Encerrar: botão de confirmar com a pílula escura e o texto \"Encerrar partida\", Cancelar em variante discreta; durante o envio \"Encerrando…\"; print pr/images/app-encerrar-partidas.png comparado com a tela \"Encerrar partida em Partidas\"", "met": false, "evidence": "" },
-        { "id": "C8.4", "criterion": "Chave desligada: seletor, linha e diálogo como hoje", "kind": "behavioral", "needsHuman": false, "visual": false, "expectedEvidence": "?painel=antiga: símbolos ao lado do nome, ordem de hoje na linha, \"Encerrar Partida\"", "met": false, "evidence": "" }
+        {
+          "id": "C8.1",
+          "criterion": "Seletor de deck: nome inteiro na primeira linha, mana e comandante ou \"de {dono}\" na segunda",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Chave ligada, Nova partida, deck de 4 cores com nome de 30 letras: o nome não divide linha com os símbolos (getBoundingClientRect); print pr/images/app-seletor-deck.png comparado com a tela \"Seletor de deck na Nova partida\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.2",
+          "criterion": "Linha de partida: comandante e duração sempre à vista; \"de {dono}\" cortado primeiro",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Partida com deck emprestado e comandante longo em 375px: a duração inteira visível, \"de {dono}\" com reticências antes do comandante; sem empréstimo, como hoje",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.3",
+          "criterion": "Encerrar partida em Partidas: botão principal \"Encerrar partida\", Cancelar discreto, \"Encerrando…\"",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": true,
+          "expectedEvidence": "Chave ligada, partida aberta na lista → Encerrar: botão de confirmar com a pílula escura e o texto \"Encerrar partida\", Cancelar em variante discreta; durante o envio \"Encerrando…\"; print pr/images/app-encerrar-partidas.png comparado com a tela \"Encerrar partida em Partidas\"",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "C8.4",
+          "criterion": "Chave desligada: seletor, linha e diálogo como hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "?painel=antiga: símbolos ao lado do nome, ordem de hoje na linha, \"Encerrar Partida\"",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -192,8 +426,26 @@
       "file": "fase09-doc.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "CD.1", "criterion": "painel-partidas-colecao.md reflete o construído", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "git diff do documento com cada divergência resolvida ou em residuos", "met": false, "evidence": "" },
-        { "id": "CD.2", "criterion": "Backlog, README da API e roteiro atualizados", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "git diff de docs/ux/backlog.md (#29, #33, #36, #40, #42), MTG/README.md (offset, result, commander) e .claude/plan/ux-e-redesign/00-roteiro.md", "met": false, "evidence": "" }
+        {
+          "id": "CD.1",
+          "criterion": "painel-partidas-colecao.md reflete o construído",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff do documento com cada divergência resolvida ou em residuos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "CD.2",
+          "criterion": "Backlog, README da API e roteiro atualizados",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "git diff de docs/ux/backlog.md (#29, #33, #36, #40, #42), MTG/README.md (offset, result, commander) e .claude/plan/ux-e-redesign/00-roteiro.md",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -202,7 +454,16 @@
       "file": "fase10-revisao.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "R.1", "criterion": "Diff da feature (MTG-ui e MTG) revisado por sub-agent de contexto limpo, sem achado técnico aberto", "kind": "structural", "needsHuman": false, "visual": false, "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase10.M) ou escalados ao H.2 após 2 ciclos", "met": false, "evidence": "" }
+        {
+          "id": "R.1",
+          "criterion": "Diff da feature (MTG-ui e MTG) revisado por sub-agent de contexto limpo, sem achado técnico aberto",
+          "kind": "structural",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "Relatório do pr-review-guiado --as-phase; achados técnicos corrigidos (fase10.M) ou escalados ao H.2 após 2 ciclos",
+          "met": false,
+          "evidence": ""
+        }
       ]
     },
     {
@@ -211,12 +472,66 @@
       "file": "fase11-inspecao-humana.md",
       "status": "pending",
       "acceptanceCriteria": [
-        { "id": "H.1", "criterion": "Prints conferidos contra os rascunhos: C4.1, C6.1, C8.1, C8.3", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-painel-partidas-colecao.html (roll-up em pr/h1-rollup.md)", "met": false, "evidence": "" },
-        { "id": "H.2", "criterion": "Resíduos escalados resolvidos", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Resposta de Guilherme a cada item de residuos", "met": false, "evidence": "" },
-        { "id": "H.3", "criterion": "Decisões de negócio levantadas na revisão resolvidas", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Resposta de Guilherme registrada em decisions", "met": false, "evidence": "" },
-        { "id": "H.4", "criterion": "Virada: painelPartidas ligada em produção e conferida", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "environment.prod.ts com painelPartidas: true, commit e push; bundle da Vercel com a chave ligada; Guilherme abre Partidas no celular e toca em Mostrar mais", "met": false, "evidence": "" },
-        { "id": "H.5", "criterion": "Decisões do pacote conferidas no ledger", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "docs/decisions.md com as duas decisões de 2026-12-09 e a aprovação, status active", "met": false, "evidence": "" },
-        { "id": "H.6", "criterion": "Pasta do plano removida à mão depois da virada", "kind": "structural", "needsHuman": true, "visual": false, "expectedEvidence": "Commit Chore: removendo .claude/plan/painel-partidas/", "met": false, "evidence": "" }
+        {
+          "id": "H.1",
+          "criterion": "Prints conferidos contra os rascunhos: C4.1, C6.1, C8.1, C8.3",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Guilherme aprova cada print em pr/images/ contra docs/ux/wireframes-painel-partidas-colecao.html (roll-up em pr/h1-rollup.md)",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.2",
+          "criterion": "Resíduos escalados resolvidos",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme a cada item de residuos",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.3",
+          "criterion": "Decisões de negócio levantadas na revisão resolvidas",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Resposta de Guilherme registrada em decisions",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.4",
+          "criterion": "Virada: painelPartidas ligada em produção e conferida",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "environment.prod.ts com painelPartidas: true, commit e push; bundle da Vercel com a chave ligada; Guilherme abre Partidas no celular e toca em Mostrar mais",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.5",
+          "criterion": "Decisões do pacote conferidas no ledger",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "docs/decisions.md com as duas decisões de 2026-12-09 e a aprovação, status active",
+          "met": false,
+          "evidence": ""
+        },
+        {
+          "id": "H.6",
+          "criterion": "Pasta do plano removida à mão depois da virada",
+          "kind": "structural",
+          "needsHuman": true,
+          "visual": false,
+          "expectedEvidence": "Commit Chore: removendo .claude/plan/painel-partidas/",
+          "met": false,
+          "evidence": ""
+        }
       ]
     }
   ],
