@@ -28,11 +28,11 @@
   <!-- Filtro por categoria -->
   <div class="flex flex-wrap gap-1.5">
     <button type="button"
-            class="chip-filter h-8 text-xs" [class.on]="category() === 'all'"
+            class="chip-filter h-8 text-xs press" [class.on]="category() === 'all'"
             (click)="category.set('all')">Todas</button>
     @for (cat of categories; track cat) {
       <button type="button"
-              class="chip-filter h-8 text-xs" [class.on]="category() === cat"
+              class="chip-filter h-8 text-xs press" [class.on]="category() === cat"
               (click)="category.set(cat)">{{ cat }}</button>
     }
   </div>

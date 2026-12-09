@@ -63,7 +63,7 @@
             <div class="relative flex items-center justify-between">
               <span class="label-caps">Assento {{ i + 1 }}</span>
               @if (seats().length > 1) {
-                <button type="button" class="remove" (click)="removePlayer(i)"
+                <button type="button" class="remove press" (click)="removePlayer(i)"
                         [attr.aria-label]="removeLabel(i)">
                   <ng-icon hlm size="xs" name="lucideX" />
                 </button>
@@ -135,7 +135,7 @@
              [attr.aria-label]="'Convidar a mesa para o ' + groupName()">Convidar a mesa</a>
         </section>
       } @else if (!(montar.ligada() && seats().length >= maxPlayers)) {
-        <button type="button" class="add-seat" (click)="addPlayer()">
+        <button type="button" class="add-seat press" (click)="addPlayer()">
           <ng-icon hlm size="sm" name="lucideCirclePlus" />
           Adicionar jogador
         </button>
@@ -149,7 +149,7 @@
             Entra no histórico, fica fora do ranking.
           </p>
         </div>
-        <button type="button" class="switch" role="switch"
+        <button type="button" class="switch press" role="switch"
                 [class.on]="isFun()"
                 [attr.aria-checked]="isFun()"
                 aria-label="Partida 4Fun"
@@ -178,14 +178,14 @@
       <!-- Ajustes rápidos: dois mini-cartões rebaixados. -->
       <div class="mt-3 flex gap-2.5">
         @if (!montar.ligada()) {
-          <button type="button" class="quick" (click)="cycleStartingLife()">
+          <button type="button" class="quick press" (click)="cycleStartingLife()">
             <span class="label-caps">Vida inicial</span>
             <span class="mt-1.5 block font-numeral text-[26px] leading-none font-bold tabular-nums">
               {{ startingLife() }}
             </span>
           </button>
         }
-        <button type="button" class="quick" (click)="toggleFirstTurn()">
+        <button type="button" class="quick press" (click)="toggleFirstTurn()">
           <span class="label-caps">Primeiro turno</span>
           <span class="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold">
             {{ firstTurnMode() === 'random' ? 'Sortear' : 'Eu escolho' }}

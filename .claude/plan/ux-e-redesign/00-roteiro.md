@@ -287,3 +287,14 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
   - No H.3, Guilherme pediu que o placar do Deck da vez conte pelo deck (`deck_id`). Isso entrou antes da virada, com a API em MTG 7c0f9b3.
   - **Em produção desde 2026-12-09**, com a virada no PR #13 (afe150c), conferida no celular. A chave e o caminho antigo saíram do código no mesmo dia, e o plano foi removido. **A Fase 4 está fechada.**
 - **Próxima:** validação da Fase 4 (`/evaluate` e `/measure`; a segunda rodada com usuários foi pulada).
+
+### Validação da Fase 4 (2026-12-09)
+- **`/evaluate`** ([avaliacao-fase4.md](../../../docs/ux/avaliacao-fase4.md)):
+  - Nenhum padrão manipulativo e nenhum crítico aberto.
+  - Os dois maiores que sobram são do sistema visual: #21 (ouro com quatro papéis) e #23 (contraste de 2,84:1). Os dois entram na Fase 5 por desenho do roteiro.
+  - Sobram três menores novos ou rebaixados: #27 (resto), #62 e #63.
+- **`/measure`** ([medicao-fase4.md](../../../docs/ux/medicao-fase4.md)):
+  - As telas públicas na Vercel deram LCP de 0,8 s e CLS de 0, com nota 100 de desempenho, contra 3,2 a 3,8 s antes.
+  - A leitura de campo das cadeias 1, 2, 3 e 5 fica para 2026-12-23. Guilherme roda as consultas.
+- **Correções:** Guilherme pediu para corrigir os menores. Os #27, #62 e #63 foram corrigidos no mesmo dia. Sobram só os maiores do sistema visual (#21 e #23), que são da Fase 5.
+- **Decisão pendente de Guilherme:** começar a Etapa 2 antes da leitura de campo de 2026-12-23, ou esperar por ela.

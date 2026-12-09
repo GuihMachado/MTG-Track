@@ -197,6 +197,32 @@ Em produção desde 2026-12-09 (virada no PR #13, afe150c, conferida no celular)
 - A Sequência tem teto de 50.
 - O placar do Deck da vez conta pelo deck (`deck_id`), não pelo nome do comandante.
 
+## Validação da Fase 4 (2026-12-09)
+Avaliação completa em [avaliacao-fase4.md](avaliacao-fase4.md). Telas avaliadas: Mesa, Nova partida, Painel, Partidas, Coleção e Entrada, no app local em 375x812, com a conta qa0. Leitor de tela ficou fora, como decidido.
+
+- **Críticos abertos:** nenhum. O #11 foi decidido que não (2026-12-08).
+- **Maiores abertos:**
+  - #21, o ouro com quatro papéis;
+  - #23, o contraste: `--text-faint` está em 2,84:1 e `--foreground-subtle` em 3,65:1.
+  - Os dois são do sistema visual (Onda 5) e entram na Fase 5.
+- **Rebaixados para menor:**
+  - #8: nenhum texto da mesa fica abaixo de 12px, e o assento é identificado pelo comandante.
+  - #9: o nome do comandante quebra em duas linhas no assento.
+  - #27: os botões do sistema e a mesa afundam ao toque. Ficam abertos:
+    - os controles próprios fora da mesa (chips, abas, seletores e interruptor da Nova partida);
+    - duas regras de hover sem portão de mouse (`styles.css:832` e `:1034`).
+- **Novos:**
+  - **#62:** na mesa de 6, a moeda do turno cobre parte do nome do comandante no assento do meio. Menor.
+  - **#63:** as linhas de partida 4Fun e sem vencedor não mostram a data, porque o selo ocupa o lugar dela. Menor.
+
+**Corrigidos depois da validação (2026-12-09), a pedido de Guilherme:**
+- **#27:**
+  - Os controles próprios das telas avaliadas ganharam a classe `.press` e passam a afundar ao toque como os botões do sistema. São eles: chips de filtro, abas, botões de filtro, grade e resumo da Coleção, seletores de jogador e de deck, Remover, Adicionar jogador, 4Fun e Primeiro turno.
+  - As duas regras de hover que estavam soltas foram para trás do portão de mouse.
+- **#62:** nos assentos do meio da mesa de 5 e 6, o conteúdo desce para longe da ficha do turno, e o nome do comandante sai de baixo dela.
+- **#63:** a linha encerrada mostra a data sempre. O selo 4Fun ou "Sem vencedor" fica acima dela.
+- **"Email" nas mensagens da API:** já estava corrigido em 621cbe5 (MTG). O registro do backlog estava atrasado.
+
 ## O que proteger
 - O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.
 - O cadastro pede só nome e e-mail e explica o PIN antes de pedir.

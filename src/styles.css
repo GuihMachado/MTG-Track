@@ -829,8 +829,10 @@ body [data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-bu
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 
-  &:hover:not(:disabled, [disabled], [aria-disabled='true']) {
-    background-color: var(--glass-field-hover);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled, [disabled], [aria-disabled='true']) {
+      background-color: var(--glass-field-hover);
+    }
   }
 }
 
@@ -1031,8 +1033,10 @@ body [data-sonner-toaster][data-theme='dark'] [data-sonner-toast] [data-close-bu
     box-shadow: var(--btn-primary-shadow);
   }
 
-  .btn-primary:hover:not(:disabled) {
-    background-image: var(--btn-primary-bg-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      background-image: var(--btn-primary-bg-hover);
+    }
   }
 
   .btn-primary:disabled,
@@ -1605,24 +1609,26 @@ hlm-dialog-content:has(.no-dialog-x) > button[hlmDialogClose] {
    antes da resposta chegar. Fica fora de camada de propósito: o hlmBtn traz
    `transition-all` como utilitário, e só uma regra sem camada troca a curva.
    `scale` e não `transform`, para conviver com o `translate` do hover.
-   A pílula fixa (`.cta-pill`) já tem o próprio :active e fica como está. */
-:is([data-slot='button'], .btn-primary) {
+   A pílula fixa (`.cta-pill`) já tem o próprio :active e fica como está.
+   Controles próprios (chips, abas, seletores, interruptor) entram pela
+   classe `.press` no template (#27). */
+:is([data-slot='button'], .btn-primary, .press, hlm-select-trigger > button) {
   transition-property: scale, color, background-color, background-image, border-color, box-shadow, opacity, translate;
   transition-duration: 120ms;
   transition-timing-function: var(--motion-ease-out);
 }
 
-:is([data-slot='button'], .btn-primary):active:not(:disabled):not([aria-busy='true']) {
+:is([data-slot='button'], .btn-primary, .press, hlm-select-trigger > button):active:not(:disabled):not([aria-busy='true']) {
   scale: 0.97;
 }
 
 /* Movimento reduzido: nada encolhe, só a cor escurece um pouco. */
 @media (prefers-reduced-motion: reduce) {
-  :is([data-slot='button'], .btn-primary) {
+  :is([data-slot='button'], .btn-primary, .press, hlm-select-trigger > button) {
     transition-property: color, background-color, background-image, border-color, box-shadow, opacity, filter;
   }
 
-  :is([data-slot='button'], .btn-primary):active:not(:disabled):not([aria-busy='true']) {
+  :is([data-slot='button'], .btn-primary, .press, hlm-select-trigger > button):active:not(:disabled):not([aria-busy='true']) {
     scale: 1;
     filter: brightness(0.88);
   }

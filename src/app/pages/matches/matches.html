@@ -39,7 +39,7 @@
   <div class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
        [class.mt-4]="!commanderLabel()" [class.mt-2.5]="commanderLabel()">
     @for (option of filters; track option.id) {
-      <button type="button" class="chip-filter" [class.on]="filter() === option.id"
+      <button type="button" class="chip-filter press" [class.on]="filter() === option.id"
               [attr.aria-pressed]="filter() === option.id"
               (click)="setFilter(option.id)">
         {{ option.label }}

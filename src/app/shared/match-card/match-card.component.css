@@ -92,6 +92,15 @@
   outline-offset: 1px;
 }
 
+/* Coluna da direita da linha encerrada: selo (quando há) e data embaixo. */
+.end-col {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
 /* Fechada sem vencedor: carimbo apagado, no lugar da data (rascunho "Painel após fechar sem vencedor"). */
 .badge-none {
   flex: none;

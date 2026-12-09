@@ -162,11 +162,11 @@
       <div class="mt-4">
         <span class="label-caps">Idioma</span>
         <div class="segmented mt-2">
-          <button type="button" class="segmented-tab" [class.on]="language() === 'pt'"
+          <button type="button" class="segmented-tab press" [class.on]="language() === 'pt'"
                   (click)="setLanguage('pt')">Português</button>
-          <button type="button" class="segmented-tab" [class.on]="language() === 'en'"
+          <button type="button" class="segmented-tab press" [class.on]="language() === 'en'"
                   (click)="setLanguage('en')">Inglês</button>
-          <button type="button" class="segmented-tab" [class.on]="language() === 'other'"
+          <button type="button" class="segmented-tab press" [class.on]="language() === 'other'"
                   (click)="setLanguage('other')">Outro</button>
         </div>
       </div>
@@ -184,7 +184,7 @@
           }
         </span>
 
-        <button type="button" class="switch" [class.on]="foil()" (click)="toggleFoil()"
+        <button type="button" class="switch press" [class.on]="foil()" (click)="toggleFoil()"
                 [disabled]="isEditing()" role="switch" [attr.aria-checked]="foil()"
                 aria-label="Carta foil">
           <span class="knob" aria-hidden="true"></span>

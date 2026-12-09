@@ -69,7 +69,7 @@
             }
           </div>
 
-          <button type="button" class="summary-fold" (click)="toggleSummary()"
+          <button type="button" class="summary-fold press" (click)="toggleSummary()"
                   aria-expanded="true" aria-label="Recolher o resumo">
             <ng-icon hlm name="lucideChevronUp" class="!size-[14px]" />
           </button>
@@ -84,7 +84,7 @@
       } @else {
         <!-- Recolhido: os dois números numa linha só — o resumo continua
              respondendo "quantas e quanto valem" sem gastar a altura. -->
-        <button type="button" class="summary-mini mt-3.5" (click)="toggleSummary()"
+        <button type="button" class="summary-mini mt-3.5 press" (click)="toggleSummary()"
                 aria-expanded="false" aria-label="Mostrar o resumo">
           <span class="font-data text-[11.5px]">
             {{ totalCards() }} carta{{ summary().totalCards === 1 ? '' : 's' }}
@@ -98,21 +98,21 @@
 
     <!-- Abas -->
     <div class="segmented mt-3.5 flex-none">
-      <button type="button" class="segmented-tab" [class.on]="tab() === 'cards'"
+      <button type="button" class="segmented-tab press" [class.on]="tab() === 'cards'"
               (click)="setTab('cards')">
         Cartas
         @if (summary().uniqueCards > 0) {
           <span class="font-data text-[11px] text-faint">{{ summary().uniqueCards }}</span>
         }
       </button>
-      <button type="button" class="segmented-tab" [class.on]="tab() === 'sets'"
+      <button type="button" class="segmented-tab press" [class.on]="tab() === 'sets'"
               (click)="setTab('sets')">
         Coleções
         @if (setGroups().length > 0) {
           <span class="font-data text-[11px] text-faint">{{ setGroups().length }}</span>
         }
       </button>
-      <button type="button" class="segmented-tab" [class.on]="tab() === 'decks'"
+      <button type="button" class="segmented-tab press" [class.on]="tab() === 'decks'"
               (click)="setTab('decks')">
         Decks
         @if (decks().length > 0) {
@@ -144,7 +144,7 @@
 
         <!-- Os eixos moram no modal agora. O que sobra na tela é o aviso de
              que existe filtro ligado: o anel em volta do botão, e o número. -->
-        <button type="button" class="well-btn filters-btn relative" [class.on]="activeFilters() > 0"
+        <button type="button" class="well-btn filters-btn relative press" [class.on]="activeFilters() > 0"
                 [class.ringed]="activeFilters() > 0"
                 (click)="filtersOpen.set(true)"
                 [attr.aria-label]="activeFilters() > 0
@@ -156,7 +156,7 @@
           }
         </button>
 
-        <button type="button" class="well-btn" (click)="toggleView()"
+        <button type="button" class="well-btn press" (click)="toggleView()"
                 [attr.aria-label]="view() === 'list' ? 'Ver em grade' : 'Ver em lista'">
           <ng-icon hlm [name]="view() === 'list' ? 'lucideLayoutGrid' : 'lucideList'"
                    class="!size-[17px]" />

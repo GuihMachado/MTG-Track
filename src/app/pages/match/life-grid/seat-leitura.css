@@ -48,3 +48,10 @@
   -webkit-line-clamp: 1;
   line-clamp: 1;
 }
+
+/* Mesa de 5 e 6: o halo da ficha entra cerca de 45px no assento do meio. O
+   conteúdo desce para o lado de fora (o topo do conteúdo é sempre a borda da
+   ficha), e o nome sai de baixo dela (#62). */
+:host(.leitura) .nv.dense[data-hub='middle'] {
+  padding-top: 46px;
+}
