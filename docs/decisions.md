@@ -428,3 +428,24 @@
 - Why: aprovou os prints (H.1) e a virada (H.4). A chave `entradaApp` foi ligada em f73b0cc e removida do código no mesmo dia.
 - Rests on: src/environments/environment.prod.ts
 - Status: active
+
+## 2026-12-09 · Partidas cresce por um botão "Mostrar mais", 20 de cada vez, com os filtros na API
+- Decided by: Guilherme
+- Why: a lista abre rápido mesmo com o histórico grande, sem pulos, e os filtros continuam valendo para o histórico inteiro.
+- Rejected: rolagem infinita (rodapé inalcançável e posição perdida ao voltar do detalhe); filtros só sobre o que já foi carregado.
+- Rests on: docs/ux/painel-partidas-colecao.md
+- Status: active
+
+## 2026-12-09 · Painel de quem ainda não terminou partida mostra traço e uma frase, sem esconder as métricas
+- Decided by: Guilherme
+- Why: 0% e "0V · 0D" parecem resultado ruim; o traço diz que ainda não há resultado e o painel não muda de forma depois da primeira partida.
+- Rejected: esconder as métricas até a primeira partida encerrada.
+- Rests on: docs/ux/painel-partidas-colecao.md
+- Status: active
+
+## 2026-12-09 · O pacote "Painel, Partidas e Coleção" está aprovado para virar código
+- Decided by: Guilherme
+- Why: o portão da Fase 3 exige o aval do desenho e dos rascunhos antes do código. Entram cinco mudanças: listas que baixam só o que mostram (Partidas com "Mostrar mais"), Painel sem partida com "—", plural e iniciais, seletor de deck e linha de partida, e o Encerrar partida em Partidas.
+- Rejected: —
+- Rests on: docs/ux/painel-partidas-colecao.md; docs/ux/wireframes-painel-partidas-colecao.html
+- Status: active
