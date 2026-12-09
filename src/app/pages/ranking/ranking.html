@@ -36,7 +36,7 @@
             </p>
             <p class="spot-wins">{{ spot.entry.wins }}</p>
             <p class="font-data text-[11px] text-foreground-muted">
-              vitórias · {{ spot.entry.totalMatches }} jogos · {{ spot.entry.winRate }}%
+              {{ spot.entry.wins === 1 ? 'vitória' : 'vitórias' }} · {{ spot.entry.totalMatches }} {{ spot.entry.totalMatches === 1 ? 'jogo' : 'jogos' }} · {{ spot.entry.winRate }}%
             </p>
           </div>
         }
@@ -73,7 +73,7 @@
 
           <div class="shrink-0 text-right">
             <p class="font-numeral text-[26px] leading-none font-bold tabular-nums">{{ entry.wins }}</p>
-            <p class="mt-1 font-data text-[11px] text-faint">{{ entry.totalMatches }} jogos</p>
+            <p class="mt-1 font-data text-[11px] text-faint">{{ entry.totalMatches }} {{ entry.totalMatches === 1 ? 'jogo' : 'jogos' }}</p>
           </div>
         </li>
       }

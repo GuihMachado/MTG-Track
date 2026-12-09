@@ -1,4 +1,5 @@
 import { PlaygroupSummary } from '../../models/playgroup.models';
+import { firstGrapheme } from '../initials';
 
 /**
  * Qual playgroup fica ativo depois de carregar a lista: o guardado no
@@ -22,7 +23,7 @@ export function canSwitch(currentId: string | null, targetId: string, matchInPro
 /** Inicial para a marca do playgroup (primeira letra visível do nome). */
 export function playgroupMark(name: string | null | undefined): string {
   const trimmed = (name ?? '').trim();
-  return trimmed ? trimmed.charAt(0).toUpperCase() : '?';
+  return firstGrapheme(trimmed);
 }
 
 /**

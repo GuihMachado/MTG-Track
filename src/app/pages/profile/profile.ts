@@ -18,6 +18,7 @@ import { readSquareImage } from './avatar-image';
 import { MatchService } from '../../services/match-service';
 import { OverallTotal } from '../../models/match.models';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
+import { firstGrapheme } from '../../shared/initials';
 
 /** Lado do ícone gravado. 256px cobre o maior uso (perfil) com folga. */
 export const AVATAR_SIZE = 256;
@@ -62,7 +63,7 @@ export class Profile implements OnInit {
 
   protected initial = computed(() => {
     const name = String(this.form.get('name')?.value ?? '').trim();
-    return name ? name.charAt(0).toUpperCase() : '?';
+    return firstGrapheme(name);
   });
 
   constructor(private fb: FormBuilder) {

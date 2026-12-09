@@ -388,7 +388,7 @@
       "id": "fase7",
       "title": "Plural e iniciais (fora da chave)",
       "file": "fase07-plural-iniciais.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C7.1",
@@ -397,8 +397,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Ranking com um jogador de 1 partida: \"1 jogo\" no pódio e na lista; varredura dos templates por número seguido de substantivo fixo no plural, com a lista do que foi corrigido",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Ranking com resposta forjada (interceptação no Edge) com jogadores de 1 partida no pódio e na lista: novo → '5 jogos | 4 jogos | 1 jogo | 3 jogos | 1 jogo'; build de base → '… 1 jogos …'. Pódio também com 'vitória/vitórias' no singular. Varredura dos templates (número + substantivo fixo no plural) corrigiu: ranking.html (pódio e lista, jogo/jogos e vitória/vitórias), deck-detail.html ('de 1 carta'), print-studio.html ('Gerar PDF (1 carta)'), list-source.html ('0 cartas', antes '0 carta'); conferidos e mantidos: deck-stats 'Últimas N partidas' (só com N ≥ 2), collection/filters-sheet/set-filter (já tratavam o singular), matchups ('Ver a partida'/'Ver as N partidas'). Print pr/images/app-ranking-1-jogo.png."
         },
         {
           "id": "C7.2",
@@ -407,8 +407,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Spec de firstGrapheme (\"🐉 Dragão\" → \"🐉\", \"👨‍👩‍👧 Família\" → \"👨‍👩‍👧\", \"ana\" → \"A\", \"\" → \"?\"); usuário QA renomeado \"🐉 Teste\": inicial certa no header, Perfil, Nova partida, deck rápido e confrontos; nenhum charAt(0) de nome sobrando (grep)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "ng test: initials.spec.ts (5) verde — '🐉 Dragão' → '🐉', '👨‍👩‍👧 Família' → '👨‍👩‍👧', 'ana' → 'A', '' → '?', e sem Intl.Segmenter cai para Array.from. Usuário 91 renomeado '🐉 Teste' no banco local (depois voltou a 'Bruno QA'): /dashboard (header), /profile e /play (Nova partida) mostram o 🐉 inteiro e nenhum surrogate solto no texto; confrontos de qa0 (/estatisticas/…/confrontos) idem. No build de base, os mesmos lugares tinham surrogate solto (o '�'). Deck rápido e marca do playgroup usam a mesma função (código). grep: nenhum charAt(0) de nome sobrando (sobram oracle-blocks e mtg-icons, que não são nomes de pessoa). Suíte 43 arquivos / 494 testes."
         }
       ]
     },

@@ -66,7 +66,7 @@
             [disabled]="generating() || slots().length === 0"
             (click)="generate()">
       <ng-icon hlm size="sm" name="lucideFileDown" />
-      {{ generating() ? 'Gerando...' : 'Gerar PDF (' + slots().length + ' cartas)' }}
+      {{ generating() ? 'Gerando...' : 'Gerar PDF (' + slots().length + (slots().length === 1 ? ' carta)' : ' cartas)') }}
     </button>
 
     @if (progress(); as p) {

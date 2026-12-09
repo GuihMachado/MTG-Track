@@ -105,7 +105,7 @@
 
         @if (searching() && !noMatches()) {
           <p class="mt-1.5 font-data text-[10.5px] text-faint">
-            {{ matchedMissing().length + matchedOwned().length }} de {{ counted().length }} cartas ·
+            {{ matchedMissing().length + matchedOwned().length }} de {{ counted().length }} {{ counted().length === 1 ? 'carta' : 'cartas' }} ·
             o efeito é buscado em inglês
           </p>
         }

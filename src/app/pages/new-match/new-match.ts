@@ -24,6 +24,7 @@ import { isClosedTableError, OPEN_TABLE_KEYS, pendingOpenTable } from './pending
 import { LastTable, gapAnnouncement, gapText, lastTable } from './last-table';
 import { issuesAnnouncement, seatIssues } from './seat-issues';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
+import { firstGrapheme } from '../../shared/initials';
 
 /** Id fixo: um novo aviso substitui o anterior em vez de empilhar. */
 const FORM_WARNING = 'form-validation';
@@ -551,7 +552,7 @@ export class NewMatch implements OnInit, OnDestroy {
 
   /** Inicial do jogador escolhido, para o avatar do assento. */
   protected initial(index: number): string {
-    return this.userAt(index)?.name.trim().charAt(0).toUpperCase() ?? '?';
+    return firstGrapheme(this.userAt(index)?.name);
   }
 
   /** Ícone de perfil do jogador do assento, quando ele tem um. */

@@ -31,6 +31,7 @@ import {
 } from '../../../shared/deck-stats';
 import { commanderArtUrl, manaRgbVar } from '../../../shared/match-utils';
 import { DeckRow } from '../deck-row/deck-row';
+import { firstGrapheme } from '../../../shared/initials';
 
 /**
  * Tela 3 de Estatísticas: confrontos de um deck. Em Commander a mesa tem 3 a 6
@@ -95,7 +96,7 @@ export class Matchups implements OnInit {
   protected artOf = commanderArtUrl;
 
   protected initialOf(name: string): string {
-    return name.trim().charAt(0).toUpperCase() || '?';
+    return firstGrapheme(name);
   }
 
   ngOnInit(): void {

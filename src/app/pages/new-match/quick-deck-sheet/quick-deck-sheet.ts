@@ -18,6 +18,7 @@ import { DeckOption } from '../../../models/collection.models';
 import { orderWubrg } from '../../../shared/deck-choice';
 import { PlayerOption } from '../../../models/user.models';
 import { lockScrollWhileOpen } from '../../../shared/screen/scroll-lock';
+import { firstGrapheme } from '../../../shared/initials';
 
 /**
  * "+ Novo deck" dentro da partida: a versão curta do formulário (nome,
@@ -54,7 +55,7 @@ export class QuickDeckSheet {
 
   protected canSave = computed(() => !this.saving() && this.form().commanderName.length > 0);
 
-  protected initial = computed(() => this.player().name.trim().charAt(0).toUpperCase() || '?');
+  protected initial = computed(() => firstGrapheme(this.player().name));
 
   protected save(): void {
     if (!this.canSave()) {

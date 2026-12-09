@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../services/user-service';
 import { ProfileUpdatePayload, UserProfile } from '../../models/user.models';
 import { Observable, tap } from 'rxjs';
+import { firstGrapheme } from '../initials';
 
 const NAME_KEY = 'user-name';
 const ID_KEY = 'user-id';
@@ -26,7 +27,7 @@ export class ProfileService {
   /** Iniciais para quando não há ícone: uma letra basta no avatar de 38px. */
   readonly initial = computed(() => {
     const name = this.profile()?.name?.trim();
-    return name ? name.charAt(0).toUpperCase() : '';
+    return name ? firstGrapheme(name) : '';
   });
 
   readonly avatar = computed(() => this.profile()?.avatar ?? null);
