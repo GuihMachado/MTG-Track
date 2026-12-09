@@ -38,6 +38,10 @@ Este é o último pacote da Fase 4. Ele reúne o que sobrou do [backlog](backlog
 ### 2. Painel sem partida encerrada (#36)
 - Nos números, aparece "—" no lugar de 0% e de 0. Embaixo, a frase "Termine uma partida para ver". No Aproveitamento, a frase fica abaixo do medidor vazio, e o cartão fica um pouco mais alto até a primeira partida encerrada.
 - Um Deck da vez que só tem mesa aberta não mostra a linha de placar, em vez de "0 vitórias · 0 derrotas · 0%".
+- O placar do Deck da vez conta as partidas **do deck** que foi à mesa, e não todas as do mesmo comandante. A decisão é de Guilherme, no H.3 de 2026-12-09.
+  - Partidas sem vínculo com deck ficam fora: as anteriores ao "Deck na mesa" e as de decks apagados.
+  - Se a partida mais recente do Deck da vez não tem vínculo, não aparece placar.
+  - Por isso o número pode não bater com as Estatísticas, que somam por comandante.
 - O rótulo "Win rate" passa a "Aproveitamento".
 - "12V · 8D · 60%" passa a "12 vitórias · 8 derrotas · 60%", no Deck da vez e no cartão Partidas do desktop.
 - A sequência mostra "—" enquanto não houver partida encerrada.

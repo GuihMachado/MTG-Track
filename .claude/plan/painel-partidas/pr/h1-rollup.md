@@ -18,6 +18,8 @@ Para ver a versão nova no seu celular antes da virada, abra o app com `?painel=
 | MTG-ui | df71ae4 | Fase 8: seletor de deck, linha de partida e Encerrar partida. |
 | MTG-ui | f70ef97 | Documentação, backlog, roteiro e decisões. |
 | MTG-ui | 09d1021 | Correção pós-review: a folga da grade e a rolagem de Partidas no desktop. |
+| MTG | 7c0f9b3 | H.3.3: `?deck=<uuid>` no histórico e `deckId` em `recent-decks`. |
+| MTG-ui | (fase 12) | H.3.3: o placar do Deck da vez conta pelo deck (atrás da chave). |
 
 ## H.1: prints contra os rascunhos (375x812)
 Os rascunhos estão em `docs/ux/wireframes-painel-partidas-colecao.html`, com uma cópia em `pr/images/rascunho-*.png`. Em todos os casos, o veredito é de um sub-agente de contexto limpo.
@@ -33,8 +35,8 @@ Prints extras: `app-linha-partida.png` (C8.2, "de {dono}" cortado primeiro), `ap
 
 ## H.2: resíduos
 **Respostas de Guilherme (2026-12-09):**
+- R1: o 6aca96a está Live no Render.
 - R2, R3 e R4 ficam como estão, sem mudança de código.
-- **O R1 continua pendente:** falta conferir no Render que o 6aca96a está Live, antes da virada.
 
 - **R1: confirmar o deploy da API no Render.** Confira no painel do Render que o deploy do MTG **6aca96a** está *Live*.
   - De fora só se vê o 401 da rota, que já existia antes.
@@ -45,6 +47,13 @@ Prints extras: `app-linha-partida.png` (C8.2, "de {dono}" cortado primeiro), `ap
 - **R4: raio do botão Encerrar.** O botão de confirmar do Encerrar usa `btn-primary` com raio de 14 px, como os outros botões de diálogo, e não a pílula de raio cheio de "Começar partida". A "pílula escura" do #42 pede o raio cheio?
 
 ## H.3: decisões de negócio levantadas na revisão
+**Respostas de Guilherme (2026-12-09):**
+- **1:** fica como está (volta às 20).
+- **2:** aceita o teto de 50.
+- **3:** o placar passa a contar **pelo deck** (`deck_id`).
+
+A resposta 3 virou a fase `placar-por-deck`. A API ficou em MTG **7c0f9b3** e o front, atrás da chave, no commit abaixo. Essa API ainda precisa aparecer como Live no Render antes da virada. Com a chave ligada e a API anterior, o Painel continua contando pelo comandante, sem erro.
+
 1. **Encerrar em Partidas recarrega só a primeira página.** Quem já tinha aberto 60 partidas volta a ver 20 depois de encerrar uma mesa pela lista, e perde a posição.
    - Opção A (como está): volta às 20 mais recentes, onde a partida encerrada aparece.
    - Opção B: recarregar o mesmo tamanho que já estava aberto.
@@ -52,7 +61,7 @@ Prints extras: `app-linha-partida.png` (C8.2, "de {dono}" cortado primeiro), `ap
 3. **O placar do Deck da vez compara o comandante pela grafia exata.** "Édgar Markov" e "edgar markov" não somam juntos, enquanto as Estatísticas e a API ignoram acento e caixa. Isso já existia antes do pacote. Vira follow-up no backlog?
 
 ## H.4: virada (script)
-1. Confirme o R1 (6aca96a *Live* no Render) e responda o H.2 e o H.3. Se alguma resposta pedir código, ele entra antes da virada.
+1. Confirme no Render que o MTG **7c0f9b3** (placar por deck) está *Live*. O 6aca96a já foi confirmado.
 2. Em `MTG-ui/src/environments/environment.prod.ts`, troque `painelPartidas: false` por `painelPartidas: true` e atualize o comentário: "ligada na virada de AAAA-MM-DD (H.4 do plano painel-partidas)".
 3. Na pasta MTG-ui: `git commit -am "Feat: liga painelPartidas em produção (virada do plano painel-partidas)"` e `git push origin master`.
 4. Espere a Vercel publicar. Em seguida, confira o bundle de produção:

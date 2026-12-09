@@ -102,6 +102,11 @@ export interface RecentDeck {
   commander: string;
   imageCard: string | null;
   colors: string;
+  /**
+   * Deck da partida mais recente com esse comandante; `null` quando ela não
+   * tem vínculo com deck. Ausente na API de antes do placar por deck (H.3.3).
+   */
+  deckId?: string | null;
 }
 
 /* ─── Estatísticas por deck ──────────────────────────────────────

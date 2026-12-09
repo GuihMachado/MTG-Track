@@ -141,6 +141,46 @@
       "decision": "As linhas do diálogo Encerrar partida passavam da largura de 375px, também com a chave desligada. A correção (min-w-0, nome até 65% da linha, comandante truncado) vale fora da chave.",
       "rationale": "É um defeito, não uma mudança de desenho: com a chave desligada, o botão Cancelar e os comandantes ficavam cortados pela borda da tela.",
       "rejected": "Corrigir só atrás da chave, o que manteria o defeito em produção até a virada."
+    },
+    {
+      "id": "h3-encerrar-volta-as-20",
+      "scope": "H.3",
+      "source": "human",
+      "decision": "Encerrar uma mesa pela lista de Partidas recarrega só as 20 mais recentes, onde a partida encerrada aparece.",
+      "rationale": "Resposta de Guilherme ao H.3.1 em 2026-12-09.",
+      "rejected": "Recarregar o mesmo tamanho que estava aberto."
+    },
+    {
+      "id": "h3-sequencia-teto-50",
+      "scope": "H.3",
+      "source": "human",
+      "decision": "A Sequência do Painel conta no máximo 50 vitórias seguidas.",
+      "rationale": "Resposta de Guilherme ao H.3.2 em 2026-12-09: 50 seguidas é raríssimo.",
+      "rejected": "Mostrar \"50+\"; contar sem teto."
+    },
+    {
+      "id": "h3-placar-pelo-deck",
+      "scope": "H.3",
+      "source": "human",
+      "decision": "O placar do Deck da vez conta as partidas do deck (deck_id do assento), não as do nome do comandante. Partidas sem vínculo com deck ficam fora.",
+      "rationale": "Resposta de Guilherme ao H.3.3 em 2026-12-09, depois da explicação de que a partida guarda um retrato com o nome do comandante e que o deck_id só existe desde o \"Deck na mesa\".",
+      "rejected": "Nome normalizado (como as Estatísticas); deixar no backlog."
+    },
+    {
+      "id": "placar-pelo-deck-atras-da-chave",
+      "scope": "fase12",
+      "source": "inferred",
+      "decision": "O placar pelo deck fica atrás da chave painelPartidas. Com a chave desligada, ou com uma API que ainda não devolve deckId, o Painel continua com ?commander= e a comparação exata de hoje. Com a chave ligada e um Deck da vez sem vínculo (deckId null), não aparece linha de placar.",
+      "rationale": "O número que a pessoa vê muda, e o que muda a tela fica atrás da chave. Um Deck da vez sem vínculo não tem partidas que contem pelo deck, e um 0 · 0 enganaria.",
+      "rejected": "Mudar fora da chave; cair para o nome do comandante quando não há vínculo."
+    },
+    {
+      "id": "recent-decks-agrupamento-igual",
+      "scope": "fase12",
+      "source": "inferred",
+      "decision": "recent-decks continua agrupando por nome do comandante e só ganha deckId, que vem da partida mais recente daquele comandante.",
+      "rationale": "A decisão de Guilherme é sobre o placar. Mudar o agrupamento mexeria na lista de decks recentes sem pedido.",
+      "rejected": "Agrupar a lista por deck_id."
     }
   ],
   "phases": [
@@ -543,6 +583,54 @@
       ]
     },
     {
+      "id": "placar-por-deck",
+      "title": "Placar do Deck da vez pelo deck (H.3.3)",
+      "file": "fase12-placar-por-deck.md",
+      "status": "done",
+      "acceptanceCriteria": [
+        {
+          "id": "CP.1",
+          "criterion": "A API filtra o histórico por ?deck=<uuid> e recent-decks devolve deckId",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "npm test no MTG com testes novos: ?deck só traz partidas com o assento de :userId nesse deck; um uuid inválido é ignorado; combinado com limit, offset e result; recent-decks com deckId (null sem vínculo). Commit e push.",
+          "met": true,
+          "evidence": "MTG 7c0f9b3 (pushado): ?deck=<uuid> filtra mp.deck_id do assento de :userId; o que não é uuid é ignorado; recent-decks devolve deckId (null sem vínculo), com o mesmo agrupamento por nome. test/historico-deck.test.ts (5 testes): só as partidas do deck, o mesmo comandante em outro deck e a partida sem vínculo ficam fora (por ?commander as três entram), combina com result/limit/offset, uuid inválido (incluindo \"' OR 1=1 --\") ignorado, uuid desconhecido dá lista vazia, deckId da mais recente e null sem vínculo. npm test 80/80. README atualizado."
+        },
+        {
+          "id": "CP.2",
+          "criterion": "Com a chave ligada, o placar do Deck da vez conta só o deck da vez",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "qa0 com o mesmo comandante em dois decks: o Painel pede ?deck=<id> e o placar soma só as partidas desse deck (diferente do placar pelo comandante).",
+          "met": true,
+          "evidence": "Chave ligada (dev 4300), Edge 375x812, qa0. No banco local: um 2º deck \"Atraxa Precon QA\" com o mesmo comandante e 6 partidas encerradas religadas a ele (MTG/qa-deck2.mts up/down; revertido depois). Com recent-decks apontando o Deck da vez para o deck 1: GET ?deck=c52d… (19,3 kB) → \"6 vitórias · 4 derrotas · 60%\". Para o deck 2: ?deck=b369… (4,8 kB) → \"6 vitórias · 0 derrotas · 100%\". Pelo comandante, \"12 vitórias · 5 derrotas · 71%\": deck 1 (6–4) + deck 2 (6–0) + 1 derrota sem vínculo. Spec match-status.spec.ts com deckRecord (3 testes); ng test 43/497."
+        },
+        {
+          "id": "CP.3",
+          "criterion": "Com a chave ligada, um Deck da vez sem vínculo não mostra placar",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "recent-decks com deckId null (interceptado): sem linha de placar e sem pedido de histórico do deck.",
+          "met": true,
+          "evidence": "Dados reais de qa0: a partida mais recente com Atraxa não tem deck_id, e recent-decks responde deckId null. Com a chave ligada, o Deck da vez \"Atraxa, Praetors' Voice\" fica sem linha de placar e o Painel não faz pedido de ?deck nem de ?commander."
+        },
+        {
+          "id": "CP.4",
+          "criterion": "Com a chave desligada, ou com a API velha, o placar é o de hoje",
+          "kind": "behavioral",
+          "needsHuman": false,
+          "visual": false,
+          "expectedEvidence": "?painel=antiga: pede ?commander= e mostra o mesmo placar de antes; com a chave ligada e recent-decks sem o campo deckId (interceptado): também ?commander=.",
+          "met": true,
+          "evidence": "?painel=antiga: GET ?commander=Atraxa, Praetors' Voice (24,7 kB) e \"12V · 5D · 71%\", como antes, também com o recent-decks trazendo deckId. Chave ligada com recent-decks sem o campo deckId (API velha simulada): ?commander= e \"12 vitórias · 5 derrotas · 71%\"."
+        }
+      ]
+    },
+    {
       "id": "inspecao-humana",
       "title": "Inspeção humana e virada",
       "file": "fase11-inspecao-humana.md",
@@ -565,8 +653,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme a cada item de residuos",
-          "met": false,
-          "evidence": "Respostas de Guilherme em 2026-12-09: R2, R3 e R4 ficam como estão, sem código novo. O R1 (conferir o Render) continua pendente."
+          "met": true,
+          "evidence": "Guilherme, em 2026-12-09: o R1 está confirmado (6aca96a Live no Render), e R2, R3 e R4 ficam como estão."
         },
         {
           "id": "H.3",
@@ -575,8 +663,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "Resposta de Guilherme registrada em decisions",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Guilherme, em 2026-12-09: H.3.1, a lista volta às 20; H.3.2, aceita o teto de 50; H.3.3, o placar conta pelo deck (deck_id), o que virou a fase placar-por-deck. As decisões h3-* estão em decisions."
         },
         {
           "id": "H.4",
@@ -625,8 +713,8 @@
       "item": "Conferir no painel do Render que o deploy do MTG 6aca96a (offset/result/commander no histórico) está Live. De fora só dá para ver o 401 da rota; a versão não aparece sem login.",
       "severidade": "maior",
       "h2": true,
-      "resposta": "Guilherme (2026-12-09): ainda não conferiu o Render. Continua pendente e bloqueia a virada.",
-      "resolvido": false
+      "resposta": "Guilherme (2026-12-09): o 6aca96a está Live no Render.",
+      "resolvido": true
     },
     {
       "id": "R2",

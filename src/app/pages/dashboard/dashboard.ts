@@ -19,7 +19,7 @@ import { MatchService } from '../../services/match-service';
 import { PlaygroupService } from '../../shared/playgroup/playgroup.service';
 import { MatchDto, RecentDeck, UserStats } from '../../models/match.models';
 import { colorsToManaSymbols, commanderArtUrl, manaRgbVar } from '../../shared/match-utils';
-import { commanderRecord, winStreak } from '../../shared/match-status';
+import { commanderRecord, deckRecord, winStreak } from '../../shared/match-status';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { FinishQueue } from '../match/finish-queue';
@@ -177,8 +177,14 @@ export class Dashboard implements OnInit {
    * sai antes do corte. O Painel não baixa mais o histórico inteiro (#29).
    */
   private recentMatches = signal<MatchDto[]>([]);
-  /** Todas as partidas do deck da vez (`?commander=`): o placar dele. `null` sem resposta. */
+  /** Todas as partidas do deck da vez (`?deck=` ou `?commander=`): o placar dele. `null` sem resposta. */
   private heroMatches = signal<MatchDto[] | null>(null);
+  /**
+   * Com a chave, o placar do Deck da vez conta pelo deck (H.3.3): o uuid dele,
+   * `null` quando a partida mais recente não tem vínculo com deck (sem placar).
+   * `undefined`: pelo comandante, como antes (chave desligada ou API velha).
+   */
+  private heroDeckId = signal<string | null | undefined>(undefined);
   /** Vitórias seguidas; `null` até se saber. */
   protected streak = signal<number | null>(null);
   protected loadingStats = signal(true);
@@ -218,8 +224,10 @@ export class Dashboard implements OnInit {
   protected heroRecord = computed(() => {
     const commander = this.hero()?.commander;
     const matches = this.heroMatches();
-    if (!commander || !matches) return null;
+    const deckId = this.heroDeckId();
+    if (!commander || !matches || deckId === null) return null;
 
+    if (deckId !== undefined) return deckRecord(matches, this.currentUserId(), deckId);
     return commanderRecord(matches, this.currentUserId(), commander);
   });
 
@@ -296,7 +304,7 @@ export class Dashboard implements OnInit {
         this.artFailed.set(false);
         this.decks.set(decks);
         this.loadingDecks.set(false);
-        this.loadHeroRecord(userId, decks[0]?.commander);
+        this.loadHeroRecord(userId, decks[0]);
       },
       error: () => {
         this.loadingDecks.set(false);
@@ -330,13 +338,18 @@ export class Dashboard implements OnInit {
     });
   }
 
-  private loadHeroRecord(userId: number, commander: string | undefined): void {
-    if (!commander) {
+  private loadHeroRecord(userId: number, deck: RecentDeck | undefined): void {
+    // Com a chave, pelo deck (H.3.3); sem o campo na resposta (API velha) ou
+    // sem a chave, pelo comandante.
+    const deckId = this.painel.ligada() ? deck?.deckId : undefined;
+    this.heroDeckId.set(deckId);
+    if (!deck?.commander || deckId === null) {
       this.heroMatches.set([]);
       this.loadingHero.set(false);
       return;
     }
-    this.matchService.getMatchesByUser(userId, { commander }).subscribe({
+    const query = deckId !== undefined ? { deck: deckId } : { commander: deck.commander };
+    this.matchService.getMatchesByUser(userId, query).subscribe({
       next: (matches) => {
         this.heroMatches.set(matches);
         this.loadingHero.set(false);

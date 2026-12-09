@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MatchDto } from '../models/match.models';
-import { commanderRecord, isClosedWithoutWinner, isOpen, winStreak } from './match-status';
+import { commanderRecord, deckRecord, isClosedWithoutWinner, isOpen, winStreak } from './match-status';
 
 const ME = { id: 1, name: 'Ana' };
 const BRUNO = { id: 2, name: 'Bruno' };
@@ -54,5 +54,35 @@ describe('placar do painel com uma partida fechada sem vencedor', () => {
   it('nem aparece como "em andamento" no filtro de abertas', () => {
     expect(history.filter(isOpen)).toHaveLength(0);
     expect([...history, match(null, null)].filter(isOpen)).toHaveLength(1);
+  });
+});
+
+describe('placar pelo deck (H.3.3)', () => {
+  function withDeck(winner: typeof ME | null, deckId: string | null): MatchDto {
+    const m = match(winner, CLOSED, 'Edgar Markov');
+    m.playersConnection[0].deck = deckId ? { id: deckId, name: 'Edgar', owner: ME } : null;
+    return m;
+  }
+  const history = [
+    withDeck(ME, 'deck-a'),
+    withDeck(BRUNO, 'deck-a'),
+    withDeck(ME, 'deck-b'),
+    withDeck(ME, null),
+    { ...withDeck(null, 'deck-a'), closedAt: null },
+  ];
+
+  it('conta só as partidas com o deck no assento, com vencedor', () => {
+    expect(deckRecord(history, ME.id, 'deck-a')).toEqual({ wins: 1, losses: 1, rate: 50 });
+    expect(deckRecord(history, ME.id, 'deck-b')).toEqual({ wins: 1, losses: 0, rate: 100 });
+  });
+
+  it('o mesmo comandante pelo nome soma tudo, inclusive sem vínculo', () => {
+    expect(commanderRecord(history, ME.id, 'Edgar Markov')).toEqual({ wins: 3, losses: 1, rate: 75 });
+  });
+
+  it('o deck de outro assento não conta', () => {
+    const m = withDeck(BRUNO, null);
+    m.playersConnection[1].deck = { id: 'deck-a', name: 'Edgar', owner: BRUNO };
+    expect(deckRecord([m], ME.id, 'deck-a')).toEqual({ wins: 0, losses: 0, rate: 0 });
   });
 });

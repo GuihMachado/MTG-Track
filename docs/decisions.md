@@ -480,3 +480,29 @@
 - Rejected: pôr tudo atrás da chave, o que manteria os defeitos em produção até a virada.
 - Rests on: src/app/shared/painel-partidas.flag.ts; docs/ux/painel-partidas-colecao.md
 - Status: active
+
+## 2026-12-09 · O placar do Deck da vez conta pelo deck, não pelo nome do comandante
+- Decided by: Guilherme (H.3 do plano painel-partidas)
+- Why:
+  - Cada deck tem o seu placar, mesmo quando dois decks têm o mesmo comandante.
+  - A partida guarda um retrato com o nome do comandante e, desde o "Deck na mesa", o `deck_id` do assento. O placar usa o `deck_id`.
+  - Partidas sem vínculo ficam fora: as anteriores a 2026-09 e as de decks apagados. Se o Deck da vez não tem vínculo, ele aparece sem placar.
+  - O Painel pode não bater com as Estatísticas, que somam por comandante.
+  - Mudança atrás da chave `painelPartidas`. A API ganhou `?deck=<uuid>` no histórico e `deckId` em `recent-decks`.
+- Rejected:
+  - Comparar pelo nome normalizado, como as Estatísticas.
+  - Deixar no backlog.
+- Rests on: MTG/test/historico-deck.test.ts; src/app/shared/match-status.ts (deckRecord); src/app/pages/dashboard/dashboard.ts
+- Status: active
+
+## 2026-12-09 · Encerrar em Partidas volta às 20 mais recentes, e a Sequência tem teto de 50
+- Decided by: Guilherme (H.3 do plano painel-partidas)
+- Why:
+  - A partida recém-encerrada aparece no topo da lista.
+  - Mais de 50 vitórias seguidas é raríssimo num grupo de Commander, e a API entrega no máximo 50 por pedido.
+- Rejected:
+  - Recarregar o mesmo tamanho de lista que estava aberto.
+  - Mostrar "50+".
+  - Contar a Sequência sem teto.
+- Rests on: src/app/pages/matches/matches.ts; src/app/pages/dashboard/dashboard.ts (resolveStreak)
+- Status: active

@@ -27,12 +27,32 @@ export function commanderRecord(
   userId: number,
   commander: string,
 ): { wins: number; losses: number; rate: number } {
+  return seatRecord(matches, userId, seat => seat.commander === commander);
+}
+
+/**
+ * Placar de um deck do jogador (`deck.id` do assento dele): o Deck da vez
+ * com a chave painelPartidas (H.3.3). Partida sem vínculo com deck não conta.
+ */
+export function deckRecord(
+  matches: readonly MatchDto[],
+  userId: number,
+  deckId: string,
+): { wins: number; losses: number; rate: number } {
+  return seatRecord(matches, userId, seat => seat.deck?.id === deckId);
+}
+
+function seatRecord(
+  matches: readonly MatchDto[],
+  userId: number,
+  counts: (seat: MatchDto['playersConnection'][number]) => boolean,
+): { wins: number; losses: number; rate: number } {
   let wins = 0;
   let losses = 0;
   for (const match of matches) {
     if (!match.winner) continue;
     const mine = match.playersConnection.find(p => p.user.id === userId);
-    if (mine?.commander !== commander) continue;
+    if (!mine || !counts(mine)) continue;
     if (match.winner.id === userId) wins++;
     else losses++;
   }

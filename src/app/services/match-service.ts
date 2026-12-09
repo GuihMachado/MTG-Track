@@ -20,6 +20,8 @@ export interface MatchHistoryQuery {
     offset?: number;
     result?: 'wins' | 'losses' | 'fun' | 'open';
     commander?: string;
+    /** Uuid do deck no assento da pessoa (placar do Deck da vez). */
+    deck?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -56,6 +58,7 @@ export class MatchService {
         if (opts.offset !== undefined) params = params.set('offset', opts.offset);
         if (opts.result) params = params.set('result', opts.result);
         if (opts.commander) params = params.set('commander', opts.commander);
+        if (opts.deck) params = params.set('deck', opts.deck);
         return this.http.get<MatchDto[]>(`${this.API_URL}/user/${userId}`, { params });
     }
 
