@@ -12,7 +12,6 @@ import { colorsToManaSymbols, manaRgbVar } from '../match-utils';
 import { MatchService } from '../../services/match-service';
 import { NotificationService } from '../notification/notification.service';
 import { rememberOpenTable } from '../resume-match';
-import { PainelPartidasFlag } from '../painel-partidas.flag';
 
 @Component({
   selector: 'app-match-card',
@@ -50,8 +49,6 @@ export class MatchCardComponent {
   private router = inject(Router);
   private matchService = inject(MatchService);
   private notify = inject(NotificationService);
-  /** Chave painelPartidas: linha com o "de {dono}" por último e o diálogo novo. */
-  protected novo = inject(PainelPartidasFlag).ligada;
 
   protected readonly noWinnerMark = NO_WINNER_MARK;
   protected finishing = signal(false);

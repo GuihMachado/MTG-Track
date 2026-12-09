@@ -673,8 +673,8 @@
           "needsHuman": true,
           "visual": false,
           "expectedEvidence": "environment.prod.ts com painelPartidas: true, commit e push; bundle da Vercel com a chave ligada; Guilherme abre Partidas no celular e toca em Mostrar mais",
-          "met": false,
-          "evidence": "PR #13 (877719f, painelPartidas: true) mesclado na master em afe150c, em 2026-12-09, depois de Guilherme confirmar que o 6aca96a e o 7c0f9b3 estavam Live no Render. No bundle publicado na Vercel (chunk-NG2SNLIB.js), o objeto do environment tem \"montarMesa:!0,painelPartidas:!0\" (antes, !1). Falta Guilherme tocar em \"Mostrar mais\" no celular."
+          "met": true,
+          "evidence": "PR #13 (877719f, painelPartidas: true) mesclado na master em afe150c, em 2026-12-09, depois de Guilherme confirmar que o 6aca96a e o 7c0f9b3 estavam Live no Render. No bundle publicado na Vercel (chunk-NG2SNLIB.js), o objeto do environment tem \"montarMesa:!0,painelPartidas:!0\" (antes, !1). Guilherme abriu Partidas no celular e tocou em \"Mostrar mais\" em 2026-12-09: \"funcionou perfeitamente no celular\"."
         },
         {
           "id": "H.5",

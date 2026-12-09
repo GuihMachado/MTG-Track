@@ -14,9 +14,9 @@
         <span class="animate-pip size-1.5 rounded-full bg-warning"></span>
         Em andamento · {{ elapsedMinutes }} min
       </p>
-    } @else if (novo()) {
-      <!-- Chave painelPartidas (#33): comandante e duração sempre à vista; o
-           "de {dono}" vai por último e é o primeiro a ser cortado. -->
+    } @else {
+      <!-- Comandante e duração sempre à vista; o "de {dono}" vai por último e
+           é o primeiro a ser cortado (#33). -->
       <p class="meta-line mt-[3px] flex items-center gap-1.5 text-xs text-foreground-muted">
         @if (manaColors) {
           <span class="flex flex-none gap-1" [innerHTML]="manaColors | manaSymbol"></span>
@@ -27,19 +27,6 @@
         }
         @if (lentBy) {
           <span class="lent lent-last">de {{ lentBy }}</span>
-        }
-      </p>
-    } @else {
-      <p class="mt-[3px] flex items-center gap-1.5 truncate text-xs text-foreground-muted">
-        @if (manaColors) {
-          <span class="flex gap-1" [innerHTML]="manaColors | manaSymbol"></span>
-        }
-        <span class="truncate">{{ commanderName }}</span>
-        @if (lentBy) {
-          <span class="lent">de {{ lentBy }}</span>
-        }
-        @if (match.matchTime > 0) {
-          <span class="shrink-0 font-data">· {{ match.matchTime }} min</span>
         }
       </p>
     }
@@ -86,8 +73,8 @@
     </hlm-radio-group>
 
     <hlm-dialog-footer class="gap-2">
-      <!-- Chave painelPartidas (#42): confirmar é a pílula escura, Cancelar discreto. -->
-      <button hlmBtn [variant]="novo() ? 'ghost' : 'outline'" type="button"
+      <!-- Confirmar é a pílula escura, Cancelar discreto (#42). -->
+      <button hlmBtn variant="ghost" type="button"
               [disabled]="finishing()"
               (click)="ctx.close()">
         Cancelar
@@ -95,11 +82,7 @@
       <button hlmBtn type="button"
               [disabled]="finishing() || selectedWinnerId() === null"
               (click)="confirmFinish(endDialog)">
-        @if (novo()) {
-          {{ finishing() ? 'Encerrando…' : 'Encerrar partida' }}
-        } @else {
-          {{ finishing() ? 'Encerrando...' : 'Encerrar Partida' }}
-        }
+        {{ finishing() ? 'Encerrando…' : 'Encerrar partida' }}
       </button>
     </hlm-dialog-footer>
   </hlm-dialog-content>

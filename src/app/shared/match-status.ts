@@ -32,7 +32,7 @@ export function commanderRecord(
 
 /**
  * Placar de um deck do jogador (`deck.id` do assento dele): o Deck da vez
- * com a chave painelPartidas (H.3.3). Partida sem vínculo com deck não conta.
+ * (H.3.3). Partida sem vínculo com deck não conta.
  */
 export function deckRecord(
   matches: readonly MatchDto[],

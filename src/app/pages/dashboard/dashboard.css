@@ -247,7 +247,7 @@
   outline-offset: 3px;
 }
 
-/* Métrica sem partida encerrada (chave painelPartidas): a frase fica no
+/* Métrica sem partida encerrada: a frase fica no
    lugar, embaixo do "—", e o cartão não muda de forma depois (#36). */
 .metric-hint {
   margin-top: 8px;

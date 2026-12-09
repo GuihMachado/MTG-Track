@@ -1,4 +1,3 @@
-import { isOpen } from '../../shared/match-status';
 import { Component, Injector, OnInit, afterNextRender, computed, effect, inject, signal, untracked, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -14,8 +13,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { MatchHistoryQuery, MatchService } from '../../services/match-service';
 import { MatchDto, UserStats } from '../../models/match.models';
 import { MatchCardComponent } from '../../shared/match-card/match-card.component';
-import { deckKey } from '../../shared/deck-stats';
-import { PainelPartidasFlag } from '../../shared/painel-partidas.flag';
 
 type MatchFilter = 'all' | 'wins' | 'losses' | 'fun' | 'open';
 
@@ -46,13 +43,6 @@ export class Matches implements OnInit {
   private matchService = inject(MatchService);
   private notify = inject(NotificationService);
   private injector = inject(Injector);
-  /**
-   * Chave do pacote Painel, Partidas e Coleção: ligada, a lista vem em páginas
-   * de 20 com os filtros aplicados pela API; desligada, o histórico inteiro
-   * filtrado aqui, como antes.
-   */
-  protected paged = inject(PainelPartidasFlag).ligada;
-
   protected readonly filters: { id: MatchFilter; label: string }[] = [
     { id: 'all', label: 'Todas' },
     { id: 'wins', label: 'Vitórias' },
@@ -61,7 +51,10 @@ export class Matches implements OnInit {
     { id: 'open', label: 'Em andamento' },
   ];
 
-  /** Com a chave, só as páginas já abertas (do filtro atual); sem ela, o histórico inteiro. */
+  /**
+   * As páginas já abertas do filtro atual: a lista vem em páginas de 20, com
+   * os filtros aplicados pela API.
+   */
   protected matches = signal<MatchDto[]>([]);
   /** Há partida depois da última mostrada (veio a 21ª). */
   protected hasMore = signal(false);
@@ -91,57 +84,26 @@ export class Matches implements OnInit {
   /** Recorte por deck, vindo de Estatísticas ("Ver as 18 partidas"). */
   protected commanderFilter = signal<string | null>(null);
 
-  /** Só as partidas em que eu levei aquele comandante. */
-  private byCommander = computed(() => {
-    const key = this.commanderFilter();
-    if (!key) return this.matches();
-
-    return this.matches().filter(m =>
-      m.playersConnection.some(
-        p => p.user.id === this.currentUserId() && deckKey(p.commander) === key,
-      ),
-    );
-  });
-
   /** Grafia exibível do deck filtrado — sai da partida mais recente dele. */
   protected commanderLabel = computed(() => {
     const key = this.commanderFilter();
     if (!key) return null;
 
-    for (const m of this.byCommander()) {
+    // A API já devolveu só as partidas daquele comandante.
+    for (const m of this.matches()) {
       const mine = m.playersConnection.find(p => p.user.id === this.currentUserId());
       if (mine) return mine.commander.trim();
     }
     return key;
   });
 
-  protected filtered = computed(() => {
-    // Com a chave, a API já devolveu só o que casa com o filtro.
-    if (this.paged()) return this.matches();
-    const userId = this.currentUserId();
-    const matches = this.byCommander();
-
-    switch (this.filter()) {
-      case 'wins':
-        return matches.filter(m => m.winner?.id === userId);
-      case 'losses':
-        return matches.filter(m => m.winner !== null && m.winner.id !== userId);
-      case 'fun':
-        return matches.filter(m => m.isFun);
-      case 'open':
-        return matches.filter(isOpen);
-      default:
-        return matches;
-    }
-  });
-
   /** Lista vazia de verdade (não só neste filtro): o convite para a primeira partida. */
   protected noHistory = computed(() =>
-    this.matches().length === 0 && (!this.paged() || (this.filter() === 'all' && !this.commanderFilter())),
+    this.matches().length === 0 && this.filter() === 'all' && !this.commanderFilter(),
   );
 
   /** "Essas são todas as partidas." só depois de a lista ter crescido. */
-  protected listEnded = computed(() => this.paged() && !this.hasMore() && this.matches().length > PAGE_SIZE);
+  protected listEnded = computed(() => !this.hasMore() && this.matches().length > PAGE_SIZE);
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -150,7 +112,7 @@ export class Matches implements OnInit {
     // continua rolando, então não há posição a devolver.
     const celular = () => window.matchMedia('(max-width: 1023px)').matches;
     this.router.events.pipe(filter(e => e instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
-      if (this.paged() && !this.childActive() && celular()) this.listScroll = window.scrollY;
+      if (!this.childActive() && celular()) this.listScroll = window.scrollY;
     });
     effect(() => {
       if (this.childActive()) return;
@@ -168,21 +130,20 @@ export class Matches implements OnInit {
     this.currentUserId.set(Number(localStorage.getItem('user-id')) || 0);
     this.route.queryParamMap.subscribe(params => {
       const commander = params.get('commander');
-      if (this.paged() && this.loadedOnce && commander === this.commanderFilter()) return;
+      if (this.loadedOnce && commander === this.commanderFilter()) return;
       this.commanderFilter.set(commander);
-      if (this.paged()) this.loadFirstPage(true);
+      this.loadFirstPage(true);
     });
-    if (!this.paged()) this.loadMatches();
     this.loadStats();
   }
 
   private loadedOnce = false;
 
-  /** Chip de filtro: com a chave, pede a primeira página do recorte novo à API. */
+  /** Chip de filtro: pede a primeira página do recorte novo à API. */
   protected setFilter(id: MatchFilter): void {
     if (this.filter() === id) return;
     this.filter.set(id);
-    if (this.paged()) this.loadFirstPage(true);
+    this.loadFirstPage(true);
   }
 
   protected showMore(): void {
@@ -250,21 +211,7 @@ export class Matches implements OnInit {
 
   /** Encerrar uma partida muda a lista e o placar. */
   protected onFinished(): void {
-    if (this.paged()) this.loadFirstPage(false);
-    else this.loadMatches();
+    this.loadFirstPage(false);
     this.loadStats();
-  }
-
-  protected loadMatches(): void {
-    this.matchService.getMatchesByUser(this.currentUserId()).subscribe({
-      next: (matches) => {
-        this.matches.set(matches);
-        this.loading.set(false);
-      },
-      error: (error) => {
-        this.notify.apiError(error, { fallback: 'Não foi possível carregar as partidas.' });
-        this.loading.set(false);
-      }
-    });
   }
 }

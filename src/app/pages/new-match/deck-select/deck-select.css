@@ -238,7 +238,7 @@
   color: var(--accent);
 }
 
-/* Chave painelPartidas (#33): o nome do deck ocupa a primeira linha inteira e
+/* #33: o nome do deck ocupa a primeira linha inteira e
    pode quebrar em duas; mana e comandante (ou "de {dono}") vão embaixo. */
 .name.name-full {
   display: -webkit-box;

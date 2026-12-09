@@ -121,11 +121,11 @@ Cada fase é cobrada contra esta lista. São os padrões que uma empresa usaria 
 
 **Validação da fase:**
 - `/evaluate` de novo nas mesmas telas (o backlog crítico e maior tem que zerar);
-- segunda rodada de teste com usuário (`/investigate`);
+- ~~segunda rodada de teste com usuário (`/investigate`)~~: pulada por decisão de Guilherme (2026-12-09);
 - comparação com a linha de base (`/measure`);
 - `/qa-guiado` antes de cada virada.
 
-**Pronto quando:** a régua de qualidade inteira passa e as tarefas-chave saem sem ajuda.
+**Pronto quando:** a régua de qualidade inteira passa, menos a linha de tarefas com usuário, que fica sem medida nesta fase.
 
 ---
 
@@ -284,5 +284,6 @@ Fase 0, passo 1: `/intent` em modo context, a partir do PRODUCT.md. Leva uma ses
     - o seletor de deck, a linha de partida e o Encerrar.
   - Ficaram fora da chave e já estão em produção: a API, a carga do Painel, a grade, o plural, as iniciais e o diálogo de encerrar, que cabe na tela.
   - Docs e backlog foram atualizados.
-  - Falta a inspeção de Guilherme e a virada (H.1–H.6).
-- **Próxima:** validação da Fase 4 (`/evaluate`, segunda rodada com usuários, `/measure`).
+  - No H.3, Guilherme pediu que o placar do Deck da vez conte pelo deck (`deck_id`). Isso entrou antes da virada, com a API em MTG 7c0f9b3.
+  - **Em produção desde 2026-12-09**, com a virada no PR #13 (afe150c), conferida no celular. A chave e o caminho antigo saíram do código no mesmo dia, e o plano foi removido. **A Fase 4 está fechada.**
+- **Próxima:** validação da Fase 4 (`/evaluate` e `/measure`; a segunda rodada com usuários foi pulada).

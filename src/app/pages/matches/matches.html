@@ -53,7 +53,7 @@
         <hlm-skeleton class="h-[62px] w-full rounded-md" />
       }
     </div>
-  } @else if (filtered().length === 0) {
+  } @else if (matches().length === 0) {
     <hlm-empty class="plate mt-4 rounded-lg py-10">
       <hlm-empty-header>
         <h3 hlmEmptyTitle class="title-section">
@@ -71,13 +71,13 @@
     </hlm-empty>
   } @else {
     <div class="mt-4 flex flex-col gap-2">
-      @for (match of filtered(); track match.id) {
+      @for (match of matches(); track match.id) {
         <app-match-card class="rise-stagger" [match]="match" [currentUserId]="currentUserId()"
                         [showFinish]="true" [selected]="match.id === selectedId()"
                         (finished)="onFinished()" />
       }
     </div>
-    <!-- Chave painelPartidas: a lista cresce de 20 em 20 pelo botão (#29). -->
+    <!-- A lista cresce de 20 em 20 pelo botão (#29). -->
     @if (hasMore()) {
       <button hlmBtn variant="secondary" type="button" class="mt-3 w-full"
               [disabled]="loadingMore()" (click)="showMore()">

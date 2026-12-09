@@ -515,3 +515,10 @@
 - Rejected: —
 - Rests on: docs/ux/painel-partidas-colecao.md; .claude/plan/painel-partidas/pr/h1-rollup.md
 - Status: active
+
+## 2026-12-09 · A validação da Fase 4 pula a segunda rodada de teste com usuários
+- Decided by: Guilherme
+- Why: decisão de Guilherme. A validação fica com o `/evaluate` nas mesmas telas e o `/measure` contra a linha de base.
+- Rejected: repetir as tarefas-chave com usuários antes do redesign.
+- Rests on: .claude/plan/ux-e-redesign/00-roteiro.md (Fase 4)
+- Status: active

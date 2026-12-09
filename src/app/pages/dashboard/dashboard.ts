@@ -24,7 +24,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { FinishQueue } from '../match/finish-queue';
 import { MontarMesaFlag } from '../new-match/montar-mesa.flag';
-import { PainelPartidasFlag } from '../../shared/painel-partidas.flag';
 import { rememberOpenTable } from '../../shared/resume-match';
 import { scoreLine } from '../../shared/plural';
 import {
@@ -78,8 +77,6 @@ export class Dashboard implements OnInit {
   private destroyRef = inject(DestroyRef);
   /** Chave da Onda 4: cartão da mesa aberta no topo. */
   protected montar = inject(MontarMesaFlag);
-  /** Chave do pacote Painel, Partidas e Coleção (`?painel=`). */
-  protected painel = inject(PainelPartidasFlag);
   private router = inject(Router);
 
   /** A mesa aberta guardada neste celular: o cartão aparece sem esperar o servidor. */
@@ -148,12 +145,12 @@ export class Dashboard implements OnInit {
   protected readonly scoreLine = scoreLine;
 
   /**
-   * Chave ligada e nenhuma partida encerrada no placar: as métricas mostram
+   * Nenhuma partida encerrada no placar: as métricas mostram
    * "—" e "Termine uma partida para ver" no lugar de 0% e 0 (#36).
    */
   protected noClosedMatch = computed(() => {
     const stats = this.stats();
-    return this.painel.ligada() && !this.loadingStats() && !!stats && stats.wins + stats.losses === 0;
+    return !this.loadingStats() && !!stats && stats.wins + stats.losses === 0;
   });
 
   /**
@@ -180,9 +177,9 @@ export class Dashboard implements OnInit {
   /** Todas as partidas do deck da vez (`?deck=` ou `?commander=`): o placar dele. `null` sem resposta. */
   private heroMatches = signal<MatchDto[] | null>(null);
   /**
-   * Com a chave, o placar do Deck da vez conta pelo deck (H.3.3): o uuid dele,
+   * O placar do Deck da vez conta pelo deck (H.3.3): o uuid dele,
    * `null` quando a partida mais recente não tem vínculo com deck (sem placar).
-   * `undefined`: pelo comandante, como antes (chave desligada ou API velha).
+   * `undefined`: pelo comandante (API de antes do placar por deck).
    */
   private heroDeckId = signal<string | null | undefined>(undefined);
   /** Número do pedido mais novo do placar do deck: resposta atrasada é ignorada. */
@@ -341,9 +338,8 @@ export class Dashboard implements OnInit {
   }
 
   private loadHeroRecord(userId: number, deck: RecentDeck | undefined): void {
-    // Com a chave, pelo deck (H.3.3); sem o campo na resposta (API velha) ou
-    // sem a chave, pelo comandante.
-    const deckId = this.painel.ligada() ? deck?.deckId : undefined;
+    // Pelo deck (H.3.3); sem o campo na resposta (API velha), pelo comandante.
+    const deckId = deck?.deckId;
     // Releitura (troca de playgroup, encerramento na fila): a lista do deck
     // anterior sai na hora, e só a resposta do pedido mais novo vale.
     const request = ++this.heroRequest;

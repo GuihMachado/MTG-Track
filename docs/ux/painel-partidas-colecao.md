@@ -2,12 +2,7 @@
 
 Este é o último pacote da Fase 4. Ele reúne o que sobrou do [backlog](backlog.md) nas telas de lista. Os fluxos continuam os mesmos, e este documento descreve só o que muda neles. Os rascunhos estão em [wireframes-painel-partidas-colecao.html](wireframes-painel-partidas-colecao.html).
 
-**Construído em 2026-12-09.** O que se vê está atrás da chave `painelPartidas`, que fica ligada em desenvolvimento e desligada em produção até a virada. Fora da chave, já em produção:
-- a API com página e filtros;
-- o Painel pedindo só o que mostra;
-- a grade da Coleção por lotes;
-- o plural e as iniciais;
-- o diálogo de encerrar, que cabe em 375 px.
+**Em produção desde 2026-12-09**, com a virada no PR #13 (afe150c), conferida no celular. A chave `painelPartidas` e o caminho antigo saíram do código no mesmo dia. O plano foi removido e pode ser recuperado por `git log --diff-filter=D -- .claude/plan/painel-partidas`.
 
 ## Decisões de Guilherme (2026-12-09)
 - **Partidas cresce por um botão "Mostrar mais" (#29).** A lista abre com as 20 partidas mais recentes, e cada toque traz mais 20. Os filtros passam a ser aplicados pela API, para valerem no histórico inteiro.

@@ -174,31 +174,28 @@ Está em produção desde 2026-12-09 (virada f73b0cc, conferida no celular). O d
 - **#29, parcial (H.2, 2026-12-09):** com a chave, o painel espera a lista de partidas antes de desenhar, e o cartão "Mesa aberta" não empurra mais nada. O CLS foi de 0,23 para 0. A carga das listas, que ainda vêm inteiras, fica no pacote Painel, Partidas e Coleção.
 
 ## Pacote Painel, Partidas e Coleção (2026-12-09)
-Construído em 2026-12-09. O desenho está em [painel-partidas-colecao.md](painel-partidas-colecao.md) e o plano em `.claude/plan/painel-partidas/`.
+Em produção desde 2026-12-09 (virada no PR #13, afe150c, conferida no celular). O desenho está em [painel-partidas-colecao.md](painel-partidas-colecao.md). A chave `painelPartidas` e o caminho antigo saíram do código no mesmo dia. O plano foi removido e pode ser recuperado por `git log --diff-filter=D -- .claude/plan/painel-partidas`.
 
-O que se vê fica atrás da chave `painelPartidas`, que só liga em produção na virada.
-
-A API e o que não muda a tela já estão em produção:
-- a página e os filtros do histórico;
-- o Painel enxuto;
-- a grade por lotes;
-- o plural;
-- as iniciais;
-- o diálogo que cabe na tela.
-
-**Resolvidos (com a chave, até a virada):**
+**Resolvidos:**
 - **#29:**
   - O Painel baixa cerca de 22 kB em vez dos 53 kB do histórico inteiro.
   - Partidas abre com 20 partidas e cresce por "Mostrar mais", com os filtros de resultado e de comandante aplicados pela API.
   - A grade da Coleção desenha 60 cartas por vez. No build de produção, abrir a Coleção com cache caiu de 205–339 ms para 90–144 ms.
 - **#33:** o seletor de deck põe o nome sozinho na primeira linha. Na linha de partida, o comandante e a duração ficam à vista, e o "de {dono}" é o primeiro a ser cortado.
 - **#36:** sem partida encerrada, o Painel mostra "—" e "Termine uma partida para ver". O rótulo passou a "Aproveitamento", e o placar sai por extenso.
-- **#40:** as iniciais com emoji usam o caractere inteiro, e o Ranking e outras telas usam o plural certo. As duas correções ficam fora da chave.
+- **#40:** as iniciais com emoji usam o caractere inteiro, e o Ranking e outras telas usam o plural certo.
 
 **Parcial:**
 - **#42:** o diálogo de encerrar em Partidas tem "Encerrar partida" como botão principal, Cancelar discreto e "Encerrando…" durante o envio. Continua pendente o "Email" que algumas mensagens da API ainda escrevem.
 
-Os resíduos estão no `plan.json` do plano (R1–R4) e vão para o H.2.
+**Decididos por Guilherme no H.2 e no H.3 (2026-12-09):**
+- Ficam como estão:
+  - a frase de hoje na lista vazia do Painel;
+  - o corte "de {dono}" no seletor;
+  - o raio de 14 px no Encerrar.
+- Encerrar pela lista volta às 20 mais recentes.
+- A Sequência tem teto de 50.
+- O placar do Deck da vez conta pelo deck (`deck_id`), não pelo nome do comandante.
 
 ## O que proteger
 - O login entra sozinho no sexto dígito, aceita colar e oferece o código do e-mail.
