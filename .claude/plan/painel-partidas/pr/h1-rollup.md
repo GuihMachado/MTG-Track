@@ -33,6 +33,38 @@ Os rascunhos estão em `docs/ux/wireframes-painel-partidas-colecao.html`, com um
 
 Prints extras: `app-linha-partida.png` (C8.2, "de {dono}" cortado primeiro), `app-ranking-1-jogo.png` e `app-inicial-emoji-perfil.png` (C7).
 
+### Prints, lado a lado com o rascunho
+O rascunho é só estrutura, em cinza e sem estilo. O que se compara é a ordem, o corte e o texto.
+
+#### C4.1: Partidas com Mostrar mais
+| Rascunho | Topo | Mostrar mais | Carregando… | Fim da lista |
+|---|---|---|---|---|
+| <img src="images/rascunho-partidas.png" width="260" alt="rascunho-partidas.png"> | <img src="images/app-partidas-topo.png" width="220" alt="app-partidas-topo.png"> | <img src="images/app-partidas-mais.png" width="220" alt="app-partidas-mais.png"> | <img src="images/app-partidas-carregando.png" width="220" alt="app-partidas-carregando.png"> | <img src="images/app-partidas-fim.png" width="220" alt="app-partidas-fim.png"> |
+
+#### C6.1: Painel sem partida encerrada
+| Rascunho | Sem partida | Só mesa aberta |
+|---|---|---|
+| <img src="images/rascunho-painel-vazio.png" width="260" alt="rascunho-painel-vazio.png"> | <img src="images/app-painel-vazio.png" width="220" alt="app-painel-vazio.png"> | <img src="images/app-painel-so-aberta.png" width="220" alt="app-painel-so-aberta.png"> |
+
+Desktop (1280x800):
+
+<img src="images/app-painel-vazio-desktop.png" width="640" alt="app-painel-vazio-desktop.png">
+
+#### C8.1: seletor de deck na Nova partida
+| Rascunho | Seletor aberto |
+|---|---|
+| <img src="images/rascunho-deck.png" width="260" alt="rascunho-deck.png"> | <img src="images/app-seletor-deck.png" width="220" alt="app-seletor-deck.png"> |
+
+#### C8.3: Encerrar partida em Partidas
+| Rascunho | Diálogo |
+|---|---|
+| <img src="images/rascunho-encerrar.png" width="260" alt="rascunho-encerrar.png"> | <img src="images/app-encerrar-partidas.png" width="220" alt="app-encerrar-partidas.png"> |
+
+#### Extras
+| C8.2: linha de partida | C7: Ranking "1 jogo" | C7: inicial com emoji |
+|---|---|---|
+| <img src="images/app-linha-partida.png" width="220" alt="app-linha-partida.png"> | <img src="images/app-ranking-1-jogo.png" width="220" alt="app-ranking-1-jogo.png"> | <img src="images/app-inicial-emoji-perfil.png" width="220" alt="app-inicial-emoji-perfil.png"> |
+
 ## H.2: resíduos
 **Respostas de Guilherme (2026-12-09):**
 - R1: o 6aca96a está Live no Render.
