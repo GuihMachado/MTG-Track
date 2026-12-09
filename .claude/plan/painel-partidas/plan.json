@@ -306,7 +306,7 @@
       "id": "fase5",
       "title": "Grade da Coleção por lotes (fora da chave)",
       "file": "fase05-colecao.md",
-      "status": "pending",
+      "status": "done",
       "acceptanceCriteria": [
         {
           "id": "C5.1",
@@ -315,8 +315,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Coleção QA com 300+ entradas em modo grade: 60 itens no DOM ao abrir; rolar até o fim → 120, depois 180…; tempo de desenho inicial antes e depois (Performance)",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Coleção QA de qa0 com 320 entradas (SQL local: 320 linhas em collection_entries copiando as 4 cartas do usuário 31, nomes 'X QA 001…320'), modo grade, Edge 375x812: 60 app-entry-tile ao abrir; rolando a grade até o fim → 60 → 120 → 180 → 240 → 300 → 320 (sentinela com IntersectionObserver, folga de 600px). Abrir a grade pelo router, build de produção × build de produção (3 aberturas, 2 rodadas, valores quentes): antes 205–339 ms até o 2º quadro, layout 44–123 ms, +8,5 mil nós por abertura; depois 90–144 ms, layout 11–36 ms, +2,5 mil nós. Primeira abertura fria (com a rede da coleção): 487 ms → 484 ms."
         },
         {
           "id": "C5.2",
@@ -325,8 +325,8 @@
           "needsHuman": false,
           "visual": false,
           "expectedEvidence": "Trocar a busca → 60 itens do resultado; print da grade antes e depois iguais; modo lista sem mudança",
-          "met": false,
-          "evidence": ""
+          "met": true,
+          "evidence": "Busca 'Sol Ring' (80 resultados) → 60 tiles e a grade volta ao topo; limpar → 60; o efeito zera a janela em busca, filtros, ordem, modo, vista e aba. Print da grade (375x812) base × novo: mesmas dimensões, nenhum pixel com diferença > 40 (PIL ImageChops). O modo lista não foi tocado (mesmo cdk-virtual-scroll-viewport, diff só no ramo da grade). ng test 41/486 verde; ng build sem aviso novo (inicial 738,40 kB × 738,23 kB na base; o aviso de 500 kB já existia)."
         }
       ]
     },

@@ -258,9 +258,13 @@
                          class="row-slot" [entry]="entry" (edit)="openEdit($event)" />
         </cdk-virtual-scroll-viewport>
       } @else {
-        <div class="viewport tiles mt-3">
-          @for (entry of visible(); track entry.id) {
+        <!-- A grade desenha por lotes de 60: a sentinela no fim pede o próximo. -->
+        <div #gridTiles class="viewport tiles mt-3">
+          @for (entry of gridItems(); track entry.id) {
             <app-entry-tile [entry]="entry" (edit)="openEdit($event)" />
+          }
+          @if (gridHasMore()) {
+            <div #gridSentinel class="grid-sentinel" aria-hidden="true"></div>
           }
         </div>
       }

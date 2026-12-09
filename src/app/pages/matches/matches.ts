@@ -147,7 +147,7 @@ export class Matches implements OnInit {
     if (!isPlatformBrowser(this.platformId)) return;
     // Guarda a rolagem da lista antes de o detalhe abrir e devolve ao voltar.
     this.router.events.pipe(filter(e => e instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
-      if (!this.childActive()) this.listScroll = window.scrollY;
+      if (this.paged() && !this.childActive()) this.listScroll = window.scrollY;
     });
     effect(() => {
       if (this.childActive()) return;

@@ -416,3 +416,9 @@
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
 }
+
+/* Sentinela da grade por lotes: ocupa a linha inteira e não tem altura visível. */
+.grid-sentinel {
+  grid-column: 1 / -1;
+  height: 1px;
+}

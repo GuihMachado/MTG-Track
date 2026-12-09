@@ -1,11 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   computed,
+  effect,
   inject,
   OnInit,
   PLATFORM_ID,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -64,6 +69,8 @@ import { FiltersSheet } from './filters-sheet/filters-sheet';
 type CollectionTab = 'cards' | 'sets' | 'decks';
 
 const VIEW_KEY = 'collection-view';
+/** Cartas desenhadas por lote na grade: a lista já é virtual, a grade cresce ao rolar (#29). */
+export const GRID_BATCH = 60;
 const SORT_KEY = 'collection-sort';
 const SUMMARY_KEY = 'collection-summary';
 
@@ -211,6 +218,51 @@ export class Collection implements OnInit {
   );
 
   protected activeFilters = computed(() => activeFilterCount(this.filters()));
+
+  /** Quantas cartas a grade desenha agora; a sentinela no fim soma mais um lote. */
+  protected gridWindow = signal(GRID_BATCH);
+  protected gridItems = computed(() => this.visible().slice(0, this.gridWindow()));
+  protected gridHasMore = computed(() => this.visible().length > this.gridWindow());
+  private gridSentinel = viewChild<ElementRef<HTMLElement>>('gridSentinel');
+  private gridTiles = viewChild<ElementRef<HTMLElement>>('gridTiles');
+
+  constructor() {
+    // Busca, filtro, ordem ou modo novos: a grade recomeça do primeiro lote.
+    effect(() => {
+      this.query();
+      this.filters();
+      this.sort();
+      this.mode();
+      this.view();
+      this.tab();
+      untracked(() => {
+        this.gridWindow.set(GRID_BATCH);
+        // A grade rola por dentro: um resultado novo começa do topo, senão a
+        // sentinela já estaria à vista e o lote voltaria a crescer sozinho.
+        const tiles = this.gridTiles()?.nativeElement;
+        if (tiles) tiles.scrollTop = 0;
+      });
+    });
+
+    if (!this.isBrowser || typeof IntersectionObserver === 'undefined') return;
+    // A sentinela entra na tela (com folga de 600px): mais um lote. Observar de
+    // novo a cada lote faz o observador reavaliar quando ela continua visível.
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting) && this.gridHasMore()) {
+          this.gridWindow.update(size => size + GRID_BATCH);
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    inject(DestroyRef).onDestroy(() => observer.disconnect());
+    effect(() => {
+      const sentinel = this.gridSentinel()?.nativeElement;
+      this.gridWindow();
+      observer.disconnect();
+      if (sentinel) observer.observe(sentinel);
+    });
+  }
 
   /** As habilidades da estante, para os chips do modal. */
   protected facets = computed(() => keywordFacets(this.entries()));
